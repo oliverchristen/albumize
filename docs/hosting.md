@@ -1,0 +1,36 @@
+# Hosting
+
+| Part | Service | Where |
+| --- | --- | --- |
+| Web app (static files) | Cloudflare Pages | global CDN |
+| CLIP model (about 90 MB, downloaded once per browser) | Hugging Face | `Xenova/clip-vit-base-patch32` |
+| ONNX Runtime engine (27 MB, over the Pages limit of 25 MB per file) | jsDelivr | `onnxruntime-web` |
+
+There is no server and no database. Photos never leave the visitor's device.
+
+## One-time setup
+
+### 1. Cloudflare
+
+1. Copy the **Account ID** (dashboard, right-hand column of *Workers & Pages*, or *Account home → ⋯ → Copy account ID*).
+2. **My Profile → API Tokens → Create Token → Custom token**: permission *Account · Cloudflare Pages · Edit*,
+   limited to your account. Copy the token. The token made for Lesenest works too.
+
+The Pages project `albumize` is created by the first deployment, so nothing else is needed in the dashboard.
+
+### 2. GitHub
+
+Repository → **Settings → Secrets and variables → Actions → New repository secret**:
+
+| Name | Value |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | the token from step 1 |
+| `CLOUDFLARE_ACCOUNT_ID` | the account ID from step 1 |
+
+Then run **Actions → Check and deploy → Run workflow** on `main` once. The site is at `https://albumize.pages.dev`.
+
+## Security headers
+
+`src/build/headers.ts` writes `dist/_headers`. The Content-Security-Policy allows only this site, Hugging Face (model files)
+and jsDelivr (ONNX Runtime engine). Cross-origin isolation (`COOP: same-origin`, `COEP: credentialless`) lets the AI engine
+use several threads.

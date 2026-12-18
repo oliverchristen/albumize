@@ -1,0 +1,49 @@
+// Decodes one photo, measures it and makes a thumbnail. Runs as a Web Worker; the photo never leaves the device.
+import { exifTime } from './exif'
+import { analyze } from './metrics'
+
+export interface WorkerRequest { id: number; file: File }
+export type WorkerResponse =
+  | { id: number; ok: true; width: number; height: number; time: number; thumb: Blob; bitmap: ImageBitmap; metrics: ReturnType<typeof analyze> }
+  | { id: number; ok: false; error: string }
+
+/** Halves the image step by step (sharper than one big downscale), then scales to `target` on the long side. */
+function downscale(src: CanvasImageSource, w: number, h: number, target: number): OffscreenCanvas {
+  let cur: CanvasImageSource = src, cw = w, ch = h
+  while (Math.max(cw, ch) / 2 >= target) {
+    const nw = Math.max(1, cw >> 1), nh = Math.max(1, ch >> 1)
+    const c = new OffscreenCanvas(nw, nh)
+    const g = c.getContext('2d')!
+    g.imageSmoothingQuality = 'high'
+    g.drawImage(cur, 0, 0, nw, nh)
+    cur = c; cw = nw; ch = nh
+  }
+  const s = Math.min(1, target / Math.max(cw, ch))
+  const c = new OffscreenCanvas(Math.max(1, Math.round(cw * s)), Math.max(1, Math.round(ch * s)))
+  const g = c.getContext('2d', { willReadFrequently: true })!
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(cur, 0, 0, c.width, c.height)
+  return c
+}
+
+const scope = self as unknown as { postMessage(msg: WorkerResponse, transfer?: Transferable[]): void; onmessage: ((e: MessageEvent<WorkerRequest>) => void) | null }
+
+scope.onmessage = async (e) => {
+  const { id, file } = e.data
+  try {
+    const bmp = await createImageBitmap(file)
+    const width = bmp.width, height = bmp.height
+    const a = downscale(bmp, width, height, 1024)
+    bmp.close()
+    const data = a.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, a.width, a.height).data
+    const metrics = analyze(data, a.width, a.height)
+    const thumb = await downscale(a, a.width, a.height, 360).convertToBlob({ type: 'image/jpeg', quality: 0.82 })
+    const time = exifTime(await file.slice(0, 262144).arrayBuffer())
+    const bitmap = a.transferToImageBitmap()
+    const msg: WorkerResponse = { id, ok: true, width, height, time, thumb, bitmap, metrics }
+    scope.postMessage(msg, [bitmap])
+  } catch (err) {
+    const msg: WorkerResponse = { id, ok: false, error: err instanceof Error ? err.message : String(err) }
+    scope.postMessage(msg)
+  }
+}

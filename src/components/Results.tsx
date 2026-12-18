@@ -1,0 +1,83 @@
+import { useTranslation } from 'react-i18next'
+import type { Photo } from '../analysis/types'
+import type { Override, Result } from '../selection/select'
+import type { SortOrder } from '../App'
+import { reasonText } from './reason'
+import { sortPhotos } from './sort'
+
+export type View = 'selected' | 'groups' | 'rest' | 'all'
+const VIEWS: View[] = ['selected', 'groups', 'rest', 'all']
+
+interface Props {
+  photos: Photo[]
+  result: Result
+  overrides: Map<number, Override>
+  view: View
+  onView(v: View): void
+  sort: SortOrder
+  onSort(s: SortOrder): void
+  onOpen(list: Photo[], index: number): void
+}
+
+export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen }: Props) {
+  const { t } = useTranslation()
+  const ok = photos.filter((p) => p.status === 'ok')
+
+  const card = (p: Photo, list: Photo[], i: number) => {
+    const r = result.ratings.get(p.id)
+    const inAlbum = result.selected.has(p.id)
+    const o = overrides.get(p.id)
+    return (
+      <button key={p.id} type="button" className={'photo' + (inAlbum ? ' in' : ' out')} onClick={() => onOpen(list, i)} aria-label={t('views.open', { name: p.file.name })}>
+        <img loading="lazy" src={p.thumbUrl} alt="" />
+        <span className="score">{Math.round((r?.total ?? 0) * 100)}</span>
+        {o && <span className="pin">{o === 'in' ? t('views.pinIn') : t('views.pinOut')}</span>}
+        <span className="meta">
+          <span className="name">{p.file.name}</span>
+          <span>{reasonText(t, r?.reason) || '\u00a0'}</span>
+        </span>
+      </button>
+    )
+  }
+
+  let body
+  if (view === 'groups') {
+    const groups = result.groups.filter((g) => g.length > 1).sort((a, b) => a[0].time - b[0].time)
+    const flat = groups.flat()
+    const starts = groups.map((_, i) => groups.slice(0, i).reduce((n, g) => n + g.length, 0))
+    body = groups.length
+      ? groups.map((g, gi) => {
+        const start = starts[gi]
+        return (
+          <section key={g[0].id} className="group">
+            <h3>{t('views.groupTitle', { count: g.length })}</h3>
+            <div className="grid small">{g.map((p, i) => card(p, flat, start + i))}</div>
+          </section>
+        )
+      })
+      : <div className="empty">{t('views.noGroups')}</div>
+  } else {
+    const base = view === 'selected' ? ok.filter((p) => result.selected.has(p.id)) : view === 'rest' ? ok.filter((p) => !result.selected.has(p.id)) : ok
+    const list = sortPhotos(base, sort, result)
+    body = list.length
+      ? <div className="grid">{list.map((p, i) => card(p, list, i))}</div>
+      : <div className="empty">{photos.length && !ok.length ? t('views.analysing') : t('views.empty')}</div>
+  }
+
+  return (
+    <div>
+      <div className="tabs" role="tablist">
+        {VIEWS.map((v) => (
+          <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => onView(v)}>{t(`views.${v}`)}</button>
+        ))}
+        <span className="spacer" />
+        <select aria-label={t('views.sort')} value={sort} onChange={(e) => onSort(e.target.value as SortOrder)}>
+          <option value="time">{t('views.byTime')}</option>
+          <option value="score">{t('views.byScore')}</option>
+          <option value="name">{t('views.byName')}</option>
+        </select>
+      </div>
+      {body}
+    </div>
+  )
+}

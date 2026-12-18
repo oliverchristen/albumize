@@ -1,0 +1,64 @@
+import type { Photo } from '../analysis/types'
+
+/** File names for the album, optionally prefixed with their order (001_…) so CEWE and others keep the sequence. */
+export function exportNames(photos: Photo[], ordered: boolean): string[] {
+  const pad = Math.max(3, String(photos.length).length)
+  const seen = new Set<string>()
+  return photos.map((p, i) => {
+    let name = ordered ? `${String(i + 1).padStart(pad, '0')}_${p.file.name}` : p.file.name
+    if (seen.has(name.toLowerCase())) {
+      const dot = name.lastIndexOf('.')
+      const stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : ''
+      let k = 2
+      while (seen.has(`${stem}_${k}${ext}`.toLowerCase())) k++
+      name = `${stem}_${k}${ext}`
+    }
+    seen.add(name.toLowerCase())
+    return name
+  })
+}
+
+interface DirHandle {
+  getFileHandle(name: string, opts: { create: boolean }): Promise<{ createWritable(): Promise<{ write(d: Blob): Promise<void>; close(): Promise<void> }> }>
+}
+type PickerWindow = Window & { showDirectoryPicker?: (opts?: { mode?: 'readwrite'; id?: string }) => Promise<DirHandle> }
+
+export const canWriteFolder = () => typeof (window as PickerWindow).showDirectoryPicker === 'function'
+
+/** Copies the photos, unchanged, into a folder the user picks (File System Access API, Chrome and Edge). */
+export async function copyToFolder(photos: Photo[], ordered: boolean, onProgress: (done: number) => void): Promise<boolean> {
+  const picker = (window as PickerWindow).showDirectoryPicker
+  if (!picker) return false
+  let dir: DirHandle
+  try {
+    dir = await picker({ mode: 'readwrite', id: 'albumize-export' })
+  } catch {
+    return false // the user cancelled
+  }
+  const names = exportNames(photos, ordered)
+  for (let i = 0; i < photos.length; i++) {
+    const fh = await dir.getFileHandle(names[i], { create: true })
+    const w = await fh.createWritable()
+    await w.write(photos[i].file)
+    await w.close()
+    onProgress(i + 1)
+  }
+  return true
+}
+
+/** Packs the photos, unchanged (no compression), into a ZIP and downloads it. */
+export async function downloadZip(photos: Photo[], ordered: boolean, onProgress: (pct: number) => void): Promise<void> {
+  const { default: JSZip } = await import('jszip')
+  const zip = new JSZip()
+  const names = exportNames(photos, ordered)
+  photos.forEach((p, i) => zip.file(names[i], p.file, { binary: true }))
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true }, (m) => onProgress(m.percent))
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `fotoalbum-${photos.length}.zip`
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}

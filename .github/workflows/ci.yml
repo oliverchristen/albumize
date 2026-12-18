@@ -1,0 +1,118 @@
+name: Check and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Run unit tests
+        run: npm test
+      - name: Build the website
+        run: npm run build
+      - name: Summary
+        if: always()
+        run: |
+          if [ "${{ job.status }}" = "success" ]; then
+            echo "### ✅ Checks passed" >> "$GITHUB_STEP_SUMMARY"
+            echo "Type check, lint, tests and build passed." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### ❌ Checks failed" >> "$GITHUB_STEP_SUMMARY"
+            echo "The step marked red shows what failed. Nothing is deployed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    name: Deploy website (Cloudflare)
+    # Publishes main to Cloudflare Pages. Skipped until the Cloudflare secrets exist (see docs/hosting.md).
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PAGES_PROJECT: albumize
+    steps:
+      - name: Skip when main has moved on
+        id: newest
+        # Only the run for the current head of main deploys, so an older commit never replaces a newer one.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::main is now at ${head:0:7}; the run for that commit deploys instead of this one."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check Cloudflare settings
+        id: settings
+        run: |
+          if [ "${{ steps.newest.outputs.skip }}" = "true" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare secrets are not set, skipping the deployment."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.settings.outputs.ready == 'true'
+        name: Check out the code
+        uses: actions/checkout@v7
+      - if: steps.settings.outputs.ready == 'true'
+        name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.settings.outputs.ready == 'true'
+        name: Install dependencies
+        run: npm ci
+      - if: steps.settings.outputs.ready == 'true'
+        name: Build the website
+        run: npm run build
+      - if: steps.settings.outputs.ready == 'true'
+        name: Upload to Cloudflare Pages
+        run: |
+          # Creates the Pages project on the first run; later runs only deploy.
+          npx --yes wrangler@4 pages project list | grep -qw "$PAGES_PROJECT" \
+            || npx --yes wrangler@4 pages project create "$PAGES_PROJECT" --production-branch=main
+          npx --yes wrangler@4 pages deploy dist --project-name="$PAGES_PROJECT" --branch=main --commit-hash="$GITHUB_SHA"
+      - name: Summary
+        if: always()
+        run: |
+          {
+            if [ "${{ steps.newest.outputs.skip }}" = "true" ]; then
+              echo "### ⏭️ Website not deployed"
+              echo "\`main\` has moved on. The run for the newer commit deploys the website, including these changes."
+            elif [ "${{ steps.settings.outputs.ready }}" != "true" ]; then
+              echo "### ⏭️ Website not deployed"
+              echo "The Cloudflare secrets are not set (see docs/hosting.md)."
+            elif [ "${{ job.status }}" = "success" ]; then
+              echo "### ✅ Website deployed"
+              echo "Commit \`${GITHUB_SHA:0:7}\` is live on Cloudflare Pages."
+            else
+              echo "### ❌ Deployment failed"
+              echo "The website still shows the previous version. The step marked red shows the error."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest'
+import { photo } from '../test/factories'
+import { DEFAULT_SETTINGS, select, type Override } from './select'
+
+const s = (over = {}) => ({ ...DEFAULT_SETTINGS, spread: false, ...over })
+const none = new Map<number, Override>()
+const unitVec = (i: number, j = i, mix = 0) => {
+  const v = new Float32Array(512)
+  v[i] = Math.sqrt(1 - mix * mix); v[j] += mix
+  let n = 0; for (const x of v) n += x * x
+  return v.map((x) => x / Math.sqrt(n))
+}
+
+describe('select', () => {
+  it('keeps only the best of a group of similar photos', () => {
+    const a = photo({ id: 1, emb: unitVec(0), m: { sharp: 900 } })
+    const b = photo({ id: 2, emb: unitVec(0, 1, 0.1), m: { sharp: 300 } })
+    const c = photo({ id: 3, emb: unitVec(5) })
+    const r = select([a, b, c], s({ target: 3 }), none)
+    expect([...r.selected].sort()).toEqual([1, 3])
+    expect(r.ratings.get(1)!.reason).toEqual({ kind: 'bestOf', n: 2 })
+    expect(r.ratings.get(2)!.reason).toEqual({ kind: 'similarChosen' })
+  })
+
+  it('groups by image hash when there are no embeddings', () => {
+    const a = photo({ id: 1 })
+    const b = photo({ id: 2, m: { hash: a.metrics!.hash, col: a.metrics!.col } })
+    const r = select([a, b], s({ target: 2 }), none)
+    expect(r.selected.size).toBe(1)
+  })
+
+  it('sorts out blurred photos and closed eyes', () => {
+    const list = Array.from({ length: 20 }, (_, i) => photo({ id: i + 1, m: { sharp: 500 + i } }))
+    list[0].metrics!.sharp = 5
+    list[1].faces = { faces: 2, closed: 1, smile: 0.5 }
+    const r = select(list, s({ target: 20 }), none)
+    expect(r.ratings.get(1)!.flags).toContain('blurred')
+    expect(r.ratings.get(2)!.flags).toContain('eyesClosed')
+    expect(r.selected.has(1)).toBe(false)
+    expect(r.selected.has(2)).toBe(false)
+    expect(select(list, s({ target: 20, eyes: false }), none).selected.has(2)).toBe(true)
+  })
+
+  it('respects the target and manual choices', () => {
+    const list = Array.from({ length: 10 }, (_, i) => photo({ id: i + 1, m: { sharp: 100 * (i + 1) } }))
+    const r = select(list, s({ target: 3 }), none)
+    expect(r.selected.size).toBe(3)
+    expect(r.selected.has(10)).toBe(true)
+    const o = new Map<number, Override>([[1, 'in'], [10, 'out']])
+    const r2 = select(list, s({ target: 3 }), o)
+    expect(r2.selected.has(1)).toBe(true)
+    expect(r2.selected.has(10)).toBe(false)
+    expect(r2.selected.size).toBe(3)
+  })
+
+  it('spreads the album over time', () => {
+    // 20 strong photos in the first hours, 20 weak ones later
+    const early = Array.from({ length: 20 }, (_, i) => photo({ id: i + 1, time: i * 60_000, m: { sharp: 2000 + i, colorful: 80 } }))
+    const late = Array.from({ length: 20 }, (_, i) => photo({ id: 100 + i, time: 86_400_000 + i * 60_000, m: { sharp: 400 + i, colorful: 10 } }))
+    const plain = select([...early, ...late], s({ target: 10 }), none)
+    expect([...plain.selected].filter((id) => id >= 100).length).toBe(0)
+    const spread = select([...early, ...late], s({ target: 10, spread: true }), none)
+    expect(spread.selected.size).toBe(10)
+    expect([...spread.selected].filter((id) => id >= 100).length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('uses the aesthetic score for attractiveness', () => {
+    const a = photo({ id: 1, aes: 7.5, emb: unitVec(1) })
+    const b = photo({ id: 2, aes: 4.0, emb: unitVec(2) })
+    const r = select([a, b], s({ target: 1, weight: 100 }), none)
+    expect(r.selected.has(1)).toBe(true)
+    expect(r.ratings.get(1)!.parts.aesthetics).toBe(1)
+  })
+
+  it('ignores photos that are not analysed yet', () => {
+    const r = select([photo({ id: 1 }), photo({ id: 2, status: 'run', metrics: undefined })], s(), none)
+    expect(r.ratings.size).toBe(1)
+  })
+})

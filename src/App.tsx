@@ -1,0 +1,114 @@
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useTranslation } from 'react-i18next'
+import { DropZone } from './components/DropZone'
+import { Results, type View } from './components/Results'
+import { Sidebar } from './components/Sidebar'
+import { Viewer } from './components/Viewer'
+import { UI_LANGUAGES } from './i18n'
+import { Pipeline } from './pipeline'
+import { select, type Override, type Settings } from './selection/select'
+import { loadSettings, loadUseModels, saveSettings, saveUseModels } from './settings'
+import type { Photo } from './analysis/types'
+
+export type SortOrder = 'time' | 'score' | 'name'
+
+export default function App() {
+  const { t, i18n } = useTranslation()
+  const [pipeline, setPipeline] = useState(() => new Pipeline())
+  const version = useSyncExternalStore(pipeline.subscribe, pipeline.getVersion)
+  const [settings, setSettings] = useState<Settings>(loadSettings)
+  const [useModels, setUseModels] = useState(loadUseModels)
+  const [overrides, setOverrides] = useState(() => new Map<number, Override>())
+  const [view, setView] = useState<View>('selected')
+  const [sort, setSort] = useState<SortOrder>('time')
+  const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
+  const [toast, setToast] = useState('')
+
+  useEffect(() => saveSettings(settings), [settings])
+  useEffect(() => saveUseModels(useModels), [useModels])
+  useEffect(() => {
+    if (!toast) return
+    const h = setTimeout(() => setToast(''), 3500)
+    return () => clearTimeout(h)
+  }, [toast])
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` marks changes inside the pipeline
+  const result = useMemo(() => select(pipeline.photos, settings, overrides), [pipeline, version, settings, overrides])
+
+  const addFiles = (files: Iterable<File>) => {
+    if (useModels) pipeline.enableModels()
+    if (!pipeline.add(files)) setToast(t('drop.noImages'))
+  }
+
+  const restart = () => {
+    pipeline.dispose()
+    setPipeline(new Pipeline())
+    setOverrides(new Map())
+    setViewer(null)
+  }
+
+  const toggle = (p: Photo) => {
+    const next = new Map(overrides)
+    next.set(p.id, result.selected.has(p.id) ? 'out' : 'in')
+    setOverrides(next)
+  }
+  const automatic = (p: Photo) => {
+    const next = new Map(overrides)
+    next.delete(p.id)
+    setOverrides(next)
+  }
+
+  const started = pipeline.photos.length > 0
+
+  return (
+    <>
+      <header className="top">
+        <div>
+          <h1>{t('app.title')}</h1>
+          <p>{t('app.subtitle')}. {t('app.privacy')}</p>
+        </div>
+        <div className="top-actions">
+          {started && (
+            <>
+              <label className="button">
+                {t('app.more')}
+                <input type="file" accept="image/*" multiple onChange={(e) => { addFiles(e.target.files ?? []); e.target.value = '' }} />
+              </label>
+              <button type="button" onClick={restart}>{t('app.restart')}</button>
+            </>
+          )}
+          <select aria-label={t('app.language')} value={i18n.resolvedLanguage} onChange={(e) => i18n.changeLanguage(e.target.value)}>
+            {UI_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+          </select>
+        </div>
+      </header>
+      <main>
+        {!started
+          ? <DropZone onFiles={addFiles} useModels={useModels} onUseModels={setUseModels} />
+          : (
+            <div className="layout">
+              <Sidebar
+                pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
+                sort={sort} onClearOverrides={() => { setOverrides(new Map()); setToast(t('export.cleared')) }} onToast={setToast}
+              />
+              <Results
+                photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={setView}
+                sort={sort} onSort={setSort} onOpen={(list, index) => setViewer({ list, index })}
+              />
+            </div>
+          )}
+      </main>
+      <footer>
+        {t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a>
+      </footer>
+      {viewer && (
+        <Viewer
+          list={viewer.list} index={viewer.index} result={result} overrides={overrides}
+          onIndex={(index) => setViewer({ ...viewer, index })} onClose={() => setViewer(null)}
+          onToggle={toggle} onAutomatic={automatic}
+        />
+      )}
+      <div className="toast" role="status" hidden={!toast}>{toast}</div>
+    </>
+  )
+}

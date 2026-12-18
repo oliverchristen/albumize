@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { exifTime, parseExifDate } from './exif'
+
+/** A minimal JPEG with an EXIF block holding DateTimeOriginal. */
+function jpegWithDate(date: string, littleEndian: boolean): ArrayBuffer {
+  const tiff = new DataView(new ArrayBuffer(8 + 2 + 12 + 4 + 2 + 12 + 4 + 20))
+  const le = littleEndian
+  tiff.setUint16(0, le ? 0x4949 : 0x4d4d)
+  tiff.setUint16(2, 42, le)
+  tiff.setUint32(4, 8, le)
+  // IFD0 with one entry: pointer to the EXIF IFD
+  tiff.setUint16(8, 1, le)
+  tiff.setUint16(10, 0x8769, le); tiff.setUint16(12, 4, le); tiff.setUint32(14, 1, le); tiff.setUint32(18, 26, le)
+  tiff.setUint32(22, 0, le)
+  // EXIF IFD at 26 with DateTimeOriginal pointing to 44
+  tiff.setUint16(26, 1, le)
+  tiff.setUint16(28, 0x9003, le); tiff.setUint16(30, 2, le); tiff.setUint32(32, 20, le); tiff.setUint32(36, 44, le)
+  tiff.setUint32(40, 0, le)
+  for (let i = 0; i < date.length; i++) tiff.setUint8(44 + i, date.charCodeAt(i))
+  const app1Len = 2 + 6 + tiff.byteLength
+  const out = new Uint8Array(2 + 2 + app1Len + 2)
+  const v = new DataView(out.buffer)
+  v.setUint16(0, 0xffd8); v.setUint16(2, 0xffe1); v.setUint16(4, app1Len)
+  out.set([0x45, 0x78, 0x69, 0x66, 0, 0], 6)
+  out.set(new Uint8Array(tiff.buffer), 12)
+  v.setUint16(12 + tiff.byteLength, 0xffd9)
+  return out.buffer
+}
+
+describe('exifTime', () => {
+  it('reads DateTimeOriginal in both byte orders', () => {
+    const want = new Date(2024, 6, 14, 18, 30, 5).getTime()
+    expect(exifTime(jpegWithDate('2024:07:14 18:30:05', true))).toBe(want)
+    expect(exifTime(jpegWithDate('2024:07:14 18:30:05', false))).toBe(want)
+  })
+  it('returns 0 for files without EXIF', () => {
+    expect(exifTime(new Uint8Array([0x89, 0x50, 0x4e, 0x47]).buffer)).toBe(0)
+    expect(exifTime(new ArrayBuffer(0))).toBe(0)
+  })
+  it('ignores empty camera dates', () => {
+    expect(parseExifDate('0000:00:00 00:00:00')).toBe(0)
+  })
+})

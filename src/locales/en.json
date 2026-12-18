@@ -1,0 +1,134 @@
+{
+  "app": {
+    "title": "Albumize",
+    "subtitle": "The best photos for your photo album",
+    "privacy": "Your photos stay on your device. Everything runs in the browser.",
+    "language": "Language",
+    "more": "More photos",
+    "restart": "Start again"
+  },
+  "drop": {
+    "title": "Drop photos here or choose a folder",
+    "folder": "Choose folder",
+    "files": "Choose single photos",
+    "ml": "Use AI models (one-time download of about 130 MB, then kept in the browser)",
+    "formats": "JPEG, PNG and WebP. HEIC (iPhone) only in Safari. Works best in Chrome or Edge on a computer.",
+    "qualityTitle": "Image quality",
+    "quality": "Sharpness of the subject, exposure, contrast, resolution. Closed eyes are detected.",
+    "similarTitle": "No similar photos",
+    "similar": "Bursts and near-identical photos are grouped. Only the best of each group stays.",
+    "beautyTitle": "Attractiveness",
+    "beauty": "Aesthetic rating with the open LAION model, plus smiles, colour and composition.",
+    "noImages": "No new image files found."
+  },
+  "stats": {
+    "selected": "selected",
+    "photos": "photos",
+    "groups": "similar groups",
+    "flagged": "sorted out",
+    "progress": "Analysing {{done}} of {{all}}",
+    "done": "{{all}} photos analysed",
+    "errors": "{{count}} unreadable"
+  },
+  "ml": {
+    "off": "Without AI models: simple measures for similarity and aesthetics.",
+    "loading": "Loading AI models …",
+    "loadingBytes": "Loading AI models: {{loaded}} of {{total}} MB",
+    "ready": "AI active: CLIP, LAION aesthetics, faces.",
+    "partial": "AI partly active: {{which}}.",
+    "failed": "The AI models could not load. Simple measures apply.",
+    "clip": "CLIP and LAION aesthetics",
+    "faces": "faces"
+  },
+  "settings": {
+    "target": "Number of photos in the album",
+    "spread": "Spread over time, so the whole event appears",
+    "quality": "Quality",
+    "beauty": "Attractiveness",
+    "weight": "Weight of quality against attractiveness",
+    "similarity": "Detect similar photos",
+    "similarityLow": "only near-identical",
+    "similarityHigh": "also similar",
+    "similarityLevels": ["", "only near-identical", "strict", "normal", "loose", "very loose"],
+    "blur": "Sort out blurred photos",
+    "blurLevels": ["off", "mild", "normal", "strict", "very strict"],
+    "eyes": "Sort out photos with closed eyes"
+  },
+  "export": {
+    "folder": "Copy to a new folder",
+    "zip": "Download as ZIP",
+    "ordered": "File names with order (001_…), for CEWE",
+    "copy": "Copy file names",
+    "clear": "Clear manual changes",
+    "cleared": "Manual changes cleared.",
+    "copied": "{{count}} file names copied.",
+    "copyFailed": "Copying is not possible.",
+    "copying": "Copying {{done}} of {{all}} …",
+    "zipping": "Creating ZIP … {{pct}} %",
+    "folderDone": "{{count}} photos copied to the folder.",
+    "folderFailed": "Copying to the folder failed.",
+    "zipDone": "ZIP created.",
+    "noFolderApi": "This browser cannot write to a folder directly. Use the ZIP."
+  },
+  "views": {
+    "selected": "Selection",
+    "groups": "Similar groups",
+    "rest": "Not chosen",
+    "all": "All",
+    "sort": "Sort order",
+    "byTime": "by capture time",
+    "byScore": "by rating",
+    "byName": "by file name",
+    "groupTitle": "{{count}} similar photos",
+    "noGroups": "No similar photos found.",
+    "empty": "No photos in this view.",
+    "analysing": "Analysing …",
+    "open": "Open {{name}}",
+    "pinIn": "kept in",
+    "pinOut": "kept out"
+  },
+  "reason": {
+    "manualIn": "chosen by hand",
+    "manualOut": "removed by hand",
+    "bestOf": "best of {{n}} similar",
+    "similarChosen": "similar photo chosen",
+    "notNeeded": "just missed"
+  },
+  "flag": {
+    "blurred": "blurred",
+    "dark": "too dark",
+    "bright": "too bright",
+    "overexposed": "overexposed",
+    "lowRes": "low resolution",
+    "eyesClosed": "eyes closed"
+  },
+  "part": {
+    "sharpness": "Sharpness",
+    "exposure": "Exposure",
+    "contrast": "Contrast",
+    "resolution": "Resolution",
+    "eyesOpen": "Eyes open",
+    "aesthetics": "Aesthetics (LAION)",
+    "colourfulness": "Colourfulness",
+    "composition": "Composition",
+    "smile": "Smile"
+  },
+  "viewer": {
+    "label": "Photo view",
+    "noTime": "no capture date",
+    "summary": "Total {{total}} (quality {{q}}, attractiveness {{a}})",
+    "inAlbum": "In the album",
+    "notInAlbum": "Not in the album",
+    "remove": "Remove from album",
+    "add": "Add to album",
+    "auto": "Let the tool decide",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "close": "Close"
+  },
+  "footer": {
+    "licence": "Open source (AGPL-3.0).",
+    "models": "Models: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), MediaPipe Face Landmarker (Apache-2.0).",
+    "source": "Source code"
+  }
+}

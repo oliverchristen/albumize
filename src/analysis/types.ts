@@ -1,0 +1,55 @@
+/** Measurements of one photo, computed in the analysis worker from a downscaled copy (long side 1024 px). */
+export interface Metrics {
+  /** Mean luminance, 0..1. */
+  mean: number
+  /** Standard deviation of luminance (global contrast), 0..1. */
+  std: number
+  /** Share of blown-out highlights. */
+  hi: number
+  /** Share of crushed shadows. */
+  lo: number
+  /** Mean HSV saturation, 0..1. */
+  sat: number
+  /** Hasler and Süsstrunk colourfulness. */
+  colorful: number
+  /** Laplacian variance of the sharpest tiles: the subject's sharpness, even with a blurred background. */
+  sharp: number
+  /** 0..1, how close the centre of detail lies to a rule-of-thirds point or the centre. */
+  comp: number
+  /** 64-bit difference hash (dHash) as 0/1 values. */
+  hash: number[]
+  /** Mean colour of a 4 x 4 grid, RGB, 48 values. */
+  col: number[]
+}
+
+export interface FaceInfo {
+  /** Faces large enough to matter (not people far in the background). */
+  faces: number
+  /** Faces with both eyes closed. */
+  closed: number
+  /** Mean smile, 0..1. */
+  smile: number
+}
+
+export type PhotoStatus = 'wait' | 'run' | 'ok' | 'err'
+
+export interface Photo {
+  id: number
+  file: File
+  /** Path inside the chosen folder, or the file name. */
+  name: string
+  status: PhotoStatus
+  error?: string
+  width: number
+  height: number
+  /** Capture time in ms (EXIF), or the file's modification time when there is none. */
+  time: number
+  hasExifTime: boolean
+  thumbUrl?: string
+  metrics?: Metrics
+  /** Normalised CLIP image embedding (512 values). */
+  emb?: Float32Array
+  /** LAION aesthetic score, roughly 1..10. */
+  aes?: number
+  faces?: FaceInfo
+}

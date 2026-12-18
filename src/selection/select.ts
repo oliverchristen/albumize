@@ -1,0 +1,210 @@
+import { colorDistance, cosine, hamming } from '../analysis/metrics'
+import type { Photo } from '../analysis/types'
+
+export interface Settings {
+  /** Number of photos in the album. */
+  target: number
+  /** 0..100: weight of attractiveness against quality. */
+  weight: number
+  /** 1..5: how loosely similar photos are grouped (1 only near-identical, 5 also similar). */
+  similarity: number
+  /** 0..4: how strictly blurred photos are sorted out (0 off). */
+  blur: number
+  /** Sort out photos where someone has both eyes closed. */
+  eyes: boolean
+  /** Spread the album over the whole event in time. */
+  spread: boolean
+}
+
+export const DEFAULT_SETTINGS: Settings = { target: 60, weight: 50, similarity: 3, blur: 2, eyes: true, spread: true }
+
+export type Override = 'in' | 'out'
+
+export type Flag = 'blurred' | 'dark' | 'bright' | 'overexposed' | 'lowRes' | 'eyesClosed'
+
+export type Reason =
+  | { kind: 'manualIn' }
+  | { kind: 'manualOut' }
+  | { kind: 'bestOf'; n: number }
+  | { kind: 'chosen' }
+  | { kind: 'flags'; flags: Flag[] }
+  | { kind: 'similarChosen' }
+  | { kind: 'notNeeded' }
+
+export interface Rating {
+  total: number
+  quality: number
+  attractiveness: number
+  flags: Flag[]
+  /** Parts of the rating, each 0..1, for display. Keys are translation keys. */
+  parts: Record<string, number>
+  reason: Reason
+}
+
+export interface Result {
+  selected: Set<number>
+  /** Groups of similar photos, each sorted best first. Single photos form a group of one. */
+  groups: Photo[][]
+  ratings: Map<number, Rating>
+}
+
+const clamp = (x: number) => Math.max(0, Math.min(1, x))
+
+/** Percentile rank (0..1) of each photo for one measure within the collection. */
+function ranks(list: Photo[], value: (p: Photo) => number): Map<number, number> {
+  const sorted = [...list].sort((a, b) => value(a) - value(b))
+  const m = new Map<number, number>()
+  sorted.forEach((p, i) => m.set(p.id, sorted.length > 1 ? i / (sorted.length - 1) : 0.5))
+  return m
+}
+
+/** CLIP cosine similarity above which two photos count as similar, per similarity level. */
+const COS = [1, 0.965, 0.945, 0.925, 0.905, 0.88]
+/** dHash distance (of 64) below which two photos count as similar when there are no embeddings. */
+const HASH = [0, 4, 7, 10, 13, 17]
+/** Seconds within which a looser rule groups a burst of shots. */
+const BURST = [0, 5, 10, 20, 40, 90]
+
+export function similar(a: Photo, b: Photo, level: number): boolean {
+  const close = a.hasExifTime && b.hasExifTime && Math.abs(a.time - b.time) <= BURST[level] * 1000
+  if (a.emb && b.emb) {
+    const c = cosine(a.emb, b.emb)
+    return c >= COS[level] || (close && c >= COS[level] - 0.05)
+  }
+  const ma = a.metrics!, mb = b.metrics!
+  const hd = hamming(ma.hash, mb.hash), cd = colorDistance(ma.col, mb.col)
+  return (hd <= HASH[level] && cd < 40) || (close && hd <= HASH[level] + 10 && cd < 30)
+}
+
+export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 'reason'>> {
+  const ok = photos.filter((p) => p.status === 'ok' && p.metrics)
+  const rSharp = ranks(ok, (p) => p.metrics!.sharp)
+  const rContrast = ranks(ok, (p) => p.metrics!.std)
+  const rColor = ranks(ok, (p) => p.metrics!.colorful)
+  const withAes = ok.filter((p) => p.aes !== undefined)
+  const rAes = ranks(withAes, (p) => p.aes!)
+  const sharpSorted = ok.map((p) => p.metrics!.sharp).sort((a, b) => a - b)
+  const median = sharpSorted[sharpSorted.length >> 1] || 1
+  // Blurred means far less sharp than the typical photo of this collection (the camera and its settings set the scale).
+  const blurLimit = [0, 0.08, 0.15, 0.25, 0.35][s.blur] * median
+  const out = new Map<number, Omit<Rating, 'reason'>>()
+  for (const p of ok) {
+    const m = p.metrics!
+    const sharp = rSharp.get(p.id)!, contrast = rContrast.get(p.id)!, color = rColor.get(p.id)!
+    const exposure = clamp(1 - clamp(Math.abs(m.mean - 0.48) / 0.4) * 0.7 - clamp(m.hi * 6) * 0.5 - clamp((m.lo - 0.02) * 5) * 0.3)
+    const mp = (p.width * p.height) / 1e6
+    const resolution = clamp(mp / 4)
+    const f = p.faces
+    const eyesOpen = f && f.faces ? 1 - f.closed / f.faces : 1
+    const quality = clamp(0.5 * sharp + 0.2 * exposure + 0.12 * contrast + 0.08 * resolution + 0.1 * eyesOpen)
+    const smile = f && f.faces ? f.smile : 0.5
+    let attractiveness: number
+    const parts: Record<string, number> = { sharpness: sharp, exposure, contrast, resolution }
+    if (f && f.faces) parts.eyesOpen = eyesOpen
+    if (p.aes !== undefined) {
+      const aes = rAes.get(p.id)!
+      attractiveness = clamp(0.6 * aes + 0.15 * color + 0.1 * m.comp + 0.15 * smile)
+      parts.aesthetics = aes
+    } else {
+      const satOk = 1 - clamp(Math.abs(m.sat - 0.35) / 0.5)
+      attractiveness = clamp(0.4 * color + 0.25 * m.comp + 0.2 * satOk + 0.15 * smile)
+    }
+    parts.colourfulness = color
+    parts.composition = m.comp
+    if (f && f.faces) parts.smile = f.smile
+    const flags: Flag[] = []
+    if (m.sharp < blurLimit) flags.push('blurred')
+    if (m.mean < 0.12) flags.push('dark')
+    else if (m.mean > 0.88) flags.push('bright')
+    if (m.hi > 0.25) flags.push('overexposed')
+    if (mp < 0.8) flags.push('lowRes')
+    if (s.eyes && f && f.closed > 0) flags.push('eyesClosed')
+    const w = s.weight / 100
+    out.set(p.id, { total: (1 - w) * quality + w * attractiveness, quality, attractiveness, flags, parts })
+  }
+  return out
+}
+
+export function group(photos: Photo[], level: number, score: (p: Photo) => number): Photo[][] {
+  const parent = new Map(photos.map((p) => [p.id, p.id]))
+  const find = (x: number): number => {
+    while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x)!)!); x = parent.get(x)! }
+    return x
+  }
+  for (let i = 0; i < photos.length; i++) for (let j = i + 1; j < photos.length; j++) {
+    if (similar(photos[i], photos[j], level)) parent.set(find(photos[i].id), find(photos[j].id))
+  }
+  const byRoot = new Map<number, Photo[]>()
+  for (const p of photos) {
+    const r = find(p.id)
+    if (!byRoot.has(r)) byRoot.set(r, [])
+    byRoot.get(r)!.push(p)
+  }
+  const groups = [...byRoot.values()]
+  for (const g of groups) g.sort((a, b) => score(b) - score(a))
+  return groups
+}
+
+/**
+ * Picks the album: at most one photo per group of similar photos, none with a flag, best rating first.
+ * With `spread`, the time line is cut into stretches with the same number of photos and each stretch gets
+ * its share of the album first, so a long event is not represented only by its best-lit hour.
+ */
+export function select(photos: Photo[], s: Settings, overrides: Map<number, Override>): Result {
+  const ok = photos.filter((p) => p.status === 'ok' && p.metrics)
+  const base = rate(ok, s)
+  const total = (p: Photo) => base.get(p.id)!.total
+  const groups = group(ok, s.similarity, total)
+  const groupOf = new Map<number, Photo[]>()
+  for (const g of groups) for (const p of g) groupOf.set(p.id, g)
+
+  const target = Math.max(1, Math.floor(s.target))
+  const selected = new Set<number>()
+  const usedGroups = new Set<Photo[]>()
+  for (const p of ok) if (overrides.get(p.id) === 'in') { selected.add(p.id); usedGroups.add(groupOf.get(p.id)!) }
+
+  const candidates = ok
+    .filter((p) => !overrides.has(p.id) && base.get(p.id)!.flags.length === 0)
+    .sort((a, b) => total(b) - total(a))
+  const take = (p: Photo) => {
+    const g = groupOf.get(p.id)!
+    if (usedGroups.has(g) || selected.has(p.id)) return false
+    selected.add(p.id); usedGroups.add(g)
+    return true
+  }
+
+  if (s.spread && ok.length > 1 && target > 1) {
+    const byTime = [...ok].sort((a, b) => a.time - b.time)
+    const k = Math.min(12, target)
+    const segOf = new Map<number, number>()
+    byTime.forEach((p, i) => segOf.set(p.id, Math.min(k - 1, Math.floor((i * k) / byTime.length))))
+    const free = Math.max(0, target - selected.size)
+    const quota = new Array<number>(k).fill(Math.floor(free / k))
+    for (const id of selected) { const sg = segOf.get(id)!; quota[sg] = Math.max(0, quota[sg] - 1) }
+    for (const p of candidates) {
+      if (selected.size >= target) break
+      const sg = segOf.get(p.id)!
+      if (quota[sg] > 0 && take(p)) quota[sg]--
+    }
+  }
+  for (const p of candidates) {
+    if (selected.size >= target) break
+    take(p)
+  }
+
+  const ratings = new Map<number, Rating>()
+  for (const p of ok) {
+    const r = base.get(p.id)!
+    const g = groupOf.get(p.id)!
+    let reason: Reason
+    const o = overrides.get(p.id)
+    if (o === 'in') reason = { kind: 'manualIn' }
+    else if (o === 'out') reason = { kind: 'manualOut' }
+    else if (selected.has(p.id)) reason = g.length > 1 ? { kind: 'bestOf', n: g.length } : { kind: 'chosen' }
+    else if (r.flags.length) reason = { kind: 'flags', flags: r.flags }
+    else if (g.some((x) => selected.has(x.id))) reason = { kind: 'similarChosen' }
+    else reason = { kind: 'notNeeded' }
+    ratings.set(p.id, { ...r, reason })
+  }
+  return { selected, groups, ratings }
+}

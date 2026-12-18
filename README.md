@@ -1,0 +1,92 @@
+# Albumize
+
+Picks the best photos for a photo album from hundreds of photos, right in the browser. The photos stay on the device:
+nothing is uploaded.
+
+The UI speaks German (default) and English.
+
+## Features
+
+- **Image quality**: sharpness of the subject (Laplacian variance of the sharpest image tiles, so a blurred background
+  does not count against a sharp portrait), exposure, clipping, contrast, resolution.
+- **Closed eyes**: [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker)
+  finds faces and reads the eye-blink and smile blendshapes. Photos where someone has both eyes closed are sorted out
+  (switchable); small faces in the background do not count.
+- **No similar photos**: [CLIP ViT-B/32](https://huggingface.co/Xenova/clip-vit-base-patch32) image embeddings group
+  near-identical photos and bursts (cosine similarity, looser within a few seconds of each other). Only the best photo of
+  each group goes into the album. Without the AI models a difference hash (dHash) and colour grid do this.
+- **Attractiveness**: the [LAION Aesthetics Predictor V1](https://github.com/LAION-AI/aesthetic-predictor), a linear head on
+  the same CLIP embedding, plus smiles, colourfulness and composition.
+- **Selection**: the best N photos, at most one per group of similar photos. Optionally spread over time: the time line is
+  cut into stretches with the same number of photos, and each stretch gets its share of the album first.
+- **Review**: views for the selection, the groups of similar photos and the photos left out, each with the reason. Any photo
+  can be kept in or out by hand. A full-size view shows how each photo was rated.
+- **Export**: copy the selected originals, unchanged, into a new folder (Chrome and Edge, File System Access API) or download
+  them as a ZIP. File names can carry the album order (`001_…`), so CEWE and other photo book software keep the sequence.
+
+## How it works
+
+| Step | Where | What |
+| --- | --- | --- |
+| Decode and measure | Web Workers (`src/analysis/`) | downscale to 1024 px, sharpness, exposure, colour, dHash, EXIF capture time, thumbnail |
+| AI models | main thread (`src/ml/`) | CLIP embedding and LAION score, faces, eyes, smiles |
+| Rating and selection | `src/selection/select.ts` | percentile ranks within the collection, flags, grouping, selection |
+
+Models load once (about 130 MB in all) and stay in the browser's cache. If they cannot load, the simple measures apply.
+
+## Getting started
+
+Requires Node.js 22 (see `.nvmrc`).
+
+```bash
+npm install
+npm run dev     # development server
+npm run check   # type check, lint and unit tests
+npm run build   # static build in dist/
+```
+
+Hosting on Cloudflare Pages: see [docs/hosting.md](docs/hosting.md).
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `src/analysis/` | Worker that decodes and measures photos, EXIF reader, image measures |
+| `src/ml/` | CLIP and LAION aesthetic head, MediaPipe face analysis |
+| `src/selection/` | Rating, grouping of similar photos, selection |
+| `src/export/` | Copy to folder, ZIP |
+| `src/components/` | React views |
+| `src/locales/` | UI texts (`de`, `en`) |
+| `public/models/` | MediaPipe face model |
+
+## Conventions
+
+- Code, identifiers and comments are in English; user-facing text lives only in `src/locales/`.
+- German is the default UI language. The English translation is machine-made.
+- CI runs type check, lint, unit tests and the build on every push and pull request.
+
+## Contributing
+
+Issues and pull requests are welcome. Please run `npm run check` before opening a pull request.
+
+## Models and their licences
+
+| Model | Source | Licence |
+| --- | --- | --- |
+| CLIP ViT-B/32, ONNX (quantised) | OpenAI, converted by [Xenova](https://huggingface.co/Xenova/clip-vit-base-patch32) | MIT |
+| LAION Aesthetics Predictor V1, ViT-B/32 linear head (`src/ml/laion_vit_b_32.json`, converted from `sa_0_4_vit_b_32_linear.pth`) | [LAION-AI/aesthetic-predictor](https://github.com/LAION-AI/aesthetic-predictor) | MIT |
+| Face Landmarker (`public/models/face_landmarker.task`) | [Google MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) | Apache-2.0 |
+
+Libraries: [Transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0),
+[ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT), [MediaPipe Tasks](https://github.com/google-ai-edge/mediapipe)
+(Apache-2.0), [JSZip](https://github.com/Stuk/jszip) (MIT), React (MIT), i18next (MIT). Font: Hanken Grotesk (SIL Open Font
+License), shipped with the app.
+
+## Licence
+
+Albumize is free and its source code is open. It is under the
+[GNU Affero General Public License 3.0](LICENSE) (AGPL-3.0): everyone may use, change and pass on Albumize, also
+for commercial purposes. Anyone who passes on a changed version, or offers it to others over a network, must also give
+them the source code of that version under the same licence.
+
+Copyright © 2026 Oliver Christen

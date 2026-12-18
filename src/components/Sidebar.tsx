@@ -1,0 +1,119 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { canWriteFolder, copyToFolder, downloadZip } from '../export/export'
+import type { Pipeline } from '../pipeline'
+import type { Result, Settings } from '../selection/select'
+import type { SortOrder } from '../App'
+import { sortPhotos } from './sort'
+
+interface Props {
+  pipeline: Pipeline
+  result: Result
+  settings: Settings
+  onSettings(s: Settings): void
+  sort: SortOrder
+  onClearOverrides(): void
+  onToast(text: string): void
+}
+
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearOverrides, onToast }: Props) {
+  const { t } = useTranslation()
+  const [ordered, setOrdered] = useState(true)
+  const [busy, setBusy] = useState('')
+  const photos = pipeline.photos
+  const done = photos.filter((p) => p.status === 'ok' || p.status === 'err').length
+  const errors = photos.filter((p) => p.status === 'err').length
+  const pct = photos.length ? Math.round((done / photos.length) * 100) : 0
+  const flagged = [...result.ratings.values()].filter((r) => r.flags.length).length
+  const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch })
+  const chosen = () => sortPhotos(photos.filter((p) => result.selected.has(p.id)), sort, result)
+  const simLevels = t('settings.similarityLevels', { returnObjects: true }) as string[]
+  const blurLevels = t('settings.blurLevels', { returnObjects: true }) as string[]
+
+  const ml = pipeline.ml
+  let mlText = t('ml.off')
+  if (ml.clip === 'loading' || ml.faces === 'loading') {
+    mlText = ml.total ? t('ml.loadingBytes', { loaded: Math.round(ml.loaded / 1e6), total: Math.round(ml.total / 1e6) }) : t('ml.loading')
+  } else if (ml.clip === 'ready' && ml.faces === 'ready') mlText = t('ml.ready')
+  else if (ml.clip === 'ready' || ml.faces === 'ready') mlText = t('ml.partial', { which: ml.clip === 'ready' ? t('ml.clip') : t('ml.faces') })
+  else if (ml.clip === 'failed') mlText = t('ml.failed')
+
+  const toFolder = async () => {
+    if (!canWriteFolder()) { onToast(t('export.noFolderApi')); return }
+    const list = chosen()
+    try {
+      const ok = await copyToFolder(list, ordered, (n) => setBusy(t('export.copying', { done: n, all: list.length })))
+      if (ok) onToast(t('export.folderDone', { count: list.length }))
+    } catch (e) {
+      console.warn(e)
+      onToast(t('export.folderFailed'))
+    }
+    setBusy('')
+  }
+  const toZip = async () => {
+    const list = chosen()
+    await downloadZip(list, ordered, (p) => setBusy(t('export.zipping', { pct: Math.round(p) })))
+    setBusy('')
+    onToast(t('export.zipDone'))
+  }
+  const copyNames = async () => {
+    try {
+      await navigator.clipboard.writeText(chosen().map((p) => p.name).join('\n'))
+      onToast(t('export.copied', { count: result.selected.size }))
+    } catch {
+      onToast(t('export.copyFailed'))
+    }
+  }
+
+  return (
+    <aside>
+      <div className="box">
+        <div className="stats">
+          <div className="hi"><b>{result.selected.size}</b>{t('stats.selected')}</div>
+          <div><b>{photos.length}</b>{t('stats.photos')}</div>
+          <div><b>{result.groups.filter((g) => g.length > 1).length}</b>{t('stats.groups')}</div>
+          <div><b>{flagged}</b>{t('stats.flagged')}</div>
+        </div>
+        <div className="row small">
+          <span>
+            {done < photos.length ? t('stats.progress', { done, all: photos.length }) : t('stats.done', { all: photos.length })}
+            {errors > 0 && `, ${t('stats.errors', { count: errors })}`}
+          </span>
+          <span>{pct} %</span>
+        </div>
+        <div className="bar"><i style={{ width: pct + '%' }} /></div>
+        <p className="note">{mlText}</p>
+      </div>
+
+      <div className="box form">
+        <label htmlFor="target">{t('settings.target')}</label>
+        <input id="target" type="number" min={1} max={5000} inputMode="numeric" value={settings.target}
+          onChange={(e) => set({ target: Math.max(1, Number(e.target.value) || 1) })} />
+        <label className="check"><input type="checkbox" checked={settings.spread} onChange={(e) => set({ spread: e.target.checked })} /> {t('settings.spread')}</label>
+        <div>
+          <div className="row"><span>{t('settings.quality')}</span><b>{100 - settings.weight} : {settings.weight}</b><span>{t('settings.beauty')}</span></div>
+          <input type="range" min={0} max={100} value={settings.weight} aria-label={t('settings.weight')} onChange={(e) => set({ weight: +e.target.value })} />
+        </div>
+        <div>
+          <div className="row"><span>{t('settings.similarity')}</span><b>{simLevels[settings.similarity]}</b></div>
+          <input type="range" min={1} max={5} value={settings.similarity} aria-label={t('settings.similarity')} onChange={(e) => set({ similarity: +e.target.value })} />
+          <div className="row small"><span>{t('settings.similarityLow')}</span><span>{t('settings.similarityHigh')}</span></div>
+        </div>
+        <div>
+          <div className="row"><span>{t('settings.blur')}</span><b>{blurLevels[settings.blur]}</b></div>
+          <input type="range" min={0} max={4} value={settings.blur} aria-label={t('settings.blur')} onChange={(e) => set({ blur: +e.target.value })} />
+        </div>
+        <label className="check"><input type="checkbox" checked={settings.eyes} onChange={(e) => set({ eyes: e.target.checked })} /> {t('settings.eyes')}</label>
+      </div>
+
+      <div className="box buttons">
+        <button type="button" className="primary" disabled={!!busy || !result.selected.size} onClick={toFolder}>{t('export.folder')}</button>
+        <button type="button" disabled={!!busy || !result.selected.size} onClick={toZip}>{t('export.zip')}</button>
+        {busy && <p className="note" role="status">{busy}</p>}
+        <label className="check small"><input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)} /> {t('export.ordered')}</label>
+        <button type="button" onClick={copyNames}>{t('export.copy')}</button>
+        <button type="button" onClick={onClearOverrides}>{t('export.clear')}</button>
+      </div>
+    </aside>
+  )
+}
