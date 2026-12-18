@@ -23,7 +23,9 @@
     "titleTouch": "Choose photos for your album",
     "filesTouch": "Choose photos",
     "headline": "The best photos for your album, picked from hundreds.",
-    "lead": "Sharp, well exposed, eyes open and no duplicates. Your photos stay on your device; everything runs in the browser."
+    "lead": "Sharp, well exposed, eyes open and no duplicates. Your photos stay on your device; everything runs in the browser.",
+    "reading": "Reading the folder … {{count}} photos found",
+    "readFailed": "The folder could not be read: {{error}}"
   },
   "stats": {
     "selected": "selected",

@@ -27,6 +27,17 @@ export function DropZone({ onFiles, useModels, onUseModels }: Props) {
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
   const folderPicker = canPickFolder()
+  const [reading, setReading] = useState<string>('')
+  const chooseFolder = async () => {
+    setReading(t('drop.reading', { count: 0 }))
+    try {
+      const files = await pickFolder((n) => setReading(t('drop.reading', { count: n })))
+      setReading('')
+      if (files) onFiles(files)
+    } catch (e) {
+      setReading(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
+    }
+  }
   const filesInput = (
     <input type="file" accept="image/*" multiple onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
   )
@@ -43,7 +54,7 @@ export function DropZone({ onFiles, useModels, onUseModels }: Props) {
           <p className="lead">{t('drop.lead')}</p>
           <div className="pick">
             {touch && folderPicker && (
-              <button type="button" className="primary" onClick={async () => { const f = await pickFolder(); if (f.length) onFiles(f) }}>{t('drop.folder')}</button>
+              <button type="button" className="primary" onClick={chooseFolder}>{t('drop.folder')}</button>
             )}
             {!touch && (
               <label className="button primary">
@@ -56,6 +67,7 @@ export function DropZone({ onFiles, useModels, onUseModels }: Props) {
               {filesInput}
             </label>
           </div>
+          {reading && <p className="hint" role="status">{reading}</p>}
           {!touch && <p className="hint">{t('drop.title')}</p>}
           <label className="check"><input type="checkbox" checked={useModels} onChange={(e) => onUseModels(e.target.checked)} /> {t('drop.ml')}</label>
           <p className="hint">{t('drop.formats')}</p>

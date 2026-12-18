@@ -23,7 +23,9 @@
     "titleTouch": "Fotos für dein Album wählen",
     "filesTouch": "Fotos wählen",
     "headline": "Aus hunderten Fotos die schönsten für dein Album.",
-    "lead": "Scharf, gut belichtet, Augen offen und keine Doppelten. Deine Fotos bleiben auf deinem Gerät, alles läuft im Browser."
+    "lead": "Scharf, gut belichtet, Augen offen und keine Doppelten. Deine Fotos bleiben auf deinem Gerät, alles läuft im Browser.",
+    "reading": "Ordner wird gelesen … {{count}} Fotos gefunden",
+    "readFailed": "Der Ordner konnte nicht gelesen werden: {{error}}"
   },
   "stats": {
     "selected": "ausgewählt",
