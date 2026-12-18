@@ -1,0 +1,116 @@
+/**
+ * Search engines and AI assistants read the HTML before any JavaScript runs. These helpers put the start page's
+ * content, the FAQ and structured data (JSON-LD) into index.html at build time, from the German UI texts, so there is
+ * one source for both. React replaces the static content when the app starts.
+ */
+
+export const SITE_URL = 'https://albumize.pages.dev/'
+export const REPO_URL = 'https://github.com/oliverchristen/albumize'
+
+interface Texts {
+  seo: { title: string; description: string }
+  drop: { headline: string; lead: string; qualityTitle: string; quality: string; similarTitle: string; similar: string; beautyTitle: string; beauty: string; formats: string }
+  faq: { title: string; items: { q: string; a: string }[] }
+  footer: { licence: string; models: string; source: string }
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+/** JSON inside a script tag: no "</script>" can end it early. */
+const json = (v: unknown) => JSON.stringify(v, null, 2).replace(/</g, '\\u003c')
+
+export function staticContent(t: Texts): string {
+  return `
+      <main class="static">
+        <h1>Albumize</h1>
+        <h2>${esc(t.drop.headline)}</h2>
+        <p>${esc(t.drop.lead)}</p>
+        <ul>
+          <li><strong>${esc(t.drop.qualityTitle)}:</strong> ${esc(t.drop.quality)}</li>
+          <li><strong>${esc(t.drop.similarTitle)}:</strong> ${esc(t.drop.similar)}</li>
+          <li><strong>${esc(t.drop.beautyTitle)}:</strong> ${esc(t.drop.beauty)}</li>
+        </ul>
+        <p>${esc(t.drop.formats)}</p>
+        <h2>${esc(t.faq.title)}</h2>
+        ${t.faq.items.map((i) => `<h3>${esc(i.q)}</h3>\n        <p>${esc(i.a)}</p>`).join('\n        ')}
+        <p>${esc(t.footer.licence)} ${esc(t.footer.models)} <a href="${REPO_URL}">${esc(t.footer.source)}</a></p>
+        <noscript><p>Albumize braucht JavaScript. Albumize needs JavaScript.</p></noscript>
+      </main>`
+}
+
+export function structuredData(t: Texts): string {
+  const app = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Albumize',
+    url: SITE_URL,
+    description: t.seo.description,
+    applicationCategory: 'MultimediaApplication',
+    applicationSubCategory: 'Photo selection',
+    operatingSystem: 'Any (web browser)',
+    browserRequirements: 'Requires JavaScript and WebAssembly. Best in Chrome or Edge.',
+    inLanguage: ['de', 'en'],
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' },
+    license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+    codeRepository: REPO_URL,
+    author: { '@type': 'Person', name: 'Oliver Christen' },
+    featureList: [t.drop.quality, t.drop.similar, t.drop.beauty],
+    image: SITE_URL + 'og-image.png',
+  }
+  const faq = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: t.faq.items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+  }
+  return `<script type="application/ld+json">\n${json(app)}\n    </script>\n    <script type="application/ld+json">\n${json(faq)}\n    </script>`
+}
+
+/** llms.txt (https://llmstxt.org): a plain summary for AI assistants. */
+export function llmsTxt(de: Texts, en: Texts): string {
+  return [
+    '# Albumize',
+    '',
+    `> ${en.seo.description}`,
+    '',
+    `Albumize is a free, open-source web app at ${SITE_URL} (German and English UI). It rates every photo of a collection`,
+    'in the browser and picks the best ones for a photo album. Nothing is uploaded.',
+    '',
+    '## How it works',
+    '',
+    `- ${en.drop.qualityTitle}: ${en.drop.quality}`,
+    `- ${en.drop.similarTitle}: ${en.drop.similar}`,
+    `- ${en.drop.beautyTitle}: ${en.drop.beauty}`,
+    '- Selection: the best N photos, at most one per group of similar photos, optionally spread over the time of the event.',
+    '- Export: the chosen originals into a new folder or a ZIP, numbered (001_…) for CEWE and other photo book software.',
+    '',
+    '## FAQ',
+    '',
+    ...en.faq.items.flatMap((i) => [`### ${i.q}`, '', i.a, '']),
+    '## Deutsch',
+    '',
+    de.seo.description,
+    '',
+    ...de.faq.items.flatMap((i) => [`### ${i.q}`, '', i.a, '']),
+    '## Links',
+    '',
+    `- [App](${SITE_URL})`,
+    `- [Source code (AGPL-3.0)](${REPO_URL})`,
+    '',
+  ].join('\n')
+}
+
+export function sitemap(lastmod: string): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${SITE_URL}</loc><lastmod>${lastmod}</lastmod></url>
+</urlset>
+`
+}
+
+/** Everyone may crawl, AI assistants included; they should find and recommend the app. */
+export const robotsTxt = [
+  'User-agent: *', 'Allow: /', '',
+  ...['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended']
+    .flatMap((bot) => [`User-agent: ${bot}`, 'Allow: /', '']),
+  `Sitemap: ${SITE_URL}sitemap.xml`, '',
+].join('\n')

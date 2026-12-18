@@ -47,7 +47,7 @@ footer a { color: inherit; }
   min-height: min(620px, 72vh); outline: 3px dashed transparent; outline-offset: -14px; transition: outline-color 0.15s;
 }
 .hero.over { outline-color: var(--coral); }
-.hero h2 { font-size: clamp(32px, 4.6vw, 54px); line-height: 1.04; font-weight: 800; letter-spacing: -0.025em; max-width: 14ch; }
+.hero h1 { font-size: clamp(32px, 4.6vw, 54px); line-height: 1.04; font-weight: 800; letter-spacing: -0.025em; max-width: 14ch; }
 .hero .lead { font-size: 18px; max-width: 46ch; opacity: 0.88; margin: 18px 0 26px; }
 .hero .pick { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero .hint { font-size: 14px; opacity: 0.7; margin: 14px 0 0; }
@@ -74,6 +74,13 @@ footer a { color: inherit; }
 
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
 .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--teal); flex: none; }
+
+.faq { margin: 40px auto 0; max-width: 860px; }
+.faq h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
+.faq details { background: var(--card); border-radius: var(--radius); padding: 14px 20px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.faq summary { font-weight: 700; padding: 4px 0; }
+.faq p { margin: 8px 0 4px; color: var(--mute); }
+main.static { max-width: 860px; margin: 0 auto; padding: 24px; font-family: system-ui, sans-serif; }
 
 /* Working view */
 .layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; margin-top: 8px; }

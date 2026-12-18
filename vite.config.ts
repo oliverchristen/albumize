@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { headersFile } from './src/build/headers.ts'
+import { llmsTxt, robotsTxt, sitemap, staticContent, structuredData } from './src/build/seo.ts'
 
 // Writes dist/_headers (security headers, read by Cloudflare Pages).
 function securityHeaders(): Plugin {
@@ -42,6 +43,27 @@ function mediapipeAssets(): Plugin {
   }
 }
 
+const texts = (lang: string) => JSON.parse(readFileSync(new URL(`./src/locales/${lang}.json`, import.meta.url), 'utf8'))
+
+/** Content, structured data and files for search engines and AI assistants (see src/build/seo.ts). */
+function seo(): Plugin {
+  return {
+    name: 'albumize-seo',
+    transformIndexHtml(html) {
+      const de = texts('de')
+      return html
+        .replace('<!--static-content-->', staticContent(de))
+        .replace('<!--structured-data-->', structuredData(de))
+    },
+    generateBundle() {
+      const today = new Date().toISOString().slice(0, 10)
+      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(texts('de'), texts('en')) })
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(today) })
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt })
+    },
+  }
+}
+
 /**
  * ONNX Runtime's engine (27 MB) is over Cloudflare Pages' 25 MB file limit. Transformers.js loads it from jsDelivr
  * anyway, so the copy the bundler picks up is dropped.
@@ -57,7 +79,7 @@ function dropOnnxWasm(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), mediapipeAssets(), securityHeaders(), dropOnnxWasm()],
+  plugins: [react(), seo(), mediapipeAssets(), securityHeaders(), dropOnnxWasm()],
   build: { chunkSizeWarningLimit: 700 },
   base: './',
   worker: { format: 'es' },

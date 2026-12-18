@@ -50,7 +50,7 @@ export function DropZone({ onFiles, useModels, onUseModels }: Props) {
         onDrop={async (e) => { e.preventDefault(); setOver(false); onFiles(await filesFromDrop(e)) }}
       >
         <div className="hero-text">
-          <h2>{t('drop.headline')}</h2>
+          <h1>{t('drop.headline')}</h1>
           <p className="lead">{t('drop.lead')}</p>
           <div className="pick">
             {touch && folderPicker && (
@@ -79,6 +79,15 @@ export function DropZone({ onFiles, useModels, onUseModels }: Props) {
         <li><span className="icon"><IconSimilar /></span><b>{t('drop.similarTitle')}</b>{t('drop.similar')}</li>
         <li><span className="icon"><IconSpark /></span><b>{t('drop.beautyTitle')}</b>{t('drop.beauty')}</li>
       </ul>
+      <section className="faq">
+        <h2>{t('faq.title')}</h2>
+        {(t('faq.items', { returnObjects: true }) as { q: string; a: string }[]).map((i) => (
+          <details key={i.q}>
+            <summary>{i.q}</summary>
+            <p>{i.a}</p>
+          </details>
+        ))}
+      </section>
     </>
   )
 }

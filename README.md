@@ -34,6 +34,12 @@ The UI speaks German (default) and English.
 
 Models load once (about 130 MB in all) and stay in the browser's cache. If they cannot load, the simple measures apply.
 
+## Search engines and AI assistants
+
+`src/build/seo.ts` puts the start page's text, the FAQ and JSON-LD (`WebApplication`, `FAQPage`) into `index.html` at build
+time, from `src/locales/de.json`, and writes `robots.txt`, `sitemap.xml` and [`llms.txt`](https://llmstxt.org). The
+Open Graph image `public/og-image.png` is a screenshot of the start page.
+
 ## Getting started
 
 Requires Node.js 22 (see `.nvmrc`).

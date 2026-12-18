@@ -160,5 +160,42 @@
     "blurred": "unscharf",
     "similar": "ähnlich",
     "label": "Drei Fotos: eines gewählt, eines unscharf, eines zu ähnlich"
+  },
+  "faq": {
+    "title": "Häufige Fragen",
+    "items": [
+      {
+        "q": "Werden meine Fotos hochgeladen?",
+        "a": "Nein. Albumize läuft komplett in deinem Browser. Die Fotos werden auf deinem Gerät gelesen und bewertet und verlassen es nie. Nur die KI-Modelle werden einmal aus dem Internet geladen."
+      },
+      {
+        "q": "Wie erkennt Albumize unscharfe Fotos?",
+        "a": "Albumize misst die Schärfe in den schärfsten Bildbereichen (Laplace-Varianz). So zählt ein unscharfer Hintergrund bei einem scharfen Porträt nicht negativ. Fotos, die viel unschärfer sind als der Rest der Sammlung, werden aussortiert."
+      },
+      {
+        "q": "Wie findet Albumize ähnliche Fotos und Serien?",
+        "a": "Das offene KI-Modell CLIP beschreibt jedes Foto als Zahlenvektor. Sehr ähnliche Fotos und Serienbilder, die wenige Sekunden auseinander liegen, bilden eine Gruppe. Ins Album kommt nur das beste Foto jeder Gruppe."
+      },
+      {
+        "q": "Wie wird die Attraktivität eines Fotos bewertet?",
+        "a": "Mit dem offenen LAION Aesthetics Predictor, dazu Lächeln, Farbigkeit und Bildaufbau. Fotos mit geschlossenen Augen erkennt das Gesichtsmodell MediaPipe."
+      },
+      {
+        "q": "Funktioniert Albumize mit CEWE und anderen Fotobüchern?",
+        "a": "Ja. Albumize kopiert die gewählten Originale in einen neuen Ordner oder in eine ZIP-Datei. Die Dateinamen bekommen auf Wunsch eine Nummer (001_…), damit CEWE und andere Fotobuch-Programme die Reihenfolge behalten."
+      },
+      {
+        "q": "Kostet Albumize etwas?",
+        "a": "Nein. Albumize ist gratis, ohne Konto und ohne Werbung. Der Quellcode ist offen (AGPL-3.0)."
+      },
+      {
+        "q": "Welche Geräte und Browser werden unterstützt?",
+        "a": "Am besten Chrome oder Edge am Computer. Auf Android geht es in Chrome, auf dem iPhone in Safari (auch HEIC-Fotos). Hunderte Fotos brauchen am Computer etwa eine bis drei Minuten."
+      }
+    ]
+  },
+  "seo": {
+    "title": "Albumize · Die besten Fotos für dein Fotoalbum automatisch auswählen",
+    "description": "Albumize wählt aus hunderten Fotos die besten für dein Fotoalbum: scharf, gut belichtet, Augen offen, ohne Doppelte. Gratis, Open Source, läuft im Browser, deine Fotos bleiben auf deinem Gerät."
   }
 }

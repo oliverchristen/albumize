@@ -27,6 +27,10 @@ export default function App() {
   const [toast, setToast] = useState('')
 
   useEffect(() => saveSettings(settings), [settings])
+  useEffect(() => {
+    document.title = t('seo.title')
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t('seo.description'))
+  }, [t, i18n.language])
   const busy = pipeline.photos.length > 0 && !pipeline.finished
   useEffect(() => { keepScreenOn(busy) }, [busy])
   useEffect(() => () => keepScreenOn(false), [])
@@ -68,7 +72,7 @@ export default function App() {
   return (
     <>
       <header className="top">
-        <h1 className="brand"><Logo /> {t('app.title')}</h1>
+        <div className="brand"><Logo /> {t('app.title')}</div>
         <div className="top-actions">
           {started && (
             <>

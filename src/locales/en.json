@@ -160,5 +160,42 @@
     "blurred": "blurred",
     "similar": "similar",
     "label": "Three photos: one chosen, one blurred, one too similar"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "items": [
+      {
+        "q": "Are my photos uploaded?",
+        "a": "No. Albumize runs entirely in your browser. Photos are read and rated on your device and never leave it. Only the AI models are downloaded once."
+      },
+      {
+        "q": "How does Albumize detect blurred photos?",
+        "a": "It measures sharpness in the sharpest parts of each photo (Laplacian variance), so a blurred background does not count against a sharp portrait. Photos far less sharp than the rest of the collection are sorted out."
+      },
+      {
+        "q": "How does Albumize find similar photos and bursts?",
+        "a": "The open AI model CLIP turns each photo into a vector. Very similar photos and bursts taken seconds apart form a group, and only the best photo of each group goes into the album."
+      },
+      {
+        "q": "How is a photo's attractiveness rated?",
+        "a": "With the open LAION Aesthetics Predictor, plus smiles, colourfulness and composition. The MediaPipe face model detects closed eyes."
+      },
+      {
+        "q": "Does Albumize work with CEWE and other photo books?",
+        "a": "Yes. Albumize copies the chosen originals into a new folder or a ZIP file. File names can carry a number (001_…), so CEWE and other photo book software keep the order."
+      },
+      {
+        "q": "Does Albumize cost anything?",
+        "a": "No. Albumize is free, needs no account and shows no ads. Its source code is open (AGPL-3.0)."
+      },
+      {
+        "q": "Which devices and browsers are supported?",
+        "a": "Best in Chrome or Edge on a computer. On Android it works in Chrome, on iPhone in Safari (HEIC photos too). Hundreds of photos take about one to three minutes on a computer."
+      }
+    ]
+  },
+  "seo": {
+    "title": "Albumize · Automatically pick the best photos for your photo album",
+    "description": "Albumize picks the best photos for your photo album from hundreds: sharp, well exposed, eyes open, no duplicates. Free, open source, runs in the browser; your photos stay on your device."
   }
 }
