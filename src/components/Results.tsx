@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
 import type { SortOrder } from '../App'
+import { IconCheck } from './Icons'
 import { reasonText } from './reason'
 import { sortPhotos } from './sort'
 
@@ -31,6 +32,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
       <button key={p.id} type="button" className={'photo' + (inAlbum ? ' in' : ' out')} onClick={() => onOpen(list, i)} aria-label={t('views.open', { name: p.file.name })}>
         <img loading="lazy" src={p.thumbUrl} alt="" />
         <span className="score">{Math.round((r?.total ?? 0) * 100)}</span>
+        {inAlbum && <span className="tick" aria-hidden="true"><IconCheck /></span>}
         {o && <span className="pin">{o === 'in' ? t('views.pinIn') : t('views.pinOut')}</span>}
         <span className="meta">
           <span className="name">{p.file.name}</span>

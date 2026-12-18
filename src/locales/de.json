@@ -21,7 +21,9 @@
     "beauty": "Ästhetik-Bewertung mit dem offenen LAION-Modell, dazu Lächeln, Farbe und Bildaufbau.",
     "noImages": "Keine neuen Bilddateien gefunden.",
     "titleTouch": "Fotos für dein Album wählen",
-    "filesTouch": "Fotos wählen"
+    "filesTouch": "Fotos wählen",
+    "headline": "Aus hunderten Fotos die schönsten für dein Album.",
+    "lead": "Scharf, gut belichtet, Augen offen und keine Doppelten. Deine Fotos bleiben auf deinem Gerät, alles läuft im Browser."
   },
   "stats": {
     "selected": "ausgewählt",
@@ -148,5 +150,11 @@
     "licence": "Open Source (AGPL-3.0).",
     "models": "Modelle: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), MediaPipe Face Landmarker (Apache-2.0).",
     "source": "Quellcode"
+  },
+  "illo": {
+    "best": "Beste Wahl",
+    "blurred": "unscharf",
+    "similar": "ähnlich",
+    "label": "Drei Fotos: eines gewählt, eines unscharf, eines zu ähnlich"
   }
 }

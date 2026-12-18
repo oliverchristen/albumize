@@ -79,7 +79,7 @@ Issues and pull requests are welcome. Please run `npm run check` before opening 
 
 Libraries: [Transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0),
 [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT), [MediaPipe Tasks](https://github.com/google-ai-edge/mediapipe)
-(Apache-2.0), [JSZip](https://github.com/Stuk/jszip) (MIT), React (MIT), i18next (MIT). Font: Hanken Grotesk (SIL Open Font
+(Apache-2.0), [JSZip](https://github.com/Stuk/jszip) (MIT), React (MIT), i18next (MIT). Font: Plus Jakarta Sans (SIL Open Font
 License), shipped with the app.
 
 ## Licence

@@ -21,3 +21,28 @@ export async function filesFromDrop(e: DragEvent): Promise<File[]> {
   for (const en of entries) await readEntry(en, out)
   return out
 }
+
+interface DirEntry { kind: 'file' | 'directory'; name: string; getFile?(): Promise<File>; values?(): AsyncIterable<DirEntry> }
+type DirPickerWindow = Window & { showDirectoryPicker?: (opts?: { mode?: 'read'; id?: string }) => Promise<DirEntry> }
+
+/** Folder picker of the File System Access API (Chrome and Edge, also on Android). */
+export const canPickFolder = () => typeof (window as DirPickerWindow).showDirectoryPicker === 'function'
+
+/** Lets the user pick a folder and returns all files in it and its subfolders; empty if cancelled. */
+export async function pickFolder(): Promise<File[]> {
+  let dir: DirEntry
+  try {
+    dir = await (window as DirPickerWindow).showDirectoryPicker!({ mode: 'read', id: 'albumize-import' })
+  } catch {
+    return []
+  }
+  const out: File[] = []
+  const walk = async (d: DirEntry) => {
+    for await (const e of d.values!()) {
+      if (e.kind === 'file') out.push(await e.getFile!())
+      else await walk(e)
+    }
+  }
+  await walk(dir)
+  return out
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { filesFromDrop } from './drop'
+import { canPickFolder, filesFromDrop, pickFolder } from './drop'
+import { IconCheck, IconSharp, IconSimilar, IconSpark } from './Icons'
 import { isTouch } from './media'
 
 interface Props {
@@ -9,39 +10,63 @@ interface Props {
   onUseModels(on: boolean): void
 }
 
+/** Three prints on a table: the app's idea in one picture. */
+function Prints() {
+  const { t } = useTranslation()
+  return (
+    <div className="prints" role="img" aria-label={t('illo.label')}>
+      <figure className="print p1"><div className="shot sea" /><span className="tag">{t('illo.similar')}</span></figure>
+      <figure className="print p2"><div className="shot hills blur" /><span className="tag">{t('illo.blurred')}</span></figure>
+      <figure className="print p3"><div className="shot sunset" /><span className="tag best"><IconCheck /> {t('illo.best')}</span></figure>
+    </div>
+  )
+}
+
 export function DropZone({ onFiles, useModels, onUseModels }: Props) {
   const { t } = useTranslation()
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
+  const folderPicker = canPickFolder()
+  const filesInput = (
+    <input type="file" accept="image/*" multiple onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+  )
   return (
-    <section
-      className={'drop' + (over ? ' over' : '')}
-      onDragOver={(e) => { e.preventDefault(); setOver(true) }}
-      onDragLeave={() => setOver(false)}
-      onDrop={async (e) => { e.preventDefault(); setOver(false); onFiles(await filesFromDrop(e)) }}
-    >
-      <div>
-        <p className="big">{touch ? t('drop.titleTouch') : t('drop.title')}</p>
-        <div className="pick">
-          {!touch && (
-            <label className="button primary">
-              {t('drop.folder')}
-              <input type="file" multiple {...{ webkitdirectory: '' }} onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+    <>
+      <section
+        className={'hero' + (over ? ' over' : '')}
+        onDragOver={(e) => { e.preventDefault(); setOver(true) }}
+        onDragLeave={() => setOver(false)}
+        onDrop={async (e) => { e.preventDefault(); setOver(false); onFiles(await filesFromDrop(e)) }}
+      >
+        <div className="hero-text">
+          <h2>{t('drop.headline')}</h2>
+          <p className="lead">{t('drop.lead')}</p>
+          <div className="pick">
+            {touch && folderPicker && (
+              <button type="button" className="primary" onClick={async () => { const f = await pickFolder(); if (f.length) onFiles(f) }}>{t('drop.folder')}</button>
+            )}
+            {!touch && (
+              <label className="button primary">
+                {t('drop.folder')}
+                <input type="file" multiple {...{ webkitdirectory: '' }} onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+              </label>
+            )}
+            <label className={'button' + (touch && !folderPicker ? ' primary' : ' light')}>
+              {touch ? t('drop.filesTouch') : t('drop.files')}
+              {filesInput}
             </label>
-          )}
-          <label className={'button' + (touch ? ' primary' : '')}>
-            {touch ? t('drop.filesTouch') : t('drop.files')}
-            <input type="file" accept="image/*" multiple onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
-          </label>
+          </div>
+          {!touch && <p className="hint">{t('drop.title')}</p>}
+          <label className="check"><input type="checkbox" checked={useModels} onChange={(e) => onUseModels(e.target.checked)} /> {t('drop.ml')}</label>
+          <p className="hint">{t('drop.formats')}</p>
         </div>
-        <label className="check centre"><input type="checkbox" checked={useModels} onChange={(e) => onUseModels(e.target.checked)} /> {t('drop.ml')}</label>
-        <p className="small">{t('drop.formats')}</p>
-        <ul>
-          <li><b>{t('drop.qualityTitle')}</b>{t('drop.quality')}</li>
-          <li><b>{t('drop.similarTitle')}</b>{t('drop.similar')}</li>
-          <li><b>{t('drop.beautyTitle')}</b>{t('drop.beauty')}</li>
-        </ul>
-      </div>
-    </section>
+        <Prints />
+      </section>
+      <ul className="features">
+        <li><span className="icon"><IconSharp /></span><b>{t('drop.qualityTitle')}</b>{t('drop.quality')}</li>
+        <li><span className="icon"><IconSimilar /></span><b>{t('drop.similarTitle')}</b>{t('drop.similar')}</li>
+        <li><span className="icon"><IconSpark /></span><b>{t('drop.beautyTitle')}</b>{t('drop.beauty')}</li>
+      </ul>
+    </>
   )
 }

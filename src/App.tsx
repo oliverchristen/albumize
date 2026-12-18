@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DropZone } from './components/DropZone'
+import { Logo } from './components/Icons'
 import { Results, type View } from './components/Results'
 import { Sidebar } from './components/Sidebar'
 import { Viewer } from './components/Viewer'
@@ -63,18 +64,15 @@ export default function App() {
   return (
     <>
       <header className="top">
-        <div>
-          <h1>{t('app.title')}</h1>
-          <p>{t('app.subtitle')}. {t('app.privacy')}</p>
-        </div>
+        <h1 className="brand"><Logo /> {t('app.title')}</h1>
         <div className="top-actions">
           {started && (
             <>
-              <label className="button">
+              <label className="button ghost">
                 {t('app.more')}
                 <input type="file" accept="image/*" multiple onChange={(e) => { addFiles(e.target.files ?? []); e.target.value = '' }} />
               </label>
-              <button type="button" onClick={restart}>{t('app.restart')}</button>
+              <button type="button" className="ghost" onClick={restart}>{t('app.restart')}</button>
             </>
           )}
           <select aria-label={t('app.language')} value={i18n.resolvedLanguage} onChange={(e) => i18n.changeLanguage(e.target.value)}>
