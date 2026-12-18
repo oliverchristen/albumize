@@ -33,6 +33,23 @@ describe('select', () => {
     expect(r.selected.has(1) && r.selected.has(3)).toBe(true)
   })
 
+  it('never groups photos taken hours apart', () => {
+    const a = photo({ id: 1, time: 0, emb: unitVec(0) })
+    const b = photo({ id: 2, time: 3 * 3600_000, emb: unitVec(0) })
+    expect(select([a, b], s({ target: 2 }), none).selected.size).toBe(2)
+  })
+
+  it('rates 3000 photos quickly', () => {
+    const list = Array.from({ length: 3000 }, (_, i) => {
+      const v = new Float32Array(512).map(() => Math.random() - 0.5)
+      const n = Math.hypot(...v)
+      return photo({ id: 10_000 + i, time: i * 20_000, emb: v.map((x) => x / n) })
+    })
+    const t0 = performance.now()
+    select(list, s({ target: 200, spread: true }), none)
+    expect(performance.now() - t0).toBeLessThan(3000)
+  })
+
   it('groups by image hash when there are no embeddings', () => {
     const a = photo({ id: 1 })
     const b = photo({ id: 2, m: { hash: a.metrics!.hash, col: a.metrics!.col } })

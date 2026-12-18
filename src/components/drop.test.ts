@@ -11,9 +11,20 @@ describe('pickFolder', () => {
     const thumb = file('t.jpg')
     const root = dir('DCIM', [file('a.jpg'), file('notes.txt'), dir('Camera', [file('b.HEIC'), file('c.png')]), dir('.thumbnails', [thumb])])
     vi.stubGlobal('window', { showDirectoryPicker: async () => root })
-    const files = await pickFolder(() => {})
-    expect(files!.map((f) => f.name)).toEqual(['a.jpg', 'b.HEIC', 'c.png'])
+    const got: File[] = []
+    const n = await pickFolder((b) => got.push(...b))
+    expect(n).toBe(3)
+    expect(got.map((f) => f.name).sort()).toEqual(['a.jpg', 'b.HEIC', 'c.png'])
     expect(thumb.getFile).not.toHaveBeenCalled()
+  })
+
+  it('hands on photos in batches while reading', async () => {
+    const root = dir('Camera', Array.from({ length: 60 }, (_, i) => file(`IMG_${i}.jpg`)))
+    vi.stubGlobal('window', { showDirectoryPicker: async () => root })
+    const sizes: number[] = []
+    expect(await pickFolder((b) => sizes.push(b.length))).toBe(60)
+    expect(sizes.length).toBeGreaterThan(1)
+    expect(sizes.reduce((a, b) => a + b, 0)).toBe(60)
   })
 
   it('returns null when the user cancels and throws other errors', async () => {

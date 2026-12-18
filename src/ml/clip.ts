@@ -7,7 +7,19 @@ import laion from './laion_vit_b_32.json'
 export const CLIP_MODEL = 'Xenova/clip-vit-base-patch32'
 
 export interface ClipResult { emb: Float32Array; aes: number }
-export interface Clip { run(bmp: ImageBitmap): Promise<ClipResult> }
+export interface Clip { run(bitmaps: ImageBitmap[]): Promise<ClipResult[]> }
+
+type GpuNavigator = Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }
+
+/** WebGPU with 16-bit floats (most phones and computers since 2024) runs CLIP many times faster than WebAssembly. */
+async function hasFastGpu(): Promise<boolean> {
+  try {
+    const adapter = await (navigator as GpuNavigator).gpu?.requestAdapter()
+    return !!adapter && adapter.features.has('shader-f16')
+  } catch {
+    return false
+  }
+}
 
 export async function loadClip(onProgress?: (loaded: number, total: number) => void): Promise<Clip> {
   const t = await import('@huggingface/transformers')
@@ -21,24 +33,45 @@ export async function loadClip(onProgress?: (loaded: number, total: number) => v
       onProgress?.(l, s)
     }
   }
-  const [processor, model] = await Promise.all([
-    t.AutoProcessor.from_pretrained(CLIP_MODEL),
-    t.CLIPVisionModelWithProjection.from_pretrained(CLIP_MODEL, { dtype: 'q8', device: 'wasm', progress_callback: progress as never }),
-  ])
+  const processor = await t.AutoProcessor.from_pretrained(CLIP_MODEL)
   const canvas = new OffscreenCanvas(1, 1)
   const g = canvas.getContext('2d')!
-  return {
-    async run(bmp) {
-      // Shorter side to 256 px; the processor crops the centre to 224 px.
-      const s = 256 / Math.min(bmp.width, bmp.height)
-      canvas.width = Math.max(1, Math.round(bmp.width * s))
-      canvas.height = Math.max(1, Math.round(bmp.height * s))
-      g.drawImage(bmp, 0, 0, canvas.width, canvas.height)
-      const inputs = await processor(t.RawImage.fromCanvas(canvas))
-      const { image_embeds } = await model(inputs)
-      return embedAndScore(image_embeds.data as Float32Array)
-    },
+  const image = (bmp: ImageBitmap) => {
+    // Shorter side to 256 px; the processor crops the centre to 224 px.
+    const s = 256 / Math.min(bmp.width, bmp.height)
+    canvas.width = Math.max(1, Math.round(bmp.width * s))
+    canvas.height = Math.max(1, Math.round(bmp.height * s))
+    g.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+    return t.RawImage.fromCanvas(canvas)
   }
+  const load = (device: 'webgpu' | 'wasm') => t.CLIPVisionModelWithProjection.from_pretrained(CLIP_MODEL, {
+    device, dtype: device === 'webgpu' ? 'q4f16' : 'q8', progress_callback: progress as never,
+  })
+  const embed = async (model: Awaited<ReturnType<typeof load>>, bitmaps: ImageBitmap[]) => {
+    const inputs = await processor(bitmaps.map(image))
+    const { image_embeds } = await model(inputs)
+    const data = image_embeds.data as Float32Array
+    const dim = data.length / bitmaps.length
+    return bitmaps.map((_, i) => embedAndScore(data.subarray(i * dim, (i + 1) * dim)))
+  }
+
+  let model = null
+  if (await hasFastGpu()) {
+    try {
+      model = await load('webgpu')
+      // A first run proves the GPU path works on this device.
+      const probe = new OffscreenCanvas(32, 32)
+      probe.getContext('2d')!.fillRect(0, 0, 16, 16)
+      const bmp = probe.transferToImageBitmap()
+      await embed(model, [bmp])
+      bmp.close()
+    } catch (e) {
+      console.warn('CLIP on WebGPU failed, using WebAssembly', e)
+      model = null
+    }
+  }
+  const ready = model ?? await load('wasm')
+  return { run: (bitmaps) => embed(ready, bitmaps) }
 }
 
 /** Normalises the CLIP embedding and applies the LAION aesthetic head (as in the reference implementation). */

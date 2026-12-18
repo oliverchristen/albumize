@@ -31,9 +31,8 @@ export function DropZone({ onFiles, useModels, onUseModels }: Props) {
   const chooseFolder = async () => {
     setReading(t('drop.reading', { count: 0 }))
     try {
-      const files = await pickFolder((n) => setReading(t('drop.reading', { count: n })))
-      setReading('')
-      if (files) onFiles(files)
+      const n = await pickFolder((batch) => onFiles(batch))
+      setReading(n === 0 ? t('drop.noImages') : '')
     } catch (e) {
       setReading(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
     }

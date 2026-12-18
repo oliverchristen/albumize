@@ -10,12 +10,14 @@ export async function loadFaces(): Promise<Faces> {
   const { FilesetResolver, FaceLandmarker } = await import('@mediapipe/tasks-vision')
   const base = new URL('./', location.href).href
   const fileset = await FilesetResolver.forVisionTasks(base + 'mediapipe')
-  const landmarker = await FaceLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: base + 'models/face_landmarker.task' },
+  const create = (delegate: 'GPU' | 'CPU') => FaceLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: base + 'models/face_landmarker.task', delegate },
     runningMode: 'IMAGE',
     numFaces: 12,
     outputFaceBlendshapes: true,
   })
+  // The GPU is faster, above all on phones; not every device offers it to the browser.
+  const landmarker = await create('GPU').catch(() => create('CPU'))
   return { run: (bmp) => summarise(landmarker.detect(bmp) as Blend) }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exifTime, parseExifDate } from './exif'
+import { exifTime, jpegSize, parseExifDate } from './exif'
 
 /** A minimal JPEG with an EXIF block holding DateTimeOriginal. */
 function jpegWithDate(date: string, littleEndian: boolean): ArrayBuffer {
@@ -39,5 +39,18 @@ describe('exifTime', () => {
   })
   it('ignores empty camera dates', () => {
     expect(parseExifDate('0000:00:00 00:00:00')).toBe(0)
+  })
+})
+
+describe('jpegSize', () => {
+  it('reads the size from the SOF header', () => {
+    const out = new Uint8Array(2 + 2 + 2 + 15)
+    const v = new DataView(out.buffer)
+    v.setUint16(0, 0xffd8)
+    v.setUint16(2, 0xffc0); v.setUint16(4, 17); v.setUint8(6, 8); v.setUint16(7, 3000); v.setUint16(9, 4000)
+    expect(jpegSize(out.buffer)).toEqual({ width: 4000, height: 3000 })
+  })
+  it('returns null for other formats', () => {
+    expect(jpegSize(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0, 0, 0, 0, 0]).buffer)).toBeNull()
   })
 })

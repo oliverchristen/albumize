@@ -1,5 +1,5 @@
 // Decodes one photo, measures it and makes a thumbnail. Runs as a Web Worker; the photo never leaves the device.
-import { exifTime } from './exif'
+import { exifTime, jpegSize } from './exif'
 import { analyze } from './metrics'
 
 export interface WorkerRequest { id: number; file: File }
@@ -31,14 +31,26 @@ const scope = self as unknown as { postMessage(msg: WorkerResponse, transfer?: T
 scope.onmessage = async (e) => {
   const { id, file } = e.data
   try {
-    const bmp = await createImageBitmap(file)
-    const width = bmp.width, height = bmp.height
-    const a = downscale(bmp, width, height, 1024)
-    bmp.close()
+    const head = await file.slice(0, 262144).arrayBuffer()
+    const size = jpegSize(head)
+    let a: OffscreenCanvas, width: number, height: number
+    if (size && Math.max(size.width, size.height) > 1024) {
+      // Decode straight to the analysis size: much faster and lighter than decoding the full photo, above all on phones.
+      ;({ width, height } = size)
+      const s = 1024 / Math.max(width, height)
+      const bmp = await createImageBitmap(file, { resizeWidth: Math.round(width * s), resizeHeight: Math.round(height * s), resizeQuality: 'high' })
+      a = downscale(bmp, bmp.width, bmp.height, 1024)
+      bmp.close()
+    } else {
+      const bmp = await createImageBitmap(file)
+      width = bmp.width; height = bmp.height
+      a = downscale(bmp, width, height, 1024)
+      bmp.close()
+    }
     const data = a.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, a.width, a.height).data
     const metrics = analyze(data, a.width, a.height)
     const thumb = await downscale(a, a.width, a.height, 360).convertToBlob({ type: 'image/jpeg', quality: 0.82 })
-    const time = exifTime(await file.slice(0, 262144).arrayBuffer())
+    const time = exifTime(head)
     const bitmap = a.transferToImageBitmap()
     const msg: WorkerResponse = { id, ok: true, width, height, time, thumb, bitmap, metrics }
     scope.postMessage(msg, [bitmap])

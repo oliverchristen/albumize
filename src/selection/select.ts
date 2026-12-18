@@ -65,10 +65,40 @@ const HASH = [0, 4, 7, 10, 13, 17]
 /** Seconds within which a looser rule groups a burst of shots. */
 const BURST = [0, 5, 10, 20, 40, 90]
 
+/** Photos taken further apart than this are never grouped: two hours apart, a scene is a new moment for the album. */
+const MAX_APART = 2 * 3600 * 1000
+/** Lowest CLIP similarity any level can use; only pairs above it are remembered. */
+const MIN_COS = COS[5] - 0.05
+
+const apart = (a: Photo, b: Photo) => a.hasExifTime && b.hasExifTime && Math.abs(a.time - b.time) > MAX_APART
+
+/**
+ * CLIP similarities of nearby pairs, worked out once per photo: with thousands of photos, comparing every pair
+ * again each time the rating updates would stall a phone.
+ */
+const neighbours = new WeakMap<Photo, Map<Photo, number>>()
+
+function indexEmbeddings(photos: Photo[]) {
+  const fresh = photos.filter((p) => p.emb && !neighbours.has(p))
+  if (!fresh.length) return
+  const known = photos.filter((p) => p.emb && neighbours.has(p))
+  for (const p of fresh) neighbours.set(p, new Map())
+  const link = (a: Photo, b: Photo) => {
+    if (apart(a, b)) return
+    const c = cosine(a.emb!, b.emb!)
+    if (c >= MIN_COS) { neighbours.get(a)!.set(b, c); neighbours.get(b)!.set(a, c) }
+  }
+  for (let i = 0; i < fresh.length; i++) {
+    for (const k of known) link(fresh[i], k)
+    for (let j = i + 1; j < fresh.length; j++) link(fresh[i], fresh[j])
+  }
+}
+
 export function similar(a: Photo, b: Photo, level: number): boolean {
+  if (apart(a, b)) return false
   const close = a.hasExifTime && b.hasExifTime && Math.abs(a.time - b.time) <= BURST[level] * 1000
   if (a.emb && b.emb) {
-    const c = cosine(a.emb, b.emb)
+    const c = neighbours.get(a)?.get(b) ?? (neighbours.has(a) && neighbours.has(b) ? -1 : cosine(a.emb, b.emb))
     return c >= COS[level] || (close && c >= COS[level] - 0.05)
   }
   const ma = a.metrics!, mb = b.metrics!
@@ -131,6 +161,7 @@ export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 're
  * a whole event into one group through a series of small steps.
  */
 export function group(photos: Photo[], level: number, score: (p: Photo) => number): Photo[][] {
+  indexEmbeddings(photos)
   const groups: Photo[][] = []
   for (const p of [...photos].sort((a, b) => score(b) - score(a))) {
     const g = groups.find((x) => similar(x[0], p, level))

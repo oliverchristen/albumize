@@ -30,12 +30,17 @@ export const canPickFolder = () => typeof (window as DirPickerWindow).showDirect
 
 const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i
 
+/** Files opened at the same time; opening one is slow on Android, so several run in parallel. */
+const PARALLEL = 16
+/** Photos handed on together, so the analysis starts while the folder is still being read. */
+const BATCH = 24
+
 /**
- * Lets the user pick a folder and returns the photos in it and its subfolders; null if cancelled.
- * Only files with an image extension are opened, and hidden folders (such as Android's .thumbnails) are skipped,
- * because opening a file on Android is slow.
+ * Lets the user pick a folder and hands on the photos in it and its subfolders in batches, as they are found.
+ * Returns the number of photos, or null if cancelled. Only files with an image extension are opened, and hidden
+ * folders (such as Android's .thumbnails) are skipped.
  */
-export async function pickFolder(onProgress: (found: number) => void): Promise<File[] | null> {
+export async function pickFolder(onBatch: (files: File[]) => void): Promise<number | null> {
   let dir: DirEntry
   try {
     dir = await (window as DirPickerWindow).showDirectoryPicker!({ mode: 'read', id: 'albumize-import' })
@@ -43,17 +48,31 @@ export async function pickFolder(onProgress: (found: number) => void): Promise<F
     if (e instanceof DOMException && e.name === 'AbortError') return null
     throw e
   }
-  const out: File[] = []
+  let count = 0
+  let batch: File[] = []
+  const running = new Set<Promise<void>>()
+  const flush = () => { if (batch.length) { onBatch(batch); batch = [] } }
+  const open = (entry: DirEntry) => {
+    const job = entry.getFile!().then((f) => {
+      batch.push(f)
+      count++
+      if (batch.length >= BATCH) flush()
+    }).finally(() => running.delete(job))
+    running.add(job)
+    return job
+  }
   const walk = async (d: DirEntry) => {
     for await (const e of d.values!()) {
       if (e.name.startsWith('.')) continue
       if (e.kind === 'directory') await walk(e)
       else if (IMAGE_NAME.test(e.name)) {
-        out.push(await e.getFile!())
-        if (out.length % 10 === 0) onProgress(out.length)
+        void open(e)
+        if (running.size >= PARALLEL) await Promise.race(running)
       }
     }
   }
   await walk(dir)
-  return out
+  await Promise.all(running)
+  flush()
+  return count
 }

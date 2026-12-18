@@ -8,7 +8,9 @@ export interface MlState { clip: ModelState; faces: ModelState; loaded: number; 
 
 const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i
 /** Decoded images waiting for the AI models; decoding pauses above this so memory stays bounded. */
-const MAX_PENDING = 12
+const MAX_PENDING = 16
+/** Photos the AI models take in one pass; batches run faster than single photos. */
+const ML_BATCH = 8
 
 export function isImage(f: File): boolean {
   return !f.name.startsWith('.') && (f.type.startsWith('image/') || IMAGE_NAME.test(f.name))
@@ -30,6 +32,7 @@ export class Pipeline {
   private clip?: Clip
   private faces?: Faces
   private nextId = 0
+  private doneTimes: number[] = []
   private notifyTimer = 0
 
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn) } }
@@ -37,7 +40,9 @@ export class Pipeline {
 
   private notify(now = false) {
     const fire = () => { this.notifyTimer = 0; this.version++; for (const fn of this.listeners) fn() }
-    if (now) { clearTimeout(this.notifyTimer); fire() } else if (!this.notifyTimer) this.notifyTimer = window.setTimeout(fire, 400)
+    // Large collections update less often: rating and drawing thousands of photos takes time on a phone.
+    const delay = this.photos.length > 1000 ? 2000 : this.photos.length > 300 ? 1000 : 400
+    if (now) { clearTimeout(this.notifyTimer); fire() } else if (!this.notifyTimer) this.notifyTimer = window.setTimeout(fire, delay)
   }
 
   /** Loads CLIP (with the LAION head) and the face model. Failures leave the simple measures in place. */
@@ -94,7 +99,7 @@ export class Pipeline {
     }
     for (const slot of this.workers) {
       if (slot.busy || !this.queue.length) continue
-      if (this.modelsLoading() && this.pending.length >= MAX_PENDING) break
+      if (this.pending.length >= MAX_PENDING) break
       const photo = this.queue.shift()!
       photo.status = 'run'
       slot.busy = true
@@ -113,6 +118,7 @@ export class Pipeline {
     if (this.ml.clip === 'off' || (!this.modelsLoading() && !this.clip && !this.faces)) {
       r.bitmap.close()
       photo.status = 'ok'
+      this.doneTimes.push(performance.now())
     } else {
       this.pending.push({ photo, bitmap: r.bitmap })
       void this.runModels()
@@ -125,23 +131,40 @@ export class Pipeline {
     this.mlRunning = true
     try {
       while (this.pending.length) {
-        const { photo, bitmap } = this.pending.shift()!
+        const batch = this.pending.splice(0, ML_BATCH)
+        this.pump()
         try {
-          if (this.faces) photo.faces = this.faces.run(bitmap)
-          if (this.clip) Object.assign(photo, await this.clip.run(bitmap))
+          if (this.faces) for (const { photo, bitmap } of batch) photo.faces = this.faces.run(bitmap)
+          if (this.clip) {
+            const out = await this.clip.run(batch.map((x) => x.bitmap))
+            batch.forEach(({ photo }, i) => Object.assign(photo, out[i]))
+          }
         } catch (e) {
-          console.warn('Model failed on', photo.name, e)
+          console.warn('Model failed', e)
         }
-        bitmap.close()
-        photo.status = 'ok'
+        for (const { photo, bitmap } of batch) {
+          bitmap.close()
+          photo.status = 'ok'
+          this.doneTimes.push(performance.now())
+        }
         this.notify()
         this.pump()
-        // let the page breathe between photos
+        // let the page breathe between batches
         await new Promise((r) => setTimeout(r, 0))
       }
     } finally {
       this.mlRunning = false
     }
+  }
+
+  /** Remaining time in seconds, from the pace of the last photos; null until it can be estimated. */
+  get secondsLeft(): number | null {
+    const left = this.photos.filter((p) => p.status === 'wait' || p.status === 'run').length
+    const t = this.doneTimes
+    if (!left || t.length < 10) return null
+    const recent = t.slice(-60)
+    const perPhoto = (recent[recent.length - 1] - recent[0]) / (recent.length - 1) / 1000
+    return Math.round(left * perPhoto)
   }
 
   get finished() { return this.photos.every((p) => p.status === 'ok' || p.status === 'err') }

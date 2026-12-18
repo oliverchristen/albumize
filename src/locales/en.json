@@ -36,7 +36,8 @@
     "done": "{{all}} photos analysed",
     "errors": "{{count}} unreadable",
     "screenOn": "The screen stays on until the analysis is done. Keep the page open, or it pauses.",
-    "keepOpen": "Keep the page open and the screen on, or the analysis pauses."
+    "keepOpen": "Keep the page open and the screen on, or the analysis pauses.",
+    "left": "About {{minutes}} min left"
   },
   "ml": {
     "off": "Without AI models: simple measures for similarity and aesthetics.",
