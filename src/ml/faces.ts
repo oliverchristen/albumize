@@ -16,8 +16,10 @@ export async function loadFaces(): Promise<Faces> {
     numFaces: 12,
     outputFaceBlendshapes: true,
   })
-  // The GPU is faster, above all on phones; not every device offers it to the browser.
-  const landmarker = await create('GPU').catch(() => create('CPU'))
+  // Computers use the GPU when they can. Phones use the CPU: some phone GPUs stall on this model.
+  const landmarker = matchMedia('(pointer: coarse)').matches
+    ? await create('CPU')
+    : await create('GPU').catch(() => create('CPU'))
   return { run: (bmp) => summarise(landmarker.detect(bmp) as Blend) }
 }
 

@@ -55,23 +55,43 @@ export async function loadClip(onProgress?: (loaded: number, total: number) => v
     return bitmaps.map((_, i) => embedAndScore(data.subarray(i * dim, (i + 1) * dim)))
   }
 
+  /** Rejects when a step takes too long: some phone GPUs hang instead of failing. */
+  const within = <T,>(ms: number, work: Promise<T>) => Promise.race([
+    work,
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`no answer after ${ms / 1000} s`)), ms)),
+  ])
+
   let model = null
-  if (await hasFastGpu()) {
+  // Phones use WebAssembly: on several Android GPUs, CLIP on WebGPU stalls or returns wrong values.
+  if (!matchMedia('(pointer: coarse)').matches && await hasFastGpu()) {
     try {
       model = await load('webgpu')
-      // A first run proves the GPU path works on this device.
+      // A first run proves the GPU path works on this device, with a full batch.
       const probe = new OffscreenCanvas(32, 32)
       probe.getContext('2d')!.fillRect(0, 0, 16, 16)
       const bmp = probe.transferToImageBitmap()
-      await embed(model, [bmp])
+      await within(30000, embed(model, Array(8).fill(bmp)))
       bmp.close()
     } catch (e) {
       console.warn('CLIP on WebGPU failed, using WebAssembly', e)
       model = null
     }
   }
-  const ready = model ?? await load('wasm')
-  return { run: (bitmaps) => embed(ready, bitmaps) }
+  let ready = model ?? await load('wasm')
+  let onGpu = !!model
+  return {
+    async run(bitmaps) {
+      if (!onGpu) return embed(ready, bitmaps)
+      try {
+        return await within(30000, embed(ready, bitmaps))
+      } catch (e) {
+        console.warn('CLIP on WebGPU failed, switching to WebAssembly', e)
+        onGpu = false
+        ready = await load('wasm')
+        return embed(ready, bitmaps)
+      }
+    },
+  }
 }
 
 /** Normalises the CLIP embedding and applies the LAION aesthetic head (as in the reference implementation). */

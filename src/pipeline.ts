@@ -12,6 +12,15 @@ const MAX_PENDING = 16
 /** Photos the AI models take in one pass; batches run faster than single photos. */
 const ML_BATCH = 8
 
+/** Longest time one batch may take in the AI models before the analysis carries on without them. */
+const MODEL_TIMEOUT = 120000
+
+class Timeout extends Error {}
+const stopAfter = <T,>(ms: number, work: Promise<T>) => Promise.race([
+  work,
+  new Promise<never>((_, reject) => setTimeout(() => reject(new Timeout(`no answer after ${ms / 1000} s`)), ms)),
+])
+
 export function isImage(f: File): boolean {
   return !f.name.startsWith('.') && (f.type.startsWith('image/') || IMAGE_NAME.test(f.name))
 }
@@ -136,11 +145,13 @@ export class Pipeline {
         try {
           if (this.faces) for (const { photo, bitmap } of batch) photo.faces = this.faces.run(bitmap)
           if (this.clip) {
-            const out = await this.clip.run(batch.map((x) => x.bitmap))
+            const out = await stopAfter(MODEL_TIMEOUT, this.clip.run(batch.map((x) => x.bitmap)))
             batch.forEach(({ photo }, i) => Object.assign(photo, out[i]))
           }
         } catch (e) {
           console.warn('Model failed', e)
+          // A model that stops answering must not hold up the analysis: carry on with the simple measures.
+          if (e instanceof Timeout) { this.clip = undefined; this.ml = { ...this.ml, clip: 'failed' } }
         }
         for (const { photo, bitmap } of batch) {
           bitmap.close()
