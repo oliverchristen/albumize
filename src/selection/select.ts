@@ -125,23 +125,18 @@ export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 're
   return out
 }
 
+/**
+ * Groups similar photos around a leader: photos are taken best first, and each joins the first group whose leader
+ * (its best photo) it resembles, else it starts a new group. Unlike linking any two similar photos, this never chains
+ * a whole event into one group through a series of small steps.
+ */
 export function group(photos: Photo[], level: number, score: (p: Photo) => number): Photo[][] {
-  const parent = new Map(photos.map((p) => [p.id, p.id]))
-  const find = (x: number): number => {
-    while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x)!)!); x = parent.get(x)! }
-    return x
+  const groups: Photo[][] = []
+  for (const p of [...photos].sort((a, b) => score(b) - score(a))) {
+    const g = groups.find((x) => similar(x[0], p, level))
+    if (g) g.push(p)
+    else groups.push([p])
   }
-  for (let i = 0; i < photos.length; i++) for (let j = i + 1; j < photos.length; j++) {
-    if (similar(photos[i], photos[j], level)) parent.set(find(photos[i].id), find(photos[j].id))
-  }
-  const byRoot = new Map<number, Photo[]>()
-  for (const p of photos) {
-    const r = find(p.id)
-    if (!byRoot.has(r)) byRoot.set(r, [])
-    byRoot.get(r)!.push(p)
-  }
-  const groups = [...byRoot.values()]
-  for (const g of groups) g.sort((a, b) => score(b) - score(a))
   return groups
 }
 

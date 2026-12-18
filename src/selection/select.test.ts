@@ -22,6 +22,17 @@ describe('select', () => {
     expect(r.ratings.get(2)!.reason).toEqual({ kind: 'similarChosen' })
   })
 
+  it('does not chain a series of small steps into one group', () => {
+    // a ~ b and b ~ c, but a and c differ
+    const angle = (deg: number) => { const v = new Float32Array(512); v[0] = Math.cos(deg * Math.PI / 180); v[1] = Math.sin(deg * Math.PI / 180); return v }
+    const a = photo({ id: 1, emb: angle(0), m: { sharp: 900 } })
+    const b = photo({ id: 2, emb: angle(18), m: { sharp: 500 } }) // cosine 0.95 to a and to c
+    const c = photo({ id: 3, emb: angle(36), m: { sharp: 300 } }) // cosine 0.81 to a
+    const r = select([a, b, c], s({ target: 3 }), none)
+    expect(r.groups.length).toBe(2)
+    expect(r.selected.has(1) && r.selected.has(3)).toBe(true)
+  })
+
   it('groups by image hash when there are no embeddings', () => {
     const a = photo({ id: 1 })
     const b = photo({ id: 2, m: { hash: a.metrics!.hash, col: a.metrics!.col } })
