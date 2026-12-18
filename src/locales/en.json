@@ -19,7 +19,9 @@
     "similar": "Bursts and near-identical photos are grouped. Only the best of each group stays.",
     "beautyTitle": "Attractiveness",
     "beauty": "Aesthetic rating with the open LAION model, plus smiles, colour and composition.",
-    "noImages": "No new image files found."
+    "noImages": "No new image files found.",
+    "titleTouch": "Choose photos for your album",
+    "filesTouch": "Choose photos"
   },
   "stats": {
     "selected": "selected",
@@ -49,10 +51,24 @@
     "similarity": "Detect similar photos",
     "similarityLow": "only near-identical",
     "similarityHigh": "also similar",
-    "similarityLevels": ["", "only near-identical", "strict", "normal", "loose", "very loose"],
+    "similarityLevels": [
+      "",
+      "only near-identical",
+      "strict",
+      "normal",
+      "loose",
+      "very loose"
+    ],
     "blur": "Sort out blurred photos",
-    "blurLevels": ["off", "mild", "normal", "strict", "very strict"],
-    "eyes": "Sort out photos with closed eyes"
+    "blurLevels": [
+      "off",
+      "mild",
+      "normal",
+      "strict",
+      "very strict"
+    ],
+    "eyes": "Sort out photos with closed eyes",
+    "title": "Settings"
   },
   "export": {
     "folder": "Copy to a new folder",
@@ -68,7 +84,8 @@
     "folderDone": "{{count}} photos copied to the folder.",
     "folderFailed": "Copying to the folder failed.",
     "zipDone": "ZIP created.",
-    "noFolderApi": "This browser cannot write to a folder directly. Use the ZIP."
+    "noFolderApi": "This browser cannot write to a folder directly. Use the ZIP.",
+    "title": "Export"
   },
   "views": {
     "selected": "Selection",
@@ -124,7 +141,8 @@
     "auto": "Let the tool decide",
     "prev": "Previous photo",
     "next": "Next photo",
-    "close": "Close"
+    "close": "Close",
+    "details": "Rating in detail"
   },
   "footer": {
     "licence": "Open source (AGPL-3.0).",

@@ -82,7 +82,9 @@ export class Pipeline {
   }
 
   private pump() {
-    const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1))
+    // Phones get two workers: decoding several 12-megapixel photos at once can run out of memory there.
+    const max = matchMedia('(pointer: coarse)').matches ? 2 : 4
+    const n = Math.max(1, Math.min(max, (navigator.hardwareConcurrency || 4) - 1))
     while (this.workers.length < n) {
       const w = new Worker(new URL('./analysis/worker.ts', import.meta.url), { type: 'module' })
       const slot = { w, busy: false }

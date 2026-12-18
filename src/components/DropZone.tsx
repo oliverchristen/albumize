@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { filesFromDrop } from './drop'
+import { isTouch } from './media'
 
 interface Props {
   onFiles(files: File[]): void
@@ -11,6 +12,7 @@ interface Props {
 export function DropZone({ onFiles, useModels, onUseModels }: Props) {
   const { t } = useTranslation()
   const [over, setOver] = useState(false)
+  const [touch] = useState(isTouch)
   return (
     <section
       className={'drop' + (over ? ' over' : '')}
@@ -19,14 +21,16 @@ export function DropZone({ onFiles, useModels, onUseModels }: Props) {
       onDrop={async (e) => { e.preventDefault(); setOver(false); onFiles(await filesFromDrop(e)) }}
     >
       <div>
-        <p className="big">{t('drop.title')}</p>
+        <p className="big">{touch ? t('drop.titleTouch') : t('drop.title')}</p>
         <div className="pick">
-          <label className="button primary">
-            {t('drop.folder')}
-            <input type="file" multiple {...{ webkitdirectory: '' }} onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
-          </label>
-          <label className="button">
-            {t('drop.files')}
+          {!touch && (
+            <label className="button primary">
+              {t('drop.folder')}
+              <input type="file" multiple {...{ webkitdirectory: '' }} onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+            </label>
+          )}
+          <label className={'button' + (touch ? ' primary' : '')}>
+            {touch ? t('drop.filesTouch') : t('drop.files')}
             <input type="file" accept="image/*" multiple onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
           </label>
         </div>

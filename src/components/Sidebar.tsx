@@ -4,6 +4,7 @@ import { canWriteFolder, copyToFolder, downloadZip } from '../export/export'
 import type { Pipeline } from '../pipeline'
 import type { Result, Settings } from '../selection/select'
 import type { SortOrder } from '../App'
+import { useWide } from './media'
 import { sortPhotos } from './sort'
 
 interface Props {
@@ -20,6 +21,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
   const { t } = useTranslation()
   const [ordered, setOrdered] = useState(true)
   const [busy, setBusy] = useState('')
+  const wide = useWide()
   const photos = pipeline.photos
   const done = photos.filter((p) => p.status === 'ok' || p.status === 'err').length
   const errors = photos.filter((p) => p.status === 'err').length
@@ -67,7 +69,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
 
   return (
     <aside>
-      <div className="box">
+      <div className="box status">
         <div className="stats">
           <div className="hi"><b>{result.selected.size}</b>{t('stats.selected')}</div>
           <div><b>{photos.length}</b>{t('stats.photos')}</div>
@@ -85,7 +87,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
         <p className="note">{mlText}</p>
       </div>
 
-      <div className="box form">
+      <details className="box form" open={wide}>
+        <summary>{t('settings.title')}</summary>
         <label htmlFor="target">{t('settings.target')}</label>
         <input id="target" type="number" min={1} max={5000} inputMode="numeric" value={settings.target}
           onChange={(e) => set({ target: Math.max(1, Number(e.target.value) || 1) })} />
@@ -104,9 +107,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
           <input type="range" min={0} max={4} value={settings.blur} aria-label={t('settings.blur')} onChange={(e) => set({ blur: +e.target.value })} />
         </div>
         <label className="check"><input type="checkbox" checked={settings.eyes} onChange={(e) => set({ eyes: e.target.checked })} /> {t('settings.eyes')}</label>
-      </div>
+      </details>
 
       <div className="box buttons">
+        <h2>{t('export.title')}</h2>
         <button type="button" className="primary" disabled={!!busy || !result.selected.size} onClick={toFolder}>{t('export.folder')}</button>
         <button type="button" disabled={!!busy || !result.selected.size} onClick={toZip}>{t('export.zip')}</button>
         {busy && <p className="note" role="status">{busy}</p>}

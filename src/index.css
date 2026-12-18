@@ -31,19 +31,23 @@ footer a { color: inherit; }
 
 .drop { margin: 24px 0; min-height: 56vh; background: var(--plane); display: grid; place-items: center; text-align: center; padding: 32px; border: 2px dashed transparent; }
 .drop.over { border-color: var(--ink); }
+.drop > div { width: 100%; }
 .drop .big { font-size: clamp(24px, 3.4vw, 36px); line-height: 1.1; font-weight: 500; margin: 0 0 16px; }
 .drop ul { list-style: none; padding: 0; margin: 24px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; max-width: 860px; text-align: left; }
 .drop li { background: var(--bg); padding: 14px 16px; }
 .drop li b { display: block; font-weight: 600; }
 .pick { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
-.check.centre { justify-content: center; margin-top: 16px; }
+.check.centre { justify-content: center; margin: 16px auto 0; max-width: 640px; text-align: left; }
 .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); flex: none; }
 
 .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; margin-top: 24px; }
 aside { position: sticky; top: 16px; align-self: start; display: grid; gap: 16px; }
 .box { background: var(--card); padding: 16px; }
 .box.form { display: grid; gap: 14px; }
+.box.form:not([open]) { gap: 0; }
+summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.box h2 { font-size: 16px; font-weight: 600; margin: 0; }
 .box.buttons { display: grid; gap: 8px; }
 .box input[type='range'] { width: 100%; height: 32px; accent-color: var(--ink); }
 .box input[type='number'] { width: 100%; height: 44px; font-size: 16px; padding: 0 10px; border: 1px solid var(--line); background: var(--bg); }
@@ -75,15 +79,16 @@ aside { position: sticky; top: 16px; align-self: start; display: grid; gap: 16px
 .group { margin-bottom: 22px; }
 .empty { padding: 40px; text-align: center; color: var(--mute); background: var(--card); }
 
-.viewer { position: fixed; inset: 0; z-index: 10; display: grid; grid-template-columns: minmax(0, 1fr) 320px; background: rgb(10 10 10 / 0.92); color: #efefea; }
-.viewer figure { margin: 0; display: grid; place-items: center; padding: 16px; min-height: 0; }
-.viewer figure img { max-width: 100%; max-height: calc(100vh - 32px); object-fit: contain; }
+.viewer { position: fixed; inset: 0; z-index: 10; display: grid; grid-template-columns: minmax(0, 1fr) 320px; background: #0a0a0a; color: #efefea; }
+.viewer figure { margin: 0; display: grid; place-items: center; padding: 16px; min-height: 0; overflow: hidden; touch-action: pan-y; }
+.viewer figure img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .viewer .side { background: #1a1a19; padding: 20px; overflow: auto; display: grid; gap: 14px; align-content: start; }
 .viewer .side .small { color: #a8a8a0; }
 .viewer button { background: #1a1a19; color: #efefea; border-color: #efefea; }
 .viewer button.primary { background: #efefea; color: #111; }
 .viewer .file { font-weight: 600; overflow-wrap: anywhere; }
 .viewer .parts { display: grid; gap: 8px; }
+.viewer .parts[open] summary { margin-bottom: 4px; }
 .viewer .part { display: grid; grid-template-columns: 9em 1fr 2.5em; gap: 8px; align-items: center; font-size: 14px; }
 .viewer .part span:last-child { text-align: right; }
 .viewer .meter { height: 8px; background: #3a3a37; }
@@ -93,9 +98,23 @@ aside { position: sticky; top: 16px; align-self: start; display: grid; gap: 16px
 .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; z-index: 20; max-width: 90vw; }
 
 @media (max-width: 900px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  aside { position: static; }
-  .viewer { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .viewer .side { max-height: 45vh; }
+  /* Phones: status and settings first, then the photos, export last. */
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  aside { display: contents; }
+  aside .status { order: 1; }
+  aside .form { order: 2; }
+  .layout > div:not(.box) { order: 3; }
+  aside .buttons { order: 4; }
+  .stats b { font-size: 22px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .grid.small { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .tabs button { padding: 0 8px; font-size: 15px; }
+  .top-actions button, .top-actions .button, .top-actions select { min-height: 40px; height: 40px; padding: 0 12px; }
+  .drop { min-height: 0; padding: 24px 16px; margin: 16px 0; }
+  header.top { padding: 14px 16px; }
+  header.top p { font-size: 15px; }
+  .viewer { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; }
+  .viewer figure { padding: 8px; }
+  .viewer .side { max-height: 50dvh; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }

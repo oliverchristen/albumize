@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useWide } from './media'
 import { useTranslation } from 'react-i18next'
 import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
@@ -36,6 +37,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const p = list[index]
   const url = p ? fullImageUrl(p.file) : ''
   const closeRef = useRef<HTMLButtonElement>(null)
+  const touchX = useRef<number | null>(null)
+  const wide = useWide()
   useEffect(() => { closeRef.current?.focus() }, [])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -54,28 +57,47 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const when = p.hasExifTime ? new Date(p.time).toLocaleString(i18n.language === 'de' ? 'de-CH' : 'en-GB') : t('viewer.noTime')
   const why = reasonText(t, r?.reason)
 
+  const prev = () => { if (index > 0) onIndex(index - 1) }
+  const next = () => { if (index < list.length - 1) onIndex(index + 1) }
+
   return (
-    <div className="viewer" role="dialog" aria-modal="true" aria-label={t('viewer.label')} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <figure onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>{url && <img src={url} alt="" />}</figure>
+    <div className="viewer" role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
+      <figure
+        onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+        onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
+        onTouchEnd={(e) => {
+          const start = touchX.current
+          touchX.current = null
+          if (start === null) return
+          const dx = e.changedTouches[0].clientX - start
+          if (dx > 50) prev()
+          else if (dx < -50) next()
+        }}
+      >
+        {url && <img src={url} alt="" />}
+      </figure>
       <div className="side">
-        <div className="file">{p.file.name}</div>
-        <div className="small">{p.width} × {p.height} px · {when}</div>
-        {r && <div className="small">{t('viewer.summary', { total: pct(r.total), q: pct(r.quality), a: pct(r.attractiveness) })}</div>}
+        <div>
+          <div className="file">{p.file.name}</div>
+          <div className="small">{p.width} × {p.height} px · {when}</div>
+        </div>
         <div>{inAlbum ? t('viewer.inAlbum') : t('viewer.notInAlbum')}{why && `: ${why}`}</div>
-        {r && (
-          <div className="parts">
-            {Object.entries(r.parts).map(([k, v]) => (
-              <div key={k} className="part"><span>{t(`part.${k}`)}</span><span className="meter"><i style={{ width: pct(v) + '%' }} /></span><span>{pct(v)}</span></div>
-            ))}
-          </div>
-        )}
         <button type="button" className="primary" onClick={() => onToggle(p)}>{inAlbum ? t('viewer.remove') : t('viewer.add')}</button>
         {overrides.has(p.id) && <button type="button" onClick={() => onAutomatic(p)}>{t('viewer.auto')}</button>}
         <div className="nav">
-          <button type="button" aria-label={t('viewer.prev')} disabled={index === 0} onClick={() => onIndex(index - 1)}>←</button>
-          <button type="button" aria-label={t('viewer.next')} disabled={index >= list.length - 1} onClick={() => onIndex(index + 1)}>→</button>
+          <button type="button" aria-label={t('viewer.prev')} disabled={index === 0} onClick={prev}>←</button>
+          <button type="button" aria-label={t('viewer.next')} disabled={index >= list.length - 1} onClick={next}>→</button>
           <button type="button" ref={closeRef} onClick={onClose}>{t('viewer.close')}</button>
         </div>
+        {r && (
+          <details className="parts" open={wide}>
+            <summary>{t('viewer.details')}</summary>
+            <div className="small">{t('viewer.summary', { total: pct(r.total), q: pct(r.quality), a: pct(r.attractiveness) })}</div>
+            {Object.entries(r.parts).map(([k, v]) => (
+              <div key={k} className="part"><span>{t(`part.${k}`)}</span><span className="meter"><i style={{ width: pct(v) + '%' }} /></span><span>{pct(v)}</span></div>
+            ))}
+          </details>
+        )}
       </div>
     </div>
   )

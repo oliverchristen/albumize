@@ -19,7 +19,9 @@
     "similar": "Serien und fast gleiche Fotos werden gruppiert. Pro Gruppe bleibt nur das beste.",
     "beautyTitle": "Attraktivität",
     "beauty": "Ästhetik-Bewertung mit dem offenen LAION-Modell, dazu Lächeln, Farbe und Bildaufbau.",
-    "noImages": "Keine neuen Bilddateien gefunden."
+    "noImages": "Keine neuen Bilddateien gefunden.",
+    "titleTouch": "Fotos für dein Album wählen",
+    "filesTouch": "Fotos wählen"
   },
   "stats": {
     "selected": "ausgewählt",
@@ -49,10 +51,24 @@
     "similarity": "Ähnlichkeit erkennen",
     "similarityLow": "nur fast gleiche",
     "similarityHigh": "auch ähnliche",
-    "similarityLevels": ["", "nur fast gleiche", "streng", "normal", "grosszügig", "sehr grosszügig"],
+    "similarityLevels": [
+      "",
+      "nur fast gleiche",
+      "streng",
+      "normal",
+      "grosszügig",
+      "sehr grosszügig"
+    ],
     "blur": "Unscharfe aussortieren",
-    "blurLevels": ["aus", "mild", "normal", "streng", "sehr streng"],
-    "eyes": "Fotos mit geschlossenen Augen aussortieren"
+    "blurLevels": [
+      "aus",
+      "mild",
+      "normal",
+      "streng",
+      "sehr streng"
+    ],
+    "eyes": "Fotos mit geschlossenen Augen aussortieren",
+    "title": "Einstellungen"
   },
   "export": {
     "folder": "In neuen Ordner kopieren",
@@ -68,7 +84,8 @@
     "folderDone": "{{count}} Fotos in den Ordner kopiert.",
     "folderFailed": "Kopieren in den Ordner hat nicht geklappt.",
     "zipDone": "ZIP erstellt.",
-    "noFolderApi": "Dieser Browser kann nicht direkt in einen Ordner schreiben. Nimm das ZIP."
+    "noFolderApi": "Dieser Browser kann nicht direkt in einen Ordner schreiben. Nimm das ZIP.",
+    "title": "Exportieren"
   },
   "views": {
     "selected": "Auswahl",
@@ -124,7 +141,8 @@
     "auto": "Automatisch entscheiden lassen",
     "prev": "Vorheriges Foto",
     "next": "Nächstes Foto",
-    "close": "Schliessen"
+    "close": "Schliessen",
+    "details": "Bewertung im Detail"
   },
   "footer": {
     "licence": "Open Source (AGPL-3.0).",
