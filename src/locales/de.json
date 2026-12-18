@@ -34,7 +34,9 @@
     "flagged": "aussortiert",
     "progress": "Analyse {{done}} von {{all}}",
     "done": "{{all}} Fotos analysiert",
-    "errors": "{{count}} nicht lesbar"
+    "errors": "{{count}} nicht lesbar",
+    "screenOn": "Der Bildschirm bleibt an, bis die Analyse fertig ist. Lass die Seite offen, sonst pausiert sie.",
+    "keepOpen": "Lass die Seite offen und den Bildschirm an, sonst pausiert die Analyse."
   },
   "ml": {
     "off": "Ohne KI-Modelle: einfache Messwerte für Ähnlichkeit und Ästhetik.",

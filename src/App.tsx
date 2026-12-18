@@ -8,6 +8,7 @@ import { Viewer } from './components/Viewer'
 import { UI_LANGUAGES } from './i18n'
 import { Pipeline } from './pipeline'
 import { select, type Override, type Settings } from './selection/select'
+import { keepScreenOn } from './wakeLock'
 import { loadSettings, loadUseModels, saveSettings, saveUseModels } from './settings'
 import type { Photo } from './analysis/types'
 
@@ -26,6 +27,9 @@ export default function App() {
   const [toast, setToast] = useState('')
 
   useEffect(() => saveSettings(settings), [settings])
+  const busy = pipeline.photos.length > 0 && !pipeline.finished
+  useEffect(() => { keepScreenOn(busy) }, [busy])
+  useEffect(() => () => keepScreenOn(false), [])
   useEffect(() => saveUseModels(useModels), [useModels])
   useEffect(() => {
     if (!toast) return

@@ -5,6 +5,7 @@ import type { Pipeline } from '../pipeline'
 import type { Result, Settings } from '../selection/select'
 import type { SortOrder } from '../App'
 import { useWide } from './media'
+import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 
 interface Props {
@@ -85,6 +86,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
         </div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
         <p className="note">{mlText}</p>
+        {done < photos.length && <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>}
       </div>
 
       <details className="box form" open={wide}>
