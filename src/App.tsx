@@ -46,7 +46,10 @@ export default function App() {
 
   const addFiles = (files: Iterable<File>) => {
     if (useModels) pipeline.enableModels()
+    const first = !pipeline.photos.length
     if (!pipeline.add(files)) setToast(t('drop.noImages'))
+    // The start page is long on a phone: show the overview from the top once the first photos are in.
+    else if (first) window.scrollTo({ top: 0 })
   }
 
   const restart = () => {
