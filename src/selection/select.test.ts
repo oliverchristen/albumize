@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { photo } from '../test/factories'
-import { DEFAULT_SETTINGS, select, type Override } from './select'
+import { DEFAULT_SETTINGS, select, sharpness, type Override } from './select'
 
 const s = (over = {}) => ({ ...DEFAULT_SETTINGS, spread: false, ...over })
 const none = new Map<number, Override>()
@@ -14,7 +14,7 @@ const unitVec = (i: number, j = i, mix = 0) => {
 describe('select', () => {
   it('keeps only the best of a group of similar photos', () => {
     const a = photo({ id: 1, emb: unitVec(0), m: { sharp: 900 } })
-    const b = photo({ id: 2, emb: unitVec(0, 1, 0.1), m: { sharp: 300 } })
+    const b = photo({ id: 2, emb: unitVec(0, 1, 0.1), m: { sharp: 150 } })
     const c = photo({ id: 3, emb: unitVec(5) })
     const r = select([a, b, c], s({ target: 3 }), none)
     expect([...r.selected].sort()).toEqual([1, 3])
@@ -70,7 +70,7 @@ describe('select', () => {
   })
 
   it('respects the target and manual choices', () => {
-    const list = Array.from({ length: 10 }, (_, i) => photo({ id: i + 1, m: { sharp: 100 * (i + 1) } }))
+    const list = Array.from({ length: 10 }, (_, i) => photo({ id: i + 1, m: { sharp: 30 * 1.3 ** i } }))
     const r = select(list, s({ target: 3 }), none)
     expect(r.selected.size).toBe(3)
     expect(r.selected.has(10)).toBe(true)
@@ -107,12 +107,21 @@ describe('select', () => {
 
   it('says why a photo was left out: close miss or its weak points', () => {
     // 20 photos with falling sharpness and composition; the album takes 5.
-    const ps = Array.from({ length: 20 }, (_, i) => photo({ id: 100 + i, m: { sharp: 1000 - i * 20, comp: 0.9 - i * 0.04 } }))
+    const ps = Array.from({ length: 20 }, (_, i) => photo({ id: 100 + i, m: { sharp: 400 - i * 19, comp: 0.9 - i * 0.04 } }))
     const r = select(ps, s({ target: 5, blur: 0 }), none)
     expect(r.selected.size).toBe(5)
     expect(r.ratings.get(105)!.reason).toEqual({ kind: 'close' })
     const last = r.ratings.get(119)!.reason
     expect(last.kind).toBe('weak')
     expect(last.kind === 'weak' && last.parts).toContain('sharpness')
+  })
+})
+
+describe('sharpness', () => {
+  it('counts a sharp portrait as fully sharp and a slightly blurred copy as weak', () => {
+    // Measured on a phone portrait with a blurred background: 855 sharp, 38 after a 1.5 px blur.
+    expect(sharpness(855)).toBe(1)
+    expect(sharpness(38)).toBeLessThan(0.3)
+    expect(sharpness(2)).toBe(0)
   })
 })

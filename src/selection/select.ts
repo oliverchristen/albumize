@@ -59,7 +59,15 @@ const clamp = (x: number) => Math.max(0, Math.min(1, x))
 function ranks(list: Photo[], value: (p: Photo) => number): Map<number, number> {
   const sorted = [...list].sort((a, b) => value(a) - value(b))
   const m = new Map<number, number>()
-  sorted.forEach((p, i) => m.set(p.id, sorted.length > 1 ? i / (sorted.length - 1) : 0.5))
+  const n = sorted.length
+  // Equal values share the mean of their ranks, so that ties do not depend on the order of the photos.
+  for (let i = 0; i < n;) {
+    let j = i
+    while (j + 1 < n && value(sorted[j + 1]) === value(sorted[i])) j++
+    const r = n > 1 ? (i + j) / 2 / (n - 1) : 0.5
+    for (let k = i; k <= j; k++) m.set(sorted[k].id, r)
+    i = j + 1
+  }
   return m
 }
 
@@ -111,21 +119,26 @@ export function similar(a: Photo, b: Photo, level: number): boolean {
   return (hd <= HASH[level] && cd < 40) || (close && hd <= HASH[level] + 10 && cd < 30)
 }
 
+/** Sharpness on a fixed log scale (measured on the 1024 px copy): sharp enough counts fully, more detail adds nothing. */
+export function sharpness(v: number): number {
+  return clamp(Math.log(Math.max(v, 1) / 25) / Math.log(400 / 25))
+}
+
 export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 'reason'>> {
   const ok = photos.filter((p) => p.status === 'ok' && p.metrics)
-  const rSharp = ranks(ok, (p) => p.metrics!.sharp)
   const rContrast = ranks(ok, (p) => p.metrics!.std)
   const rColor = ranks(ok, (p) => p.metrics!.colorful)
   const withAes = ok.filter((p) => p.aes !== undefined)
   const rAes = ranks(withAes, (p) => p.aes!)
   const sharpSorted = ok.map((p) => p.metrics!.sharp).sort((a, b) => a - b)
   const median = sharpSorted[sharpSorted.length >> 1] || 1
-  // Blurred means far less sharp than the typical photo of this collection (the camera and its settings set the scale).
-  const blurLimit = [0, 0.08, 0.15, 0.25, 0.35][s.blur] * median
+  // Blurred means far less sharp than the typical photo of this collection (the camera and its settings set the scale),
+  // but never more than a fixed limit: a portrait has less fine detail than a landscape and is still sharp.
+  const blurLimit = Math.min([0, 0.08, 0.15, 0.25, 0.35][s.blur] * median, [0, 40, 80, 150, 250][s.blur])
   const out = new Map<number, Omit<Rating, 'reason'>>()
   for (const p of ok) {
     const m = p.metrics!
-    const sharp = rSharp.get(p.id)!, contrast = rContrast.get(p.id)!, color = rColor.get(p.id)!
+    const sharp = sharpness(m.sharp), contrast = rContrast.get(p.id)!, color = rColor.get(p.id)!
     const exposure = clamp(1 - clamp(Math.abs(m.mean - 0.48) / 0.4) * 0.7 - clamp(m.hi * 6) * 0.5 - clamp((m.lo - 0.02) * 5) * 0.3)
     const mp = (p.width * p.height) / 1e6
     const resolution = clamp(mp / 4)
