@@ -2,13 +2,12 @@
 const base = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
 
 export const Logo = () => (
-  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-    <rect x="3" y="7" width="20" height="18" rx="3" transform="rotate(-8 13 16)" fill="#cfe3f7" />
-    <rect x="9" y="6" width="20" height="18" rx="3" fill="#fff" stroke="#2b2840" strokeWidth="1.5" />
-    <path d="M12 20l4-5 3 3 2-2 4 4" fill="none" stroke="#6f5bd3" strokeWidth="1.8" strokeLinejoin="round" />
-    <circle cx="25" cy="8" r="5" fill="#6f5bd3" />
-    <path d="M22.8 8l1.5 1.5 2.9-3" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
-  </svg>
+  <svg width="34" height="34" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2d2558"/><stop offset="1" stopColor="#15142a"/></linearGradient><linearGradient id="logo-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5b6cc4"/><stop offset=".5" stopColor="#f4a6c4"/><stop offset=".7" stopColor="#ffbf80"/><stop offset=".71" stopColor="#3b3f7a"/><stop offset="1" stopColor="#262a5c"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#logo-bg)"/>
+<rect x="84" y="150" width="104" height="104" rx="18" fill="#3c3670"/><rect x="84" y="268" width="104" height="104" rx="18" fill="#3c3670"/><rect x="324" y="150" width="104" height="104" rx="18" fill="#3c3670"/><rect x="324" y="268" width="104" height="104" rx="18" fill="#3c3670"/>
+<rect x="164" y="120" width="184" height="282" rx="22" fill="#fff"/><rect x="178" y="134" width="156" height="210" rx="12" fill="url(#logo-sky)"/>
+<path d="M248 330q8-60 40-92" fill="none" stroke="#15142a" strokeWidth="8"/><ellipse cx="292" cy="232" rx="36" ry="18" fill="#15142a"/>
+<circle cx="256" cy="372" r="18" fill="#b3a5f6"/><path d="M247 372l6 6 12-13" fill="none" stroke="#15142a" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg>
 )
 export const IconSharp = () => <svg {...base}><circle cx="12" cy="12" r="3" /><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /></svg>
 export const IconSimilar = () => <svg {...base}><rect x="3" y="7" width="12" height="12" rx="2" /><path d="M9 3h10a2 2 0 0 1 2 2v10" /></svg>
