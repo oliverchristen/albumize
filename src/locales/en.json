@@ -53,7 +53,8 @@
     "partial": "AI partly active: {{which}}.",
     "failed": "The AI models could not load. Simple measures apply.",
     "clip": "CLIP and LAION aesthetics",
-    "faces": "faces"
+    "faces": "faces",
+    "reason": "Reason: {{error}}"
   },
   "settings": {
     "target": "Number of photos in the album",

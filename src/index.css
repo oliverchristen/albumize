@@ -137,7 +137,9 @@ main.static { max-width: 860px; margin: 0 auto; padding: 24px; font-family: syst
 
 /* Working view */
 .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; margin-top: 4px; }
-aside { position: sticky; top: 16px; align-self: start; display: grid; gap: 14px; max-height: calc(100vh - 32px); overflow: auto; padding: 2px; }
+aside { position: sticky; top: 16px; align-self: start; display: grid; gap: 14px; max-height: calc(100vh - 32px); overflow: auto; padding: 2px; scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
+/* The sidebar scrolls on its own only when it is taller than the window; its scrollbar shows on hover. */
+aside:hover, aside:focus-within { scrollbar-color: var(--line, rgb(128 128 128 / 0.4)) transparent; }
 .box { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 .box.form { display: grid; gap: 14px; }
 .box.form:not([open]) { gap: 0; }

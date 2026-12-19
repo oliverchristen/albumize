@@ -53,7 +53,8 @@
     "partial": "KI teilweise aktiv: {{which}}.",
     "failed": "KI-Modelle konnten nicht laden. Es gelten einfache Messwerte.",
     "clip": "CLIP und LAION-Ästhetik",
-    "faces": "Gesichter"
+    "faces": "Gesichter",
+    "reason": "Grund: {{error}}"
   },
   "settings": {
     "target": "Anzahl Fotos im Album",
