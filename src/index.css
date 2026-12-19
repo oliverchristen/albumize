@@ -224,6 +224,8 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .viewer .parts[open] summary { margin-bottom: 4px; }
 .viewer .part { display: grid; grid-template-columns: 9em 1fr 2.5em; gap: 8px; align-items: center; font-size: 14px; }
 .viewer .part span:last-child { text-align: right; }
+.viewer .kv { display: grid; grid-template-columns: 9em 1fr; gap: 8px; font-size: 14px; }
+.viewer .kv a { color: inherit; text-decoration: underline; }
 .viewer .meter { height: 8px; background: #2c2a3c; border-radius: 999px; overflow: hidden; }
 .viewer .meter i { display: block; height: 100%; background: linear-gradient(90deg, #c9b8f4, #9fd3df); border-radius: 999px; }
 .viewer .nav { display: flex; gap: 8px; }

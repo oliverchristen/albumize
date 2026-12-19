@@ -371,5 +371,19 @@
     "lostTitle": "Continued in another tab",
     "lost": "Another tab has taken over the work. This tab is paused.",
     "here": "Continue here"
+  },
+  "shot": {
+    "title": "Capture details",
+    "camera": "Camera",
+    "lens": "Lens",
+    "aperture": "Aperture",
+    "exposure": "Shutter speed",
+    "iso": "ISO",
+    "focal": "Focal length",
+    "equiv": "{{mm}} mm equiv.",
+    "place": "Place",
+    "map": "Show in Google Maps",
+    "mapNote": "Only the click sends the place to Google.",
+    "none": "No capture details in this photo."
   }
 }

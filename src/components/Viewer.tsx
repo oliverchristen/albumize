@@ -5,6 +5,7 @@ import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
 import { reasonText } from './reason'
 import { ZoomImage } from './ZoomImage'
+import { ShotDetails } from './ShotDetails'
 
 /**
  * Object URLs of the last few full-size images, each with a decoded copy so the browser keeps the pixels ready.
@@ -134,6 +135,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
             ))}
           </details>
         )}
+        <ShotDetails file={p.file} />
       </div>
     </div>
   )
