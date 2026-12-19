@@ -40,7 +40,8 @@
       "No account, no cookies, no tracking, no ads.",
       "The source code is open (AGPL). Anyone can check what Albumize does."
     ],
-    "privacyLink": "Privacy policy"
+    "privacyLink": "Privacy policy",
+    "trustOffline": "Works offline"
   },
   "stats": {
     "selected": "Selected",
@@ -223,6 +224,10 @@
           {
             "q": "Are my photos uploaded?",
             "a": "No. Albumize runs entirely in your browser. Photos are read and rated on your device and never leave it. From the internet, Albumize only loads the AI models, once.\n\nMore in the [privacy policy](en/privacy/)."
+          },
+          {
+            "q": "Does Albumize work offline?",
+            "a": "Yes, after the first visit. Albumize stores itself in the browser, and the AI models on first use. After that it starts and works without internet, for example in flight mode.\n\n- **Accuracy:** choose the accuracy once while online, so the models are loaded.\n- **Updates:** a new version arrives with the next visit while online.\n- **iPhone:** install Albumize as an app. Otherwise Safari can delete the stored data after 7 days without a visit."
           },
           {
             "q": "Where do the AI models come from?",

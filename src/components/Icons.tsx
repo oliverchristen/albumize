@@ -19,3 +19,4 @@ export const IconLock = () => <svg {...base}><rect x="5" y="11" width="14" heigh
 export const IconNoUser = () => <svg {...base}><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0M3 3l18 18" /></svg>
 export const IconCode = () => <svg {...base}><path d="M9 8l-5 4 5 4M15 8l5 4-5 4" /></svg>
 export const IconShield = () => <svg {...base}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+export const IconOffline = () => <svg {...base}><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0" /><circle cx="12" cy="19.5" r="0.8" /><path d="M3 3l18 18" /></svg>

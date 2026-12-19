@@ -1,11 +1,12 @@
 import react from '@vitejs/plugin-react'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { headersFile } from './src/build/headers.ts'
+import { serviceWorker } from './src/build/sw.ts'
 import { POLICY_PATH, policyPage } from './src/build/privacy.ts'
 import { headTags, llmsTxt, robotsTxt, sitemap, staticContent, structuredData, type Lang } from './src/build/seo.ts'
 
@@ -126,8 +127,32 @@ function onnxEngine(): Plugin {
   }
 }
 
+/**
+ * Writes dist/sw.js once the build is on disk: it stores the app's own files for offline use. Large files (AI engine,
+ * face model) and files only for search engines are left out; the worker stores the engine on first use.
+ */
+function offline(): Plugin {
+  let outDir = 'dist'
+  const skip = /^(ort|mediapipe|models)\/|^(_headers|_redirects|sitemap\.xml|robots\.txt|llms\.txt|og-image\.png|google.*|sw\.js)$/
+  const walk = (dir: string, prefix = ''): string[] => readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n)
+    return statSync(p).isDirectory() ? walk(p, prefix + n + '/') : [prefix + n]
+  })
+  return {
+    name: 'albumize-offline',
+    apply: 'build',
+    configResolved(c) { outDir = c.build.outDir },
+    closeBundle() {
+      const files = walk(outDir).filter((f) => !skip.test(f) && statSync(join(outDir, f)).size < 3_000_000).sort()
+      const hash = createHash('sha256')
+      for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)))
+      writeFileSync(join(outDir, 'sw.js'), serviceWorker(hash.digest('hex').slice(0, 12), files))
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), { ...seo(), enforce: 'post' }, mediapipeAssets(), securityHeaders(), onnxEngine()],
+  plugins: [react(), { ...seo(), enforce: 'post' }, mediapipeAssets(), securityHeaders(), onnxEngine(), offline()],
   build: { chunkSizeWarningLimit: 700 },
   base: './',
   worker: { format: 'es' },

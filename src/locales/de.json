@@ -40,7 +40,8 @@
       "Kein Konto, keine Cookies, kein Tracking, keine Werbung.",
       "Der Quelltext ist offen (AGPL). Jeder kann prüfen, was Albumize macht."
     ],
-    "privacyLink": "Datenschutzerklärung"
+    "privacyLink": "Datenschutzerklärung",
+    "trustOffline": "Auch offline"
   },
   "stats": {
     "selected": "Ausgewählt",
@@ -223,6 +224,10 @@
           {
             "q": "Werden meine Fotos hochgeladen?",
             "a": "Nein. Albumize läuft komplett in deinem Browser. Die Fotos werden auf deinem Gerät gelesen und bewertet und verlassen es nie. Aus dem Internet lädt Albumize nur einmalig die KI-Modelle.\n\nMehr dazu in der [Datenschutzerklärung](datenschutz/)."
+          },
+          {
+            "q": "Funktioniert Albumize offline?",
+            "a": "Ja, nach dem ersten Besuch. Albumize speichert sich selbst im Browser, die KI-Modelle beim ersten Gebrauch. Danach startet und arbeitet es auch ohne Internet, zum Beispiel im Flugmodus.\n\n- **Genauigkeit:** Wähle die Genauigkeit einmal mit Internet, damit die Modelle geladen werden.\n- **Updates:** Eine neue Version kommt beim nächsten Besuch mit Internet.\n- **iPhone:** Installiere Albumize als App. Sonst kann Safari die gespeicherten Daten nach 7 Tagen ohne Besuch löschen."
           },
           {
             "q": "Woher kommen die KI-Modelle?",
