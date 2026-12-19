@@ -176,12 +176,13 @@
   },
   "footer": {
     "licence": "Open source (AGPL-3.0).",
-    "models": "Models: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), MediaPipe Face Landmarker (Apache-2.0).",
+    "models": "Models: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), DINOv2 small (Meta, Apache-2.0), MediaPipe Face Landmarker (Apache-2.0).",
     "source": "Source code",
     "privacy": "Privacy",
     "moreTools": "More tools by me:",
     "lesenest": "find books, collect them and read in comfort",
-    "artgrader": "AI-suggested assessment of student artwork for art teachers"
+    "artgrader": "AI-suggested assessment of student artwork for art teachers",
+    "bug": "Report a bug"
   },
   "illo": {
     "best": "Best pick",
@@ -295,6 +296,10 @@
           {
             "q": "Does Albumize cost anything?",
             "a": "No. Albumize is free, needs no account and shows no ads. Its source code is open (AGPL-3.0)."
+          },
+          {
+            "q": "How do I report a bug?",
+            "a": "- **With a GitHub account:** [Report a bug](https://github.com/oliverchristen/albumize/issues/new?template=bug.yml). A form asks for browser, device and accuracy.\n- **Without a GitHub account:** email [albumize.ch@gmail.com](mailto:albumize.ch@gmail.com).\n\nA screenshot of the page helps. Please do not attach private photos."
           }
         ]
       }

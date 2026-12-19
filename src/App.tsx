@@ -17,6 +17,8 @@ import { clearAll, loadSession, prune, saveSession, type Session } from './store
 
 export type SortOrder = 'time' | 'score' | 'name'
 
+const BUG_URL = 'https://github.com/oliverchristen/albumize/issues/new?template=bug.yml'
+
 export default function App() {
   const { t, i18n } = useTranslation()
   const [pipeline, setPipeline] = useState(() => new Pipeline())
@@ -180,7 +182,7 @@ export default function App() {
           )}
       </main>
       <footer>
-        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a> · <a href={i18n.language === 'en' ? 'en/privacy/' : 'datenschutz/'}>{t('footer.privacy')}</a></p>
+        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a> · <a href={i18n.language === 'en' ? 'en/privacy/' : 'datenschutz/'}>{t('footer.privacy')}</a> · <a href={BUG_URL}>{t('footer.bug')}</a></p>
         <p>{t('footer.moreTools')} <a href={LESENEST_URL}>Lesenest</a> ({t('footer.lesenest')}) · <a href={artgraderUrl(i18n.language)}>ArtGrader</a> ({t('footer.artgrader')})</p>
       </footer>
       {started && (
