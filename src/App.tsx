@@ -26,6 +26,7 @@ export default function App() {
   const [session, setSession] = useState<Session | undefined>()
   const [view, setView] = useState<View>('selected')
   const [sort, setSort] = useState<SortOrder>('time')
+  const [cause, setCause] = useState('')
   const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
   const [toast, setToast] = useState('')
 
@@ -129,10 +130,15 @@ export default function App() {
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
                 sort={sort} onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }} onToast={setToast}
+                onShow={(v, c = '') => {
+                  setView(v); setCause(c)
+                  requestAnimationFrame(() => document.getElementById('views')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+                }}
               />
               <Results
                 photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={setView}
                 sort={sort} onSort={setSort} onOpen={(list, index) => setViewer({ list, index })}
+                cause={cause} onCause={setCause}
               />
             </div>
           )}

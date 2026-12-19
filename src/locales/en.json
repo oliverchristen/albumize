@@ -29,10 +29,10 @@
     "cloudHint": "Opens the Android file picker. Pick Drive or OneDrive in its ☰ menu (the app must be installed). Long-press the first photo, then “Select all”. Android downloads the photos first, which can take a while for many photos."
   },
   "stats": {
-    "selected": "selected",
-    "photos": "photos",
-    "groups": "similar groups",
-    "flagged": "sorted out",
+    "selected": "Selected",
+    "photos": "All photos",
+    "groups": "Similar groups",
+    "flagged": "Rejected",
     "progress": "Analysing {{done}} of {{all}}",
     "done": "{{all}} photos analysed",
     "errors": "{{count}} unreadable",
@@ -102,10 +102,10 @@
     "shareHint": "Android shares at most {{n}} photos at a time. After each packet, tap “Share” again and pick the same app."
   },
   "views": {
-    "selected": "Selection",
+    "selected": "Selected",
     "groups": "Similar groups",
     "rest": "Not chosen",
-    "all": "All",
+    "all": "All photos",
     "sort": "Sort order",
     "byTime": "by capture time",
     "byScore": "by rating",
@@ -118,7 +118,8 @@
     "pinIn": "kept in",
     "pinOut": "kept out",
     "causes": "Reasons",
-    "allCauses": "All"
+    "allCauses": "All",
+    "flagged": "Rejected"
   },
   "reason": {
     "manualIn": "chosen by hand",

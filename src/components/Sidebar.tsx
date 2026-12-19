@@ -4,6 +4,7 @@ import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, SHARE_PACKET,
 import type { Pipeline } from '../pipeline'
 import type { Result, Settings } from '../selection/select'
 import type { SortOrder } from '../App'
+import type { View } from './Results'
 import { useWide } from './media'
 import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
@@ -16,9 +17,11 @@ interface Props {
   sort: SortOrder
   onClearOverrides(): void
   onToast(text: string): void
+  /** Opens a view below, e.g. from a tap on a stats tile. */
+  onShow(view: View, cause?: string): void
 }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearOverrides, onToast }: Props) {
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearOverrides, onToast, onShow }: Props) {
   const { t } = useTranslation()
   const [ordered, setOrdered] = useState(true)
   const [busy, setBusy] = useState('')
@@ -97,10 +100,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
     <aside>
       <div className="box status">
         <div className="stats">
-          <div className="hi"><b>{result.selected.size}</b>{t('stats.selected')}</div>
-          <div><b>{photos.length}</b>{t('stats.photos')}</div>
-          <div><b>{result.groups.filter((g) => g.length > 1).length}</b>{t('stats.groups')}</div>
-          <div><b>{flagged}</b>{t('stats.flagged')}</div>
+          <button type="button" className="hi" onClick={() => onShow('selected')}><b>{result.selected.size}</b>{t('stats.selected')}</button>
+          <button type="button" onClick={() => onShow('all')}><b>{photos.length}</b>{t('stats.photos')}</button>
+          <button type="button" onClick={() => onShow('groups')}><b>{result.groups.filter((g) => g.length > 1).length}</b>{t('stats.groups')}</button>
+          <button type="button" onClick={() => onShow('rest', 'views.flagged')}><b>{flagged}</b>{t('stats.flagged')}</button>
         </div>
         <div className="row small">
           <span>

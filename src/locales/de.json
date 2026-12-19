@@ -29,10 +29,10 @@
     "cloudHint": "Öffnet die Android-Dateiauswahl. Dort im Menü ☰ Drive oder OneDrive wählen (die App muss installiert sein). Erstes Foto lange drücken, dann „Alle auswählen“. Android lädt die Fotos zuerst herunter, das kann bei vielen Fotos dauern."
   },
   "stats": {
-    "selected": "ausgewählt",
-    "photos": "Fotos",
-    "groups": "Ähnlich-Gruppen",
-    "flagged": "aussortiert",
+    "selected": "Ausgewählt",
+    "photos": "Alle Fotos",
+    "groups": "Ähnliche Gruppen",
+    "flagged": "Aussortiert",
     "progress": "Analyse {{done}} von {{all}}",
     "done": "{{all}} Fotos analysiert",
     "errors": "{{count}} nicht lesbar",
@@ -102,10 +102,10 @@
     "shareHint": "Android teilt höchstens {{n}} Fotos auf einmal. Tippe nach jedem Paket wieder auf „Teilen“ und wähle dieselbe App."
   },
   "views": {
-    "selected": "Auswahl",
+    "selected": "Ausgewählt",
     "groups": "Ähnliche Gruppen",
     "rest": "Nicht gewählt",
-    "all": "Alle",
+    "all": "Alle Fotos",
     "sort": "Sortierung",
     "byTime": "nach Aufnahmezeit",
     "byScore": "nach Bewertung",
@@ -118,7 +118,8 @@
     "pinIn": "fix drin",
     "pinOut": "fix raus",
     "causes": "Gründe",
-    "allCauses": "Alle"
+    "allCauses": "Alle",
+    "flagged": "Aussortiert"
   },
   "reason": {
     "manualIn": "manuell gewählt",

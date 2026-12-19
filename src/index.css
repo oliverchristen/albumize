@@ -106,7 +106,8 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .row { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; margin-top: 8px; }
 .row b { font-weight: 700; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.stats div { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--mute); }
+.stats button { display: block; width: 100%; height: auto; min-height: 0; text-align: left; border: 0; background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 400; color: var(--mute); cursor: pointer; }
+.stats button:hover { outline: 1.5px solid var(--line); }
 .stats b { display: block; font-size: 28px; font-weight: 800; line-height: 1.1; color: var(--ink); letter-spacing: -0.02em; }
 .stats .hi { background: var(--teal); color: var(--teal-ink); }
 .stats .hi b { color: #fff; }
@@ -180,3 +181,4 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
   .viewer .side { max-height: 50dvh; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .photo:hover, button:hover, .button:hover { transform: none; } }
+#views { scroll-margin-top: 12px; }

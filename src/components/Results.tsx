@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
@@ -19,12 +18,14 @@ interface Props {
   sort: SortOrder
   onSort(s: SortOrder): void
   onOpen(list: Photo[], index: number): void
+  /** Reason filter in the left-out view (a key from `reasonKeys`), or '' for all. */
+  cause: string
+  onCause(cause: string): void
 }
 
-export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen }: Props) {
+export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, cause, onCause }: Props) {
   const { t } = useTranslation()
   const ok = photos.filter((p) => p.status === 'ok')
-  const [cause, setCause] = useState('')
 
   const card = (p: Photo, list: Photo[], i: number) => {
     const r = result.ratings.get(p.id)
@@ -72,9 +73,9 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
       if (active) shown = base.filter((p) => reasonKeys(result.ratings.get(p.id)?.reason).includes(active))
       summary = (
         <div className="causes" role="group" aria-label={t('views.causes')}>
-          <button type="button" aria-pressed={!active} onClick={() => setCause('')}>{t('views.allCauses')} <b>{base.length}</b></button>
-          {[...counts].sort((a, b) => b[1] - a[1]).map(([k, n]) => (
-            <button key={k} type="button" aria-pressed={active === k} onClick={() => setCause(active === k ? '' : k)}>
+          <button type="button" aria-pressed={!active} onClick={() => onCause('')}>{t('views.allCauses')} <b>{base.length}</b></button>
+          {[...counts].sort((a, b) => Number(b[0] === 'views.flagged') - Number(a[0] === 'views.flagged') || b[1] - a[1]).map(([k, n]) => (
+            <button key={k} type="button" aria-pressed={active === k} onClick={() => onCause(active === k ? '' : k)}>
               {t(k)} <b>{n}</b>
             </button>
           ))}
@@ -94,7 +95,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
 
   return (
     <div>
-      <div className="tabs" role="tablist">
+      <div className="tabs" role="tablist" id="views">
         {VIEWS.map((v) => (
           <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => onView(v)}>{t(`views.${v}`)}</button>
         ))}
