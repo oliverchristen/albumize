@@ -59,16 +59,16 @@
     "quality": "Quality",
     "beauty": "Attractiveness",
     "weight": "Weight of quality against attractiveness",
-    "similarity": "Detect similar photos",
-    "similarityLow": "only near-identical",
-    "similarityHigh": "also similar",
+    "similarity": "Count as duplicates",
+    "similarityLow": "fewer left out",
+    "similarityHigh": "more left out",
     "similarityLevels": [
       "",
       "only near-identical",
-      "strict",
+      "very similar",
       "normal",
-      "loose",
-      "very loose"
+      "also similar",
+      "also loosely similar"
     ],
     "blur": "Sort out blurred photos",
     "blurLevels": [

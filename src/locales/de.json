@@ -59,16 +59,16 @@
     "quality": "Qualität",
     "beauty": "Attraktivität",
     "weight": "Gewichtung Qualität gegen Attraktivität",
-    "similarity": "Ähnlichkeit erkennen",
-    "similarityLow": "nur fast gleiche",
-    "similarityHigh": "auch ähnliche",
+    "similarity": "Als doppelt gelten",
+    "similarityLow": "weniger aussortiert",
+    "similarityHigh": "mehr aussortiert",
     "similarityLevels": [
       "",
       "nur fast gleiche",
-      "streng",
+      "sehr ähnliche",
       "normal",
-      "grosszügig",
-      "sehr grosszügig"
+      "auch ähnliche",
+      "auch entfernt ähnliche"
     ],
     "blur": "Unscharfe aussortieren",
     "blurLevels": [
