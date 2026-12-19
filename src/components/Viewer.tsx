@@ -159,7 +159,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
             ))}
           </details>
         )}
-        <ShotDetails file={p.file} />
+        <ShotDetails photo={p} />
       </div>
     </div>
   )

@@ -1,3 +1,4 @@
+import type { ShotInfo } from './analysis/exif'
 // Keeps analysis results and the user's choices in the browser (IndexedDB), so work can go on later:
 // choosing the same photos again restores them at once. Nothing leaves the device.
 import type { FaceInfo, Metrics, Photo } from './analysis/types'
@@ -16,6 +17,8 @@ export interface Saved {
   dino?: Float32Array
   aes?: number
   faces?: FaceInfo
+  /** Capture details (EXIF); missing in data saved by older versions. */
+  shot?: ShotInfo | null
   /** The AI models ran on this photo (or tried to). */
   ml: boolean
   /** Last time this photo was analysed or chosen again (ms); data unused for `KEEP_DAYS` is deleted. */
@@ -99,7 +102,7 @@ export async function savePhotos(items: [string, Saved][]): Promise<void> {
 }
 
 export function toSaved(p: Photo, thumb: Blob, ml: boolean): Saved {
-  return { width: p.width, height: p.height, time: p.time, hasExifTime: p.hasExifTime, metrics: p.metrics!, thumb, emb: p.emb, dino: p.dino, aes: p.aes, faces: p.faces, ml, used: Date.now() }
+  return { width: p.width, height: p.height, time: p.time, hasExifTime: p.hasExifTime, metrics: p.metrics!, thumb, emb: p.emb, dino: p.dino, aes: p.aes, faces: p.faces, shot: p.shot, ml, used: Date.now() }
 }
 
 export async function loadSession(): Promise<Session | undefined> {

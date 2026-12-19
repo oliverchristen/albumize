@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { exifInfo, type ShotInfo } from '../analysis/exif'
+import type { Photo } from '../analysis/types'
 import { useStored } from '../settings'
 
 /** The camera name, without the maker twice ("Canon Canon EOS R6"). */
@@ -12,23 +13,26 @@ function camera(i: ShotInfo) {
 const exposureText = (s: number) => (s >= 1 ? `${+s.toFixed(1)} s` : `1/${Math.round(1 / s)} s`)
 
 /**
- * Capture details from the photo's EXIF block, read only when opened. The map link sends the position to Google
+ * Capture details from the photo's EXIF block. The analysis reads them; for photos analysed by an older version they
+ * are read here when opened. The map link sends the position to Google
  * only when clicked: nothing loads by itself.
  */
-export function ShotDetails({ file }: { file: File }) {
+export function ShotDetails({ photo }: { photo: Photo }) {
+  const file = photo.file
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useStored('shotDetails', false)
   const [read, setRead] = useState<{ file: File; info: ShotInfo | null } | null>(null)
   // undefined while the details of this photo are still being read
-  const info = read?.file === file ? read.info : undefined
+  const info = photo.shot !== undefined ? photo.shot : read?.file === file ? read.info : undefined
+  const cached = photo.shot !== undefined
   useEffect(() => {
-    if (!open) return
+    if (!open || cached) return
     let live = true
     void file.slice(0, 262144).arrayBuffer()
       .then((b) => exifInfo(b), () => null)
-      .then((i) => { if (live) setRead({ file, info: i }) })
+      .then((i) => { photo.shot = i; if (live) setRead({ file, info: i }) })
     return () => { live = false }
-  }, [file, open])
+  }, [photo, file, open, cached])
 
   const n = (x: number, d = 1) => x.toLocaleString(i18n.language, { maximumFractionDigits: d })
   const rows: [string, string][] = []
@@ -44,9 +48,9 @@ export function ShotDetails({ file }: { file: File }) {
   const hasPlace = info?.lat !== undefined && info?.lon !== undefined
 
   return (
-    <details className="parts shot" open={open} onToggle={(e) => { if (e.currentTarget.open !== open) setOpen(e.currentTarget.open) }}>
+    <details className="parts shot-info" open={open} onToggle={(e) => { if (e.currentTarget.open !== open) setOpen(e.currentTarget.open) }}>
       <summary>{t('shot.title')}</summary>
-      {open && info === undefined && <div className="small">…</div>}
+      {open && info === undefined && <div className="small shot-wait">…</div>}
       {open && info !== undefined && !rows.length && !hasPlace && <div className="small">{t('shot.none')}</div>}
       {rows.map(([k, v]) => <div key={k} className="kv"><span>{k}</span><span>{v}</span></div>)}
       {hasPlace && (

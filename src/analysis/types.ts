@@ -1,3 +1,4 @@
+import type { ShotInfo } from './exif'
 /** Measurements of one photo, computed in the analysis worker from a downscaled copy (long side 1024 px). */
 /** Raised when a measurement changes, so that saved results are measured again. */
 export const METRICS_VERSION = 3
@@ -61,4 +62,6 @@ export interface Photo {
   /** LAION aesthetic score, roughly 1..10. */
   aes?: number
   faces?: FaceInfo
+  /** Capture details (EXIF), read during the analysis; null when the photo has none, undefined when not read yet. */
+  shot?: ShotInfo | null
 }
