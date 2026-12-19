@@ -66,7 +66,8 @@
     "singleFiles_one": "1 einzeln gewähltes Foto",
     "singleFiles_other": "{{count}} einzeln gewählte Fotos",
     "finished": "Fertig. Prüfe unten die Auswahl und tausche Fotos, wenn du willst. Dann exportiere das Album.",
-    "toExport": "Zum Export"
+    "toExport": "Zum Export",
+    "errorsOffline": "Offline: Fotos, die nur in der Cloud liegen (z. B. OneDrive), sind nicht erreichbar. Speichere sie vorher auf dem Gerät."
   },
   "ml": {
     "off": "Ohne KI-Modelle: einfache Messwerte für Ähnlichkeit und Ästhetik.",
@@ -227,7 +228,7 @@
           },
           {
             "q": "Funktioniert Albumize offline?",
-            "a": "Ja, nach dem ersten Besuch. Albumize speichert sich selbst im Browser. Die KI-Modelle lädt es im WLAN schon auf der Startseite, sonst beim ersten Gebrauch. Danach startet und arbeitet es auch ohne Internet, zum Beispiel im Flugmodus.\n\n- **Genauigkeit:** Wähle die Genauigkeit einmal mit Internet, damit die Modelle geladen werden.\n- **Updates:** Eine neue Version kommt beim nächsten Besuch mit Internet.\n- **iPhone:** Installiere Albumize als App. Sonst kann Safari die gespeicherten Daten nach 7 Tagen ohne Besuch löschen."
+            "a": "Ja, nach dem ersten Besuch. Albumize speichert sich selbst im Browser. Die KI-Modelle lädt es im WLAN schon auf der Startseite, sonst beim ersten Gebrauch. Danach startet und arbeitet es auch ohne Internet, zum Beispiel im Flugmodus.\n\n- **Genauigkeit:** Wähle die Genauigkeit einmal mit Internet, damit die Modelle geladen werden.\n- **Updates:** Eine neue Version kommt beim nächsten Besuch mit Internet.\n- **Fotos aus der Cloud:** Fotos, die nur in OneDrive, Google Drive oder Google Fotos liegen, sind offline nicht lesbar. Speichere den Ordner vorher auf dem Gerät, bei OneDrive mit „Immer auf diesem Gerät behalten“.\n- **iPhone:** Installiere Albumize als App. Sonst kann Safari die gespeicherten Daten nach 7 Tagen ohne Besuch löschen."
           },
           {
             "q": "Woher kommen die KI-Modelle?",

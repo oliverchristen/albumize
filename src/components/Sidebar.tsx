@@ -1,3 +1,4 @@
+import { useOffline } from '../online'
 import { useEffect, useState } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
@@ -27,6 +28,7 @@ interface Props {
 
 export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, source }: Props) {
   const { t, i18n } = useTranslation()
+  const offline = useOffline()
   const [ordered, setOrdered] = useStored('ordered', true)
   const [more, setMore] = useStored('moreSettings', false)
   const [name, setName] = useState<string | null>(null)
@@ -126,7 +128,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <span className="pct">{pct}&nbsp;%</span>
         </div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
-        {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}</p>}
+        {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}{offline && ` ${t('stats.errorsOffline')}`}</p>}
         <p className="note">{mlText}</p>
         {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
         {onUpgrade && (
