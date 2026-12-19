@@ -42,53 +42,62 @@ export function analyze(d: Uint8ClampedArray, w: number, h: number): Metrics {
 }
 
 /**
- * Sharpness from the width of edges, at about 512 px so film grain and sensor noise average out.
- * Per tile of a 12 x 12 grid: contrast range / steepest gradient = edge width in pixels. A sharp edge is about one
- * pixel wide, blur and camera shake make it wider. The two sharpest tiles count, so a small sharp subject (the eyes of
- * a portrait) in front of a blurred background is sharp. Pixels at bright light spots do not count: their glow is not
- * an edge. Returned on the scale of the earlier Laplacian measure: 400 for 1.1 px, 25 for 2.2 px.
+ * Sharpness from the width of edges. At each edge (a local maximum of the gradient along one direction), width =
+ * contrast within 4 pixels on both sides / gradient: about 2 for a sharp edge, more for blur. This is measured in 4
+ * directions, because camera shake blurs only the edges across its direction. Per direction, the sharpest 10 % of the
+ * edges count, so a small sharp subject in front of a blurred background or a plain sky is sharp; the worst direction
+ * decides. Weak edges (film grain, noise) and edges near bright light spots (their glow) do not count.
+ * Returned on a log scale: 400 for width 2.1 or less, 100 for 2.6, 25 for 3.1.
  */
-export function sharpValue(L0: Float32Array, w0: number, h0: number): number {
-  const bin = Math.max(1, Math.round(Math.max(w0, h0) / 512))
-  const W = Math.floor(w0 / bin), H = Math.floor(h0 / bin)
-  const L = new Float32Array(W * H), clip = new Uint8Array(W * H)
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    let s = 0, mx = 0
-    for (let j = 0; j < bin; j++) for (let i = 0; i < bin; i++) { const v = L0[(y * bin + j) * w0 + x * bin + i]; s += v; if (v > mx) mx = v }
-    L[y * W + x] = s / (bin * bin); clip[y * W + x] = mx >= 235 ? 1 : 0
+export function sharpValue(L: Float32Array, W: number, H: number): number {
+  // Pixels within 5 of a clipped (>= 235) pixel.
+  const R = 5
+  const clipRow = new Uint8Array(W * H), near = new Uint8Array(W * H)
+  for (let y = 0; y < H; y++) {
+    let last = -1e9
+    for (let x = 0; x < W; x++) { if (L[y * W + x] >= 235) last = x; if (x - last <= R) clipRow[y * W + x] = 1 }
+    last = 1e9
+    for (let x = W - 1; x >= 0; x--) { if (L[y * W + x] >= 235) last = x; if (last - x <= R) clipRow[y * W + x] = 1 }
   }
-  // A light spot glows into its surroundings, and its clipped edge looks sharp even when the photo is shaken:
-  // leave out 2 pixels around it as well.
-  const near = new Uint8Array(W * H)
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (clip[y * W + x]) {
-    for (let j = Math.max(0, y - 2); j <= Math.min(H - 1, y + 2); j++) for (let i = Math.max(0, x - 2); i <= Math.min(W - 1, x + 2); i++) near[j * W + i] = 1
+  for (let x = 0; x < W; x++) {
+    let last = -1e9
+    for (let y = 0; y < H; y++) { if (clipRow[y * W + x]) last = y; if (y - last <= R) near[y * W + x] = 1 }
+    last = 1e9
+    for (let y = H - 1; y >= 0; y--) { if (clipRow[y * W + x]) last = y; if (last - y <= R) near[y * W + x] = 1 }
   }
-  const G = 12
-  const widths = (minRange: number) => {
-    const res: number[] = []
-    for (let ty = 0; ty < G; ty++) for (let tx = 0; tx < G; tx++) {
-      const x0 = Math.max(1, Math.floor((tx * W) / G)), x1 = Math.min(W - 1, Math.floor(((tx + 1) * W) / G))
-      const y0 = Math.max(1, Math.floor((ty * H) / G)), y1 = Math.min(H - 1, Math.floor(((ty + 1) * H) / G))
-      const vals: number[] = [], grads: number[] = []
-      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+  const measure = (minRange: number) => {
+    let worst = 0
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const step = Math.hypot(dx, dy), d = dy * W + dx, r = 4
+      // Histogram of widths in steps of 0.01 (a sort of all edges would be slow).
+      const hist = new Uint32Array(1001)
+      let count = 0
+      for (let y = r + 1; y < H - r - 1; y++) for (let x = r + 1; x < W - r - 1; x++) {
         const i = y * W + x
         if (near[i]) continue
-        vals.push(L[i])
-        grads.push(Math.max(Math.abs(L[i + 1] - L[i - 1]), Math.abs(L[i + W] - L[i - W])) / 2)
+        const g = Math.abs(L[i + d] - L[i - d])
+        if (g * r < minRange) continue // too weak to reach the contrast
+        if (g < Math.abs(L[i + 2 * d] - L[i]) || g < Math.abs(L[i] - L[i - 2 * d])) continue // not the steepest point
+        let mx = L[i], mn = L[i]
+        for (let k = 1; k <= r; k++) {
+          const a = L[i + k * d], b = L[i - k * d]
+          if (a > mx) mx = a; if (a < mn) mn = a; if (b > mx) mx = b; if (b < mn) mn = b
+        }
+        if (mx - mn < minRange) continue
+        hist[Math.min(1000, Math.round(((mx - mn) / Math.max(g / 2, 0.5) / step) * 100))]++
+        count++
       }
-      if (vals.length < 30) continue
-      vals.sort((a, b) => a - b); grads.sort((a, b) => a - b)
-      const range = vals[Math.floor(vals.length * 0.98)] - vals[Math.floor(vals.length * 0.02)]
-      if (range < minRange) continue
-      res.push(range / Math.max(grads[Math.floor(grads.length * 0.99)], 0.5))
+      if (count < 50) continue
+      let k = 0, seen = hist[0]
+      while (k < 1000 && seen <= count * 0.1) seen += hist[++k]
+      worst = Math.max(worst, k / 100)
     }
-    return res.sort((a, b) => a - b)
+    return worst
   }
-  let res = widths(40)
-  if (res.length < 2) res = widths(15) // dark or misty photos have little contrast
-  if (res.length < 2) return 1
-  const width = (res[0] + res[1]) / 2
-  return 25 * 16 ** ((2.2 - width) / 1.1)
+  let width = measure(60)
+  if (!width) width = measure(20) // dark or misty photos have little contrast
+  if (!width) return 1
+  return 400 * 16 ** ((2.1 - Math.max(width, 2.1)) / 1)
 }
 
 /** 64-bit difference hash of a luminance image. */

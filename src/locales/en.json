@@ -242,7 +242,7 @@
         "items": [
           {
             "q": "How does Albumize detect blurred photos?",
-            "a": "Albumize measures sharpness in the sharpest small areas of a photo.\n\n- **Portraits:** the eyes count. A background blurred on purpose does no harm.\n- **Fixed level:** above a certain sharpness a photo counts as fully sharp.\n- **Adjustable:** under “More settings” you set how strictly blurred photos are left out."
+            "a": "Albumize measures how wide the edges in a photo are. Sharp edges are narrow; blur and camera shake make them wider.\n\n- **The subject counts:** the sharpest edges count. A blurred background, a sky or calm water does no harm.\n- **Camera shake:** Albumize measures in 4 directions. Shake widens the edges across the movement, so it shows.\n- **Grain and lights:** film grain, noise and bright light spots do not count as sharpness.\n- **Adjustable:** under “More settings” you set how strictly blurred photos are left out."
           },
           {
             "q": "How does Albumize find similar photos and bursts?",

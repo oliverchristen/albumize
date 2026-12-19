@@ -242,7 +242,7 @@
         "items": [
           {
             "q": "Wie erkennt Albumize unscharfe Fotos?",
-            "a": "Albumize misst die Schärfe in den schärfsten kleinen Bildbereichen.\n\n- **Porträts:** Es zählt die Schärfe der Augen. Ein absichtlich unscharfer Hintergrund schadet nicht.\n- **Feste Grenze:** Ab einer bestimmten Schärfe gilt ein Foto als voll scharf.\n- **Einstellbar:** Unter „Mehr Einstellungen“ stellst du ein, wie streng unscharfe Fotos aussortiert werden."
+            "a": "Albumize misst, wie breit die Kanten im Foto sind. Scharfe Kanten sind schmal, Unschärfe und Verwackeln machen sie breiter.\n\n- **Motiv zählt:** Es zählen die schärfsten Kanten. Ein unscharfer Hintergrund, ein Himmel oder eine glatte Wasserfläche schaden nicht.\n- **Verwackelt:** Albumize misst in 4 Richtungen. Verwackeln macht die Kanten quer zur Bewegung breit und fällt darum auf.\n- **Korn und Lichter:** Filmkorn, Rauschen und helle Lichtpunkte zählen nicht als Schärfe.\n- **Einstellbar:** Unter „Mehr Einstellungen“ stellst du ein, wie streng unscharfe Fotos aussortiert werden."
           },
           {
             "q": "Wie findet Albumize ähnliche Fotos und Serien?",

@@ -14,8 +14,8 @@ The UI speaks German (default) and English.
 
 ## Features
 
-- **Image quality**: sharpness of the subject (Laplacian variance of the sharpest image tiles, so a blurred background
-  does not count against a sharp portrait), exposure, clipping, contrast, resolution.
+- **Image quality**: sharpness of the subject (width of the sharpest edges in 4 directions, so a blurred background or
+  a plain sky does not count against a sharp photo, and camera shake shows), exposure, clipping, contrast, resolution.
 - **Closed eyes**: [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker)
   finds faces and reads the eye-blink and smile blendshapes. Photos where someone has both eyes closed are sorted out
   (switchable); small faces in the background do not count.
