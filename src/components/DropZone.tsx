@@ -11,6 +11,8 @@ import { MODES, type Mode } from '../settings'
 
 interface Props {
   onFiles(files: File[]): void
+  /** A folder is being read: more photos will come. */
+  onReading?(reading: boolean): void
   mode: Mode
   onMode(m: Mode): void
   /** Work saved on an earlier visit. */
@@ -32,7 +34,7 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }: Props) {
+export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, onSource }: Props) {
   const { t, i18n } = useTranslation()
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
@@ -87,6 +89,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
   const read = async (go: () => Promise<number | null>) => {
     setReading('')
     setLoading(true)
+    onReading?.(true)
     try {
       const n = await go()
       setLoading(false)
@@ -96,6 +99,8 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
       setLoading(false)
       setReading(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
       return null
+    } finally {
+      onReading?.(false)
     }
   }
   const remember = (dir: DirEntry, n: number | null) => { if (n) void rememberFolder(dir, n).then(setFolders) }
