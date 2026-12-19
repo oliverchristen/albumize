@@ -15,7 +15,7 @@ import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { Modal } from './components/Modal'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import type { Photo } from './analysis/types'
-import { clearAll, loadSession, prune, saveSession, type Session } from './store'
+import { clearAll, loadSession, prune, saveChoices, type Session } from './store'
 
 export type SortOrder = 'time' | 'score' | 'name'
 
@@ -63,20 +63,22 @@ export default function App() {
   const [otherTab, setOtherTab] = useState<'' | 'busy' | 'lost'>('')
   const [tabNote, setTabNote] = useState(false)
   const hasPhotos = pipeline.photos.length > 0
+  // The folder this tab works on; files chosen one by one count as their own set.
+  const workKey = source ? 'folder:' + source : 'files:' + (pipeline.photos[0]?.key ?? '')
   useEffect(() => {
     if (!hasPhotos) return
     let live = true
     onTabLost(() => { pipeline.setPaused(true); setOtherTab('lost'); setTabNote(true) })
-    void claimTab().then((mine) => {
+    void claimTab(workKey).then((mine) => {
       if (!live || mine) return
       pipeline.setPaused(true); setOtherTab('busy'); setTabNote(true)
     })
     return () => { live = false }
-  }, [pipeline, hasPhotos])
+  }, [pipeline, hasPhotos, workKey])
   useEffect(() => () => releaseTab(), [])
   const takeOver = async () => {
     setTabNote(false)
-    await takeOverTab()
+    await takeOverTab(workKey)
     // The other tab may have saved choices in the meantime.
     const saved = await loadSession()
     if (saved) setChoices(new Map(saved.overrides))
@@ -106,9 +108,9 @@ export default function App() {
   const count = pipeline.photos.length
   useEffect(() => {
     if (!count || otherTab) return
-    const h = setTimeout(() => void saveSession({ overrides: [...choices], count, savedAt: Date.now() }), 500)
+    const h = setTimeout(() => void saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count), 500)
     return () => clearTimeout(h)
-  }, [choices, count, otherTab])
+  }, [pipeline, choices, count, otherTab])
 
   const overrides = useMemo(() => {
     const m = new Map<number, Override>()
@@ -135,9 +137,7 @@ export default function App() {
     pipeline.dispose()
     setPipeline(new Pipeline())
     setViewer(null)
-    const s = { overrides: [...choices], count, savedAt: Date.now() }
-    void saveSession(s)
-    setSession(s)
+    void saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count).then(setSession)
     window.scrollTo({ top: 0 })
   }
 
@@ -145,7 +145,8 @@ export default function App() {
     pipeline.dispose()
     setPipeline(new Pipeline())
     setChoices(new Map())
-    void saveSession({ overrides: [], count: 0, savedAt: Date.now() })
+    // Forget only this tab's choices: another tab may work on another folder.
+    void saveChoices(new Set(pipeline.photos.map((p) => p.key)), new Map(), 0)
     setSession(undefined)
     setViewer(null)
   }
