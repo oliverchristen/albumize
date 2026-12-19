@@ -53,6 +53,9 @@ footer a { color: inherit; }
 .hero .hint { font-size: 14px; opacity: 0.7; margin: 14px 0 0; }
 .resume { display: grid; gap: 4px; margin: 0 0 18px; padding: 14px 16px; background: var(--card); border-left: 4px solid var(--coral); border-radius: 12px; box-shadow: var(--shadow); font-size: 15px; }
 .resume button.link { justify-self: start; min-height: 0; height: auto; padding: 4px 0; border: 0; background: none; color: var(--coral); font-weight: 600; text-decoration: underline; }
+.resume-open { display: grid; gap: 4px; width: 100%; height: auto; min-height: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; font-weight: 400; cursor: pointer; }
+.resume-open b { font-size: 16px; }
+.resume-go { margin-top: 6px; color: var(--coral); font-weight: 700; }
 .hero .check { margin-top: 22px; max-width: 52ch; }
 .hero .check input { accent-color: var(--coral); }
 .mode { border: 0; padding: 0; margin: 22px 0 0; }

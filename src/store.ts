@@ -2,6 +2,7 @@
 // choosing the same photos again restores them at once. Nothing leaves the device.
 import type { FaceInfo, Metrics, Photo } from './analysis/types'
 import type { Override } from './selection/select'
+import type { DirEntry } from './components/drop'
 
 export interface Saved {
   width: number
@@ -126,4 +127,31 @@ export async function clearAll(): Promise<void> {
   } catch (e) {
     console.warn('Could not delete saved data', e)
   }
+}
+
+/** Remembers the picked folder, so "Pick up where you left off" can open it again (Chrome and Edge keep the handle). */
+export async function saveFolder(dir: DirEntry): Promise<void> {
+  try {
+    const tx = (await open()).transaction('session', 'readwrite')
+    tx.objectStore('session').put(dir, 'folder')
+    await done(tx)
+  } catch (e) {
+    console.warn('Could not remember the folder', e)
+  }
+}
+
+export async function loadFolder(): Promise<DirEntry | undefined> {
+  try {
+    return await result((await open()).transaction('session').objectStore('session').get('folder') as IDBRequest<DirEntry | undefined>)
+  } catch {
+    return undefined
+  }
+}
+
+export async function forgetFolder(): Promise<void> {
+  try {
+    const tx = (await open()).transaction('session', 'readwrite')
+    tx.objectStore('session').delete('folder')
+    await done(tx)
+  } catch { /* nothing to forget */ }
 }

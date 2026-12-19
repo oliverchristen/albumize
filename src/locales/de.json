@@ -223,9 +223,12 @@
   },
   "resume": {
     "title": "Weitermachen",
-    "text": "Letztes Mal ({{date}}): {{count}} Fotos, {{chosen}} von Hand geändert. Wähle denselben Ordner oder dieselben Fotos nochmals: Analysierte Fotos sind sofort da, deine Änderungen bleiben.",
+    "text": "Letztes Mal ({{date}}): {{count}} Fotos, {{chosen}} von Hand geändert. Analysierte Fotos sind sofort da, deine Änderungen bleiben.",
     "forget": "Gespeicherte Daten löschen",
-    "forgotten": "Gespeicherte Daten gelöscht"
+    "forgotten": "Gespeicherte Daten gelöscht",
+    "open": "Tippen, um „{{name}}“ wieder zu öffnen",
+    "choose": "Tippen und denselben Ordner oder dieselben Fotos nochmals wählen",
+    "denied": "Ohne Erlaubnis kann der Browser den Ordner nicht lesen. Wähle ihn mit „Ordner wählen“."
   },
   "mode": {
     "title": "Genauigkeit",

@@ -22,7 +22,14 @@ export async function filesFromDrop(e: DragEvent): Promise<File[]> {
   return out
 }
 
-interface DirEntry { kind: 'file' | 'directory'; name: string; getFile?(): Promise<File>; values?(): AsyncIterable<DirEntry> }
+export interface DirEntry {
+  kind: 'file' | 'directory'
+  name: string
+  getFile?(): Promise<File>
+  values?(): AsyncIterable<DirEntry>
+  queryPermission?(o: { mode: 'read' }): Promise<PermissionState>
+  requestPermission?(o: { mode: 'read' }): Promise<PermissionState>
+}
 type DirPickerWindow = Window & { showDirectoryPicker?: (opts?: { mode?: 'read'; id?: string }) => Promise<DirEntry> }
 
 /** Folder picker of the File System Access API (Chrome and Edge, also on Android). */
@@ -40,7 +47,7 @@ const BATCH = 24
  * Returns the number of photos, or null if cancelled. Only files with an image extension are opened, and hidden
  * folders (such as Android's .thumbnails) are skipped.
  */
-export async function pickFolder(onBatch: (files: File[]) => void): Promise<number | null> {
+export async function pickFolder(onBatch: (files: File[]) => void, onPicked?: (dir: DirEntry) => void): Promise<number | null> {
   let dir: DirEntry
   try {
     dir = await (window as DirPickerWindow).showDirectoryPicker!({ mode: 'read', id: 'albumize-import' })
@@ -48,6 +55,23 @@ export async function pickFolder(onBatch: (files: File[]) => void): Promise<numb
     if (e instanceof DOMException && e.name === 'AbortError') return null
     throw e
   }
+  onPicked?.(dir)
+  return readFolder(dir, onBatch)
+}
+
+/**
+ * Opens a folder picked on an earlier visit again. The browser asks once more for permission to read it.
+ * Returns the number of photos, or null if the user refused.
+ */
+export async function reopenFolder(dir: DirEntry, onBatch: (files: File[]) => void): Promise<number | null> {
+  let state = await dir.queryPermission?.({ mode: 'read' })
+  if (state !== 'granted') state = await dir.requestPermission?.({ mode: 'read' })
+  if (state !== 'granted') return null
+  return readFolder(dir, onBatch)
+}
+
+/** Hands on the photos in a folder and its subfolders in batches, as they are found. */
+export async function readFolder(dir: DirEntry, onBatch: (files: File[]) => void): Promise<number> {
   let count = 0
   let batch: File[] = []
   const running = new Set<Promise<void>>()

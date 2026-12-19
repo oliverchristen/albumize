@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { canPickFolder, filesFromDrop, pickFolder } from './drop'
+import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
 import { IconCheck, IconSharp, IconSimilar, IconSpark } from './Icons'
 import { isTouch } from './media'
-import type { Session } from '../store'
+import { loadFolder, saveFolder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 
 interface Props {
@@ -33,17 +33,33 @@ export function DropZone({ onFiles, mode, onMode, session, onForget }: Props) {
   const [touch] = useState(isTouch)
   const folderPicker = canPickFolder()
   const [reading, setReading] = useState<string>('')
-  const chooseFolder = async () => {
+  const [folder, setFolder] = useState<DirEntry | undefined>()
+  const dirInput = useRef<HTMLInputElement>(null)
+  const filesRef = useRef<HTMLInputElement>(null)
+  useEffect(() => { if (folderPicker) void loadFolder().then(setFolder) }, [folderPicker])
+
+  const read = async (go: () => Promise<number | null>) => {
     setReading(t('drop.reading', { count: 0 }))
     try {
-      const n = await pickFolder((batch) => onFiles(batch))
+      const n = await go()
       setReading(n === 0 ? t('drop.noImages') : '')
+      return n
     } catch (e) {
       setReading(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
+      return null
     }
   }
+  const chooseFolder = () => read(() => pickFolder((batch) => onFiles(batch), (dir) => { void saveFolder(dir); setFolder(dir) }))
+  /** "Pick up where you left off": the remembered folder, else the same picker as last time. */
+  const resume = async () => {
+    if (folder) {
+      const n = await read(() => reopenFolder(folder, (batch) => onFiles(batch)))
+      if (n === null) setReading(t('resume.denied'))
+    } else if (folderPicker) void chooseFolder()
+    else (touch ? filesRef : dirInput).current?.click()
+  }
   const filesInput = (
-    <input type="file" accept="image/*" multiple onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+    <input ref={filesRef} type="file" accept="image/*" multiple onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
   )
   return (
     <>
@@ -57,20 +73,23 @@ export function DropZone({ onFiles, mode, onMode, session, onForget }: Props) {
           <h1>{t('drop.headline')}</h1>
           <p className="lead">{t('drop.lead')}</p>
           {!!session?.count && (
-            <div className="resume" role="note">
-              <b>{t('resume.title')}</b>
-              <span>{t('resume.text', { count: session.count, chosen: session.overrides.length, date: new Date(session.savedAt).toLocaleDateString(i18n.language) })}</span>
+            <div className="resume">
+              <button type="button" className="resume-open" onClick={resume}>
+                <b>{t('resume.title')}</b>
+                <span>{t('resume.text', { count: session.count, chosen: session.overrides.length, date: new Date(session.savedAt).toLocaleDateString(i18n.language) })}</span>
+                <span className="resume-go">{folder ? t('resume.open', { name: folder.name }) : t('resume.choose')}</span>
+              </button>
               <button type="button" className="link" onClick={onForget}>{t('resume.forget')}</button>
             </div>
           )}
           <div className="pick">
-            {touch && folderPicker && (
-              <button type="button" className="primary" onClick={chooseFolder}>{t('drop.folder')}</button>
+            {folderPicker && (
+              <button type="button" className="primary" onClick={() => void chooseFolder()}>{t('drop.folder')}</button>
             )}
-            {!touch && (
+            {!touch && !folderPicker && (
               <label className="button primary">
                 {t('drop.folder')}
-                <input type="file" multiple {...{ webkitdirectory: '' }} onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+                <input ref={dirInput} type="file" multiple {...{ webkitdirectory: '' }} onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
               </label>
             )}
             <label className={'button' + (touch && !folderPicker ? ' primary' : ' light')}>

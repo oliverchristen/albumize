@@ -34,3 +34,22 @@ describe('pickFolder', () => {
     await expect(pickFolder(() => {})).rejects.toThrow('no')
   })
 })
+
+describe('reopenFolder', () => {
+  const folder = (state: PermissionState, afterAsk: PermissionState) => ({
+    kind: 'directory' as const, name: 'Ferien',
+    queryPermission: async () => state,
+    requestPermission: async () => afterAsk,
+    async *values() { yield { kind: 'file' as const, name: 'a.jpg', getFile: async () => new File(['x'], 'a.jpg') } },
+  })
+  it('reads the folder again once the browser allows it', async () => {
+    const { reopenFolder } = await import('./drop')
+    const got: File[] = []
+    expect(await reopenFolder(folder('prompt', 'granted'), (b) => got.push(...b))).toBe(1)
+    expect(got.map((f) => f.name)).toEqual(['a.jpg'])
+  })
+  it('returns null when the user refuses', async () => {
+    const { reopenFolder } = await import('./drop')
+    expect(await reopenFolder(folder('prompt', 'denied'), () => {})).toBeNull()
+  })
+})
