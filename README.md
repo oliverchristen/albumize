@@ -3,6 +3,8 @@
 Picks the best photos for a photo album from hundreds of photos, right in the browser. The photos stay on the device:
 nothing is uploaded.
 
+Three accuracy modes: Fast (simple measures only), Balanced (adds CLIP and LAION) and Precise (adds faces).
+
 Results are saved in the browser (IndexedDB): analyses, thumbnails and manual choices. Choosing the same photos again
 later restores them at once. Data of photos not chosen again for 90 days is deleted; the start page can delete all of it.
 

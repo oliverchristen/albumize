@@ -9,7 +9,7 @@ import { UI_LANGUAGES } from './i18n'
 import { Pipeline } from './pipeline'
 import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
-import { loadSettings, loadUseModels, saveSettings, saveUseModels } from './settings'
+import { loadMode, loadSettings, saveMode, saveSettings } from './settings'
 import type { Photo } from './analysis/types'
 import { clearAll, loadSession, prune, saveSession, type Session } from './store'
 
@@ -20,7 +20,7 @@ export default function App() {
   const [pipeline, setPipeline] = useState(() => new Pipeline())
   const version = useSyncExternalStore(pipeline.subscribe, pipeline.getVersion)
   const [settings, setSettings] = useState<Settings>(loadSettings)
-  const [useModels, setUseModels] = useState(loadUseModels)
+  const [mode, setMode] = useState(loadMode)
   // Manual choices by photo key, so they survive a reload and apply again when the same photos are chosen.
   const [choices, setChoices] = useState(() => new Map<string, Override>())
   const [session, setSession] = useState<Session | undefined>()
@@ -37,7 +37,7 @@ export default function App() {
   const busy = pipeline.photos.length > 0 && !pipeline.finished
   useEffect(() => { keepScreenOn(busy) }, [busy])
   useEffect(() => () => keepScreenOn(false), [])
-  useEffect(() => saveUseModels(useModels), [useModels])
+  useEffect(() => saveMode(mode), [mode])
   useEffect(() => {
     if (!toast) return
     const h = setTimeout(() => setToast(''), 3500)
@@ -70,7 +70,7 @@ export default function App() {
   const result = useMemo(() => select(pipeline.photos, settings, overrides), [pipeline, version, settings, overrides])
 
   const addFiles = (files: Iterable<File>) => {
-    if (useModels) pipeline.enableModels()
+    if (mode !== 'fast') pipeline.enableModels(mode === 'precise')
     const first = !pipeline.photos.length
     if (!pipeline.add(files)) setToast(t('drop.noImages'))
     // The start page is long on a phone: show the overview from the top once the first photos are in.
@@ -121,7 +121,7 @@ export default function App() {
       <main>
         {!started
           ? <DropZone
-            onFiles={addFiles} useModels={useModels} onUseModels={setUseModels}
+            onFiles={addFiles} mode={mode} onMode={setMode}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />
           : (

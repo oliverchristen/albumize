@@ -11,7 +11,6 @@
     "title": "Drop photos here or choose a folder",
     "folder": "Choose folder",
     "files": "Choose single photos",
-    "ml": "Use AI models (one-time download of about 130 MB, then kept in the browser)",
     "formats": "JPEG, PNG and WebP. HEIC (iPhone) only in Safari. Works best in Chrome or Edge on a computer.",
     "qualityTitle": "Image quality",
     "quality": "Sharpness of the subject, exposure, contrast, resolution. Closed eyes are detected.",
@@ -25,7 +24,9 @@
     "headline": "The best photos for your album, picked from hundreds.",
     "lead": "Sharp, well exposed, eyes open and no duplicates. Your photos stay on your device; everything runs in the browser.",
     "reading": "Reading the folder … {{count}} photos found",
-    "readFailed": "The folder could not be read: {{error}}"
+    "readFailed": "The folder could not be read: {{error}}",
+    "cloud": "From Drive, OneDrive …",
+    "cloudHint": "Opens the Android file picker. Pick Drive or OneDrive in its ☰ menu (the app must be installed). Long-press the first photo, then “Select all”. Android downloads the photos first, which can take a while for many photos."
   },
   "stats": {
     "selected": "selected",
@@ -218,5 +219,14 @@
     "text": "Last time ({{date}}): {{count}} photos, {{chosen}} changed by hand. Choose the same folder or photos again: analysed photos appear at once, your changes stay.",
     "forget": "Delete saved data",
     "forgotten": "Saved data deleted"
+  },
+  "mode": {
+    "title": "Accuracy",
+    "fast": "Fast",
+    "balanced": "Balanced",
+    "precise": "Precise",
+    "fastHint": "Simple measures only: sharpness, exposure, colour. Similar photos only when nearly identical. Much faster, no download.",
+    "balancedHint": "AI for similar photos and aesthetics (CLIP, LAION), without closed-eye detection. A little faster than “Precise”. One-time download of about 120 MB.",
+    "preciseHint": "Everything: AI for similar photos and aesthetics, plus closed eyes and smiles. Slowest. One-time download of about 130 MB."
   }
 }

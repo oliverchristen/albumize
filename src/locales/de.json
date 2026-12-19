@@ -11,7 +11,6 @@
     "title": "Fotos hierher ziehen oder Ordner wählen",
     "folder": "Ordner wählen",
     "files": "Einzelne Fotos wählen",
-    "ml": "KI-Modelle verwenden (einmalig ca. 130 MB Download, danach im Browser gespeichert)",
     "formats": "JPEG, PNG und WebP. HEIC (iPhone) nur in Safari. Am besten in Chrome oder Edge am Computer.",
     "qualityTitle": "Bildqualität",
     "quality": "Schärfe im Motiv, Belichtung, Kontrast, Auflösung. Geschlossene Augen werden erkannt.",
@@ -25,7 +24,9 @@
     "headline": "Aus hunderten Fotos die schönsten für dein Album.",
     "lead": "Scharf, gut belichtet, Augen offen und keine Doppelten. Deine Fotos bleiben auf deinem Gerät, alles läuft im Browser.",
     "reading": "Ordner wird gelesen … {{count}} Fotos gefunden",
-    "readFailed": "Der Ordner konnte nicht gelesen werden: {{error}}"
+    "readFailed": "Der Ordner konnte nicht gelesen werden: {{error}}",
+    "cloud": "Aus Drive, OneDrive …",
+    "cloudHint": "Öffnet die Android-Dateiauswahl. Dort im Menü ☰ Drive oder OneDrive wählen (die App muss installiert sein). Erstes Foto lange drücken, dann „Alle auswählen“. Android lädt die Fotos zuerst herunter, das kann bei vielen Fotos dauern."
   },
   "stats": {
     "selected": "ausgewählt",
@@ -218,5 +219,14 @@
     "text": "Letztes Mal ({{date}}): {{count}} Fotos, {{chosen}} von Hand geändert. Wähle denselben Ordner oder dieselben Fotos nochmals: Analysierte Fotos sind sofort da, deine Änderungen bleiben.",
     "forget": "Gespeicherte Daten löschen",
     "forgotten": "Gespeicherte Daten gelöscht"
+  },
+  "mode": {
+    "title": "Genauigkeit",
+    "fast": "Schnell",
+    "balanced": "Ausgewogen",
+    "precise": "Genau",
+    "fastHint": "Nur einfache Messwerte: Schärfe, Belichtung, Farben. Ähnliche Fotos nur bei fast gleichem Bild. Deutlich schneller, ohne Download.",
+    "balancedHint": "KI für ähnliche Fotos und Ästhetik (CLIP, LAION), ohne Erkennung geschlossener Augen. Etwas schneller als „Genau“. Einmalig ca. 120 MB Download.",
+    "preciseHint": "Alles: KI für ähnliche Fotos und Ästhetik, dazu geschlossene Augen und Lächeln. Am langsamsten. Einmalig ca. 130 MB Download."
   }
 }

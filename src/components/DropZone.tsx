@@ -4,11 +4,12 @@ import { canPickFolder, filesFromDrop, pickFolder } from './drop'
 import { IconCheck, IconSharp, IconSimilar, IconSpark } from './Icons'
 import { isTouch } from './media'
 import type { Session } from '../store'
+import { MODES, type Mode } from '../settings'
 
 interface Props {
   onFiles(files: File[]): void
-  useModels: boolean
-  onUseModels(on: boolean): void
+  mode: Mode
+  onMode(m: Mode): void
   /** Work saved on an earlier visit. */
   session?: Session
   onForget(): void
@@ -26,7 +27,7 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, useModels, onUseModels, session, onForget }: Props) {
+export function DropZone({ onFiles, mode, onMode, session, onForget }: Props) {
   const { t, i18n } = useTranslation()
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
@@ -76,10 +77,29 @@ export function DropZone({ onFiles, useModels, onUseModels, session, onForget }:
               {touch ? t('drop.filesTouch') : t('drop.files')}
               {filesInput}
             </label>
+            {touch && (
+              // Without an image type, Android opens its file picker, which includes Drive and OneDrive, not the photo picker.
+              <label className="button light">
+                {t('drop.cloud')}
+                <input type="file" multiple onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+              </label>
+            )}
           </div>
+          {touch && <p className="hint">{t('drop.cloudHint')}</p>}
           {reading && <p className="hint" role="status">{reading}</p>}
           {!touch && <p className="hint">{t('drop.title')}</p>}
-          <label className="check"><input type="checkbox" checked={useModels} onChange={(e) => onUseModels(e.target.checked)} /> {t('drop.ml')}</label>
+          <fieldset className="mode">
+            <legend>{t('mode.title')}</legend>
+            <div className="mode-options">
+              {MODES.map((m) => (
+                <label key={m} className={mode === m ? 'on' : ''}>
+                  <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => onMode(m)} />
+                  {t(`mode.${m}`)}
+                </label>
+              ))}
+            </div>
+            <p className="hint">{t(`mode.${mode}Hint`)}</p>
+          </fieldset>
           <p className="hint">{t('drop.formats')}</p>
         </div>
         <Prints />

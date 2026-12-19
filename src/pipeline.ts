@@ -60,15 +60,18 @@ export class Pipeline {
     if (now) { clearTimeout(this.notifyTimer); fire() } else if (!this.notifyTimer) this.notifyTimer = window.setTimeout(fire, delay)
   }
 
-  /** Loads CLIP (with the LAION head) and the face model. Failures leave the simple measures in place. */
-  enableModels() {
+  /**
+   * Loads CLIP (with the LAION head) and, if `faces` is set, the face model. Failures leave the simple measures in place.
+   */
+  enableModels(faces: boolean) {
     if (this.ml.clip !== 'off') return
-    this.ml = { ...this.ml, clip: 'loading', faces: 'loading' }
+    this.ml = { ...this.ml, clip: 'loading', faces: faces ? 'loading' : 'off' }
     this.notify(true)
     import('./ml/clip').then((m) => m.loadClip((loaded, total) => { this.ml = { ...this.ml, loaded, total }; this.notify() }))
       .then((c) => { this.clip = c; this.ml = { ...this.ml, clip: 'ready' } })
       .catch((e) => { console.warn('CLIP failed to load', e); this.ml = { ...this.ml, clip: 'failed' } })
       .finally(() => this.modelSettled())
+    if (!faces) return
     import('./ml/faces').then((m) => m.loadFaces())
       .then((f) => { this.faces = f; this.ml = { ...this.ml, faces: 'ready' } })
       .catch((e) => { console.warn('Face model failed to load', e); this.ml = { ...this.ml, faces: 'failed' } })
@@ -104,11 +107,12 @@ export class Pipeline {
   /** Takes results saved on an earlier visit; only the other photos go to the analysis. */
   private async restore(fresh: Photo[]) {
     const saved = await loadPhotos(fresh.map((p) => p.key))
-    const wantModels = this.ml.clip !== 'off'
+    const wantClip = this.ml.clip !== 'off'
+    const wantFaces = this.ml.faces === 'loading' || this.ml.faces === 'ready'
     fresh.forEach((photo, i) => {
       const s = saved[i]
       if (!this.photos.includes(photo)) return
-      if (!s || (wantModels && !s.ml)) { this.queue.push(photo); return }
+      if (!s || (wantClip && !s.ml) || (wantFaces && !s.faces)) { this.queue.push(photo); return }
       Object.assign(photo, {
         width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics,
         emb: s.emb, aes: s.aes, faces: s.faces, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
