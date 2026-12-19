@@ -67,14 +67,27 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     <div className="viewer" role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
       {url && <ZoomImage key={p.id} src={url} onSwipe={(d) => (d < 0 ? prev() : next())} onBackground={onClose} />}
       <div className="side">
+        {/* Buttons first, in rows of fixed height, so they stay in place from photo to photo. */}
+        <div className="nav">
+          <button type="button" aria-label={t('viewer.prev')} disabled={index === 0} onClick={prev}>←</button>
+          <button type="button" aria-label={t('viewer.next')} disabled={index >= list.length - 1} onClick={next}>→</button>
+          <button type="button" ref={closeRef} onClick={onClose}>{t('viewer.close')}</button>
+        </div>
+        <div className="act">
+          <button type="button" className="primary" onClick={() => onToggle(p)}>{inAlbum ? t('viewer.remove') : t('viewer.add')}</button>
+          <button
+            type="button" className="auto" aria-label={t('viewer.auto')} title={t('viewer.auto')}
+            style={{ visibility: overrides.has(p.id) ? 'visible' : 'hidden' }} onClick={() => onAutomatic(p)}
+          >↺</button>
+        </div>
         <div>
-          <div className="file">{p.file.name}</div>
+          <div className="file" title={p.file.name}>{p.file.name}</div>
           <div className="small">{p.width} × {p.height} px · {when}</div>
         </div>
         <div>{inAlbum ? t('viewer.inAlbum') : t('viewer.notInAlbum')}{why && `: ${why}`}</div>
         {group && (
           <div className="similar">
-            <div className="small">{t('viewer.similar', { count: group.length - 1 })}</div>
+            <div className="small">{t('viewer.similar', { count: group.length })}</div>
             <div className="strip">
               {group.map((g, i) => (
                 <button
@@ -88,13 +101,6 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
             </div>
           </div>
         )}
-        <button type="button" className="primary" onClick={() => onToggle(p)}>{inAlbum ? t('viewer.remove') : t('viewer.add')}</button>
-        {overrides.has(p.id) && <button type="button" onClick={() => onAutomatic(p)}>{t('viewer.auto')}</button>}
-        <div className="nav">
-          <button type="button" aria-label={t('viewer.prev')} disabled={index === 0} onClick={prev}>←</button>
-          <button type="button" aria-label={t('viewer.next')} disabled={index >= list.length - 1} onClick={next}>→</button>
-          <button type="button" ref={closeRef} onClick={onClose}>{t('viewer.close')}</button>
-        </div>
         {r && (
           <details className="parts" open={wide}>
             <summary>{t('viewer.details')}</summary>

@@ -42,7 +42,8 @@
     "keepOpen": "Keep the page open and the screen on, or the analysis pauses.",
     "left": "About {{minutes}} min left",
     "upgrade": "Analyse more precisely (Precise)",
-    "rest": "Not chosen"
+    "rest": "Not chosen",
+    "leftUnknown": "Working out the time left …"
   },
   "ml": {
     "off": "Without AI models: simple measures for similarity and aesthetics.",
@@ -169,7 +170,7 @@
     "next": "Next photo",
     "close": "Close",
     "details": "Rating in detail",
-    "similar_one": "1 similar photo, ✓ = in the album:",
+    "similar_one": "1 photo in the group",
     "similar_other": "{{count}} similar photos, ✓ = in the album:"
   },
   "footer": {
@@ -206,6 +207,10 @@
           {
             "q": "Are browser extensions a risk?",
             "a": "Yes, as on any website. An extension allowed to “read and change data on all websites” sees everything the page sees, including your photos. The page’s security rule does not apply to extensions.\n\n- Install only extensions you trust.\n- Set their site access to “On click”.\n- Chrome on Android has no extensions."
+          },
+          {
+            "q": "Which messages does the browser show when accessing files?",
+            "a": "The browser asks you before a website may see or change files. This protects you, from Albumize too. Your photos still stay on your device.\n\n- **Chrome and Edge on a computer, picking a folder:** “Let site view files?” → “View files”. When you continue later, the browser asks again. “Allow on every visit” avoids that.\n- **Chrome and Edge, saving the album folder:** “Save changes?” → “Edit files”. Albumize writes only to the folder you chose.\n- **“Can’t open this folder because it contains system files”:** Chrome and Edge block whole drives, your user folder, “Downloads” itself and system folders. Pick a subfolder or drag the folder onto the page.\n- **Firefox and Safari on a computer:** “Upload X files?”. The word “upload” is misleading: the files only go to the page in your browser, not to the internet.\n- **Firefox, persistent storage:** for photos picked one by one, Firefox asks whether Albumize may store data persistently. “Allow” keeps Firefox from deleting your analyses when space runs low.\n- **Android:** with “Pick folder”, Android asks “Allow access to files in this folder?” → “Allow”. “Pick photos” shows no message.\n- **iPhone and iPad:** the iOS photo picker shares only the photos you pick. There is no message."
           },
           {
             "q": "What does Albumize store on my device?",

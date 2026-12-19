@@ -117,14 +117,19 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <span>{pct} %</span>
         </div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
-        {done < photos.length && pipeline.secondsLeft !== null && (
-          <p className="note">{t('stats.left', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })}</p>
-        )}
         <p className="note">{mlText}</p>
         {onUpgrade && (
           <button type="button" className="upgrade" onClick={onUpgrade}>{t('stats.upgrade')}</button>
         )}
-        {done < photos.length && <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>}
+        {/* Kept in place (only hidden) when the analysis ends, so nothing below jumps up. */}
+        <div className="live" style={{ visibility: done < photos.length ? 'visible' : 'hidden' }} aria-hidden={done >= photos.length}>
+          <p className="note">
+            {pipeline.secondsLeft !== null
+              ? t('stats.left', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })
+              : t('stats.leftUnknown')}
+          </p>
+          <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
+        </div>
       </div>
 
       <div className="box form album">
