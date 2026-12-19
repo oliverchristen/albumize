@@ -36,6 +36,20 @@ export default function App() {
   const [cause, setCause] = useState('')
   const menu = useRef<HTMLDetailsElement>(null)
   const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
+  // The open viewer is a history entry (#photo), so the back button of the browser or phone closes it instead of
+  // leaving the page. Paging through photos does not add entries.
+  const viewerOpen = viewer !== null
+  useEffect(() => {
+    if (!viewerOpen) return
+    if (history.state?.viewer !== true) history.pushState({ viewer: true }, '', '#photo')
+    const back = () => setViewer(null)
+    window.addEventListener('popstate', back)
+    return () => {
+      window.removeEventListener('popstate', back)
+      // Closed by a button: take our entry off again.
+      if (history.state?.viewer === true) history.back()
+    }
+  }, [viewerOpen])
   const [toast, setToast] = useState('')
 
   useEffect(() => saveSettings(settings), [settings])
