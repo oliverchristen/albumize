@@ -93,9 +93,10 @@ Libraries: [Transformers.js](https://github.com/huggingface/transformers.js) (Ap
 (Apache-2.0), [JSZip](https://github.com/Stuk/jszip) (MIT), React (MIT), i18next (MIT). Font: Plus Jakarta Sans (SIL Open Font
 License), shipped with the app.
 
-Start page photos (`public/hero/`), CC0 from Wikimedia Commons:
-[Beach Montechiaro](https://commons.wikimedia.org/wiki/File:Beach_Montechiaro.jpg) by Jebulon (also cropped as `bay-2.webp`),
-[Fishing boats, Rincon de la Victoria](https://commons.wikimedia.org/wiki/File:Fishing_boats,_morning,_Beach,_Rincon_de_la_Victoria,_Andalusia,_Spain.jpg) by Jebulon.
+Start page photos (`public/hero/`): `best.webp` is the maintainer's own photo. `similar.webp`
+([Juan Griego Sunset](https://commons.wikimedia.org/wiki/File:Juan_Griego_Sunset.jpg)) and `blurred.webp`
+([Rio skyline from Sugarloaf Mountain](https://commons.wikimedia.org/wiki/File:Rio_skyline_and_Cristo_Redentor_from_Sugarloaf_Mountain,_Brazil.jpg))
+are CC0 by Wilfredo Rodríguez, from Wikimedia Commons.
 
 ## Licence
 

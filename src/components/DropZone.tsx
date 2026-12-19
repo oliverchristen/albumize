@@ -20,9 +20,9 @@ function Prints() {
   const { t } = useTranslation()
   return (
     <div className="prints" role="img" aria-label={t('illo.label')}>
-      <figure className="print p1"><img className="shot" src="hero/bay-2.webp" alt="" width="480" height="360" loading="lazy" /><span className="tag">{t('illo.similar')}</span></figure>
-      <figure className="print p2"><img className="shot blur" src="hero/boat.webp" alt="" width="480" height="360" loading="lazy" /><span className="tag">{t('illo.blurred')}</span></figure>
-      <figure className="print p3"><img className="shot" src="hero/bay.webp" alt="" width="480" height="360" /><span className="tag best"><IconCheck /> {t('illo.best')}</span></figure>
+      <figure className="print p1"><img className="shot" src="hero/similar.webp" alt="" width="480" height="360" loading="lazy" /><span className="tag">{t('illo.similar')}</span></figure>
+      <figure className="print p2"><img className="shot blur" src="hero/blurred.webp" alt="" width="480" height="360" loading="lazy" /><span className="tag">{t('illo.blurred')}</span></figure>
+      <figure className="print p3"><img className="shot" src="hero/best.webp" alt="" width="480" height="360" /><span className="tag best"><IconCheck /> {t('illo.best')}</span></figure>
     </div>
   )
 }
