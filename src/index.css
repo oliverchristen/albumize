@@ -287,3 +287,6 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .confirm .danger { background: #d9485f; color: #fff; }
 .ask { display: grid; gap: 8px; padding: 16px 18px; border-radius: 16px; background: var(--butter); color: var(--ink); }
 .ask .confirm button { min-height: 44px; }
+.faq-search { width: 100%; min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; margin-bottom: 8px; box-shadow: var(--shadow); }
+.faq-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.faq h3 { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin: 22px 0 10px; }

@@ -184,66 +184,100 @@
   },
   "faq": {
     "title": "Frequently asked questions",
-    "items": [
+    "search": "Search questions",
+    "none": "No matching question found.",
+    "groups": [
       {
-        "q": "Are my photos uploaded?",
-        "a": "No. Albumize runs entirely in your browser. Photos are read and rated on your device and never leave it. Only the AI models are downloaded once."
+        "title": "Privacy and security",
+        "items": [
+          {
+            "q": "Are my photos uploaded?",
+            "a": "No. Albumize runs entirely in your browser. Photos are read and rated on your device and never leave it. From the internet, Albumize only loads the AI models, once."
+          },
+          {
+            "q": "Where do the AI models come from?",
+            "a": "All models are open and free to use. The image model CLIP (OpenAI, MIT licence) comes once from Hugging Face, in a version for the browser (Xenova/clip-vit-base-patch32). Its engine (ONNX Runtime, Microsoft) comes from jsDelivr. The face model MediaPipe (Google, Apache 2.0) and the LAION aesthetics head (MIT) are served by Albumize itself. After that, all models stay in the browser cache. These servers only see your IP address and which file is loaded, never a photo. In “Fast” mode Albumize loads no models at all."
+          },
+          {
+            "q": "Can anyone access my photos through Albumize?",
+            "a": "No. There is no server that takes photos, no account and no analytics or ad services. The browser gives the page only the photos and folders you pick yourself, read-only. It can write only to the export folder you choose. A security rule (Content Security Policy) lets the page connect only to Albumize itself and to the two model sources. The browser blocks connections to all other servers. All source code is open on GitHub for anyone to check."
+          },
+          {
+            "q": "What does Albumize store on my device?",
+            "a": "Only in your browser’s storage: measurements, small previews, your changes and access to folders you picked. For photos picked one by one, also a copy so you can continue later. Other websites and apps cannot read this data. Albumize deletes it itself after one year without use."
+          },
+          {
+            "q": "How do I delete the saved data?",
+            "a": "On the start page, under “Pick up where you left off”, with “Delete saved data”. This deletes analyses, thumbnails, copies and your changes; your photos stay. Data of photos not opened for a year is deleted by itself."
+          }
+        ]
       },
       {
-        "q": "How does Albumize detect blurred photos?",
-        "a": "Albumize measures sharpness in the sharpest small areas of a photo. In a portrait the eyes count, so a background blurred on purpose does no harm. Above a fixed level a photo counts as fully sharp. Under “More settings” you set how strictly blurred photos are left out."
+        "title": "How Albumize chooses",
+        "items": [
+          {
+            "q": "How does Albumize detect blurred photos?",
+            "a": "Albumize measures sharpness in the sharpest small areas of a photo. In a portrait the eyes count, so a background blurred on purpose does no harm. Above a fixed level a photo counts as fully sharp. Under “More settings” you set how strictly blurred photos are left out."
+          },
+          {
+            "q": "How does Albumize find similar photos and bursts?",
+            "a": "The open AI model CLIP turns each photo into a vector. Very similar photos and bursts taken seconds apart form a group, and only the best photo of each group goes into the album."
+          },
+          {
+            "q": "How is a photo's attractiveness rated?",
+            "a": "With the open LAION Aesthetics Predictor, plus smiles, colourfulness and composition. The MediaPipe face model detects closed eyes."
+          },
+          {
+            "q": "Why is a photo not in the album?",
+            "a": "Tap the photo: the view gives the reason, such as “similar photo chosen” or “blurred”. For similar photos a strip shows the whole group, ✓ marks the one in the album. “Add to album” lets you decide yourself; “Reset all” undoes your changes."
+          }
+        ]
       },
       {
-        "q": "How does Albumize find similar photos and bursts?",
-        "a": "The open AI model CLIP turns each photo into a vector. Very similar photos and bursts taken seconds apart form a group, and only the best photo of each group goes into the album."
+        "title": "Exporting the album",
+        "items": [
+          {
+            "q": "Does Albumize work with photo books?",
+            "a": "Yes. Albumize copies the chosen originals into a new folder or a ZIP file. File names can carry a number (001_…), so photo book software keeps the order."
+          },
+          {
+            "q": "How do I export the album on Android?",
+            "a": "In Chrome: “Save as album folder”, then choose the “Pictures” folder. Samsung Gallery shows the new folder as an album; Google Photos shows it under “Collections” → “On this device”, and selecting the photos → “+” → “Album” makes a real album. “Share” hands the photos to other apps (such as a photo book app), 10 at a time."
+          },
+          {
+            "q": "How do I export the album on iPhone or iPad?",
+            "a": "“Share” → “Save images” puts all photos into the Photos app at once. A web page cannot create an album there: select the photos → “Add to album”. The ZIP goes to the Files app; a tap unpacks it. Safari cannot save into a folder."
+          },
+          {
+            "q": "How do I export the album on Windows?",
+            "a": "In Chrome or Edge: “Save as album folder” and choose the “Pictures” folder; a folder with the album’s name is created in it. The Windows Photos app and photo book software find it there. Firefox only offers the ZIP: right-click → “Extract all”."
+          },
+          {
+            "q": "How do I export the album on a Mac?",
+            "a": "In Chrome or Edge: “Save as album folder” and choose the “Pictures” folder. Safari only offers the ZIP, which it usually unpacks in “Downloads” by itself. For the Photos app: drag the folder onto the Photos icon, select the new photos and choose File → “New Album with Selection”."
+          }
+        ]
       },
       {
-        "q": "How is a photo's attractiveness rated?",
-        "a": "With the open LAION Aesthetics Predictor, plus smiles, colourfulness and composition. The MediaPipe face model detects closed eyes."
-      },
-      {
-        "q": "Why is a photo not in the album?",
-        "a": "Tap the photo: the view gives the reason, such as “similar photo chosen” or “blurred”. For similar photos a strip shows the whole group, ✓ marks the one in the album. “Add to album” lets you decide yourself; “Reset all” undoes your changes."
-      },
-      {
-        "q": "Does Albumize work with photo books?",
-        "a": "Yes. Albumize copies the chosen originals into a new folder or a ZIP file. File names can carry a number (001_…), so photo book software keeps the order."
-      },
-      {
-        "q": "Can I continue later?",
-        "a": "Yes. Albumize keeps the analyses and your changes in the browser. Under “Pick up where you left off” one tap opens a folder again. For photos picked one by one, or from Drive or OneDrive, the browser forgets its access, so Albumize keeps a copy of them in the browser. If the copy is large, it asks first."
-      },
-      {
-        "q": "How do I export the album on Android?",
-        "a": "In Chrome: “Save as album folder”, then choose the “Pictures” folder. Samsung Gallery shows the new folder as an album; Google Photos shows it under “Collections” → “On this device”, and selecting the photos → “+” → “Album” makes a real album. “Share” hands the photos to other apps (such as a photo book app), 10 at a time."
-      },
-      {
-        "q": "How do I export the album on iPhone or iPad?",
-        "a": "“Share” → “Save images” puts all photos into the Photos app at once. A web page cannot create an album there: select the photos → “Add to album”. The ZIP goes to the Files app; a tap unpacks it. Safari cannot save into a folder."
-      },
-      {
-        "q": "How do I export the album on Windows?",
-        "a": "In Chrome or Edge: “Save as album folder” and choose the “Pictures” folder; a folder with the album’s name is created in it. The Windows Photos app and photo book software find it there. Firefox only offers the ZIP: right-click → “Extract all”."
-      },
-      {
-        "q": "How do I export the album on a Mac?",
-        "a": "In Chrome or Edge: “Save as album folder” and choose the “Pictures” folder. Safari only offers the ZIP, which it usually unpacks in “Downloads” by itself. For the Photos app: drag the folder onto the Photos icon, select the new photos and choose File → “New Album with Selection”."
-      },
-      {
-        "q": "Can I install Albumize as an app?",
-        "a": "Yes. Open Albumize in Chrome and tap “Install app” in the ⋮ menu. It then starts like an app, with its own icon, and the browser does not delete the saved data by itself. On Android, Edge only adds a shortcut with the Edge icon."
-      },
-      {
-        "q": "How do I delete the saved data?",
-        "a": "On the start page, under “Pick up where you left off”, with “Delete saved data”. This deletes analyses, thumbnails, copies and your changes; your photos stay. Data of photos not opened for a year is deleted by itself."
-      },
-      {
-        "q": "Does Albumize cost anything?",
-        "a": "No. Albumize is free, needs no account and shows no ads. Its source code is open (AGPL-3.0)."
-      },
-      {
-        "q": "Which devices and browsers are supported?",
-        "a": "Best in Chrome or Edge on a computer. On Android it works in Chrome, on iPhone in Safari (HEIC photos too). Hundreds of photos take about one to three minutes on a computer."
+        "title": "General",
+        "items": [
+          {
+            "q": "Can I continue later?",
+            "a": "Yes. Albumize keeps the analyses and your changes in the browser. Under “Pick up where you left off” one tap opens a folder again. For photos picked one by one, or from Drive or OneDrive, the browser forgets its access, so Albumize keeps a copy of them in the browser. If the copy is large, it asks first."
+          },
+          {
+            "q": "Can I install Albumize as an app?",
+            "a": "Yes. Open Albumize in Chrome and tap “Install app” in the ⋮ menu. It then starts like an app, with its own icon, and the browser does not delete the saved data by itself. On Android, Edge only adds a shortcut with the Edge icon."
+          },
+          {
+            "q": "Which devices and browsers are supported?",
+            "a": "Best in Chrome or Edge on a computer. On Android it works in Chrome, on iPhone in Safari (HEIC photos too). Hundreds of photos take about one to three minutes on a computer."
+          },
+          {
+            "q": "Does Albumize cost anything?",
+            "a": "No. Albumize is free, needs no account and shows no ads. Its source code is open (AGPL-3.0)."
+          }
+        ]
       }
     ]
   },

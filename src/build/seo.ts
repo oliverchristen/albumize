@@ -10,7 +10,7 @@ export const REPO_URL = 'https://github.com/oliverchristen/albumize'
 interface Texts {
   seo: { title: string; description: string }
   drop: { headline: string; lead: string; qualityTitle: string; quality: string; similarTitle: string; similar: string; beautyTitle: string; beauty: string; formats: string }
-  faq: { title: string; items: { q: string; a: string }[] }
+  faq: { title: string; groups: { title: string; items: { q: string; a: string }[] }[] }
   footer: { licence: string; models: string; source: string }
 }
 
@@ -31,7 +31,7 @@ export function staticContent(t: Texts): string {
         </ul>
         <p>${esc(t.drop.formats)}</p>
         <h2>${esc(t.faq.title)}</h2>
-        ${t.faq.items.map((i) => `<h3>${esc(i.q)}</h3>\n        <p>${esc(i.a)}</p>`).join('\n        ')}
+        ${t.faq.groups.map((g) => `<h3>${esc(g.title)}</h3>\n        ` + g.items.map((i) => `<h4>${esc(i.q)}</h4>\n        <p>${esc(i.a)}</p>`).join('\n        ')).join('\n        ')}
         <p>${esc(t.footer.licence)} ${esc(t.footer.models)} <a href="${REPO_URL}">${esc(t.footer.source)}</a></p>
         <noscript><p>Albumize braucht JavaScript. Albumize needs JavaScript.</p></noscript>
       </main>`
@@ -60,7 +60,7 @@ export function structuredData(t: Texts): string {
   const faq = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: t.faq.items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+    mainEntity: t.faq.groups.flatMap((g) => g.items).map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
   }
   return `<script type="application/ld+json">\n${json(app)}\n    </script>\n    <script type="application/ld+json">\n${json(faq)}\n    </script>`
 }
@@ -85,12 +85,12 @@ export function llmsTxt(de: Texts, en: Texts): string {
     '',
     '## FAQ',
     '',
-    ...en.faq.items.flatMap((i) => [`### ${i.q}`, '', i.a, '']),
+    ...en.faq.groups.flatMap((g) => [`### ${g.title}`, '', ...g.items.flatMap((i) => [`#### ${i.q}`, '', i.a, ''])]),
     '## Deutsch',
     '',
     de.seo.description,
     '',
-    ...de.faq.items.flatMap((i) => [`### ${i.q}`, '', i.a, '']),
+    ...de.faq.groups.flatMap((g) => [`### ${g.title}`, '', ...g.items.flatMap((i) => [`#### ${i.q}`, '', i.a, ''])]),
     '## Links',
     '',
     `- [App](${SITE_URL})`,

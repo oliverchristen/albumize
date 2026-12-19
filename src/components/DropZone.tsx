@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { copiesSupported, readCopies, saveCopies, spaceFor, type Space } from '../copies'
 import { useTranslation } from 'react-i18next'
+import { Faq } from './Faq'
 import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
 import { IconCheck, IconSharp, IconSimilar, IconSpark } from './Icons'
 import { isTouch } from './media'
@@ -221,15 +222,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
         <li><span className="icon"><IconSimilar /></span><b>{t('drop.similarTitle')}</b>{t('drop.similar')}</li>
         <li><span className="icon"><IconSpark /></span><b>{t('drop.beautyTitle')}</b>{t('drop.beauty')}</li>
       </ul>
-      <section className="faq">
-        <h2>{t('faq.title')}</h2>
-        {(t('faq.items', { returnObjects: true }) as { q: string; a: string }[]).map((i) => (
-          <details key={i.q}>
-            <summary>{i.q}</summary>
-            <p>{i.a}</p>
-          </details>
-        ))}
-      </section>
+      <Faq />
     </>
   )
 }
