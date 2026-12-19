@@ -132,7 +132,6 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
 
       <details className="box form" open={wide}>
         <summary>{t('settings.more')}</summary>
-        <label className="check"><input type="checkbox" checked={settings.spread} onChange={(e) => set({ spread: e.target.checked })} /> {t('settings.spread')}</label>
         <div>
           <div className="row"><span>{t('settings.quality')}</span><b>{100 - settings.weight} : {settings.weight}</b><span>{t('settings.beauty')}</span></div>
           <input type="range" min={0} max={100} value={settings.weight} aria-label={t('settings.weight')} onChange={(e) => set({ weight: +e.target.value })} />
@@ -146,6 +145,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <div className="row"><span>{t('settings.blur')}</span><b>{blurLevels[settings.blur]}</b></div>
           <input type="range" min={0} max={4} value={settings.blur} aria-label={t('settings.blur')} onChange={(e) => set({ blur: +e.target.value })} />
         </div>
+        <label className="check"><input type="checkbox" checked={settings.spread} onChange={(e) => set({ spread: e.target.checked })} /> {t('settings.spread')}</label>
         <label className="check"><input type="checkbox" checked={settings.eyes} onChange={(e) => set({ eyes: e.target.checked })} /> {t('settings.eyes')}</label>
       </details>
 
