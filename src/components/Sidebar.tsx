@@ -1,4 +1,5 @@
 import { useOffline } from '../online'
+import { ShareApp } from './ShareApp'
 import { useEffect, useState } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
@@ -29,6 +30,7 @@ interface Props {
 export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, source }: Props) {
   const { t, i18n } = useTranslation()
   const offline = useOffline()
+  const [exported, setExported] = useState(false)
   const [ordered, setOrdered] = useStored('ordered', true)
   const [more, setMore] = useStored('moreSettings', false)
   const [name, setName] = useState<string | null>(null)
@@ -68,6 +70,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     const list = chosen()
     try {
       const ok = await copyToFolder(list, ordered, album, (n) => setBusy(t('export.copying', { done: n, all: list.length })))
+      if (ok) setExported(true)
       if (ok) onToast(t('export.folderDone', { count: list.length, name: safeName(album) }))
     } catch (e) {
       console.warn(e)
@@ -79,6 +82,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     const list = chosen()
     await downloadZip(list, ordered, album, (p) => setBusy(t('export.zipping', { pct: Math.round(p) })))
     setBusy('')
+    setExported(true)
     onToast(t('export.zipDone'))
   }
   const sig = [...result.selected].sort((a, b) => a - b).join(',') + (ordered ? '+' : '-')
@@ -92,6 +96,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
       if (await sharePacket(chosen(), ordered, start, packet)) {
         const next = start + packet
         setShared({ sig, from: next })
+        if (next >= total) setExported(true)
         if (next >= total) onToast(t('export.shareDone', { count: total }))
       }
     } catch (e) {
@@ -207,6 +212,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         <button type="button" className={folder || share ? '' : 'primary'} disabled={!!busy || !total} onClick={toZip}>{t('export.zip')}</button>
         {busy && <p className="note" role="status">{busy}</p>}
         <label className="check small"><input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)} /> {t('export.ordered')}</label>
+        {exported && <p className="note share-prompt">{t('shareApp.prompt')} <ShareApp onToast={onToast} /></p>}
       </div>
     </aside>
   )

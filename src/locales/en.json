@@ -430,5 +430,12 @@
     "map": "Show in Google Maps",
     "mapNote": "Only the click sends the place to Google.",
     "none": "No capture details in this photo."
+  },
+  "shareApp": {
+    "button": "Share Albumize",
+    "text": "Albumize picks the best photos for an album from many. Free, no account, your photos stay on your device.",
+    "copied": "Link to Albumize copied.",
+    "failed": "Sharing did not work.",
+    "prompt": "Did Albumize help you? Tell others."
   }
 }

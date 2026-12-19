@@ -57,6 +57,8 @@ header.top { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center
 .menu summary::-webkit-details-marker { display: none; }
 .menu-list { position: absolute; right: 0; top: 52px; z-index: 30; min-width: 240px; padding: 8px; display: grid; gap: 2px; background: var(--card); border-radius: 16px; box-shadow: 0 16px 40px rgb(43 40 64 / 0.18); }
 .menu-item { justify-content: flex-start; width: 100%; min-height: 44px; background: transparent; border-radius: 10px; font-weight: 600; }
+button.menu-item { padding: 0 22px; text-align: left; }
+.menu-list .share-app { gap: 10px; }
 .menu-item:hover { background: var(--soft); transform: none !important; }
 label.menu-item { display: flex; align-items: center; padding: 0 22px; cursor: pointer; position: relative; }
 label.menu-item input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -329,3 +331,14 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 
 /* Numbers that change while photos load keep their width. */
 .stats b, .row.small, .bb-status { font-variant-numeric: tabular-nums; }
+.share-app { display: inline-flex; align-items: center; gap: 6px; }
+.share-app svg { width: 1em; height: 1em; }
+button.share-app.link { background: none; border: 0; padding: 0; min-height: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.share-prompt { margin-top: 12px; }
+button.share-app.round { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--card); color: inherit; box-shadow: var(--shadow); }
+button.share-app.round svg { width: 20px; height: 20px; }
+.narrow-only { display: none; }
+@media (max-width: 480px) {
+  header.top.started .share-app.round { display: none; }
+  .menu-list .narrow-only { display: flex; }
+}
