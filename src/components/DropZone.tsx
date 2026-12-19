@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
 import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
-import { IconCheck, IconSharp, IconSimilar, IconSpark } from './Icons'
+import { IconCheck, IconSharp, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch } from './media'
-import { loadFolders, rememberFolder, type Folder, type Session } from '../store'
+import { forgetFolder, loadFolders, rememberFolder, type Folder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 
 interface Props {
@@ -40,6 +40,8 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
   const [reading, setReading] = useState<string>('')
   const [folders, setFolders] = useState<Folder[]>([])
   const [confirm, setConfirm] = useState(false)
+  /** The folder whose removal from the list waits for a yes. */
+  const [remove, setRemove] = useState<Folder | null>(null)
   /** Photos picked one by one wait here while the user decides about a large copy. */
   const [ask, setAsk] = useState<{ files: File[]; space: Space } | null>(null)
   /** Starts the analysis; keeps a copy for "Pick up where you left off" if the user agrees. */
@@ -143,12 +145,24 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
                           <b>{f.name}</b>
                           <span>{t('resume.folder', { count: f.count, date: new Date(f.opened).toLocaleDateString(i18n.language) })}</span>
                         </button>
+                        <button type="button" className="remove" aria-label={t('resume.remove', { name: f.name })} title={t('resume.remove', { name: f.name })} onClick={() => setRemove(f)}>
+                          <IconTrash />
+                        </button>
                       </li>
                     ))}
                   </ul>
                 )
                 : <button type="button" className="resume-go" onClick={resume}>{t('resume.choose')}</button>}
               <button type="button" className="link" onClick={() => setConfirm(true)}>{t('resume.forget')}</button>
+              {remove && (
+                <Modal title={t('resume.remove', { name: remove.name })} onCancel={() => setRemove(null)}>
+                  <span>{remove.copy ? t('resume.removeCopyAsk') : t('resume.removeAsk')}</span>
+                  <div className="confirm">
+                    <button type="button" className="danger" onClick={() => { const f = remove; setRemove(null); void forgetFolder(f).then(setFolders) }}>{t('resume.removeYes')}</button>
+                    <button type="button" onClick={() => setRemove(null)}>{t('resume.forgetNo')}</button>
+                  </div>
+                </Modal>
+              )}
               {confirm && (
                 <Modal title={t('resume.forget')} onCancel={() => setConfirm(false)}>
                   <span>{t('resume.forgetAsk')}</span>

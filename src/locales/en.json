@@ -324,7 +324,11 @@
     "folder": "{{count}} photos · last {{date}}",
     "forgetAsk": "Delete all analyses, folders and changes by hand? Your photos stay.",
     "forgetYes": "Delete",
-    "forgetNo": "Cancel"
+    "forgetNo": "Cancel",
+    "remove": "Remove “{{name}}”",
+    "removeAsk": "Remove the folder from the list? Your photos stay, analyses stay saved.",
+    "removeCopyAsk": "Delete the copy in the browser and remove it from the list? Your original photos stay.",
+    "removeYes": "Remove"
   },
   "mode": {
     "title": "Accuracy",

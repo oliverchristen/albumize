@@ -324,7 +324,11 @@
     "folder": "{{count}} Fotos · zuletzt {{date}}",
     "forgetAsk": "Alle Analysen, Ordner und Änderungen von Hand löschen? Deine Fotos bleiben.",
     "forgetYes": "Löschen",
-    "forgetNo": "Abbrechen"
+    "forgetNo": "Abbrechen",
+    "remove": "„{{name}}“ entfernen",
+    "removeAsk": "Den Ordner aus der Liste entfernen? Deine Fotos bleiben, Analysen bleiben gespeichert.",
+    "removeCopyAsk": "Die Kopie im Browser löschen und aus der Liste entfernen? Deine Original-Fotos bleiben.",
+    "removeYes": "Entfernen"
   },
   "mode": {
     "title": "Genauigkeit",

@@ -89,7 +89,10 @@ footer a { color: inherit; }
 .resume button.link { justify-self: start; min-height: 0; height: auto; padding: 6px 0 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; box-shadow: none; }
 .resume-go { justify-self: start; margin-top: 6px; }
 .folders { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
-.folders li { padding: 0; margin: 0; }
+.folders li { padding: 0; margin: 0; display: flex; gap: 6px; }
+.folders li > button:first-child { flex: 1; min-width: 0; }
+.folders .remove { flex: none; width: 48px; display: grid !important; place-items: center; justify-content: center !important; padding: 0 !important; color: var(--mute); }
+.folders .remove:hover { color: #d9485f; }
 .folders button { display: grid; justify-content: start; justify-items: start; gap: 2px; width: 100%; height: auto; min-height: 0; padding: 12px 16px; text-align: left; border-radius: 14px; background: var(--soft); font-weight: 400; }
 .folders button b { font-size: 16px; }
 .folders button span { font-size: 13px; color: var(--mute); }

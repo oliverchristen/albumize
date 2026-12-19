@@ -154,6 +154,20 @@ export async function loadFolders(): Promise<Folder[]> {
   }
 }
 
+/** Takes a folder off the list; a copy in browser storage is deleted with it. Analyses stay (they are shared). */
+export async function forgetFolder(folder: Folder): Promise<Folder[]> {
+  const list = (await loadFolders()).filter((f) => f.opened !== folder.opened)
+  try {
+    const tx = (await open()).transaction('session', 'readwrite')
+    tx.objectStore('session').put(list, 'folders')
+    await done(tx)
+    if (folder.copy) await pruneCopies(list.filter((f) => f.copy).map((f) => f.name))
+  } catch (e) {
+    console.warn('Could not forget the folder', e)
+  }
+  return list
+}
+
 /** Adds the folder to the list, or updates it if it is there already. Keeps the 30 newest. */
 export async function rememberFolder(handle: DirEntry, count: number, copy = false): Promise<Folder[]> {
   try {
