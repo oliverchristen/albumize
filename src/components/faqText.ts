@@ -14,7 +14,7 @@ export function blocks(answer: string): Block[] {
 }
 
 /** Links: [label](address), only to this site (relative) or https. */
-export const LINK = /\[([^\]]+)\]\(((?:https:\/\/|[a-z][a-z/-]*\/)[^)\s]*)\)/g
+export const LINK = /\[([^\]]+)\]\(((?:https:\/\/|mailto:|[a-z][a-z/-]*\/)[^)\s]*)\)/g
 
 /** Splits **bold** parts: odd entries are bold. */
 export const boldParts = (s: string) => s.split('**')

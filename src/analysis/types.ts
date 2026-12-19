@@ -1,6 +1,6 @@
 /** Measurements of one photo, computed in the analysis worker from a downscaled copy (long side 1024 px). */
 /** Raised when a measurement changes, so that saved results are measured again. */
-export const METRICS_VERSION = 2
+export const METRICS_VERSION = 3
 
 export interface Metrics {
   /** `METRICS_VERSION` at the time of measuring (missing: version 1). */
@@ -56,6 +56,8 @@ export interface Photo {
   metrics?: Metrics
   /** Normalised CLIP image embedding (512 values). */
   emb?: Float32Array
+  /** Normalised DINOv2 features (384 values), precise mode only: the better measure for similar photos. */
+  dino?: Float32Array
   /** LAION aesthetic score, roughly 1..10. */
   aes?: number
   faces?: FaceInfo

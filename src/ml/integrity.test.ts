@@ -7,7 +7,8 @@ const served = (text: string): typeof fetch => async () => new Response(text, { 
 
 describe('modelFile', () => {
   it('accepts only the fixed commit', () => {
-    expect(modelFile(url('onnx/vision_model_quantized.onnx'))).toBe('onnx/vision_model_quantized.onnx')
+    expect(modelFile(url('onnx/vision_model_quantized.onnx'))).toEqual({ model: 'Xenova/clip-vit-base-patch32', file: 'onnx/vision_model_quantized.onnx' })
+    expect(modelFile('https://huggingface.co/onnx-community/dinov2-small/resolve/8b1f705a3a7f6f062f6bdd21986c1583d3ef105d/config.json')?.file).toBe('config.json')
     expect(modelFile(url('config.json', 'main'))).toBeNull()
     expect(modelFile('https://huggingface.co/other/model/resolve/x/config.json')).toBeNull()
   })

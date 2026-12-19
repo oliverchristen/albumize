@@ -1,0 +1,47 @@
+name: Fehler melden / Report a bug
+description: Etwas funktioniert nicht wie erwartet. / Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung! Bitte **keine privaten Fotos** anhängen. Ein Screenshot der Seite genügt.
+        Thank you! Please **do not attach private photos**. A screenshot of the page is enough.
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert? / What happened?
+      description: Was hast du erwartet, was ist stattdessen passiert? / What did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte / Steps
+      placeholder: |
+        1. Ordner gewählt / chose a folder (ca. / about 500 Fotos)
+        2. ...
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Genauigkeit / Accuracy
+      options: [Schnell / Fast, Ausgewogen / Balanced, Genau / Precise, weiss nicht / not sure]
+  - type: input
+    id: browser
+    attributes:
+      label: Browser und Version / Browser and version
+      placeholder: Chrome 156, Safari 19, Firefox 150 …
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Gerät und System / Device and system
+      placeholder: Samsung Galaxy S24, Android 16 / Windows 11 Laptop / iPhone 16, iOS 19 …
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Optional. Keine privaten Fotos. / No private photos.

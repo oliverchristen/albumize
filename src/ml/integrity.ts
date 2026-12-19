@@ -18,6 +18,22 @@ export const CLIP_FILES: Record<string, string> = {
   'onnx/vision_model_q4f16.onnx': 'd238c4e0afe798c47c5991a046b923c5bcbeed19c2d75d7c0db845ba73bb7b87',
 }
 
+/** DINOv2 small (Meta, Apache-2.0): image features that tell series and near-duplicates apart from other photos. */
+export const DINO_MODEL = 'onnx-community/dinov2-small'
+export const DINO_REVISION = '8b1f705a3a7f6f062f6bdd21986c1583d3ef105d'
+export const DINO_FILES: Record<string, string> = {
+  'config.json': '50965b6c1dc4a9e38af8b5e8736cf059e56aa60d9047c2aef05f7e134371d02a',
+  'preprocessor_config.json': '14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828',
+  'onnx/model_quantized.onnx': 'c179f8f7f592449c4c1bca4cd124a7538021428c5ffb89afde9503935b197efb',
+  'onnx/model_q4f16.onnx': '0fa238b4b3474c7bd834987a6078339569d4f709065beaf8fb1a56c0ad4e167c',
+}
+
+/** Every model Albumize may load, at its fixed commit, with the SHA-256 of each file. */
+const MODELS: Record<string, { revision: string; files: Record<string, string> }> = {
+  [CLIP_MODEL]: { revision: CLIP_REVISION, files: CLIP_FILES },
+  [DINO_MODEL]: { revision: DINO_REVISION, files: DINO_FILES },
+}
+
 export class IntegrityError extends Error {}
 
 export async function sha256(data: BufferSource): Promise<string> {
@@ -25,13 +41,11 @@ export async function sha256(data: BufferSource): Promise<string> {
   return [...d].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-const PREFIX = `https://huggingface.co/${CLIP_MODEL}/resolve/`
-
-/** The file name in a model URL, or null if the URL is not a file of CLIP_MODEL at CLIP_REVISION. */
-export function modelFile(url: string): string | null {
-  if (!url.startsWith(PREFIX)) return null
-  const [rev, ...rest] = url.slice(PREFIX.length).split('?')[0].split('/')
-  return rev === CLIP_REVISION ? decodeURIComponent(rest.join('/')) : null
+/** Model and file of a model URL, or null if it is not a listed model at its fixed commit. */
+export function modelFile(url: string): { model: string; file: string } | null {
+  const m = /^https:\/\/huggingface\.co\/([^/]+\/[^/]+)\/resolve\/([^/]+)\/([^?]+)/.exec(url)
+  if (!m || MODELS[m[1]]?.revision !== m[2]) return null
+  return { model: m[1], file: decodeURIComponent(m[3]) }
 }
 
 /**
@@ -43,8 +57,9 @@ export function verifiedFetch(base: typeof fetch = fetch): typeof fetch {
   return async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     if (!url.startsWith('https://huggingface.co/')) return base(input, init)
-    const file = modelFile(url)
-    const want = file === null ? undefined : CLIP_FILES[file]
+    const found = modelFile(url)
+    const want = found ? MODELS[found.model].files[found.file] : undefined
+    const file = found?.file
     if (!want) return new Response(null, { status: 404, statusText: 'Not in the list of verified files' })
     // A one-byte range request only asks whether the file exists; its bytes are not used.
     if (new Headers(init?.headers).has('Range')) return base(input, init)

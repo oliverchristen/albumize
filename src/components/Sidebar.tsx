@@ -5,7 +5,6 @@ import type { Pipeline } from '../pipeline'
 import type { Result, Settings } from '../selection/select'
 import type { SortOrder } from '../App'
 import type { View } from './Results'
-import { useWide } from './media'
 import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 
@@ -33,7 +32,6 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const [shared, setShared] = useState({ sig: '', from: 0 })
   const [share] = useState(canShareFiles)
   const [folder] = useState(canWriteFolder)
-  const wide = useWide()
   const photos = pipeline.photos
   const times = photos.filter((p) => p.hasExifTime).map((p) => p.time).sort((a, b) => a - b)
   const month = times.length ? new Date(times[times.length >> 1]).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' }) : ''
@@ -118,6 +116,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         </div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
         <p className="note">{mlText}</p>
+        {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
         {onUpgrade && (
           <button type="button" className="upgrade" onClick={onUpgrade}>{t('stats.upgrade')}</button>
         )}
@@ -142,7 +141,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         </div>
       </div>
 
-      <details className="box form" open={wide}>
+      <details className="box form">
         <summary>{t('settings.more')}</summary>
         <div>
           <div className="row"><span>{t('settings.quality')}</span><b>{100 - settings.weight} : {settings.weight}</b><span>{t('settings.beauty')}</span></div>

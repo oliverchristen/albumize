@@ -53,7 +53,8 @@
     "partial": "AI partly active: {{which}}.",
     "failed": "The AI models could not load. Simple measures apply.",
     "clip": "CLIP and LAION aesthetics",
-    "faces": "faces"
+    "faces": "faces",
+    "reason": "Reason: {{error}}"
   },
   "settings": {
     "target": "Number of photos in the album",
@@ -175,12 +176,13 @@
   },
   "footer": {
     "licence": "Open source (AGPL-3.0).",
-    "models": "Models: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), MediaPipe Face Landmarker (Apache-2.0).",
+    "models": "Models: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), DINOv2 small (Meta, Apache-2.0), MediaPipe Face Landmarker (Apache-2.0).",
     "source": "Source code",
     "privacy": "Privacy",
     "moreTools": "More tools by me:",
     "lesenest": "find books, collect them and read in comfort",
-    "artgrader": "AI-suggested assessment of student artwork for art teachers"
+    "artgrader": "AI-suggested assessment of student artwork for art teachers",
+    "bug": "Report a bug"
   },
   "illo": {
     "best": "Best pick",
@@ -202,11 +204,11 @@
           },
           {
             "q": "Where do the AI models come from?",
-            "a": "All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads a fixed version of CLIP. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\nIn “Fast” mode Albumize loads no models."
+            "a": "All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads a fixed version of CLIP. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\nIn “Fast” mode Albumize loads no models."
           },
           {
             "q": "Can anyone access my photos through Albumize?",
-            "a": "No.\n\n- **No server:** there is no server that takes photos, no account and no analytics or ad services.\n- **Only what you pick:** the browser gives the page only the photos and folders you pick, read-only. It can write only to the export folder you choose.\n- **Security rule (CSP):** the page may connect only to Albumize itself and to Hugging Face (for CLIP). The browser blocks all other servers.\n- **Open code:** all source code is on GitHub for anyone to check."
+            "a": "No.\n\n- **No server:** there is no server that takes photos, no account and no analytics or ad services.\n- **Only what you pick:** the browser gives the page only the photos and folders you pick, read-only. It can write only to the export folder you choose.\n- **Security rule (CSP):** the page may connect only to Albumize itself and to Hugging Face (for CLIP and DINOv2). The browser blocks all other servers.\n- **Open code:** all source code is on GitHub for anyone to check."
           },
           {
             "q": "Are browser extensions a risk?",
@@ -235,7 +237,7 @@
           },
           {
             "q": "How does Albumize find similar photos and bursts?",
-            "a": "The open AI model CLIP turns each photo into a vector. Very similar photos and bursts taken seconds apart form a group, and only the best photo of each group goes into the album."
+            "a": "The open AI model CLIP turns each photo into a vector. In Precise mode, DINOv2 also compares the image structure and so finds far more series. Very similar photos and bursts taken seconds apart form a group, and only the best photo of each group goes into the album."
           },
           {
             "q": "How is a photo's attractiveness rated?",
@@ -294,6 +296,10 @@
           {
             "q": "Does Albumize cost anything?",
             "a": "No. Albumize is free, needs no account and shows no ads. Its source code is open (AGPL-3.0)."
+          },
+          {
+            "q": "How do I report a bug?",
+            "a": "- **With a GitHub account:** [Report a bug](https://github.com/oliverchristen/albumize/issues/new?template=bug.yml). A form asks for browser, device and accuracy.\n- **Without a GitHub account:** email [albumize.ch@gmail.com](mailto:albumize.ch@gmail.com).\n\nA screenshot of the page helps. Please do not attach private photos."
           }
         ]
       }
@@ -341,7 +347,7 @@
     "precise": "Precise",
     "fastHint": "Simple measures only: sharpness, exposure, colour. Similar photos only when nearly identical. Much faster, no download.",
     "balancedHint": "AI for similar photos and aesthetics (CLIP, LAION), without closed-eye detection. A little faster than “Precise”. One-time download of about 120 MB.",
-    "preciseHint": "Everything: AI for similar photos and aesthetics, plus closed eyes and smiles. Slowest. One-time download of about 130 MB."
+    "preciseHint": "Everything: AI for similar photos and aesthetics, plus closed eyes and smiles. Slowest. One-time download of about 155 MB."
   },
   "steps": {
     "choose": "Choose",

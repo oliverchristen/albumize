@@ -5,7 +5,7 @@ import type { Faces } from './ml/faces'
 import { loadPhotos, photoKey, savePhotos, toSaved, type Saved } from './store'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
-export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number }
+export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; error?: string }
 
 const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i
 /** Decoded images waiting for the AI models; decoding pauses above this so memory stays bounded. */
@@ -33,6 +33,7 @@ export function isImage(f: File): boolean {
 export class Pipeline {
   photos: Photo[] = []
   ml: MlState = { clip: 'off', faces: 'off', loaded: 0, total: 0 }
+  private timeouts = 0
   version = 0
   private listeners = new Set<() => void>()
   private workers: { w: Worker; busy: boolean }[] = []
@@ -67,9 +68,11 @@ export class Pipeline {
     if (this.ml.clip !== 'off') return
     this.ml = { ...this.ml, clip: 'loading', faces: faces ? 'loading' : 'off' }
     this.notify(true)
-    import('./ml/clip').then((m) => m.loadClip((loaded, total) => { this.ml = { ...this.ml, loaded, total }; this.notify() }))
+    const load = () => import('./ml/clip').then((m) => m.loadClip((loaded, total) => { this.ml = { ...this.ml, loaded, total }; this.notify() }, { dino: faces }))
+    // One retry: a dropped connection or a busy start must not cost the whole run its AI.
+    load().catch((e) => { console.warn('CLIP failed to load, trying again', e); return new Promise((r) => setTimeout(r, 3000)).then(load) })
       .then((c) => { this.clip = c; this.ml = { ...this.ml, clip: 'ready' } })
-      .catch((e) => { console.warn('CLIP failed to load', e); this.ml = { ...this.ml, clip: 'failed' } })
+      .catch((e) => { console.warn('CLIP failed to load', e); this.ml = { ...this.ml, clip: 'failed', error: String(e) } })
       .finally(() => this.modelSettled())
     if (!faces) return
     import('./ml/faces').then((m) => m.loadFaces())
@@ -112,10 +115,10 @@ export class Pipeline {
     fresh.forEach((photo, i) => {
       const s = saved[i]
       if (!this.photos.includes(photo)) return
-      if (!s || s.metrics.v !== METRICS_VERSION || (wantClip && !s.ml) || (wantFaces && !s.faces)) { this.queue.push(photo); return }
+      if (!s || s.metrics.v !== METRICS_VERSION || (wantClip && !s.ml) || (wantFaces && !s.faces) || (wantFaces && s.emb && !s.dino)) { this.queue.push(photo); return }
       Object.assign(photo, {
         width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics,
-        emb: s.emb, aes: s.aes, faces: s.faces, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
+        emb: s.emb, dino: s.dino, aes: s.aes, faces: s.faces, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
       })
       this.restored++
     })
@@ -187,16 +190,25 @@ export class Pipeline {
       while (this.pending.length) {
         const batch = this.pending.splice(0, ML_BATCH)
         this.pump()
+        let hidden = document.visibilityState === 'hidden'
+        const onHide = () => { hidden = true }
+        document.addEventListener('visibilitychange', onHide)
         try {
           if (this.faces) for (const { photo, bitmap } of batch) photo.faces = this.faces.run(bitmap)
           if (this.clip) {
             const out = await stopAfter(MODEL_TIMEOUT, this.clip.run(batch.map((x) => x.bitmap)))
             batch.forEach(({ photo }, i) => Object.assign(photo, out[i]))
+            this.timeouts = 0
           }
         } catch (e) {
           console.warn('Model failed', e)
-          // A model that stops answering must not hold up the analysis: carry on with the simple measures.
-          if (e instanceof Timeout) { this.clip = undefined; this.ml = { ...this.ml, clip: 'failed' } }
+          // A model that stops answering must not hold up the analysis. A hidden page may be slowed down by the
+          // browser, so only timeouts while visible count; after three in a row, carry on with the simple measures.
+          if (e instanceof Timeout && !hidden && ++this.timeouts >= 3) {
+            this.clip = undefined; this.ml = { ...this.ml, clip: 'failed', error: String(e) }
+          }
+        } finally {
+          document.removeEventListener('visibilitychange', onHide)
         }
         for (const { photo, bitmap } of batch) {
           bitmap.close()
