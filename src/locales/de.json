@@ -85,7 +85,7 @@
   "export": {
     "folder": "Als Album-Ordner speichern",
     "zip": "Als ZIP herunterladen",
-    "ordered": "Dateinamen mit Reihenfolge (001_…), für CEWE",
+    "ordered": "Dateinamen mit Reihenfolge (001_…), für Fotobücher",
     "clear": "Alle zurücksetzen",
     "cleared": "Änderungen von Hand zurückgesetzt.",
     "copying": "Kopiere {{done}} von {{all}} …",
@@ -206,8 +206,8 @@
         "a": "Tippe auf das Foto: Die Ansicht nennt den Grund, zum Beispiel „ähnliches Foto gewählt“ oder „unscharf“. Bei ähnlichen Fotos zeigt eine Leiste alle Fotos der Gruppe, ✓ markiert das Foto im Album. Mit „Ins Album aufnehmen“ entscheidest du selbst, „Alle zurücksetzen“ hebt deine Änderungen wieder auf."
       },
       {
-        "q": "Funktioniert Albumize mit CEWE und anderen Fotobüchern?",
-        "a": "Ja. Albumize kopiert die gewählten Originale in einen neuen Ordner oder in eine ZIP-Datei. Die Dateinamen bekommen auf Wunsch eine Nummer (001_…), damit CEWE und andere Fotobuch-Programme die Reihenfolge behalten."
+        "q": "Funktioniert Albumize mit Fotobüchern?",
+        "a": "Ja. Albumize kopiert die gewählten Originale in einen neuen Ordner oder in eine ZIP-Datei. Die Dateinamen bekommen auf Wunsch eine Nummer (001_…), damit Fotobuch-Programme die Reihenfolge behalten."
       },
       {
         "q": "Kann ich später weitermachen?",
@@ -223,7 +223,7 @@
       },
       {
         "q": "Wie exportiere ich das Album unter Windows?",
-        "a": "In Chrome oder Edge: „Als Album-Ordner speichern“ und den Ordner „Bilder“ wählen. Darin entsteht ein Ordner mit dem Namen des Albums. Die Fotos-App von Windows und Fotobuch-Programme wie CEWE finden ihn dort. In Firefox geht nur das ZIP. Rechtsklick → „Alle extrahieren“ entpackt es."
+        "a": "In Chrome oder Edge: „Als Album-Ordner speichern“ und den Ordner „Bilder“ wählen. Darin entsteht ein Ordner mit dem Namen des Albums. Die Fotos-App von Windows und Fotobuch-Programme finden ihn dort. In Firefox geht nur das ZIP. Rechtsklick → „Alle extrahieren“ entpackt es."
       },
       {
         "q": "Wie exportiere ich das Album auf dem Mac?",

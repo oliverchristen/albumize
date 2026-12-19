@@ -1,6 +1,6 @@
 import type { Photo } from '../analysis/types'
 
-/** File names for the album, optionally prefixed with their order (001_…) so CEWE and others keep the sequence. */
+/** File names for the album, optionally prefixed with their order (001_…) so photo book software keeps the sequence. */
 export function exportNames(photos: Photo[], ordered: boolean): string[] {
   const pad = Math.max(3, String(photos.length).length)
   const seen = new Set<string>()

@@ -81,7 +81,7 @@ export function llmsTxt(de: Texts, en: Texts): string {
     `- ${en.drop.similarTitle}: ${en.drop.similar}`,
     `- ${en.drop.beautyTitle}: ${en.drop.beauty}`,
     '- Selection: the best N photos, at most one per group of similar photos, optionally spread over the time of the event.',
-    '- Export: the chosen originals into a new folder or a ZIP, numbered (001_…) for CEWE and other photo book software.',
+    '- Export: the chosen originals into a new folder or a ZIP, numbered (001_…) for photo book software.',
     '',
     '## FAQ',
     '',

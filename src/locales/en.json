@@ -85,7 +85,7 @@
   "export": {
     "folder": "Save as album folder",
     "zip": "Download as ZIP",
-    "ordered": "File names with order (001_…), for CEWE",
+    "ordered": "File names with order (001_…), for photo books",
     "clear": "Reset all",
     "cleared": "Changes by hand reset.",
     "copying": "Copying {{done}} of {{all}} …",
@@ -206,8 +206,8 @@
         "a": "Tap the photo: the view gives the reason, such as “similar photo chosen” or “blurred”. For similar photos a strip shows the whole group, ✓ marks the one in the album. “Add to album” lets you decide yourself; “Reset all” undoes your changes."
       },
       {
-        "q": "Does Albumize work with CEWE and other photo books?",
-        "a": "Yes. Albumize copies the chosen originals into a new folder or a ZIP file. File names can carry a number (001_…), so CEWE and other photo book software keep the order."
+        "q": "Does Albumize work with photo books?",
+        "a": "Yes. Albumize copies the chosen originals into a new folder or a ZIP file. File names can carry a number (001_…), so photo book software keeps the order."
       },
       {
         "q": "Can I continue later?",
@@ -223,7 +223,7 @@
       },
       {
         "q": "How do I export the album on Windows?",
-        "a": "In Chrome or Edge: “Save as album folder” and choose the “Pictures” folder; a folder with the album’s name is created in it. The Windows Photos app and photo book software such as CEWE find it there. Firefox only offers the ZIP: right-click → “Extract all”."
+        "a": "In Chrome or Edge: “Save as album folder” and choose the “Pictures” folder; a folder with the album’s name is created in it. The Windows Photos app and photo book software find it there. Firefox only offers the ZIP: right-click → “Extract all”."
       },
       {
         "q": "How do I export the album on a Mac?",

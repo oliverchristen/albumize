@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { copiesSupported, readCopies, saveCopies, spaceFor, type Space } from '../copies'
 import { useTranslation } from 'react-i18next'
 import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
@@ -43,9 +43,9 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
   /** Starts the analysis; keeps a copy for "Pick up where you left off" if the user agrees. */
   const pickFiles = async (files: File[]) => {
     const images = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(f.name))
-    if (!images.length || !copiesSupported()) { onFiles(files); return }
+    if (!images.length || !copiesSupported()) { setLoading(false); onFiles(files); return }
     const space = await spaceFor(images)
-    if (space.warn) setAsk({ files, space })
+    if (space.warn) { setLoading(false); setAsk({ files, space }) }
     else start(files, true)
   }
   const start = (files: File[], copy: boolean) => {
@@ -64,6 +64,22 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
   useEffect(() => { if (folderPicker || copiesSupported()) void loadFolders().then(setFolders) }, [folderPicker])
 
   const [loading, setLoading] = useState(false)
+  /**
+   * After the system picker closes, Android can take seconds (e.g. to download from the cloud) before the input fires
+   * `change`. The page gets focus back at once, so the spinner shows from then on; `cancel` hides it again.
+   */
+  const waitForPicker = (e: MouseEvent<HTMLInputElement>) => {
+    const input = e.currentTarget
+    let timer = 0
+    const stop = () => { window.clearTimeout(timer); setLoading(false) }
+    const back = () => {
+      setLoading(true)
+      timer = window.setTimeout(stop, 60_000)
+      input.addEventListener('cancel', stop, { once: true })
+    }
+    // Focus moves away when the picker opens; listen only after that, so this click's own focus does not count.
+    window.setTimeout(() => window.addEventListener('focus', back, { once: true }), 300)
+  }
   const read = async (go: () => Promise<number | null>) => {
     setReading('')
     setLoading(true)
@@ -97,7 +113,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
     else (touch ? filesRef : dirInput).current?.click()
   }
   const filesInput = (
-    <input ref={filesRef} type="file" accept="image/*" multiple onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+    <input ref={filesRef} type="file" accept="image/*" multiple onClick={waitForPicker} onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
   )
   return (
     <>
@@ -148,7 +164,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
             {!touch && !folderPicker && (
               <label className="button primary">
                 {t('drop.folder')}
-                <input ref={dirInput} type="file" multiple {...{ webkitdirectory: '' }} onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+                <input ref={dirInput} type="file" multiple {...{ webkitdirectory: '' }} onClick={waitForPicker} onChange={(e) => { setLoading(false); onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
               </label>
             )}
             <label className={'button' + (touch && !folderPicker ? ' primary' : ' light')}>
@@ -159,7 +175,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
               // Without an image type, Android opens its file picker, which includes Drive and OneDrive, not the photo picker.
               <label className="button light">
                 {t('drop.cloud')}
-                <input type="file" multiple onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+                <input type="file" multiple onClick={waitForPicker} onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
               </label>
             )}
           </div>

@@ -29,7 +29,7 @@ The UI speaks German (default) and English.
 - **Review**: views for the selection, the groups of similar photos and the photos left out, each with the reason. Any photo
   can be kept in or out by hand. A full-size view shows how each photo was rated.
 - **Export**: copy the selected originals, unchanged, into a new folder (Chrome and Edge, File System Access API) or download
-  them as a ZIP. File names can carry the album order (`001_…`), so CEWE and other photo book software keep the sequence.
+  them as a ZIP. File names can carry the album order (`001_…`), so photo book software keeps the sequence.
 
 ## How it works
 
