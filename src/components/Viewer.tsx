@@ -6,20 +6,39 @@ import type { Override, Result } from '../selection/select'
 import { reasonText } from './reason'
 import { ZoomImage } from './ZoomImage'
 
-/** Object URLs of the last few full-size images; older ones are released. */
-const urls = new Map<File, string>()
+/**
+ * Object URLs of the last few full-size images, each with a decoded copy so the browser keeps the pixels ready.
+ * Older ones are released.
+ */
+const KEEP = 8
+const urls = new Map<File, { url: string; img: HTMLImageElement }>()
 function fullImageUrl(file: File): string {
-  let u = urls.get(file)
-  if (!u) {
-    u = URL.createObjectURL(file)
-    urls.set(file, u)
-    if (urls.size > 4) {
-      const [oldFile, oldUrl] = urls.entries().next().value!
-      URL.revokeObjectURL(oldUrl)
-      urls.delete(oldFile)
-    }
+  let e = urls.get(file)
+  if (e) { urls.delete(file); urls.set(file, e); return e.url } // most recently used last
+  const url = URL.createObjectURL(file)
+  const img = new Image()
+  img.decoding = 'async'
+  img.src = url
+  void img.decode().catch(() => {})
+  e = { url, img }
+  urls.set(file, e)
+  while (urls.size > KEEP) {
+    const [oldFile, old] = urls.entries().next().value!
+    old.img.src = ''
+    URL.revokeObjectURL(old.url)
+    urls.delete(oldFile)
   }
-  return u
+  return url
+}
+
+/** Loads and decodes the photos next to the shown one, so paging through shows them at once. */
+function preload(list: Photo[], index: number) {
+  for (const d of [1, -1, 2, -2, 3]) {
+    const q = list[index + d]
+    if (q) fullImageUrl(q.file)
+  }
+  // The shown photo stays the most recent, so it is never released first.
+  if (list[index]) fullImageUrl(list[index].file)
 }
 
 interface Props {
@@ -42,6 +61,11 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const closeRef = useRef<HTMLButtonElement>(null)
   const wide = useWide()
   useEffect(() => { closeRef.current?.focus() }, [])
+  // After the shown photo had a moment to load, so the neighbours do not slow it down.
+  useEffect(() => {
+    const h = setTimeout(() => preload(list, index), 150)
+    return () => clearTimeout(h)
+  }, [list, index])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -65,7 +89,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
 
   return (
     <div className="viewer" role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
-      {url && <ZoomImage key={p.id} src={url} onSwipe={(d) => (d < 0 ? prev() : next())} onBackground={onClose} />}
+      {url && <ZoomImage key={p.id} src={url} placeholder={p.thumbUrl} onSwipe={(d) => (d < 0 ? prev() : next())} onBackground={onClose} />}
       <div className="side">
         {/* Buttons first, in rows of fixed height, so they stay in place from photo to photo. */}
         <div className="nav">

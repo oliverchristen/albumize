@@ -3,6 +3,8 @@ import { clampView, TAP_ZOOM, zoomAt, type View } from './zoom'
 
 interface Props {
   src: string
+  /** Small copy shown until the full photo has loaded. */
+  placeholder?: string
   /** Swipe at scale 1: -1 for the previous photo, 1 for the next. */
   onSwipe(dir: -1 | 1): void
   /** Tap beside the photo. */
@@ -13,7 +15,8 @@ interface Props {
  * The full-size photo with zoom: pinch or mouse wheel, double tap or double click, and drag to move a zoomed photo.
  * At scale 1, a horizontal swipe changes the photo. Mount it with a `key` per photo so each photo starts unzoomed.
  */
-export function ZoomImage({ src, onSwipe, onBackground }: Props) {
+export function ZoomImage({ src, placeholder, onSwipe, onBackground }: Props) {
+  const [loaded, setLoaded] = useState(false)
   const frame = useRef<HTMLElement>(null)
   const img = useRef<HTMLImageElement>(null)
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 })
@@ -100,8 +103,9 @@ export function ZoomImage({ src, onSwipe, onBackground }: Props) {
       onPointerCancel={(e) => { pointers.current.delete(e.pointerId); gesture.current = null }}
       onWheel={(e) => zoomTo(view.s * Math.exp(-e.deltaY / 300), e.clientX, e.clientY)}
     >
+      {!loaded && placeholder && <img className="placeholder" src={placeholder} alt="" draggable={false} />}
       <img
-        ref={img} src={src} alt="" draggable={false}
+        ref={img} src={src} alt="" draggable={false} onLoad={() => setLoaded(true)}
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
       />
     </figure>
