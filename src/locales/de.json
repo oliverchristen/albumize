@@ -191,7 +191,7 @@
       },
       {
         "q": "Wie erkennt Albumize unscharfe Fotos?",
-        "a": "Albumize misst die Schärfe in den schärfsten Bildbereichen (Laplace-Varianz). So zählt ein unscharfer Hintergrund bei einem scharfen Porträt nicht negativ. Fotos, die viel unschärfer sind als der Rest der Sammlung, werden aussortiert."
+        "a": "Albumize misst die Schärfe in den schärfsten kleinen Bildbereichen. So zählt bei einem Porträt die Schärfe der Augen, ein absichtlich unscharfer Hintergrund schadet nicht. Ab einer festen Schärfe gilt ein Foto als voll scharf. Unter „Mehr Einstellungen“ stellst du ein, wie streng unscharfe Fotos aussortiert werden."
       },
       {
         "q": "Wie findet Albumize ähnliche Fotos und Serien?",
@@ -202,8 +202,28 @@
         "a": "Mit dem offenen LAION Aesthetics Predictor, dazu Lächeln, Farbigkeit und Bildaufbau. Fotos mit geschlossenen Augen erkennt das Gesichtsmodell MediaPipe."
       },
       {
+        "q": "Warum ist ein Foto nicht im Album?",
+        "a": "Tippe auf das Foto: Die Ansicht nennt den Grund, zum Beispiel „ähnliches Foto gewählt“ oder „unscharf“. Bei ähnlichen Fotos zeigt eine Leiste alle Fotos der Gruppe, ✓ markiert das Foto im Album. Mit „Ins Album aufnehmen“ entscheidest du selbst, „Alle zurücksetzen“ hebt deine Änderungen wieder auf."
+      },
+      {
         "q": "Funktioniert Albumize mit CEWE und anderen Fotobüchern?",
         "a": "Ja. Albumize kopiert die gewählten Originale in einen neuen Ordner oder in eine ZIP-Datei. Die Dateinamen bekommen auf Wunsch eine Nummer (001_…), damit CEWE und andere Fotobuch-Programme die Reihenfolge behalten."
+      },
+      {
+        "q": "Kann ich später weitermachen?",
+        "a": "Ja. Albumize speichert Analysen und deine Änderungen im Browser. Einen Ordner öffnest du unter „Weitermachen“ mit einem Tippen wieder. Bei einzeln gewählten Fotos und Fotos aus Drive oder OneDrive vergisst der Browser den Zugriff. Darum legt Albumize von ihnen eine Kopie im Browser an. Ist die Kopie gross, fragt Albumize zuerst."
+      },
+      {
+        "q": "Wie bekomme ich das Album in die Samsung Galerie oder Google Fotos?",
+        "a": "Wähle beim Export „Als Album-Ordner speichern“ und dann den Ordner „Pictures“ (Bilder). Albumize legt darin einen Ordner mit dem Namen des Albums an. Die Samsung Galerie zeigt ihn als Album, Google Fotos unter „Fotos auf dem Gerät“. Dort kannst du die Sicherung für diesen Ordner einschalten."
+      },
+      {
+        "q": "Kann ich Albumize als App installieren?",
+        "a": "Ja. Öffne Albumize in Chrome und tippe im Menü ⋮ auf „App installieren“. Dann startet Albumize wie eine App, mit eigenem Symbol, und der Browser löscht die gespeicherten Daten nicht von selbst. Edge legt auf Android nur eine Verknüpfung mit dem Edge-Symbol an."
+      },
+      {
+        "q": "Wie lösche ich die gespeicherten Daten?",
+        "a": "Auf der Startseite unter „Weitermachen“ mit „Gespeicherte Daten löschen“. Das löscht Analysen, Vorschaubilder, Kopien und deine Änderungen. Deine Fotos bleiben. Daten von Fotos, die du ein Jahr lang nicht mehr geöffnet hast, löscht Albumize von selbst."
       },
       {
         "q": "Kostet Albumize etwas?",

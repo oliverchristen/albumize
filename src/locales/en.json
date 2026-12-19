@@ -191,7 +191,7 @@
       },
       {
         "q": "How does Albumize detect blurred photos?",
-        "a": "It measures sharpness in the sharpest parts of each photo (Laplacian variance), so a blurred background does not count against a sharp portrait. Photos far less sharp than the rest of the collection are sorted out."
+        "a": "Albumize measures sharpness in the sharpest small areas of a photo. In a portrait the eyes count, so a background blurred on purpose does no harm. Above a fixed level a photo counts as fully sharp. Under “More settings” you set how strictly blurred photos are left out."
       },
       {
         "q": "How does Albumize find similar photos and bursts?",
@@ -202,8 +202,28 @@
         "a": "With the open LAION Aesthetics Predictor, plus smiles, colourfulness and composition. The MediaPipe face model detects closed eyes."
       },
       {
+        "q": "Why is a photo not in the album?",
+        "a": "Tap the photo: the view gives the reason, such as “similar photo chosen” or “blurred”. For similar photos a strip shows the whole group, ✓ marks the one in the album. “Add to album” lets you decide yourself; “Reset all” undoes your changes."
+      },
+      {
         "q": "Does Albumize work with CEWE and other photo books?",
         "a": "Yes. Albumize copies the chosen originals into a new folder or a ZIP file. File names can carry a number (001_…), so CEWE and other photo book software keep the order."
+      },
+      {
+        "q": "Can I continue later?",
+        "a": "Yes. Albumize keeps the analyses and your changes in the browser. Under “Pick up where you left off” one tap opens a folder again. For photos picked one by one, or from Drive or OneDrive, the browser forgets its access, so Albumize keeps a copy of them in the browser. If the copy is large, it asks first."
+      },
+      {
+        "q": "How do I get the album into Samsung Gallery or Google Photos?",
+        "a": "In the export, choose “Save as album folder”, then the “Pictures” folder. Albumize creates a folder with the album’s name in it. Samsung Gallery shows it as an album, Google Photos under “Photos on device”, where you can turn on backup for that folder."
+      },
+      {
+        "q": "Can I install Albumize as an app?",
+        "a": "Yes. Open Albumize in Chrome and tap “Install app” in the ⋮ menu. It then starts like an app, with its own icon, and the browser does not delete the saved data by itself. On Android, Edge only adds a shortcut with the Edge icon."
+      },
+      {
+        "q": "How do I delete the saved data?",
+        "a": "On the start page, under “Pick up where you left off”, with “Delete saved data”. This deletes analyses, thumbnails, copies and your changes; your photos stay. Data of photos not opened for a year is deleted by itself."
       },
       {
         "q": "Does Albumize cost anything?",
