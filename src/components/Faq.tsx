@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { filterFaq, type Group } from './faqFilter'
-import { blocks, boldParts } from './faqText'
+import { blocks, boldParts, LINK } from './faqText'
 
 export function Faq() {
   const { t } = useTranslation()
@@ -30,8 +30,19 @@ export function Faq() {
   )
 }
 
-function Inline({ text }: { text: string }): ReactNode {
+function Bold({ text }: { text: string }): ReactNode {
   return boldParts(text).map((p, i) => (i % 2 ? <b key={i}>{p}</b> : p))
+}
+
+function Inline({ text }: { text: string }): ReactNode {
+  const out: ReactNode[] = []
+  let at = 0
+  for (const m of text.matchAll(LINK)) {
+    out.push(<Bold key={at} text={text.slice(at, m.index)} />, <a key={`a${m.index}`} href={m[2]}>{m[1]}</a>)
+    at = m.index + m[0].length
+  }
+  out.push(<Bold key="end" text={text.slice(at)} />)
+  return out
 }
 
 export function Answer({ text }: { text: string }) {

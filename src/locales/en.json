@@ -176,7 +176,8 @@
   "footer": {
     "licence": "Open source (AGPL-3.0).",
     "models": "Models: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), MediaPipe Face Landmarker (Apache-2.0).",
-    "source": "Source code"
+    "source": "Source code",
+    "privacy": "Privacy"
   },
   "illo": {
     "best": "Best pick",
@@ -194,7 +195,7 @@
         "items": [
           {
             "q": "Are my photos uploaded?",
-            "a": "No. Albumize runs entirely in your browser. Photos are read and rated on your device and never leave it. From the internet, Albumize only loads the AI models, once."
+            "a": "No. Albumize runs entirely in your browser. Photos are read and rated on your device and never leave it. From the internet, Albumize only loads the AI models, once.\n\nMore in the [privacy policy](en/privacy/)."
           },
           {
             "q": "Where do the AI models come from?",

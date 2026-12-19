@@ -1,4 +1,4 @@
-import { blocks, plain } from '../components/faqText.ts'
+import { blocks, LINK, plain } from '../components/faqText.ts'
 
 /**
  * Search engines and AI assistants read the HTML before any JavaScript runs. These helpers put the start page's
@@ -26,7 +26,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 /** JSON inside a script tag: no "</script>" can end it early. */
 /** A FAQ answer as HTML: paragraphs, lists and bold, all text escaped. */
 const html = (answer: string) => blocks(answer).map((b) => {
-  const inline = (t: string) => esc(t).split('**').map((p, i) => (i % 2 ? `<strong>${p}</strong>` : p)).join('')
+  const inline = (t: string) => esc(t).split('**').map((p, i) => (i % 2 ? `<strong>${p}</strong>` : p)).join('').replace(LINK, '<a href="$2">$1</a>')
   return b.list ? `<ul>${b.items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>` : `<p>${inline(b.text)}</p>`
 }).join('')
 const json = (v: unknown) => JSON.stringify(v, null, 2).replace(/</g, '\\u003c')
@@ -145,6 +145,12 @@ ${(['de', 'en'] as const).map((l) => `  <url>
     <xhtml:link rel="alternate" hreflang="de" href="${PAGE_URL.de}" />
     <xhtml:link rel="alternate" hreflang="en" href="${PAGE_URL.en}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${PAGE_URL.de}" />
+  </url>`).join('\n')}
+${(['de', 'en'] as const).map((l) => `  <url>
+    <loc>${SITE_URL}${l === 'de' ? 'datenschutz/' : 'en/privacy/'}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="${SITE_URL}datenschutz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}en/privacy/" />
   </url>`).join('\n')}
 </urlset>
 `

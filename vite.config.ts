@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { headersFile } from './src/build/headers.ts'
+import { POLICY_PATH, policyPage } from './src/build/privacy.ts'
 import { headTags, llmsTxt, robotsTxt, sitemap, staticContent, structuredData, type Lang } from './src/build/seo.ts'
 
 // Writes dist/_headers (security headers, read by Cloudflare Pages).
@@ -66,6 +67,7 @@ function seo(): Plugin {
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(texts('de'), texts('en')) })
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(today) })
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt })
+      for (const lang of ['de', 'en'] as const) this.emitFile({ type: 'asset', fileName: `${POLICY_PATH[lang]}index.html`, source: policyPage(lang) })
       // en/index.html: the same app; <base> makes its relative links point to the root.
       const index = bundle['index.html']
       if (index?.type !== 'asset') return
