@@ -196,19 +196,19 @@
           },
           {
             "q": "Where do the AI models come from?",
-            "a": "All models are open and free to use, also commercially. OpenAI published CLIP (image understanding, for similar photos) in 2021 with a research paper (MIT licence). It learned from about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser. The non-profit German association LAION trained the aesthetics part (LAION Aesthetics Predictor, MIT) on ratings by people. The face model MediaPipe Face Landmarker (Google, Apache 2.0) measures eyes and mouth. It does not recognise who a person is. The engine ONNX Runtime is by Microsoft (MIT). Source: Albumize loads CLIP once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo. Protection against swapped files: Albumize loads a fixed version of CLIP and checks every file against a SHA-256 checksum written in the source code. The same applies to the engine. If a checksum does not match, Albumize does not use the file. Limits: the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice. In “Fast” mode Albumize loads no models."
+            "a": "All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads a fixed version of CLIP. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\nIn “Fast” mode Albumize loads no models."
           },
           {
             "q": "Can anyone access my photos through Albumize?",
-            "a": "No. There is no server that takes photos, no account and no analytics or ad services. The browser gives the page only the photos and folders you pick yourself, read-only. It can write only to the export folder you choose. A security rule (Content Security Policy) lets the page connect only to Albumize itself and to Hugging Face (for CLIP). The browser blocks connections to all other servers. All source code is open on GitHub for anyone to check."
+            "a": "No.\n\n- **No server:** there is no server that takes photos, no account and no analytics or ad services.\n- **Only what you pick:** the browser gives the page only the photos and folders you pick, read-only. It can write only to the export folder you choose.\n- **Security rule (CSP):** the page may connect only to Albumize itself and to Hugging Face (for CLIP). The browser blocks all other servers.\n- **Open code:** all source code is on GitHub for anyone to check."
           },
           {
             "q": "Are browser extensions a risk?",
-            "a": "Yes, as on any website. An extension allowed to “read and change data on all websites” sees everything the page sees, including your photos. The page’s security rule does not apply to extensions. Install only extensions you trust and set their site access to “On click”. Chrome on Android has no extensions."
+            "a": "Yes, as on any website. An extension allowed to “read and change data on all websites” sees everything the page sees, including your photos. The page’s security rule does not apply to extensions.\n\n- Install only extensions you trust.\n- Set their site access to “On click”.\n- Chrome on Android has no extensions."
           },
           {
             "q": "What does Albumize store on my device?",
-            "a": "Only in your browser’s storage: measurements, small previews, your changes and access to folders you picked. For photos picked one by one, also a copy so you can continue later. Other websites and apps cannot read this data. Albumize deletes it itself after one year without use."
+            "a": "Only in your browser’s storage:\n\n- measurements and small previews\n- your changes\n- access to folders you picked\n- for photos picked one by one, a copy so you can continue later\n\nOther websites and apps cannot read this data. Albumize deletes it itself after one year without use."
           },
           {
             "q": "How do I delete the saved data?",
@@ -221,7 +221,7 @@
         "items": [
           {
             "q": "How does Albumize detect blurred photos?",
-            "a": "Albumize measures sharpness in the sharpest small areas of a photo. In a portrait the eyes count, so a background blurred on purpose does no harm. Above a fixed level a photo counts as fully sharp. Under “More settings” you set how strictly blurred photos are left out."
+            "a": "Albumize measures sharpness in the sharpest small areas of a photo.\n\n- **Portraits:** the eyes count. A background blurred on purpose does no harm.\n- **Fixed level:** above a certain sharpness a photo counts as fully sharp.\n- **Adjustable:** under “More settings” you set how strictly blurred photos are left out."
           },
           {
             "q": "How does Albumize find similar photos and bursts?",
@@ -246,19 +246,19 @@
           },
           {
             "q": "How do I export the album on Android?",
-            "a": "In Chrome: “Save as album folder”, then choose the “Pictures” folder. Samsung Gallery shows the new folder as an album; Google Photos shows it under “Collections” → “On this device”, and selecting the photos → “+” → “Album” makes a real album. “Share” hands the photos to other apps (such as a photo book app), 10 at a time."
+            "a": "- **As a folder:** in Chrome, “Save as album folder” and choose the “Pictures” folder.\n- **Samsung Gallery:** shows the new folder as an album.\n- **Google Photos:** shows it under “Collections” → “On this device”. For a real album: select the photos → “+” → “Album”.\n- **Share:** hands the photos to other apps, such as a photo book app, 10 at a time."
           },
           {
             "q": "How do I export the album on iPhone or iPad?",
-            "a": "“Share” → “Save images” puts all photos into the Photos app at once. A web page cannot create an album there: select the photos → “Add to album”. The ZIP goes to the Files app; a tap unpacks it. Safari cannot save into a folder."
+            "a": "- **Into the Photos app:** “Share” → “Save images” saves all photos at once. A web page cannot create an album: select the photos → “Add to album”.\n- **As a ZIP:** it goes to the Files app; a tap unpacks it.\n- **Into a folder:** Safari cannot do this."
           },
           {
             "q": "How do I export the album on Windows?",
-            "a": "In Chrome or Edge: “Save as album folder” and choose the “Pictures” folder; a folder with the album’s name is created in it. The Windows Photos app and photo book software find it there. Firefox only offers the ZIP: right-click → “Extract all”."
+            "a": "- **As a folder:** in Chrome or Edge, “Save as album folder” and choose the “Pictures” folder. A folder with the album’s name is created in it. The Windows Photos app and photo book software find it there.\n- **In Firefox** only the ZIP works: right-click → “Extract all”."
           },
           {
             "q": "How do I export the album on a Mac?",
-            "a": "In Chrome or Edge: “Save as album folder” and choose the “Pictures” folder. Safari only offers the ZIP, which it usually unpacks in “Downloads” by itself. For the Photos app: drag the folder onto the Photos icon, select the new photos and choose File → “New Album with Selection”."
+            "a": "- **As a folder:** in Chrome or Edge, “Save as album folder” and choose the “Pictures” folder.\n- **In Safari** only the ZIP works. Safari usually unpacks it in “Downloads” by itself.\n- **Photos app:** drag the folder onto the Photos icon, select the new photos and choose File → “New Album with Selection”."
           }
         ]
       },
@@ -267,11 +267,11 @@
         "items": [
           {
             "q": "Can I continue later?",
-            "a": "Yes. Albumize keeps the analyses and your changes in the browser. Under “Pick up where you left off” one tap opens a folder again. For photos picked one by one, or from Drive or OneDrive, the browser forgets its access, so Albumize keeps a copy of them in the browser. If the copy is large, it asks first."
+            "a": "Yes. Albumize keeps the analyses and your changes in the browser.\n\n- **Folders:** one tap under “Pick up where you left off” opens them again.\n- **Photos picked one by one, Drive, OneDrive:** here the browser forgets the access, so Albumize keeps a copy in the browser. If it is large, Albumize asks first."
           },
           {
             "q": "Can I install Albumize as an app?",
-            "a": "Yes, on every system. Albumize then starts like an app, with its own icon and window. Android: in Chrome, tap menu ⋮ → “Install app”. Edge on Android only adds a shortcut with the Edge icon. iPhone and iPad: in Safari, tap “Share” → “Add to Home Screen” and keep “Open as Web App” on. Mac: in Safari, “File” → “Add to Dock”. In Chrome, click the install icon at the right of the address bar. Windows: in Chrome or Edge, click the install icon at the right of the address bar. Installed is also safer for your data: Safari deletes a website’s stored data after 7 days without a visit, but not for an installed app. Other browsers also clear an installed app’s storage less often when space runs low."
+            "a": "Yes, on every system. Albumize then starts like an app, with its own icon and window.\n\n- **Android:** in Chrome, menu ⋮ → “Install app”. Edge only adds a shortcut with the Edge icon.\n- **iPhone and iPad:** in Safari, “Share” → “Add to Home Screen”, keep “Open as Web App” on.\n- **Mac:** in Safari, “File” → “Add to Dock”. In Chrome, the install icon at the right of the address bar.\n- **Windows:** in Chrome or Edge, the install icon at the right of the address bar.\n\n**Safer for your data:** Safari deletes a website’s data after 7 days without a visit, but not for an installed app. Other browsers also clear an installed app’s storage less often."
           },
           {
             "q": "Which devices and browsers are supported?",

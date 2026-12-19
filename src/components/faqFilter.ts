@@ -1,3 +1,5 @@
+import { plain } from './faqText.ts'
+
 export interface Group { title: string; items: { q: string; a: string }[] }
 
 /** Lower case without accents, so "ahnlich" finds "ähnlich". */
@@ -8,6 +10,6 @@ export function filterFaq(groups: Group[], query: string): Group[] {
   const words = fold(query).split(/\s+/).filter(Boolean)
   if (!words.length) return groups
   return groups
-    .map((g) => ({ ...g, items: g.items.filter((i) => { const text = fold(`${g.title} ${i.q} ${i.a}`); return words.every((w) => text.includes(w)) }) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => { const text = fold(`${g.title} ${i.q} ${plain(i.a)}`); return words.every((w) => text.includes(w)) }) }))
     .filter((g) => g.items.length)
 }

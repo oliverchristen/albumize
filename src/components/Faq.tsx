@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { filterFaq, type Group } from './faqFilter'
+import { blocks, boldParts } from './faqText'
 
 export function Faq() {
   const { t } = useTranslation()
@@ -19,12 +20,26 @@ export function Faq() {
             // While searching, the hits open so the answer is visible at once.
             <details key={i.q + (searching ? ' open' : '')} open={searching}>
               <summary>{i.q}</summary>
-              <p>{i.a}</p>
+              <Answer text={i.a} />
             </details>
           ))}
         </div>
       ))}
       {!groups.length && <p className="hint" role="status">{t('faq.none')}</p>}
     </section>
+  )
+}
+
+function Inline({ text }: { text: string }): ReactNode {
+  return boldParts(text).map((p, i) => (i % 2 ? <b key={i}>{p}</b> : p))
+}
+
+export function Answer({ text }: { text: string }) {
+  return (
+    <div className="answer">
+      {blocks(text).map((b, i) => b.list
+        ? <ul key={i}>{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ul>
+        : <p key={i}><Inline text={b.text} /></p>)}
+    </div>
   )
 }

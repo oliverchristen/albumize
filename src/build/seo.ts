@@ -1,3 +1,5 @@
+import { blocks, plain } from '../components/faqText.ts'
+
 /**
  * Search engines and AI assistants read the HTML before any JavaScript runs. These helpers put the start page's
  * content, the FAQ and structured data (JSON-LD) into index.html at build time, from the German UI texts, so there is
@@ -14,8 +16,14 @@ interface Texts {
   footer: { licence: string; models: string; source: string }
 }
 
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 /** JSON inside a script tag: no "</script>" can end it early. */
+/** A FAQ answer as HTML: paragraphs, lists and bold, all text escaped. */
+const html = (answer: string) => blocks(answer).map((b) => {
+  const inline = (t: string) => esc(t).split('**').map((p, i) => (i % 2 ? `<strong>${p}</strong>` : p)).join('')
+  return b.list ? `<ul>${b.items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>` : `<p>${inline(b.text)}</p>`
+}).join('')
 const json = (v: unknown) => JSON.stringify(v, null, 2).replace(/</g, '\\u003c')
 
 export function staticContent(t: Texts): string {
@@ -31,7 +39,7 @@ export function staticContent(t: Texts): string {
         </ul>
         <p>${esc(t.drop.formats)}</p>
         <h2>${esc(t.faq.title)}</h2>
-        ${t.faq.groups.map((g) => `<h3>${esc(g.title)}</h3>\n        ` + g.items.map((i) => `<h4>${esc(i.q)}</h4>\n        <p>${esc(i.a)}</p>`).join('\n        ')).join('\n        ')}
+        ${t.faq.groups.map((g) => `<h3>${esc(g.title)}</h3>\n        ` + g.items.map((i) => `<h4>${esc(i.q)}</h4>\n        ${html(i.a)}`).join('\n        ')).join('\n        ')}
         <p>${esc(t.footer.licence)} ${esc(t.footer.models)} <a href="${REPO_URL}">${esc(t.footer.source)}</a></p>
         <noscript><p>Albumize braucht JavaScript. Albumize needs JavaScript.</p></noscript>
       </main>`
@@ -60,7 +68,7 @@ export function structuredData(t: Texts): string {
   const faq = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: t.faq.groups.flatMap((g) => g.items).map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+    mainEntity: t.faq.groups.flatMap((g) => g.items).map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: plain(i.a) } })),
   }
   return `<script type="application/ld+json">\n${json(app)}\n    </script>\n    <script type="application/ld+json">\n${json(faq)}\n    </script>`
 }
