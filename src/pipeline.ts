@@ -122,7 +122,7 @@ export class Pipeline {
       if (!s || s.metrics.v !== METRICS_VERSION || (wantClip && !s.ml) || (wantFaces && !s.faces) || (wantFaces && s.emb && !s.dino)) { this.queue.push(photo); return }
       Object.assign(photo, {
         width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics,
-        emb: s.emb, dino: s.dino, aes: s.aes, faces: s.faces, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
+        emb: s.emb, dino: s.dino, aes: s.aes, faces: s.faces, shot: s.shot, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
       })
       this.restored++
     })
@@ -194,6 +194,7 @@ export class Pipeline {
     if (!r.ok) { photo.status = 'err'; photo.error = r.error; this.notify(); return }
     photo.width = r.width; photo.height = r.height; photo.metrics = r.metrics
     if (r.time) { photo.time = r.time; photo.hasExifTime = true }
+    photo.shot = r.shot
     photo.thumbUrl = URL.createObjectURL(r.thumb)
     this.thumbs.set(photo.id, r.thumb)
     if (this.ml.clip === 'off' || (!this.modelsLoading() && !this.clip && !this.faces)) {

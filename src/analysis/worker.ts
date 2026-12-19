@@ -1,10 +1,10 @@
 // Decodes one photo, measures it and makes a thumbnail. Runs as a Web Worker; the photo never leaves the device.
-import { exifTime, jpegSize } from './exif'
+import { exifInfo, exifTime, jpegSize, type ShotInfo } from './exif'
 import { analyze } from './metrics'
 
 export interface WorkerRequest { id: number; file: File }
 export type WorkerResponse =
-  | { id: number; ok: true; width: number; height: number; time: number; thumb: Blob; bitmap: ImageBitmap; metrics: ReturnType<typeof analyze> }
+  | { id: number; ok: true; width: number; height: number; time: number; shot: ShotInfo | null; thumb: Blob; bitmap: ImageBitmap; metrics: ReturnType<typeof analyze> }
   | { id: number; ok: false; error: string }
 
 /** Halves the image step by step (sharper than one big downscale), then scales to `target` on the long side. */
@@ -51,8 +51,10 @@ scope.onmessage = async (e) => {
     const metrics = analyze(data, a.width, a.height)
     const thumb = await downscale(a, a.width, a.height, 360).convertToBlob({ type: 'image/jpeg', quality: 0.82 })
     const time = exifTime(head)
+    let shot: ShotInfo | null = null
+    try { shot = exifInfo(head) } catch { /* details are optional */ }
     const bitmap = a.transferToImageBitmap()
-    const msg: WorkerResponse = { id, ok: true, width, height, time, thumb, bitmap, metrics }
+    const msg: WorkerResponse = { id, ok: true, width, height, time, shot, thumb, bitmap, metrics }
     scope.postMessage(msg, [bitmap])
   } catch (err) {
     const msg: WorkerResponse = { id, ok: false, error: err instanceof Error ? err.message : String(err) }
