@@ -371,5 +371,19 @@
     "lostTitle": "In einem anderen Tab weitergeführt",
     "lost": "Ein anderer Tab hat die Arbeit übernommen. Dieser Tab ist pausiert.",
     "here": "Hier weitermachen"
+  },
+  "shot": {
+    "title": "Aufnahmedaten",
+    "camera": "Kamera",
+    "lens": "Objektiv",
+    "aperture": "Blende",
+    "exposure": "Belichtungszeit",
+    "iso": "ISO",
+    "focal": "Brennweite",
+    "equiv": "{{mm}} mm KB",
+    "place": "Ort",
+    "map": "In Google Maps zeigen",
+    "mapNote": "Erst der Klick schickt den Ort an Google.",
+    "none": "Keine Aufnahmedaten im Foto."
   }
 }

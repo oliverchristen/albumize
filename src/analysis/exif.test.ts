@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { exifTime, jpegSize, parseExifDate } from './exif'
+import { readFileSync } from 'node:fs'
+import { exifInfo, exifTime, jpegSize, parseExifDate } from './exif'
 
 /** A minimal JPEG with an EXIF block holding DateTimeOriginal. */
 function jpegWithDate(date: string, littleEndian: boolean): ArrayBuffer {
@@ -52,5 +53,24 @@ describe('jpegSize', () => {
   })
   it('returns null for other formats', () => {
     expect(jpegSize(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0, 0, 0, 0, 0]).buffer)).toBeNull()
+  })
+})
+
+describe('exifInfo', () => {
+  it('reads camera, exposure and position', () => {
+    const f = readFileSync(new URL('./fixtures/exif.jpg', import.meta.url))
+    const info = exifInfo(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength))!
+    expect(info.make).toBe('Canon')
+    expect(info.model).toBe('Canon EOS R6')
+    expect(info.lens).toBe('RF50mm F1.8 STM')
+    expect(info.aperture).toBeCloseTo(1.8)
+    expect(info.exposure).toBeCloseTo(1 / 250)
+    expect(info.iso).toBe(400)
+    expect(info.focal).toBe(50)
+    expect(info.lat).toBeCloseTo(47.3775, 3)
+    expect(info.lon).toBeCloseTo(8.54, 3)
+  })
+  it('returns null without EXIF', () => {
+    expect(exifInfo(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]).buffer)).toBeNull()
   })
 })
