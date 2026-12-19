@@ -213,6 +213,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
             </div>
           )}
           {!touch && <p className="hint">{t('drop.title')}</p>}
+          {!touch && folderPicker && <p className="hint">{t('drop.folderHint')}</p>}
           <p className="hint">{t('drop.formats')}</p>
         </div>
         <Prints />

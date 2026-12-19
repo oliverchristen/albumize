@@ -28,7 +28,8 @@
     "readFailed": "The folder could not be read: {{error}}",
     "cloud": "From Drive, OneDrive …",
     "cloudHint": "Opens the Android file picker. Pick Drive or OneDrive in its ☰ menu (the app must be installed). Long-press the first photo, then “Select all”. Android downloads the photos first, which can take a while for many photos.",
-    "opening": "Reading folder …"
+    "opening": "Reading folder …",
+    "folderHint": "Chrome does not allow whole drives, your user folder or “Downloads”. Pick a subfolder or drag the folder here."
   },
   "stats": {
     "selected": "Selected",
@@ -272,6 +273,10 @@
           {
             "q": "Can I install Albumize as an app?",
             "a": "Yes, on every system. Albumize then starts like an app, with its own icon and window.\n\n- **Android:** in Chrome, menu ⋮ → “Install app”. Edge only adds a shortcut with the Edge icon.\n- **iPhone and iPad:** in Safari, “Share” → “Add to Home Screen”, keep “Open as Web App” on.\n- **Mac:** in Safari, “File” → “Add to Dock”. In Chrome, the install icon at the right of the address bar.\n- **Windows:** in Chrome or Edge, the install icon at the right of the address bar.\n\n**Safer for your data:** Safari deletes a website’s data after 7 days without a visit, but not for an installed app. Other browsers also clear an installed app’s storage less often."
+          },
+          {
+            "q": "Chrome says: “Can’t open this folder because it contains system files”. What now?",
+            "a": "Chrome protects some folders: whole drives (such as C:\\), your user folder, “Downloads” itself and system folders. Websites can never open them, Albumize included.\n\n- **Pick a subfolder:** for example “Pictures\\Holiday 2026” instead of “Pictures” or “Downloads”.\n- **Drag:** drag the folder from Explorer or Finder onto the start page. This usually works for protected folders too.\n- **Pick single photos:** press Ctrl+A (Mac: ⌘+A) in the folder."
           },
           {
             "q": "Which devices and browsers are supported?",

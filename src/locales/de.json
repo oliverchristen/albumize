@@ -28,7 +28,8 @@
     "readFailed": "Der Ordner konnte nicht gelesen werden: {{error}}",
     "cloud": "Aus Drive, OneDrive …",
     "cloudHint": "Öffnet die Android-Dateiauswahl. Dort im Menü ☰ Drive oder OneDrive wählen (die App muss installiert sein). Erstes Foto lange drücken, dann „Alle auswählen“. Android lädt die Fotos zuerst herunter, das kann bei vielen Fotos dauern.",
-    "opening": "Ordner wird gelesen …"
+    "opening": "Ordner wird gelesen …",
+    "folderHint": "Ganze Laufwerke, den Benutzerordner und „Downloads“ lässt Chrome nicht zu. Wähle einen Unterordner oder ziehe den Ordner hierher."
   },
   "stats": {
     "selected": "Ausgewählt",
@@ -272,6 +273,10 @@
           {
             "q": "Kann ich Albumize als App installieren?",
             "a": "Ja, auf allen Systemen. Dann startet Albumize wie eine App, mit eigenem Symbol und Fenster.\n\n- **Android:** In Chrome im Menü ⋮ auf „App installieren“ tippen. Edge legt nur eine Verknüpfung mit dem Edge-Symbol an.\n- **iPhone und iPad:** In Safari „Teilen“ → „Zum Home-Bildschirm“, „Als Web-App öffnen“ eingeschaltet lassen.\n- **Mac:** In Safari „Ablage“ → „Zum Dock hinzufügen“. In Chrome das Installieren-Symbol rechts in der Adresszeile.\n- **Windows:** In Chrome oder Edge das Installieren-Symbol rechts in der Adresszeile.\n\n**Sicherer für deine Daten:** Safari löscht die Daten einer Webseite nach 7 Tagen ohne Besuch, bei einer installierten App nicht. Auch andere Browser leeren den Speicher einer installierten App seltener."
+          },
+          {
+            "q": "Chrome meldet: „Ordner kann nicht geöffnet werden, da er Systemdateien enthält“. Was tun?",
+            "a": "Chrome schützt einige Ordner: ganze Laufwerke (z. B. C:\\), deinen Benutzerordner, „Downloads“ selbst und Systemordner. Webseiten dürfen diese Ordner nie öffnen, auch Albumize nicht.\n\n- **Unterordner wählen:** zum Beispiel „Bilder\\Ferien 2026“ statt „Bilder“ oder „Downloads“.\n- **Ziehen:** den Ordner aus dem Explorer oder Finder auf die Startseite ziehen. Das geht meist auch bei geschützten Ordnern.\n- **Einzelne Fotos wählen:** im Ordner Strg+A (Mac: ⌘+A) drücken."
           },
           {
             "q": "Welche Geräte und Browser werden unterstützt?",
