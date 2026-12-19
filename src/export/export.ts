@@ -19,21 +19,32 @@ export function exportNames(photos: Photo[], ordered: boolean): string[] {
 }
 
 interface DirHandle {
+  getDirectoryHandle(name: string, opts: { create: boolean }): Promise<DirHandle>
   getFileHandle(name: string, opts: { create: boolean }): Promise<{ createWritable(): Promise<{ write(d: Blob): Promise<void>; close(): Promise<void> }> }>
 }
-type PickerWindow = Window & { showDirectoryPicker?: (opts?: { mode?: 'readwrite'; id?: string }) => Promise<DirHandle> }
+type PickerWindow = Window & { showDirectoryPicker?: (opts?: { mode?: 'readwrite'; id?: string; startIn?: string }) => Promise<DirHandle> }
 
 export const canWriteFolder = () => typeof (window as PickerWindow).showDirectoryPicker === 'function'
 
-/** Copies the photos, unchanged, into a folder the user picks (File System Access API, Chrome and Edge). */
-export async function copyToFolder(photos: Photo[], ordered: boolean, onProgress: (done: number) => void): Promise<boolean> {
+/** A name that every file system takes as a folder or file name. */
+export function safeName(name: string): string {
+  return name.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '').slice(0, 80) || 'Album'
+}
+
+/**
+ * Copies the photos, unchanged, into a new folder `album` inside a folder the user picks (File System Access API,
+ * Chrome and Edge). Galleries on phones show such a folder as an album.
+ */
+export async function copyToFolder(photos: Photo[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<boolean> {
   const picker = (window as PickerWindow).showDirectoryPicker
   if (!picker) return false
   let dir: DirHandle
   try {
-    dir = await picker({ mode: 'readwrite', id: 'albumize-export' })
-  } catch {
-    return false // the user cancelled
+    const parent = await picker({ mode: 'readwrite', id: 'albumize-export', startIn: 'pictures' })
+    dir = await parent.getDirectoryHandle(safeName(album), { create: true })
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return false // the user cancelled
+    throw e
   }
   const names = exportNames(photos, ordered)
   for (let i = 0; i < photos.length; i++) {
@@ -47,7 +58,7 @@ export async function copyToFolder(photos: Photo[], ordered: boolean, onProgress
 }
 
 /** Packs the photos, unchanged (no compression), into a ZIP and downloads it. */
-export async function downloadZip(photos: Photo[], ordered: boolean, onProgress: (pct: number) => void): Promise<void> {
+export async function downloadZip(photos: Photo[], ordered: boolean, album: string, onProgress: (pct: number) => void): Promise<void> {
   const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
   const names = exportNames(photos, ordered)
@@ -56,7 +67,7 @@ export async function downloadZip(photos: Photo[], ordered: boolean, onProgress:
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `fotoalbum-${photos.length}.zip`
+  a.download = `${safeName(album)}.zip`
   document.body.append(a)
   a.click()
   a.remove()

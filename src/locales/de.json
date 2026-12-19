@@ -83,14 +83,14 @@
     "more": "Mehr Einstellungen"
   },
   "export": {
-    "folder": "In neuen Ordner kopieren",
+    "folder": "Als Album-Ordner speichern",
     "zip": "Als ZIP herunterladen",
     "ordered": "Dateinamen mit Reihenfolge (001_…), für CEWE",
     "clear": "Alle zurücksetzen",
     "cleared": "Änderungen von Hand zurückgesetzt.",
     "copying": "Kopiere {{done}} von {{all}} …",
     "zipping": "ZIP wird erstellt … {{pct}} %",
-    "folderDone": "{{count}} Fotos in den Ordner kopiert.",
+    "folderDone": "{{count}} Fotos im Ordner „{{name}}“ gespeichert.",
     "folderFailed": "Kopieren in den Ordner hat nicht geklappt.",
     "zipDone": "ZIP erstellt.",
     "noFolderApi": "Dieser Browser kann nicht direkt in einen Ordner schreiben. Nimm das ZIP.",
@@ -100,7 +100,11 @@
     "shareAgain": "Alle geteilt ✓ Nochmals teilen",
     "shareDone": "Alle {{count}} Fotos geteilt.",
     "shareFailed": "Teilen hat nicht geklappt.",
-    "shareHint": "Android teilt höchstens {{n}} Fotos auf einmal. Tippe nach jedem Paket wieder auf „Teilen“ und wähle dieselbe App."
+    "shareHint": "Android teilt höchstens {{n}} Fotos auf einmal. Tippe nach jedem Paket wieder auf „Teilen“ und wähle dieselbe App.",
+    "name": "Name des Albums",
+    "nameFrom": "Album {{source}}",
+    "nameDefault": "Album",
+    "folderHint": "Wähle den Ordner „Pictures“ (Bilder). Darin entsteht der Ordner „{{name}}“. Samsung Galerie und Google Fotos zeigen ihn als Album."
   },
   "views": {
     "selected": "Ausgewählt",

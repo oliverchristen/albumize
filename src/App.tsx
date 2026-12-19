@@ -24,6 +24,7 @@ export default function App() {
   const [mode, setMode] = useState(loadMode)
   // Manual choices by photo key, so they survive a reload and apply again when the same photos are chosen.
   const [choices, setChoices] = useState(() => new Map<string, Override>())
+  const [source, setSource] = useState('')
   const [session, setSession] = useState<Session | undefined>()
   const [view, setView] = useState<View>('selected')
   const [sort, setSort] = useState<SortOrder>('time')
@@ -154,14 +155,14 @@ export default function App() {
       <main className={started ? "working" : undefined}>
         {!started
           ? <DropZone
-            onFiles={addFiles} mode={mode} onMode={setMode}
+            onFiles={addFiles} mode={mode} onMode={setMode} onSource={setSource}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />
           : (
             <div className="layout">
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
-                sort={sort} onToast={setToast}
+                sort={sort} onToast={setToast} source={source}
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
                 onShow={(v, c = '') => {
                   setView(v); setCause(c)

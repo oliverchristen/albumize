@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, SHARE_PACKET, sharePacket } from '../export/export'
+import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, safeName, SHARE_PACKET, sharePacket } from '../export/export'
 import type { Pipeline } from '../pipeline'
 import type { Result, Settings } from '../selection/select'
 import type { SortOrder } from '../App'
@@ -20,11 +20,14 @@ interface Props {
   onShow(view: View, cause?: string): void
   /** Analyse again with the "Precise" mode; missing when it is already in use. */
   onUpgrade?(): void
+  /** Name of the folder the photos come from ('' when single files were picked). */
+  source: string
 }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade }: Props) {
-  const { t } = useTranslation()
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, source }: Props) {
+  const { t, i18n } = useTranslation()
   const [ordered, setOrdered] = useState(true)
+  const [name, setName] = useState<string | null>(null)
   const [busy, setBusy] = useState('')
   // Sharing goes in packets; `sig` ties the progress to the current selection, so a new selection starts again.
   const [shared, setShared] = useState({ sig: '', from: 0 })
@@ -32,6 +35,9 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const [folder] = useState(canWriteFolder)
   const wide = useWide()
   const photos = pipeline.photos
+  const times = photos.filter((p) => p.hasExifTime).map((p) => p.time).sort((a, b) => a - b)
+  const month = times.length ? new Date(times[times.length >> 1]).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' }) : ''
+  const album = name ?? (source ? t('export.nameFrom', { source }) : month ? t('export.nameFrom', { source: month }) : t('export.nameDefault'))
   const done = photos.filter((p) => p.status === 'ok' || p.status === 'err').length
   const errors = photos.filter((p) => p.status === 'err').length
   const pct = photos.length ? Math.round((done / photos.length) * 100) : 0
@@ -56,8 +62,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     if (!canWriteFolder()) { onToast(t('export.noFolderApi')); return }
     const list = chosen()
     try {
-      const ok = await copyToFolder(list, ordered, (n) => setBusy(t('export.copying', { done: n, all: list.length })))
-      if (ok) onToast(t('export.folderDone', { count: list.length }))
+      const ok = await copyToFolder(list, ordered, album, (n) => setBusy(t('export.copying', { done: n, all: list.length })))
+      if (ok) onToast(t('export.folderDone', { count: list.length, name: safeName(album) }))
     } catch (e) {
       console.warn(e)
       onToast(t('export.folderFailed'))
@@ -66,7 +72,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   }
   const toZip = async () => {
     const list = chosen()
-    await downloadZip(list, ordered, (p) => setBusy(t('export.zipping', { pct: Math.round(p) })))
+    await downloadZip(list, ordered, album, (p) => setBusy(t('export.zipping', { pct: Math.round(p) })))
     setBusy('')
     onToast(t('export.zipDone'))
   }
@@ -151,7 +157,16 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
 
       <div className="box buttons" id="export">
         <h2>{t('export.title')}</h2>
-        {folder && <button type="button" className="primary" disabled={!!busy || !total} onClick={toFolder}>{t('export.folder')}</button>}
+        <label className="field">
+          <span>{t('export.name')}</span>
+          <input type="text" value={album} onChange={(e) => setName(e.target.value)} />
+        </label>
+        {folder && (
+          <>
+            <button type="button" className="primary" disabled={!!busy || !total} onClick={toFolder}>{t('export.folder')}</button>
+            <p className="note">{t('export.folderHint', { name: safeName(album) })}</p>
+          </>
+        )}
         {share && (
           <>
             <button type="button" className={folder ? '' : 'primary'} disabled={!!busy || !total} onClick={toShare}>{shareLabel}</button>

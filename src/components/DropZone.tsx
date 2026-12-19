@@ -13,6 +13,8 @@ interface Props {
   /** Work saved on an earlier visit. */
   session?: Session
   onForget(): void
+  /** Name of the folder the photos come from, for the album name. */
+  onSource(name: string): void
 }
 
 /** Three prints on a table: the app's idea in one picture. */
@@ -27,7 +29,7 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, mode, onMode, session, onForget }: Props) {
+export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }: Props) {
   const { t, i18n } = useTranslation()
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
@@ -56,11 +58,12 @@ export function DropZone({ onFiles, mode, onMode, session, onForget }: Props) {
   const remember = (dir: DirEntry, n: number | null) => { if (n) void rememberFolder(dir, n).then(setFolders) }
   const chooseFolder = async () => {
     let dir: DirEntry | undefined
-    const n = await read(() => pickFolder((batch) => onFiles(batch), (d) => { dir = d }))
+    const n = await read(() => pickFolder((batch) => onFiles(batch), (d) => { dir = d; onSource(d.name) }))
     if (dir) remember(dir, n)
   }
   /** Opens a folder from an earlier visit again; the browser asks for permission once more. */
   const reopen = async (f: Folder) => {
+    onSource(f.name)
     const n = await read(() => reopenFolder(f.handle, (batch) => onFiles(batch)))
     if (n === null) setReading(t('resume.denied'))
     else remember(f.handle, n)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { photo } from '../test/factories'
-import { exportNames } from './export'
+import { exportNames, safeName } from './export'
 
 describe('exportNames', () => {
   it('numbers the files in album order', () => {
@@ -35,5 +35,13 @@ describe('sharePacket', () => {
     const { photo } = await import('../test/factories')
     Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share: async () => { throw new DOMException('closed', 'AbortError') } } })
     expect(await sharePacket([photo()], true, 0)).toBe(false)
+  })
+})
+
+describe('safeName', () => {
+  it('makes a name every file system takes', () => {
+    expect(safeName('Album Ferien 2026')).toBe('Album Ferien 2026')
+    expect(safeName(' Reise: Rom/Neapel? ')).toBe('Reise- Rom-Neapel-')
+    expect(safeName('...')).toBe('Album')
   })
 })

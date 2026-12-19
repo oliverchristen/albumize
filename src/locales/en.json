@@ -83,14 +83,14 @@
     "more": "More settings"
   },
   "export": {
-    "folder": "Copy to a new folder",
+    "folder": "Save as album folder",
     "zip": "Download as ZIP",
     "ordered": "File names with order (001_…), for CEWE",
     "clear": "Reset all",
     "cleared": "Changes by hand reset.",
     "copying": "Copying {{done}} of {{all}} …",
     "zipping": "Creating ZIP … {{pct}} %",
-    "folderDone": "{{count}} photos copied to the folder.",
+    "folderDone": "{{count}} photos saved in the folder “{{name}}”.",
     "folderFailed": "Copying to the folder failed.",
     "zipDone": "ZIP created.",
     "noFolderApi": "This browser cannot write to a folder directly. Use the ZIP.",
@@ -100,7 +100,11 @@
     "shareAgain": "All shared ✓ Share again",
     "shareDone": "All {{count}} photos shared.",
     "shareFailed": "Sharing did not work.",
-    "shareHint": "Android shares at most {{n}} photos at a time. After each packet, tap “Share” again and pick the same app."
+    "shareHint": "Android shares at most {{n}} photos at a time. After each packet, tap “Share” again and pick the same app.",
+    "name": "Album name",
+    "nameFrom": "Album {{source}}",
+    "nameDefault": "Album",
+    "folderHint": "Choose the “Pictures” folder. Albumize creates the folder “{{name}}” in it. Samsung Gallery and Google Photos show it as an album."
   },
   "views": {
     "selected": "Selected",
