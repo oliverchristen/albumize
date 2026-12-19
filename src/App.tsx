@@ -6,7 +6,7 @@ import { BottomBar, Steps } from './components/Steps'
 import { Results, type View } from './components/Results'
 import { Sidebar } from './components/Sidebar'
 import { Viewer } from './components/Viewer'
-import { UI_LANGUAGES } from './i18n'
+import { chooseLanguage, UI_LANGUAGES } from './i18n'
 import { Pipeline } from './pipeline'
 import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
@@ -80,6 +80,19 @@ export default function App() {
     else if (first) window.scrollTo({ top: 0 })
   }
 
+  /** Back to the start page; choices and analyses stay saved, so the folder list can open the photos again. */
+  const home = () => {
+    if (!pipeline.photos.length) return
+    const count = pipeline.photos.length
+    pipeline.dispose()
+    setPipeline(new Pipeline())
+    setViewer(null)
+    const s = { overrides: [...choices], count, savedAt: Date.now() }
+    void saveSession(s)
+    setSession(s)
+    window.scrollTo({ top: 0 })
+  }
+
   const restart = () => {
     pipeline.dispose()
     setPipeline(new Pipeline())
@@ -117,8 +130,13 @@ export default function App() {
   return (
     <>
       <header className="top">
-        <div className="brand"><Logo /> {t('app.title')}</div>
-        <Steps step={!started ? 1 : 2} />
+        <a className="brand" href="./" onClick={(e) => { e.preventDefault(); home() }}><Logo /> {t('app.title')}</a>
+        <Steps step={!started ? 1 : 2} onChoose={home} />
+        <div className="lang" role="group" aria-label={t('app.language')}>
+          {UI_LANGUAGES.map((l) => (
+            <button key={l.code} type="button" lang={l.code} title={l.name} aria-pressed={i18n.resolvedLanguage === l.code} onClick={() => chooseLanguage(l.code)}>{l.label}</button>
+          ))}
+        </div>
         {started && (
           <details className="menu" ref={menu}>
             <summary aria-label={t('app.menu')}><IconMenu /></summary>
@@ -160,9 +178,6 @@ export default function App() {
           )}
       </main>
       <footer>
-        <select aria-label={t('app.language')} value={i18n.resolvedLanguage} onChange={(e) => i18n.changeLanguage(e.target.value)}>
-          {UI_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-        </select>
         <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a></p>
       </footer>
       {started && (

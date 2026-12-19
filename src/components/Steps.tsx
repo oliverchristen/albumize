@@ -4,7 +4,7 @@ import { IconCheck } from './Icons'
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 /** Where the user is: 1 choose photos, 2 check the choice, 3 export. Steps 2 and 3 jump to their part of the page. */
-export function Steps({ step }: { step: 1 | 2 }) {
+export function Steps({ step, onChoose }: { step: 1 | 2; onChoose(): void }) {
   const { t } = useTranslation()
   const items = [t('steps.choose'), t('steps.check'), t('steps.export')]
   return (
@@ -12,7 +12,7 @@ export function Steps({ step }: { step: 1 | 2 }) {
       {items.map((label, i) => {
         const n = i + 1
         const state = n < step ? 'done' : n === step ? 'now' : 'next'
-        const go = step === 2 && n === 2 ? () => scrollTo('views') : step === 2 && n === 3 ? () => scrollTo('export') : undefined
+        const go = step === 2 && n === 1 ? onChoose : step === 2 && n === 2 ? () => scrollTo('views') : step === 2 && n === 3 ? () => scrollTo('export') : undefined
         return (
           <li key={n} className={state} aria-current={state === 'now' ? 'step' : undefined}>
             <button type="button" disabled={!go} onClick={go}>
