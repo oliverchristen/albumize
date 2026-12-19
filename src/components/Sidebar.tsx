@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { canWriteFolder, copyToFolder, downloadZip } from '../export/export'
+import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, SHARE_PACKET, sharePacket } from '../export/export'
 import type { Pipeline } from '../pipeline'
 import type { Result, Settings } from '../selection/select'
 import type { SortOrder } from '../App'
@@ -22,6 +22,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
   const { t } = useTranslation()
   const [ordered, setOrdered] = useState(true)
   const [busy, setBusy] = useState('')
+  // Sharing goes in packets; `sig` ties the progress to the current selection, so a new selection starts again.
+  const [shared, setShared] = useState({ sig: '', from: 0 })
+  const [share] = useState(canShareFiles)
+  const [folder] = useState(canWriteFolder)
   const wide = useWide()
   const photos = pipeline.photos
   const done = photos.filter((p) => p.status === 'ok' || p.status === 'err').length
@@ -59,6 +63,27 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
     setBusy('')
     onToast(t('export.zipDone'))
   }
+  const sig = [...result.selected].sort((a, b) => a - b).join(',') + (ordered ? '+' : '-')
+  const from = shared.sig === sig ? shared.from : 0
+  const total = result.selected.size
+  const allShared = from >= total
+  const toShare = async () => {
+    const start = allShared ? 0 : from
+    try {
+      if (await sharePacket(chosen(), ordered, start)) {
+        const next = start + SHARE_PACKET
+        setShared({ sig, from: next })
+        if (next >= total) onToast(t('export.shareDone', { count: total }))
+      }
+    } catch (e) {
+      console.warn(e)
+      onToast(t('export.shareFailed'))
+    }
+  }
+  const shareLabel = allShared && total
+    ? t('export.shareAgain')
+    : t(total > SHARE_PACKET ? 'export.sharePart' : 'export.share', { first: from + 1, last: Math.min(total, from + SHARE_PACKET), all: total })
+
   const copyNames = async () => {
     try {
       await navigator.clipboard.writeText(chosen().map((p) => p.name).join('\n'))
@@ -116,8 +141,14 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
 
       <div className="box buttons">
         <h2>{t('export.title')}</h2>
-        <button type="button" className="primary" disabled={!!busy || !result.selected.size} onClick={toFolder}>{t('export.folder')}</button>
-        <button type="button" disabled={!!busy || !result.selected.size} onClick={toZip}>{t('export.zip')}</button>
+        {folder && <button type="button" className="primary" disabled={!!busy || !total} onClick={toFolder}>{t('export.folder')}</button>}
+        {share && (
+          <>
+            <button type="button" className={folder ? '' : 'primary'} disabled={!!busy || !total} onClick={toShare}>{shareLabel}</button>
+            {total > SHARE_PACKET && <p className="note">{t('export.shareHint', { n: SHARE_PACKET })}</p>}
+          </>
+        )}
+        <button type="button" className={folder || share ? '' : 'primary'} disabled={!!busy || !total} onClick={toZip}>{t('export.zip')}</button>
         {busy && <p className="note" role="status">{busy}</p>}
         <label className="check small"><input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)} /> {t('export.ordered')}</label>
         <button type="button" onClick={copyNames}>{t('export.copy')}</button>

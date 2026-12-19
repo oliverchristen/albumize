@@ -93,7 +93,13 @@
     "folderFailed": "Kopieren in den Ordner hat nicht geklappt.",
     "zipDone": "ZIP erstellt.",
     "noFolderApi": "Dieser Browser kann nicht direkt in einen Ordner schreiben. Nimm das ZIP.",
-    "title": "Exportieren"
+    "title": "Exportieren",
+    "share": "Teilen (an Fotobuch-App, Google Fotos …)",
+    "sharePart": "Teilen: Fotos {{first}}–{{last}} von {{all}}",
+    "shareAgain": "Alle geteilt ✓ Nochmals teilen",
+    "shareDone": "Alle {{count}} Fotos geteilt.",
+    "shareFailed": "Teilen hat nicht geklappt.",
+    "shareHint": "Android teilt höchstens {{n}} Fotos auf einmal. Tippe nach jedem Paket wieder auf „Teilen“ und wähle dieselbe App."
   },
   "views": {
     "selected": "Auswahl",

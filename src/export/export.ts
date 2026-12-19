@@ -62,3 +62,35 @@ export async function downloadZip(photos: Photo[], ordered: boolean, onProgress:
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
+
+/** Android Chrome shares at most 10 files at a time (and 50 MB per file). */
+export const SHARE_PACKET = 10
+
+type ShareNavigator = Navigator & { canShare?: (d: { files: File[] }) => boolean }
+
+/** True where the system share sheet takes photos (Android, iOS, some desktops). */
+export function canShareFiles(): boolean {
+  const nav = navigator as ShareNavigator
+  try {
+    return typeof nav.share === 'function' && !!nav.canShare?.({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] })
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Hands one packet of photos, unchanged, to the system share sheet, e.g. to a photo book app or a Google Photos album.
+ * Returns false when the user closed the share sheet.
+ */
+export async function sharePacket(photos: Photo[], ordered: boolean, from: number): Promise<boolean> {
+  const names = exportNames(photos, ordered)
+  const files = photos.slice(from, from + SHARE_PACKET)
+    .map((p, i) => new File([p.file], names[from + i], { type: p.file.type || 'image/jpeg', lastModified: p.file.lastModified }))
+  try {
+    await navigator.share({ files })
+    return true
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return false
+    throw e
+  }
+}

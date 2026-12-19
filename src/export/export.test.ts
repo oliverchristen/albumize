@@ -14,3 +14,26 @@ describe('exportNames', () => {
     expect(exportNames([a, b], false)).toEqual(['DSC_0001.JPG', 'DSC_0001_2.JPG'])
   })
 })
+
+describe('sharePacket', () => {
+  it('shares the photos in packets of ten, with ordered names', async () => {
+    const { sharePacket, SHARE_PACKET } = await import('./export')
+    const { photo } = await import('../test/factories')
+    const photos = Array.from({ length: 23 }, () => photo())
+    const calls: string[][] = []
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share: async (d: { files: File[] }) => { calls.push(d.files.map((f) => f.name)) } } })
+    expect(await sharePacket(photos, true, 0)).toBe(true)
+    expect(await sharePacket(photos, true, 20)).toBe(true)
+    expect(calls[0]).toHaveLength(SHARE_PACKET)
+    expect(calls[0][0]).toMatch(/^001_/)
+    expect(calls[1]).toHaveLength(3)
+    expect(calls[1][0]).toMatch(/^021_/)
+  })
+
+  it('reports a closed share sheet as not shared', async () => {
+    const { sharePacket } = await import('./export')
+    const { photo } = await import('../test/factories')
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share: async () => { throw new DOMException('closed', 'AbortError') } } })
+    expect(await sharePacket([photo()], true, 0)).toBe(false)
+  })
+})

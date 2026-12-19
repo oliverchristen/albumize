@@ -93,7 +93,13 @@
     "folderFailed": "Copying to the folder failed.",
     "zipDone": "ZIP created.",
     "noFolderApi": "This browser cannot write to a folder directly. Use the ZIP.",
-    "title": "Export"
+    "title": "Export",
+    "share": "Share (to a photo book app, Google Photos …)",
+    "sharePart": "Share: photos {{first}}–{{last}} of {{all}}",
+    "shareAgain": "All shared ✓ Share again",
+    "shareDone": "All {{count}} photos shared.",
+    "shareFailed": "Sharing did not work.",
+    "shareHint": "Android shares at most {{n}} photos at a time. After each packet, tap “Share” again and pick the same app."
   },
   "views": {
     "selected": "Selection",
