@@ -6,7 +6,16 @@ export interface Faces { run(bmp: ImageBitmap): FaceInfo }
 
 interface Blend { faceLandmarks?: { x: number }[][]; faceBlendshapes?: { categories: { categoryName: string; score: number }[] }[] }
 
-export async function loadFaces(): Promise<Faces> {
+let faces: Promise<Faces> | null = null
+
+/** Loads the face model once; a failed load may be tried again. */
+export function loadFaces(): Promise<Faces> {
+  faces ??= createFaces()
+  faces.catch(() => { faces = null })
+  return faces
+}
+
+async function createFaces(): Promise<Faces> {
   const { FilesetResolver, FaceLandmarker } = await import('@mediapipe/tasks-vision')
   const base = new URL('./', document.baseURI).href
   const fileset = await FilesetResolver.forVisionTasks(base + 'mediapipe')

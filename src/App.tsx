@@ -13,6 +13,7 @@ import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { Modal } from './components/Modal'
+import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import type { Photo } from './analysis/types'
 import { clearAll, loadSession, prune, saveChoices, type Session } from './store'
@@ -91,6 +92,12 @@ export default function App() {
   }
   useEffect(() => () => keepScreenOn(false), [])
   useEffect(() => saveMode(mode), [mode])
+  // On the start page, over Wi-Fi: load the models for the chosen accuracy, so they are ready when the photos come.
+  useEffect(() => {
+    if (pipeline.photos.length || mode === 'fast' || !mayPreload()) return
+    const h = setTimeout(() => preloadModels(mode === 'precise'), 2000)
+    return () => clearTimeout(h)
+  }, [pipeline, mode])
   useEffect(() => {
     if (!toast) return
     const h = setTimeout(() => setToast(''), 3500)

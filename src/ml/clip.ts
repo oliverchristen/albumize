@@ -24,7 +24,30 @@ async function hasFastGpu(): Promise<boolean> {
   }
 }
 
-export async function loadClip(onProgress?: (loaded: number, total: number) => void, opts: { dino?: boolean } = {}): Promise<Clip> {
+type Progress = (loaded: number, total: number) => void
+const loading = new Map<boolean, { clip: Promise<Clip>; listeners: Set<Progress>; last?: [number, number] }>()
+
+/**
+ * Loads the models once per variant (with or without DINOv2): a second call, e.g. after the start page preloaded them,
+ * gets the same models and the download progress from then on.
+ */
+export function loadClip(onProgress?: Progress, opts: { dino?: boolean } = {}): Promise<Clip> {
+  const key = !!opts.dino
+  let entry = loading.get(key)
+  if (!entry) {
+    const listeners = new Set<Progress>()
+    const e: { clip: Promise<Clip>; listeners: Set<Progress>; last?: [number, number] } = { listeners, clip: null as never }
+    e.clip = createClip((l, t) => { e.last = [l, t]; for (const f of listeners) f(l, t) }, opts)
+    // A failed load may be tried again.
+    e.clip.catch(() => { if (loading.get(key) === e) loading.delete(key) })
+    loading.set(key, e)
+    entry = e
+  }
+  if (onProgress) { entry.listeners.add(onProgress); if (entry.last) onProgress(...entry.last) }
+  return entry.clip
+}
+
+async function createClip(onProgress: Progress, opts: { dino?: boolean }): Promise<Clip> {
   const t = await import('@huggingface/transformers')
   t.env.allowLocalModels = false
   t.env.fetch = verifiedFetch()
