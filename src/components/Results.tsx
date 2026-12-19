@@ -30,6 +30,8 @@ interface Props {
 export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause }: Props) {
   const { t } = useTranslation()
   const ok = photos.filter((p) => p.status === 'ok')
+  // Every count gets room for as many digits as the number of photos, so the tabs do not move while they count.
+  const digits = String(photos.length).length
   const counts: Record<View, number> = {
     selected: result.selected.size,
     groups: result.groups.filter((g) => g.length > 1).length,
@@ -112,7 +114,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
       <div className="tabs" role="tablist" id="views">
         {VIEWS.map((v) => (
           <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => onView(v)}>
-            {t(`views.${v}`)} <span className="count">{counts[v]}</span>
+            {t(`views.${v}`)} <span className="count" style={{ minWidth: digits + 'ch' }}>{counts[v]}</span>
           </button>
         ))}
       </div>

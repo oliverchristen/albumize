@@ -172,7 +172,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { flex: none; min-height: 40px; padding: 0 14px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; white-space: nowrap; }
 .tabs button[aria-selected='true'] { background: var(--accent); color: var(--accent-ink); }
-.tabs .count { font-weight: 800; opacity: 0.7; margin-left: 2px; }
+.tabs .count { display: inline-block; font-weight: 800; opacity: 0.7; margin-left: 2px; font-variant-numeric: tabular-nums; text-align: left; }
 .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
 #views { scroll-margin-top: 8px; }
 #export { scroll-margin-top: 16px; }
@@ -312,3 +312,6 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .faq .answer b { color: var(--ink); }
 .faq .answer > :last-child { margin-bottom: 0; }
 .pause button { min-height: 36px; padding: 0 16px; font-size: 14px; }
+
+/* Numbers that change while photos load keep their width. */
+.stats b, .row.small, .bb-status { font-variant-numeric: tabular-nums; }
