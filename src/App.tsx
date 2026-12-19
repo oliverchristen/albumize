@@ -143,7 +143,7 @@ export default function App() {
             <div className="layout">
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
-                sort={sort} onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }} onToast={setToast}
+                sort={sort} onToast={setToast}
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
                 onShow={(v, c = '') => {
                   setView(v); setCause(c)
@@ -153,6 +153,7 @@ export default function App() {
               <Results
                 photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={setView}
                 sort={sort} onSort={setSort} onOpen={(list, index) => setViewer({ list, index })} onToggle={toggle}
+                onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }}
                 cause={cause} onCause={setCause}
               />
             </div>

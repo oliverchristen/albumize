@@ -85,8 +85,8 @@
     "folder": "In neuen Ordner kopieren",
     "zip": "Als ZIP herunterladen",
     "ordered": "Dateinamen mit Reihenfolge (001_…), für CEWE",
-    "clear": "Manuelle Änderungen löschen",
-    "cleared": "Manuelle Änderungen gelöscht.",
+    "clear": "Alle zurücksetzen",
+    "cleared": "Änderungen von Hand zurückgesetzt.",
     "copying": "Kopiere {{done}} von {{all}} …",
     "zipping": "ZIP wird erstellt … {{pct}} %",
     "folderDone": "{{count}} Fotos in den Ordner kopiert.",
@@ -119,7 +119,9 @@
     "pinOut": "fix raus",
     "causes": "Gründe",
     "allCauses": "Alle",
-    "flagged": "Aussortiert"
+    "flagged": "Aussortiert",
+    "manual_one": "1 Foto von Hand gewählt oder entfernt.",
+    "manual_other": "{{count}} Fotos von Hand gewählt oder entfernt."
   },
   "reason": {
     "manualIn": "manuell gewählt",
@@ -242,6 +244,6 @@
   "steps": {
     "choose": "Wählen",
     "check": "Prüfen",
-    "export": "Exportieren"
+    "export": "Export"
   }
 }

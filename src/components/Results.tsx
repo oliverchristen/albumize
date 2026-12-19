@@ -20,12 +20,14 @@ interface Props {
   onOpen(list: Photo[], index: number): void
   /** Puts a photo into the album or takes it out. */
   onToggle(p: Photo): void
+  /** Lets the selection decide again for every photo changed by hand. */
+  onClearOverrides(): void
   /** Reason filter in the left-out view (a key from `reasonKeys`), or '' for all. */
   cause: string
   onCause(cause: string): void
 }
 
-export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, cause, onCause }: Props) {
+export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause }: Props) {
   const { t } = useTranslation()
   const ok = photos.filter((p) => p.status === 'ok')
   const counts: Record<View, number> = {
@@ -114,6 +116,12 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
           </button>
         ))}
       </div>
+      {overrides.size > 0 && (
+        <div className="manual" role="status">
+          <span>{t('views.manual', { count: overrides.size })}</span>
+          <button type="button" onClick={onClearOverrides}>{t('export.clear')}</button>
+        </div>
+      )}
       <div className="toolbar">
         <select aria-label={t('views.sort')} value={sort} onChange={(e) => onSort(e.target.value as SortOrder)}>
           <option value="time">{t('views.byTime')}</option>

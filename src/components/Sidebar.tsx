@@ -15,7 +15,6 @@ interface Props {
   settings: Settings
   onSettings(s: Settings): void
   sort: SortOrder
-  onClearOverrides(): void
   onToast(text: string): void
   /** Opens a view below, e.g. from a tap on a stats tile. */
   onShow(view: View, cause?: string): void
@@ -23,7 +22,7 @@ interface Props {
   onUpgrade?(): void
 }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearOverrides, onToast, onShow, onUpgrade }: Props) {
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade }: Props) {
   const { t } = useTranslation()
   const [ordered, setOrdered] = useState(true)
   const [busy, setBusy] = useState('')
@@ -162,7 +161,6 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
         <button type="button" className={folder || share ? '' : 'primary'} disabled={!!busy || !total} onClick={toZip}>{t('export.zip')}</button>
         {busy && <p className="note" role="status">{busy}</p>}
         <label className="check small"><input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)} /> {t('export.ordered')}</label>
-        <button type="button" onClick={onClearOverrides}>{t('export.clear')}</button>
       </div>
     </aside>
   )
