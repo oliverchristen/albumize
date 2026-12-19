@@ -281,3 +281,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .field input { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line, rgb(127 127 127 / 0.3)); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 500; }
 .field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.confirm span { flex: 1 1 100%; font-weight: 600; }
+.confirm button { min-height: 40px; padding: 0 16px; }
+.confirm .danger { background: #d9485f; color: #fff; }

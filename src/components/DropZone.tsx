@@ -36,6 +36,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
   const folderPicker = canPickFolder()
   const [reading, setReading] = useState<string>('')
   const [folders, setFolders] = useState<Folder[]>([])
+  const [confirm, setConfirm] = useState(false)
   const dirInput = useRef<HTMLInputElement>(null)
   const filesRef = useRef<HTMLInputElement>(null)
   useEffect(() => { if (folderPicker) void loadFolders().then(setFolders) }, [folderPicker])
@@ -107,7 +108,15 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
                   </ul>
                 )
                 : <button type="button" className="resume-go" onClick={resume}>{t('resume.choose')}</button>}
-              <button type="button" className="link" onClick={() => { setFolders([]); onForget() }}>{t('resume.forget')}</button>
+              {confirm
+                ? (
+                  <div className="confirm" role="group" aria-label={t('resume.forget')}>
+                    <span>{t('resume.forgetAsk')}</span>
+                    <button type="button" className="danger" onClick={() => { setConfirm(false); setFolders([]); onForget() }}>{t('resume.forgetYes')}</button>
+                    <button type="button" onClick={() => setConfirm(false)}>{t('resume.forgetNo')}</button>
+                  </div>
+                )
+                : <button type="button" className="link" onClick={() => setConfirm(true)}>{t('resume.forget')}</button>}
             </div>
           )}
           <div className="pick">

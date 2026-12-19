@@ -237,7 +237,10 @@
     "forgotten": "Gespeicherte Daten gelöscht",
     "choose": "Tippen und denselben Ordner oder dieselben Fotos nochmals wählen",
     "denied": "Ohne Erlaubnis kann der Browser den Ordner nicht lesen. Wähle ihn mit „Ordner wählen“.",
-    "folder": "{{count}} Fotos · zuletzt {{date}}"
+    "folder": "{{count}} Fotos · zuletzt {{date}}",
+    "forgetAsk": "Alle Analysen, Ordner und Änderungen von Hand löschen? Deine Fotos bleiben.",
+    "forgetYes": "Löschen",
+    "forgetNo": "Abbrechen"
   },
   "mode": {
     "title": "Genauigkeit",
