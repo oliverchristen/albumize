@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { sharpness } from '../selection/select'
 import { analyze, colorDistance, hamming } from './metrics'
 
 function image(w: number, h: number, px: (x: number, y: number) => [number, number, number]): Uint8ClampedArray {
@@ -57,6 +58,18 @@ describe('analyze', () => {
     it('keeps a sharp photo with film grain about as sharp as without', () => expect(sharpGrain).toBeGreaterThan(4 * analyze(toImage(blur(scene, 1), 0), W, H).sharp / 5))
     it('rates a shaken photo with film grain as blurred', () => expect(shaken).toBeLessThan(sharpGrain / 4))
     it('does not count bright light spots as sharp detail', () => expect(shakenLights).toBeLessThan(sharpGrain / 4))
+
+    it('rates a sharp subject under a large plain sky as sharp', () => {
+      // Like a sunset or a lighthouse: 80 % smooth sky, sharp detail only in a band at the bottom.
+      const sky = scene.map((v, i) => (Math.floor(i / W) < H * 0.8 ? 60 + (140 * Math.floor(i / W)) / H : v))
+      expect(sharpness(analyze(toImage(sky, 4), W, H).sharp)).toBeGreaterThan(0.9)
+    })
+    it('rates camera shake in one direction as blurred', () => {
+      // Edges along the shake stay sharp; the edges across it decide.
+      const t = new Float32Array(W * H)
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, c = 0; for (let k = -6; k <= 6; k++) { const xx = x + k; if (xx >= 0 && xx < W) { s += scene[y * W + xx]; c++ } } t[y * W + x] = s / c }
+      expect(sharpness(analyze(toImage(t, 4), W, H).sharp)).toBeLessThan(0.3)
+    })
   })
 
   it('measures brightness and clipping', () => {
