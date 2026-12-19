@@ -13,7 +13,7 @@ import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { Modal } from './components/Modal'
-import { loadMode, loadSettings, saveMode, saveSettings } from './settings'
+import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import type { Photo } from './analysis/types'
 import { clearAll, loadSession, prune, saveSession, type Session } from './store'
 
@@ -31,8 +31,8 @@ export default function App() {
   const [choices, setChoices] = useState(() => new Map<string, Override>())
   const [source, setSource] = useState('')
   const [session, setSession] = useState<Session | undefined>()
-  const [view, setView] = useState<View>('selected')
-  const [sort, setSort] = useState<SortOrder>('time')
+  const [view, setView] = useStored<View>('view', 'selected', (v): v is View => ['selected', 'groups', 'rest', 'all'].includes(v as string))
+  const [sort, setSort] = useStored<SortOrder>('sort', 'time', (v): v is SortOrder => ['time', 'score', 'name'].includes(v as string))
   const [cause, setCause] = useState('')
   const menu = useRef<HTMLDetailsElement>(null)
   const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
