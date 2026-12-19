@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, safeName, SHARE_PACKET, sharePacket } from '../export/export'
+import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, safeName, sharePacket, sharePacketSize } from '../export/export'
 import type { Pipeline } from '../pipeline'
 import type { Result, Settings } from '../selection/select'
 import type { SortOrder } from '../App'
@@ -80,11 +80,12 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const from = shared.sig === sig ? shared.from : 0
   const total = result.selected.size
   const allShared = from >= total
+  const packet = sharePacketSize()
   const toShare = async () => {
     const start = allShared ? 0 : from
     try {
-      if (await sharePacket(chosen(), ordered, start)) {
-        const next = start + SHARE_PACKET
+      if (await sharePacket(chosen(), ordered, start, packet)) {
+        const next = start + packet
         setShared({ sig, from: next })
         if (next >= total) onToast(t('export.shareDone', { count: total }))
       }
@@ -95,7 +96,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   }
   const shareLabel = allShared && total
     ? t('export.shareAgain')
-    : t(total > SHARE_PACKET ? 'export.sharePart' : 'export.share', { first: from + 1, last: Math.min(total, from + SHARE_PACKET), all: total })
+    : t(total > packet ? 'export.sharePart' : 'export.share', { first: from + 1, last: Math.min(total, from + packet), all: total })
 
 
 
@@ -170,7 +171,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         {share && (
           <>
             <button type="button" className={folder ? '' : 'primary'} disabled={!!busy || !total} onClick={toShare}>{shareLabel}</button>
-            {total > SHARE_PACKET && <p className="note">{t('export.shareHint', { n: SHARE_PACKET })}</p>}
+            {total > packet && <p className="note">{t('export.shareHint', { n: packet })}</p>}
           </>
         )}
         <button type="button" className={folder || share ? '' : 'primary'} disabled={!!busy || !total} onClick={toZip}>{t('export.zip')}</button>

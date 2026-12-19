@@ -100,7 +100,7 @@
     "shareAgain": "All shared ✓ Share again",
     "shareDone": "All {{count}} photos shared.",
     "shareFailed": "Sharing did not work.",
-    "shareHint": "Android shares at most {{n}} photos at a time. After each packet, tap “Share” again and pick the same app.",
+    "shareHint": "The browser shares at most {{n}} photos at a time. After each packet, tap “Share” again and pick the same app.",
     "name": "Album name",
     "nameFrom": "Album {{source}}",
     "nameDefault": "Album",
@@ -214,8 +214,20 @@
         "a": "Yes. Albumize keeps the analyses and your changes in the browser. Under “Pick up where you left off” one tap opens a folder again. For photos picked one by one, or from Drive or OneDrive, the browser forgets its access, so Albumize keeps a copy of them in the browser. If the copy is large, it asks first."
       },
       {
-        "q": "How do I get the album into Samsung Gallery or Google Photos?",
-        "a": "In the export, choose “Save as album folder”, then the “Pictures” folder. Albumize creates a folder with the album’s name in it. Samsung Gallery shows it as an album, Google Photos under “Photos on device”, where you can turn on backup for that folder."
+        "q": "How do I export the album on Android?",
+        "a": "In Chrome: “Save as album folder”, then choose the “Pictures” folder. Samsung Gallery shows the new folder as an album; Google Photos shows it under “Collections” → “On this device”, and selecting the photos → “+” → “Album” makes a real album. “Share” hands the photos to other apps (such as a photo book app), 10 at a time."
+      },
+      {
+        "q": "How do I export the album on iPhone or iPad?",
+        "a": "“Share” → “Save images” puts all photos into the Photos app at once. A web page cannot create an album there: select the photos → “Add to album”. The ZIP goes to the Files app; a tap unpacks it. Safari cannot save into a folder."
+      },
+      {
+        "q": "How do I export the album on Windows?",
+        "a": "In Chrome or Edge: “Save as album folder” and choose the “Pictures” folder; a folder with the album’s name is created in it. The Windows Photos app and photo book software such as CEWE find it there. Firefox only offers the ZIP: right-click → “Extract all”."
+      },
+      {
+        "q": "How do I export the album on a Mac?",
+        "a": "In Chrome or Edge: “Save as album folder” and choose the “Pictures” folder. Safari only offers the ZIP, which it usually unpacks in “Downloads” by itself. For the Photos app: drag the folder onto the Photos icon, select the new photos and choose File → “New Album with Selection”."
       },
       {
         "q": "Can I install Albumize as an app?",

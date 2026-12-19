@@ -74,8 +74,18 @@ export async function downloadZip(photos: Photo[], ordered: boolean, album: stri
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-/** Android Chrome shares at most 10 files at a time (and 50 MB per file). */
+/** Chromium (Android, Windows, ChromeOS) shares at most 10 files at a time (and 50 MB per file). */
 export const SHARE_PACKET = 10
+
+/**
+ * Files per share: all at once on Apple devices (Safari, and every browser on iPhone and iPad, which all use
+ * WebKit), else `SHARE_PACKET`.
+ */
+export function sharePacketSize(ua = navigator.userAgent, touchPoints = navigator.maxTouchPoints ?? 0): number {
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1)
+  const safari = /AppleWebKit/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/.test(ua)
+  return ios || safari ? Infinity : SHARE_PACKET
+}
 
 type ShareNavigator = Navigator & { canShare?: (d: { files: File[] }) => boolean }
 
@@ -93,9 +103,9 @@ export function canShareFiles(): boolean {
  * Hands one packet of photos, unchanged, to the system share sheet, e.g. to a photo book app or a Google Photos album.
  * Returns false when the user closed the share sheet.
  */
-export async function sharePacket(photos: Photo[], ordered: boolean, from: number): Promise<boolean> {
+export async function sharePacket(photos: Photo[], ordered: boolean, from: number, size = SHARE_PACKET): Promise<boolean> {
   const names = exportNames(photos, ordered)
-  const files = photos.slice(from, from + SHARE_PACKET)
+  const files = photos.slice(from, from + size)
     .map((p, i) => new File([p.file], names[from + i], { type: p.file.type || 'image/jpeg', lastModified: p.file.lastModified }))
   try {
     await navigator.share({ files })

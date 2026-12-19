@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { photo } from '../test/factories'
-import { exportNames, safeName } from './export'
+import { exportNames, safeName, sharePacketSize } from './export'
 
 describe('exportNames', () => {
   it('numbers the files in album order', () => {
@@ -43,5 +43,20 @@ describe('safeName', () => {
     expect(safeName('Album Ferien 2026')).toBe('Album Ferien 2026')
     expect(safeName(' Reise: Rom/Neapel? ')).toBe('Reise- Rom-Neapel-')
     expect(safeName('...')).toBe('Album')
+  })
+})
+
+describe('sharePacketSize', () => {
+  it('shares all at once on Apple devices and in packets of 10 in Chromium', () => {
+    const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+    const iphoneChrome = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1'
+    const macSafari = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'
+    const android = 'Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'
+    const windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Edg/131.0'
+    expect(sharePacketSize(iphone, 5)).toBe(Infinity)
+    expect(sharePacketSize(iphoneChrome, 5)).toBe(Infinity)
+    expect(sharePacketSize(macSafari, 0)).toBe(Infinity)
+    expect(sharePacketSize(android, 5)).toBe(10)
+    expect(sharePacketSize(windows, 0)).toBe(10)
   })
 })

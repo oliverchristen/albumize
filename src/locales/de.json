@@ -100,7 +100,7 @@
     "shareAgain": "Alle geteilt ✓ Nochmals teilen",
     "shareDone": "Alle {{count}} Fotos geteilt.",
     "shareFailed": "Teilen hat nicht geklappt.",
-    "shareHint": "Android teilt höchstens {{n}} Fotos auf einmal. Tippe nach jedem Paket wieder auf „Teilen“ und wähle dieselbe App.",
+    "shareHint": "Der Browser teilt höchstens {{n}} Fotos auf einmal. Tippe nach jedem Paket wieder auf „Teilen“ und wähle dieselbe App.",
     "name": "Name des Albums",
     "nameFrom": "Album {{source}}",
     "nameDefault": "Album",
@@ -214,8 +214,20 @@
         "a": "Ja. Albumize speichert Analysen und deine Änderungen im Browser. Einen Ordner öffnest du unter „Weitermachen“ mit einem Tippen wieder. Bei einzeln gewählten Fotos und Fotos aus Drive oder OneDrive vergisst der Browser den Zugriff. Darum legt Albumize von ihnen eine Kopie im Browser an. Ist die Kopie gross, fragt Albumize zuerst."
       },
       {
-        "q": "Wie bekomme ich das Album in die Samsung Galerie oder Google Fotos?",
-        "a": "Wähle beim Export „Als Album-Ordner speichern“ und dann den Ordner „Pictures“ (Bilder). Albumize legt darin einen Ordner mit dem Namen des Albums an. Die Samsung Galerie zeigt ihn als Album, Google Fotos unter „Fotos auf dem Gerät“. Dort kannst du die Sicherung für diesen Ordner einschalten."
+        "q": "Wie exportiere ich das Album auf Android?",
+        "a": "In Chrome: „Als Album-Ordner speichern“ und dann den Ordner „Pictures“ (Bilder) wählen. Die Samsung Galerie zeigt den neuen Ordner als Album. Google Fotos zeigt ihn unter „Sammlungen“ → „Auf diesem Gerät“. Ein echtes Album wird daraus so: Fotos auswählen → „+“ → „Album“. „Teilen“ übergibt die Fotos an andere Apps (z. B. eine Fotobuch-App), in Paketen zu 10 Fotos."
+      },
+      {
+        "q": "Wie exportiere ich das Album auf dem iPhone oder iPad?",
+        "a": "Mit „Teilen“ → „Bilder sichern“ kommen alle Fotos auf einmal in die Fotos-App. Ein eigenes Album legt eine Webseite dort nicht an: Fotos auswählen → „Zu Album hinzufügen“. Das ZIP landet in der Dateien-App, ein Tippen entpackt es. In einen Ordner speichern kann Safari nicht."
+      },
+      {
+        "q": "Wie exportiere ich das Album unter Windows?",
+        "a": "In Chrome oder Edge: „Als Album-Ordner speichern“ und den Ordner „Bilder“ wählen. Darin entsteht ein Ordner mit dem Namen des Albums. Die Fotos-App von Windows und Fotobuch-Programme wie CEWE finden ihn dort. In Firefox geht nur das ZIP. Rechtsklick → „Alle extrahieren“ entpackt es."
+      },
+      {
+        "q": "Wie exportiere ich das Album auf dem Mac?",
+        "a": "In Chrome oder Edge: „Als Album-Ordner speichern“ und den Ordner „Bilder“ wählen. In Safari geht nur das ZIP. Safari entpackt es meist von selbst in „Downloads“. Für die Fotos-App: den Ordner auf das Fotos-Symbol ziehen, die neuen Fotos auswählen und „Ablage“ → „Neues Album mit Auswahl“ wählen."
       },
       {
         "q": "Kann ich Albumize als App installieren?",
