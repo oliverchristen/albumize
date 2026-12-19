@@ -190,7 +190,7 @@ export default function App() {
         <Viewer
           list={viewer.list} index={viewer.index} result={result} overrides={overrides}
           onIndex={(index) => setViewer({ ...viewer, index })} onClose={() => setViewer(null)}
-          onToggle={toggle} onAutomatic={automatic}
+          onToggle={toggle} onAutomatic={automatic} onOpen={(list, index) => setViewer({ list, index })}
         />
       )}
       <div className="toast" role="status" hidden={!toast}>{toast}</div>

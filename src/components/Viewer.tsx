@@ -31,9 +31,11 @@ interface Props {
   onClose(): void
   onToggle(p: Photo): void
   onAutomatic(p: Photo): void
+  /** Shows another list in the viewer, such as the similar photos of this one. */
+  onOpen(list: Photo[], index: number): void
 }
 
-export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic }: Props) {
+export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic, onOpen }: Props) {
   const { t, i18n } = useTranslation()
   const p = list[index]
   const url = p ? fullImageUrl(p.file) : ''
@@ -56,6 +58,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const pct = (x: number) => Math.round(x * 100)
   const when = p.hasExifTime ? new Date(p.time).toLocaleString(i18n.language === 'de' ? 'de-CH' : 'en-GB') : t('viewer.noTime')
   const why = reasonText(t, r?.reason)
+  const group = result.groups.find((g) => g.length > 1 && g.some((x) => x.id === p.id))
 
   const prev = () => { if (index > 0) onIndex(index - 1) }
   const next = () => { if (index < list.length - 1) onIndex(index + 1) }
@@ -69,6 +72,22 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
           <div className="small">{p.width} × {p.height} px · {when}</div>
         </div>
         <div>{inAlbum ? t('viewer.inAlbum') : t('viewer.notInAlbum')}{why && `: ${why}`}</div>
+        {group && (
+          <div className="similar">
+            <div className="small">{t('viewer.similar', { count: group.length - 1 })}</div>
+            <div className="strip">
+              {group.map((g, i) => (
+                <button
+                  key={g.id} type="button" aria-current={g.id === p.id || undefined}
+                  aria-label={t('views.open', { name: g.name })} onClick={() => onOpen(group, i)}
+                >
+                  {g.thumbUrl && <img src={g.thumbUrl} alt="" />}
+                  {result.selected.has(g.id) && <span className="tick" aria-hidden="true">✓</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <button type="button" className="primary" onClick={() => onToggle(p)}>{inAlbum ? t('viewer.remove') : t('viewer.add')}</button>
         {overrides.has(p.id) && <button type="button" onClick={() => onAutomatic(p)}>{t('viewer.auto')}</button>}
         <div className="nav">

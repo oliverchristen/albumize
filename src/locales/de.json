@@ -163,7 +163,9 @@
     "prev": "Vorheriges Foto",
     "next": "Nächstes Foto",
     "close": "Schliessen",
-    "details": "Bewertung im Detail"
+    "details": "Bewertung im Detail",
+    "similar_one": "1 ähnliches Foto, ✓ = im Album:",
+    "similar_other": "{{count}} ähnliche Fotos, ✓ = im Album:"
   },
   "footer": {
     "licence": "Open Source (AGPL-3.0).",
