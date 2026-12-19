@@ -157,6 +157,18 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
                 : <button type="button" className="link" onClick={() => setConfirm(true)}>{t('resume.forget')}</button>}
             </div>
           )}
+          <fieldset className="mode">
+            <legend>{t('mode.title')}</legend>
+            <div className="mode-options">
+              {MODES.map((m) => (
+                <label key={m} className={mode === m ? 'on' : ''}>
+                  <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => onMode(m)} />
+                  {t(`mode.${m}`)}
+                </label>
+              ))}
+            </div>
+            <p className="hint">{t(`mode.${mode}Hint`)}</p>
+          </fieldset>
           <div className="pick">
             {folderPicker && (
               <button type="button" className="primary" onClick={() => void chooseFolder()}>{t('drop.folder')}</button>
@@ -200,18 +212,6 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
             </div>
           )}
           {!touch && <p className="hint">{t('drop.title')}</p>}
-          <fieldset className="mode">
-            <legend>{t('mode.title')}</legend>
-            <div className="mode-options">
-              {MODES.map((m) => (
-                <label key={m} className={mode === m ? 'on' : ''}>
-                  <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => onMode(m)} />
-                  {t(`mode.${m}`)}
-                </label>
-              ))}
-            </div>
-            <p className="hint">{t(`mode.${mode}Hint`)}</p>
-          </fieldset>
           <p className="hint">{t('drop.formats')}</p>
         </div>
         <Prints />

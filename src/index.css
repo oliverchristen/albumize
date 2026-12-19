@@ -94,7 +94,7 @@ footer a { color: inherit; }
 .folders button b { font-size: 16px; }
 .folders button span { font-size: 13px; color: var(--mute); }
 .folders button:hover { background: var(--lilac); }
-.mode { border: 0; padding: 0; margin: 24px 0 0; }
+.mode { border: 0; padding: 0; margin: 20px 0 22px; }
 .mode legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
 .mode-options { display: grid; grid-template-columns: repeat(3, auto); max-width: 420px; gap: 2px; padding: 4px; background: rgb(255 255 255 / 0.55); border-radius: 999px; }
 @media (prefers-color-scheme: dark) { .mode-options { background: rgb(255 255 255 / 0.08); } }
