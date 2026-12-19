@@ -132,17 +132,26 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         {onUpgrade && (
           <button type="button" className="upgrade" onClick={onUpgrade}>{t('stats.upgrade')}</button>
         )}
-        {/* Kept in place (only hidden) when the analysis ends, so nothing below jumps up. */}
-        <div className="live" style={{ visibility: running ? 'visible' : 'hidden' }} aria-hidden={!running}>
-          <div className="row pause">
-            <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
+        {/* While running: pause and time left. Afterwards: done and the way on. Both lie in the same place, so the
+            box keeps its height and nothing below moves when the analysis ends. */}
+        <div className="live">
+          <div className="running" style={{ visibility: running ? 'visible' : 'hidden' }} aria-hidden={!running}>
+            <div className="row pause">
+              <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
+            </div>
+            <p className="note">
+              {pipeline.paused ? t('stats.paused') : pipeline.reading ? t('stats.reading') : pipeline.secondsLeft !== null
+                ? t('stats.left', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })
+                : t('stats.leftUnknown')}
+            </p>
+            <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
           </div>
-          <p className="note">
-            {pipeline.paused ? t('stats.paused') : pipeline.reading ? t('stats.reading') : pipeline.secondsLeft !== null
-              ? t('stats.left', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })
-              : t('stats.leftUnknown')}
-          </p>
-          <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
+          <div className="finished" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
+            <p className="note">{t('stats.finished')}</p>
+            <div className="row pause">
+              <button type="button" className="primary" onClick={() => document.getElementById('export')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{t('stats.toExport')}</button>
+            </div>
+          </div>
         </div>
       </div>
 

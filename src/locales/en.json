@@ -52,7 +52,9 @@
     "errorsLine_one": "1 photo cannot be read.",
     "errorsLine_other": "{{count}} photos cannot be read.",
     "singleFiles_one": "1 photo picked",
-    "singleFiles_other": "{{count}} photos picked"
+    "singleFiles_other": "{{count}} photos picked",
+    "finished": "Done. Check the choice below and swap photos if you like. Then export the album.",
+    "toExport": "Go to export"
   },
   "ml": {
     "off": "Without AI models: simple measures for similarity and aesthetics.",
