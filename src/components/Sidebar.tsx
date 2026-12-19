@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
 import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, safeName, sharePacket, sharePacketSize } from '../export/export'
@@ -103,23 +103,30 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
 
 
 
+  const folderName = source || t('stats.singleFiles', { count: photos.length })
+  // The tab title tells several Albumize tabs apart, with the progress while it runs.
+  useEffect(() => {
+    document.title = `${running ? `${pct} % · ` : ''}${folderName} – Albumize`
+  }, [running, pct, folderName])
+  useEffect(() => () => { document.title = t('seo.title') }, [t])
+
   return (
     <aside>
       <div className="box status">
+        <h2 className="source" title={folderName}>{folderName}</h2>
         <div className="stats">
           <button type="button" className="hi" onClick={() => onShow('selected')}><b>{result.selected.size}</b>{t('stats.selected')}</button>
           <button type="button" onClick={() => onShow('all')}><b>{photos.length}</b>{t('stats.photos')}</button>
           <button type="button" onClick={() => onShow('groups')}><b>{result.groups.filter((g) => g.length > 1).length}</b>{t('stats.groups')}</button>
           <button type="button" onClick={() => onShow('rest')}><b>{notChosen}</b>{t('stats.rest')}</button>
         </div>
-        <div className="row small">
-          <span>
-            {running ? t(pipeline.reading ? 'stats.progressReading' : 'stats.progress', { done, all: photos.length }) : t('stats.done', { all: photos.length })}
-            {errors > 0 && `, ${t('stats.errors', { count: errors })}`}
-          </span>
-          <span>{pct} %</span>
+        {/* One line each, fixed width for the percentage: changing numbers must not move anything. */}
+        <div className="row small progress">
+          <span>{running ? t(pipeline.reading ? 'stats.progressReading' : 'stats.progress', { done, all: photos.length }) : t('stats.done', { all: photos.length })}</span>
+          <span className="pct">{pct}&nbsp;%</span>
         </div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
+        {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}</p>}
         <p className="note">{mlText}</p>
         {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
         {onUpgrade && (

@@ -48,7 +48,11 @@
     "resume": "Resume",
     "paused": "Paused. Resume starts the analysis again.",
     "progressReading": "Analysing {{done}} of {{all}}+",
-    "reading": "Still reading the folder, more photos are coming."
+    "reading": "Still reading the folder, more photos are coming.",
+    "errorsLine_one": "1 photo cannot be read.",
+    "errorsLine_other": "{{count}} photos cannot be read.",
+    "singleFiles_one": "1 photo picked",
+    "singleFiles_other": "{{count}} photos picked"
   },
   "ml": {
     "off": "Without AI models: simple measures for similarity and aesthetics.",

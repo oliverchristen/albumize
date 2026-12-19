@@ -48,7 +48,11 @@
     "resume": "Fortsetzen",
     "paused": "Pausiert. Fortsetzen startet die Analyse wieder.",
     "progressReading": "Analyse {{done}} von {{all}}+",
-    "reading": "Der Ordner wird noch gelesen, es kommen weitere Fotos dazu."
+    "reading": "Der Ordner wird noch gelesen, es kommen weitere Fotos dazu.",
+    "errorsLine_one": "1 Foto ist nicht lesbar.",
+    "errorsLine_other": "{{count}} Fotos sind nicht lesbar.",
+    "singleFiles_one": "1 einzeln gewähltes Foto",
+    "singleFiles_other": "{{count}} einzeln gewählte Fotos"
   },
   "ml": {
     "off": "Ohne KI-Modelle: einfache Messwerte für Ähnlichkeit und Ästhetik.",
