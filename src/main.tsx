@@ -8,6 +8,11 @@ import './i18n'
 import './index.css'
 import App from './App'
 
+// Offline use after the first visit (see src/build/sw.ts). Not in development, where files change all the time.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register(new URL('sw.js', document.baseURI), { scope: new URL('./', document.baseURI).pathname }).catch(() => {})
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

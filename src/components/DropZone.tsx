@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
 import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
-import { IconCheck, IconCode, IconLock, IconNoUser, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
+import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch } from './media'
 import { forgetFolder, loadFolders, rememberFolder, type Folder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
@@ -138,6 +138,7 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
           <ul className="trust">
             <li><IconLock />{t('drop.trustUpload')}</li>
             <li><IconNoUser />{t('drop.trustAccount')}</li>
+            <li><IconOffline />{t('drop.trustOffline')}</li>
             <li><IconCode />{t('drop.trustOpen')}</li>
           </ul>
           {(!!session?.count || folders.length > 0) && (

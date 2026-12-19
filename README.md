@@ -38,6 +38,7 @@ The UI speaks German (default) and English.
 | Decode and measure | Web Workers (`src/analysis/`) | downscale to 1024 px, sharpness, exposure, colour, dHash, EXIF capture time, thumbnail |
 | AI models | main thread (`src/ml/`) | CLIP embedding and LAION score, faces, eyes, smiles |
 | Rating and selection | `src/selection/select.ts` | percentile ranks within the collection, flags, grouping, selection |
+| Offline use | service worker (`src/build/sw.ts`, written to `dist/sw.js`) | stores the app on the first visit, the AI engine on first use; pages network first |
 
 Models load once (about 130 MB, plus about 24 MB for DINOv2 in Precise mode) and stay in the browser's cache. If they cannot load, the simple measures apply.
 
