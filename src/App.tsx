@@ -188,7 +188,7 @@ export default function App() {
       <main className={started ? "working" : undefined}>
         {!started
           ? <DropZone
-            onFiles={addFiles} mode={mode} onMode={setMode} onSource={setSource}
+            onFiles={addFiles} onReading={(r) => pipeline.setReading(r)} mode={mode} onMode={setMode} onSource={setSource}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />
           : (

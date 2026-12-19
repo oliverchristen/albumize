@@ -46,7 +46,9 @@
     "leftUnknown": "Working out the time left …",
     "pause": "Pause",
     "resume": "Resume",
-    "paused": "Paused. Resume starts the analysis again."
+    "paused": "Paused. Resume starts the analysis again.",
+    "progressReading": "Analysing {{done}} of {{all}}+",
+    "reading": "Still reading the folder, more photos are coming."
   },
   "ml": {
     "off": "Without AI models: simple measures for similarity and aesthetics.",

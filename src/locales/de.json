@@ -46,7 +46,9 @@
     "leftUnknown": "Restzeit wird berechnet …",
     "pause": "Pausieren",
     "resume": "Fortsetzen",
-    "paused": "Pausiert. Fortsetzen startet die Analyse wieder."
+    "paused": "Pausiert. Fortsetzen startet die Analyse wieder.",
+    "progressReading": "Analyse {{done}} von {{all}}+",
+    "reading": "Der Ordner wird noch gelesen, es kommen weitere Fotos dazu."
   },
   "ml": {
     "off": "Ohne KI-Modelle: einfache Messwerte für Ähnlichkeit und Ästhetik.",

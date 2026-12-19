@@ -36,6 +36,8 @@ export class Pipeline {
   private timeouts = 0
   /** Paused by the user, or because another tab took over: no new photos start; running ones finish. */
   paused = false
+  /** The folder is still being read, so more photos will come. */
+  reading = false
   version = 0
   private listeners = new Set<() => void>()
   private workers: { w: Worker; busy: boolean }[] = []
@@ -142,6 +144,12 @@ export class Pipeline {
         void savePhotos(this.toSave.splice(0))
       }, 1000)
     }
+  }
+
+  setReading(reading: boolean) {
+    if (this.reading === reading) return
+    this.reading = reading
+    this.notify(true)
   }
 
   /** Pauses or resumes the analysis. */
@@ -251,7 +259,7 @@ export class Pipeline {
     return Math.round(left * perPhoto)
   }
 
-  get finished() { return this.photos.every((p) => p.status === 'ok' || p.status === 'err') }
+  get finished() { return !this.reading && this.photos.every((p) => p.status === 'ok' || p.status === 'err') }
 
   dispose() {
     clearTimeout(this.saveTimer)

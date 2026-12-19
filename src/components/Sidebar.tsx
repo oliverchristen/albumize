@@ -39,7 +39,9 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const album = name ?? (source ? t('export.nameFrom', { source }) : month ? t('export.nameFrom', { source: month }) : t('export.nameDefault'))
   const done = photos.filter((p) => p.status === 'ok' || p.status === 'err').length
   const errors = photos.filter((p) => p.status === 'err').length
-  const pct = photos.length ? Math.round((done / photos.length) * 100) : 0
+  const running = !pipeline.finished
+  // Never 100 % while photos are still being read or analysed.
+  const pct = photos.length ? Math.min(running ? 99 : 100, Math.round((done / photos.length) * 100)) : 0
   const notChosen = photos.filter((p) => p.status === 'ok' && !result.selected.has(p.id)).length
   // The album never holds more photos than there are; the saved wish stays for the next, larger collection.
   const maxTarget = Math.max(1, photos.length)
@@ -110,7 +112,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         </div>
         <div className="row small">
           <span>
-            {done < photos.length ? t('stats.progress', { done, all: photos.length }) : t('stats.done', { all: photos.length })}
+            {running ? t(pipeline.reading ? 'stats.progressReading' : 'stats.progress', { done, all: photos.length }) : t('stats.done', { all: photos.length })}
             {errors > 0 && `, ${t('stats.errors', { count: errors })}`}
           </span>
           <span>{pct} %</span>
@@ -122,12 +124,12 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <button type="button" className="upgrade" onClick={onUpgrade}>{t('stats.upgrade')}</button>
         )}
         {/* Kept in place (only hidden) when the analysis ends, so nothing below jumps up. */}
-        <div className="live" style={{ visibility: done < photos.length ? 'visible' : 'hidden' }} aria-hidden={done >= photos.length}>
+        <div className="live" style={{ visibility: running ? 'visible' : 'hidden' }} aria-hidden={!running}>
           <div className="row pause">
             <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
           </div>
           <p className="note">
-            {pipeline.paused ? t('stats.paused') : pipeline.secondsLeft !== null
+            {pipeline.paused ? t('stats.paused') : pipeline.reading ? t('stats.reading') : pipeline.secondsLeft !== null
               ? t('stats.left', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })
               : t('stats.leftUnknown')}
           </p>
