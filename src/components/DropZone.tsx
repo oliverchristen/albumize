@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { copiesSupported, readCopies, saveCopies, spaceFor, type Space } from '../copies'
 import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
+import { Modal } from './Modal'
 import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
 import { IconCheck, IconSharp, IconSimilar, IconSpark } from './Icons'
 import { isTouch } from './media'
@@ -147,15 +148,16 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
                   </ul>
                 )
                 : <button type="button" className="resume-go" onClick={resume}>{t('resume.choose')}</button>}
-              {confirm
-                ? (
-                  <div className="confirm" role="group" aria-label={t('resume.forget')}>
-                    <span>{t('resume.forgetAsk')}</span>
+              <button type="button" className="link" onClick={() => setConfirm(true)}>{t('resume.forget')}</button>
+              {confirm && (
+                <Modal title={t('resume.forget')} onCancel={() => setConfirm(false)}>
+                  <span>{t('resume.forgetAsk')}</span>
+                  <div className="confirm">
                     <button type="button" className="danger" onClick={() => { setConfirm(false); setFolders([]); onForget() }}>{t('resume.forgetYes')}</button>
                     <button type="button" onClick={() => setConfirm(false)}>{t('resume.forgetNo')}</button>
                   </div>
-                )
-                : <button type="button" className="link" onClick={() => setConfirm(true)}>{t('resume.forget')}</button>}
+                </Modal>
+              )}
             </div>
           )}
           <fieldset className="mode">
@@ -195,8 +197,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
           {touch && <p className="hint">{t('drop.cloudHint')}</p>}
           {reading && <p className="hint" role="status">{reading}</p>}
           {ask && (
-            <div className="ask" role="alertdialog" aria-label={t('copies.title')}>
-              <b>{t('copies.title')}</b>
+            <Modal title={t('copies.title')} onCancel={() => start(ask.files, false)}>
               <span>{ask.space.free !== undefined
                 ? t('copies.warnFree', { count: ask.files.length, need: size(ask.space.need), free: size(ask.space.free) })
                 : t('copies.warn', { count: ask.files.length, need: size(ask.space.need) })}</span>
@@ -204,7 +205,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
                 <button type="button" className="primary" onClick={() => start(ask.files, true)}>{t('copies.yes')}</button>
                 <button type="button" onClick={() => start(ask.files, false)}>{t('copies.no')}</button>
               </div>
-            </div>
+            </Modal>
           )}
           {loading && (
             <div className="loading" role="status">

@@ -285,11 +285,14 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .field input { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line, rgb(127 127 127 / 0.3)); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 500; }
 .field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.confirm span { flex: 1 1 100%; font-weight: 600; }
 .confirm button { min-height: 40px; padding: 0 16px; }
 .confirm .danger { background: #d9485f; color: #fff; }
-.ask { display: grid; gap: 8px; padding: 16px 18px; border-radius: 16px; background: var(--butter); color: var(--ink); }
-.ask .confirm button { min-height: 44px; }
+.modal { border: 0; padding: 0; border-radius: 20px; background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgb(0 0 0 / 0.3); width: min(420px, calc(100vw - 32px)); }
+.modal::backdrop { background: rgb(20 18 35 / 0.45); backdrop-filter: blur(3px); }
+.modal-body { display: grid; gap: 12px; padding: 22px; }
+.modal-body > b { font-size: 18px; }
+.modal .confirm { justify-content: flex-end; margin-top: 6px; }
+.modal .confirm button { min-height: 44px; }
 .faq-search { width: 100%; min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; margin-bottom: 8px; box-shadow: var(--shadow); }
 .faq-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .faq h3 { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin: 22px 0 10px; }
