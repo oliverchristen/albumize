@@ -1,0 +1,2 @@
+# Cloudflare Pages would redirect *.html to the address without .html; Google Search Console needs the file at its exact name.
+/google91c8f80fa9238bc7.html /google91c8f80fa9238bc7.txt 200
