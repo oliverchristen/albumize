@@ -9,7 +9,7 @@ export interface MlState { clip: ModelState; faces: ModelState; loaded: number; 
 
 const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i
 /** Decoded images waiting for the AI models; decoding pauses above this so memory stays bounded. */
-const MAX_PENDING = 16
+const MAX_PENDING = 24
 /** Photos the AI models take in one pass; batches run faster than single photos. */
 const ML_BATCH = 8
 
@@ -143,9 +143,13 @@ export class Pipeline {
   }
 
   private pump() {
-    // Phones get two workers: decoding several 12-megapixel photos at once can run out of memory there.
-    const max = matchMedia('(pointer: coarse)').matches ? 2 : 4
-    const n = Math.max(1, Math.min(max, (navigator.hardwareConcurrency || 4) - 1))
+    // Phones get two workers: decoding several 12-megapixel photos at once can run out of memory there. Computers get
+    // one per two cores, up to 8: decoding is the slowest step (measured on 32 threads: 4 workers 15, 8 workers 22
+    // photos per second), and the AI models need about 30 ms per photo each on the GPU.
+    const cores = navigator.hardwareConcurrency || 4
+    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
+    const max = matchMedia('(pointer: coarse)').matches ? 2 : memory < 8 ? 4 : 8
+    const n = Math.max(1, Math.min(max, Math.floor(cores / 2), cores - 1))
     while (this.workers.length < n) {
       const w = new Worker(new URL('./analysis/worker.ts', import.meta.url), { type: 'module' })
       const slot = { w, busy: false }
