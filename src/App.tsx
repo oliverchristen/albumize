@@ -11,6 +11,8 @@ import { chooseLanguage, UI_LANGUAGES } from './i18n'
 import { Pipeline } from './pipeline'
 import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
+import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
+import { Modal } from './components/Modal'
 import { loadMode, loadSettings, saveMode, saveSettings } from './settings'
 import type { Photo } from './analysis/types'
 import { clearAll, loadSession, prune, saveSession, type Session } from './store'
@@ -42,7 +44,35 @@ export default function App() {
     document.querySelector('meta[name="description"]')?.setAttribute('content', t('seo.description'))
   }, [t, i18n.language])
   const busy = pipeline.photos.length > 0 && !pipeline.finished
-  useEffect(() => { keepScreenOn(busy) }, [busy])
+  useEffect(() => { keepScreenOn(busy && !pipeline.paused) }, [busy, pipeline.paused, version])
+  // Another tab working on the photos: 'busy' when this tab starts while it runs, 'lost' when it takes over.
+  const [otherTab, setOtherTab] = useState<'' | 'busy' | 'lost'>('')
+  const [tabNote, setTabNote] = useState(false)
+  const hasPhotos = pipeline.photos.length > 0
+  useEffect(() => {
+    if (!hasPhotos) return
+    let live = true
+    onTabLost(() => { pipeline.setPaused(true); setOtherTab('lost'); setTabNote(true) })
+    void claimTab().then((mine) => {
+      if (!live || mine) return
+      pipeline.setPaused(true); setOtherTab('busy'); setTabNote(true)
+    })
+    return () => { live = false }
+  }, [pipeline, hasPhotos])
+  useEffect(() => () => releaseTab(), [])
+  const takeOver = async () => {
+    setTabNote(false)
+    await takeOverTab()
+    // The other tab may have saved choices in the meantime.
+    const saved = await loadSession()
+    if (saved) setChoices(new Map(saved.overrides))
+    setOtherTab('')
+    pipeline.setPaused(false)
+  }
+  const pause = (paused: boolean) => {
+    if (!paused && otherTab) { void takeOver(); return }
+    pipeline.setPaused(paused)
+  }
   useEffect(() => () => keepScreenOn(false), [])
   useEffect(() => saveMode(mode), [mode])
   useEffect(() => {
@@ -61,10 +91,10 @@ export default function App() {
   }, [])
   const count = pipeline.photos.length
   useEffect(() => {
-    if (!count) return
+    if (!count || otherTab) return
     const h = setTimeout(() => void saveSession({ overrides: [...choices], count, savedAt: Date.now() }), 500)
     return () => clearTimeout(h)
-  }, [choices, count])
+  }, [choices, count, otherTab])
 
   const overrides = useMemo(() => {
     const m = new Map<number, Override>()
@@ -165,7 +195,7 @@ export default function App() {
             <div className="layout">
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
-                sort={sort} onToast={setToast} source={source}
+                sort={sort} onToast={setToast} source={source} onPause={pause}
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
                 onShow={(v, c = '') => {
                   setView(v); setCause(c)
@@ -199,6 +229,12 @@ export default function App() {
         />
       )}
       <div className="toast" role="status" hidden={!toast}>{toast}</div>
+      {tabNote && otherTab && (
+        <Modal title={otherTab === 'busy' ? t('tab.busyTitle') : t('tab.lostTitle')} onCancel={() => setTabNote(false)}>
+          <p>{otherTab === 'busy' ? t('tab.busy') : t('tab.lost')}</p>
+          <div className="confirm"><button type="button" className="primary" onClick={() => void takeOver()}>{t('tab.here')}</button></div>
+        </Modal>
+      )}
     </>
   )
 }

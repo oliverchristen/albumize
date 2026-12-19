@@ -43,7 +43,10 @@
     "left": "About {{minutes}} min left",
     "upgrade": "Analyse more precisely (Precise)",
     "rest": "Not chosen",
-    "leftUnknown": "Working out the time left …"
+    "leftUnknown": "Working out the time left …",
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused. Resume starts the analysis again."
   },
   "ml": {
     "off": "Without AI models: simple measures for similarity and aesthetics.",
@@ -279,7 +282,7 @@
         "items": [
           {
             "q": "Can I continue later?",
-            "a": "Yes. Albumize keeps the analyses and your changes in the browser.\n\n- **Folders:** one tap under “Pick up where you left off” opens them again.\n- **Photos picked one by one, Drive, OneDrive:** here the browser forgets the access, so Albumize keeps a copy in the browser. If it is large, Albumize asks first."
+            "a": "Yes. Albumize keeps the analyses and your changes in the browser.\n\n- **Folders:** one tap under “Pick up where you left off” opens them again.\n- **Photos picked one by one, Drive, OneDrive:** here the browser forgets the access, so Albumize keeps a copy in the browser. If it is large, Albumize asks first.\n\nYou can also stop the analysis with “Pause” and continue with “Resume”. If Albumize is open in two tabs, only one works. The other asks whether to take over."
           },
           {
             "q": "Can I install Albumize as an app?",
@@ -361,5 +364,12 @@
     "warnFree": "So you can pick up later, Albumize keeps a copy of the {{count}} photos in the browser. It needs {{need}}, {{free}} are free.",
     "yes": "Keep a copy",
     "no": "No copy"
+  },
+  "tab": {
+    "busyTitle": "Albumize is already open in another tab",
+    "busy": "Another tab is analysing photos. Two tabs would do everything twice, and your choices could get lost.",
+    "lostTitle": "Continued in another tab",
+    "lost": "Another tab has taken over the work. This tab is paused.",
+    "here": "Continue here"
   }
 }

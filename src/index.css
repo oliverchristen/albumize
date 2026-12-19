@@ -307,3 +307,4 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .faq .answer li { margin-bottom: 6px; }
 .faq .answer b { color: var(--ink); }
 .faq .answer > :last-child { margin-bottom: 0; }
+.pause button { min-height: 36px; padding: 0 16px; font-size: 14px; }

@@ -43,7 +43,10 @@
     "left": "Noch etwa {{minutes}} Min.",
     "upgrade": "Genauer analysieren (Genau)",
     "rest": "Nicht gewählt",
-    "leftUnknown": "Restzeit wird berechnet …"
+    "leftUnknown": "Restzeit wird berechnet …",
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "paused": "Pausiert. Fortsetzen startet die Analyse wieder."
   },
   "ml": {
     "off": "Ohne KI-Modelle: einfache Messwerte für Ähnlichkeit und Ästhetik.",
@@ -279,7 +282,7 @@
         "items": [
           {
             "q": "Kann ich später weitermachen?",
-            "a": "Ja. Albumize speichert Analysen und deine Änderungen im Browser.\n\n- **Ordner:** Unter „Weitermachen“ öffnest du ihn mit einem Tippen wieder.\n- **Einzeln gewählte Fotos, Drive, OneDrive:** Hier vergisst der Browser den Zugriff. Darum legt Albumize eine Kopie im Browser an. Ist sie gross, fragt Albumize zuerst."
+            "a": "Ja. Albumize speichert Analysen und deine Änderungen im Browser.\n\n- **Ordner:** Unter „Weitermachen“ öffnest du ihn mit einem Tippen wieder.\n- **Einzeln gewählte Fotos, Drive, OneDrive:** Hier vergisst der Browser den Zugriff. Darum legt Albumize eine Kopie im Browser an. Ist sie gross, fragt Albumize zuerst.\n\nDu kannst die Analyse auch mit „Pausieren“ anhalten und mit „Fortsetzen“ weiterführen. Ist Albumize in zwei Tabs offen, arbeitet nur einer. Der andere fragt, ob er übernehmen soll."
           },
           {
             "q": "Kann ich Albumize als App installieren?",
@@ -361,5 +364,12 @@
     "warnFree": "Damit du später weitermachen kannst, speichert Albumize eine Kopie der {{count}} Fotos im Browser. Sie braucht {{need}}, frei sind {{free}}.",
     "yes": "Kopie speichern",
     "no": "Ohne Kopie"
+  },
+  "tab": {
+    "busyTitle": "Albumize ist schon in einem anderen Tab offen",
+    "busy": "Ein anderer Tab analysiert gerade Fotos. Zwei Tabs würden alles doppelt rechnen, und deine Auswahl könnte verloren gehen.",
+    "lostTitle": "In einem anderen Tab weitergeführt",
+    "lost": "Ein anderer Tab hat die Arbeit übernommen. Dieser Tab ist pausiert.",
+    "here": "Hier weitermachen"
   }
 }

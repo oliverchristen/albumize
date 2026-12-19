@@ -34,6 +34,8 @@ export class Pipeline {
   photos: Photo[] = []
   ml: MlState = { clip: 'off', faces: 'off', loaded: 0, total: 0 }
   private timeouts = 0
+  /** Paused by the user, or because another tab took over: no new photos start; running ones finish. */
+  paused = false
   version = 0
   private listeners = new Set<() => void>()
   private workers: { w: Worker; busy: boolean }[] = []
@@ -142,7 +144,17 @@ export class Pipeline {
     }
   }
 
+  /** Pauses or resumes the analysis. */
+  setPaused(paused: boolean) {
+    if (this.paused === paused) return
+    this.paused = paused
+    // The pace before a pause says nothing about the time left after it.
+    if (!paused) { this.doneTimes = []; this.pump(); void this.runModels() }
+    this.notify(true)
+  }
+
   private pump() {
+    if (this.paused) return
     // Phones get two workers: decoding several 12-megapixel photos at once can run out of memory there. Computers get
     // one per two cores, up to 8: decoding is the slowest step (measured on 32 threads: 4 workers 15, 8 workers 22
     // photos per second), and the AI models need about 30 ms per photo each on the GPU.
@@ -191,7 +203,7 @@ export class Pipeline {
     if (this.mlRunning || this.modelsLoading()) return
     this.mlRunning = true
     try {
-      while (this.pending.length) {
+      while (this.pending.length && !this.paused) {
         const batch = this.pending.splice(0, ML_BATCH)
         this.pump()
         let hidden = document.visibilityState === 'hidden'
