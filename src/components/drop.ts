@@ -64,9 +64,12 @@ export async function pickFolder(onBatch: (files: File[]) => void, onPicked?: (d
  * Returns the number of photos, or null if the user refused.
  */
 export async function reopenFolder(dir: DirEntry, onBatch: (files: File[]) => void): Promise<number | null> {
-  let state = await dir.queryPermission?.({ mode: 'read' })
-  if (state !== 'granted') state = await dir.requestPermission?.({ mode: 'read' })
-  if (state !== 'granted') return null
+  // Handles without permission methods (e.g. browser-private storage) are always readable.
+  if (dir.queryPermission && dir.requestPermission) {
+    let state = await dir.queryPermission({ mode: 'read' })
+    if (state !== 'granted') state = await dir.requestPermission({ mode: 'read' })
+    if (state !== 'granted') return null
+  }
   return readFolder(dir, onBatch)
 }
 

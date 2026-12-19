@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
 import { IconCheck, IconSharp, IconSimilar, IconSpark } from './Icons'
 import { isTouch } from './media'
-import { loadFolder, saveFolder, type Session } from '../store'
+import { loadFolders, rememberFolder, type Folder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 
 interface Props {
@@ -33,10 +33,10 @@ export function DropZone({ onFiles, mode, onMode, session, onForget }: Props) {
   const [touch] = useState(isTouch)
   const folderPicker = canPickFolder()
   const [reading, setReading] = useState<string>('')
-  const [folder, setFolder] = useState<DirEntry | undefined>()
+  const [folders, setFolders] = useState<Folder[]>([])
   const dirInput = useRef<HTMLInputElement>(null)
   const filesRef = useRef<HTMLInputElement>(null)
-  useEffect(() => { if (folderPicker) void loadFolder().then(setFolder) }, [folderPicker])
+  useEffect(() => { if (folderPicker) void loadFolders().then(setFolders) }, [folderPicker])
 
   const read = async (go: () => Promise<number | null>) => {
     setReading(t('drop.reading', { count: 0 }))
@@ -49,13 +49,21 @@ export function DropZone({ onFiles, mode, onMode, session, onForget }: Props) {
       return null
     }
   }
-  const chooseFolder = () => read(() => pickFolder((batch) => onFiles(batch), (dir) => { void saveFolder(dir); setFolder(dir) }))
-  /** "Pick up where you left off": the remembered folder, else the same picker as last time. */
-  const resume = async () => {
-    if (folder) {
-      const n = await read(() => reopenFolder(folder, (batch) => onFiles(batch)))
-      if (n === null) setReading(t('resume.denied'))
-    } else if (folderPicker) void chooseFolder()
+  const remember = (dir: DirEntry, n: number | null) => { if (n) void rememberFolder(dir, n).then(setFolders) }
+  const chooseFolder = async () => {
+    let dir: DirEntry | undefined
+    const n = await read(() => pickFolder((batch) => onFiles(batch), (d) => { dir = d }))
+    if (dir) remember(dir, n)
+  }
+  /** Opens a folder from an earlier visit again; the browser asks for permission once more. */
+  const reopen = async (f: Folder) => {
+    const n = await read(() => reopenFolder(f.handle, (batch) => onFiles(batch)))
+    if (n === null) setReading(t('resume.denied'))
+    else remember(f.handle, n)
+  }
+  /** Without a remembered folder: the same picker as last time. */
+  const resume = () => {
+    if (folderPicker) void chooseFolder()
     else (touch ? filesRef : dirInput).current?.click()
   }
   const filesInput = (
@@ -72,14 +80,27 @@ export function DropZone({ onFiles, mode, onMode, session, onForget }: Props) {
         <div className="hero-text">
           <h1>{t('drop.headline')}</h1>
           <p className="lead">{t('drop.lead')}</p>
-          {!!session?.count && (
+          {(!!session?.count || folders.length > 0) && (
             <div className="resume">
-              <button type="button" className="resume-open" onClick={resume}>
-                <b>{t('resume.title')}</b>
+              <b>{t('resume.title')}</b>
+              {!!session?.count && (
                 <span>{t('resume.text', { count: session.count, chosen: session.overrides.length, date: new Date(session.savedAt).toLocaleDateString(i18n.language) })}</span>
-                <span className="resume-go">{folder ? t('resume.open', { name: folder.name }) : t('resume.choose')}</span>
-              </button>
-              <button type="button" className="link" onClick={onForget}>{t('resume.forget')}</button>
+              )}
+              {folders.length > 0
+                ? (
+                  <ul className="folders">
+                    {folders.map((f) => (
+                      <li key={f.opened}>
+                        <button type="button" onClick={() => void reopen(f)}>
+                          <b>{f.name}</b>
+                          <span>{t('resume.folder', { count: f.count, date: new Date(f.opened).toLocaleDateString(i18n.language) })}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )
+                : <button type="button" className="resume-go" onClick={resume}>{t('resume.choose')}</button>}
+              <button type="button" className="link" onClick={() => { setFolders([]); onForget() }}>{t('resume.forget')}</button>
             </div>
           )}
           <div className="pick">

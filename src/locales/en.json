@@ -226,9 +226,9 @@
     "text": "Last time ({{date}}): {{count}} photos, {{chosen}} changed by hand. Analysed photos appear at once, your changes stay.",
     "forget": "Delete saved data",
     "forgotten": "Saved data deleted",
-    "open": "Tap to open “{{name}}” again",
     "choose": "Tap and choose the same folder or photos again",
-    "denied": "Without permission the browser cannot read the folder. Choose it with “Choose folder”."
+    "denied": "Without permission the browser cannot read the folder. Choose it with “Choose folder”.",
+    "folder": "{{count}} photos · last {{date}}"
   },
   "mode": {
     "title": "Accuracy",

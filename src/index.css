@@ -51,11 +51,16 @@ footer a { color: inherit; }
 .hero .lead { font-size: 18px; max-width: 46ch; opacity: 0.88; margin: 18px 0 26px; }
 .hero .pick { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero .hint { font-size: 14px; opacity: 0.7; margin: 14px 0 0; }
-.resume { display: grid; gap: 4px; margin: 0 0 18px; padding: 14px 16px; background: var(--card); border-left: 4px solid var(--coral); border-radius: 12px; box-shadow: var(--shadow); font-size: 15px; }
+.resume { color: var(--ink); display: grid; gap: 4px; margin: 0 0 18px; padding: 14px 16px; background: var(--card); border-left: 4px solid var(--coral); border-radius: 12px; box-shadow: var(--shadow); font-size: 15px; }
 .resume button.link { justify-self: start; min-height: 0; height: auto; padding: 4px 0; border: 0; background: none; color: var(--coral); font-weight: 600; text-decoration: underline; }
-.resume-open { display: grid; gap: 4px; width: 100%; height: auto; min-height: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; font-weight: 400; cursor: pointer; }
-.resume-open b { font-size: 16px; }
-.resume-go { margin-top: 6px; color: var(--coral); font-weight: 700; }
+.resume-go { justify-self: start; margin-top: 6px; height: auto; min-height: 40px; padding: 8px 16px; }
+.folders li { padding: 0; margin: 0; }
+.folders li::before { content: none; }
+.folders { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.folders button { display: grid; justify-content: start; justify-items: start; gap: 2px; width: 100%; height: auto; min-height: 0; padding: 10px 14px; text-align: left; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font-weight: 400; cursor: pointer; }
+.folders button b { font-size: 16px; }
+.folders button span { font-size: 13px; color: var(--mute); }
+.folders button:hover { border-color: var(--coral); }
 .hero .check { margin-top: 22px; max-width: 52ch; }
 .hero .check input { accent-color: var(--coral); }
 .mode { border: 0; padding: 0; margin: 22px 0 0; }

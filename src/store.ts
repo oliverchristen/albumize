@@ -129,29 +129,45 @@ export async function clearAll(): Promise<void> {
   }
 }
 
-/** Remembers the picked folder, so "Pick up where you left off" can open it again (Chrome and Edge keep the handle). */
-export async function saveFolder(dir: DirEntry): Promise<void> {
+export interface Folder {
+  name: string
+  handle: DirEntry
+  /** Photos found when it was last read. */
+  count: number
+  /** Last time it was opened (ms). */
+  opened: number
+}
+
+type SameEntry = DirEntry & { isSameEntry?(other: DirEntry): Promise<boolean> }
+
+/** Folders picked before, newest first, so "Pick up where you left off" can open them again (Chrome and Edge keep the handles). */
+export async function loadFolders(): Promise<Folder[]> {
   try {
+    const list = await result((await open()).transaction('session').objectStore('session').get('folders') as IDBRequest<Folder[] | undefined>)
+    return (list ?? []).sort((a, b) => b.opened - a.opened)
+  } catch {
+    return []
+  }
+}
+
+/** Adds the folder to the list, or updates it if it is there already. Keeps the 30 newest. */
+export async function rememberFolder(handle: DirEntry, count: number): Promise<Folder[]> {
+  try {
+    const list = await loadFolders()
+    let i = -1
+    for (let k = 0; k < list.length && i < 0; k++) {
+      if (await (list[k].handle as SameEntry).isSameEntry?.(handle)) i = k
+    }
+    const entry: Folder = { name: handle.name, handle, count, opened: Date.now() }
+    if (i >= 0) list.splice(i, 1)
+    list.unshift(entry)
+    const keep = list.slice(0, 30)
     const tx = (await open()).transaction('session', 'readwrite')
-    tx.objectStore('session').put(dir, 'folder')
+    tx.objectStore('session').put(keep, 'folders')
     await done(tx)
+    return keep
   } catch (e) {
     console.warn('Could not remember the folder', e)
+    return []
   }
-}
-
-export async function loadFolder(): Promise<DirEntry | undefined> {
-  try {
-    return await result((await open()).transaction('session').objectStore('session').get('folder') as IDBRequest<DirEntry | undefined>)
-  } catch {
-    return undefined
-  }
-}
-
-export async function forgetFolder(): Promise<void> {
-  try {
-    const tx = (await open()).transaction('session', 'readwrite')
-    tx.objectStore('session').delete('folder')
-    await done(tx)
-  } catch { /* nothing to forget */ }
 }
