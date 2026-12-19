@@ -27,7 +27,8 @@
     "reading": "Reading the folder … {{count}} photos found",
     "readFailed": "The folder could not be read: {{error}}",
     "cloud": "From Drive, OneDrive …",
-    "cloudHint": "Opens the Android file picker. Pick Drive or OneDrive in its ☰ menu (the app must be installed). Long-press the first photo, then “Select all”. Android downloads the photos first, which can take a while for many photos."
+    "cloudHint": "Opens the Android file picker. Pick Drive or OneDrive in its ☰ menu (the app must be installed). Long-press the first photo, then “Select all”. Android downloads the photos first, which can take a while for many photos.",
+    "opening": "Reading folder …"
   },
   "stats": {
     "selected": "Selected",

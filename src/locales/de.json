@@ -27,7 +27,8 @@
     "reading": "Ordner wird gelesen … {{count}} Fotos gefunden",
     "readFailed": "Der Ordner konnte nicht gelesen werden: {{error}}",
     "cloud": "Aus Drive, OneDrive …",
-    "cloudHint": "Öffnet die Android-Dateiauswahl. Dort im Menü ☰ Drive oder OneDrive wählen (die App muss installiert sein). Erstes Foto lange drücken, dann „Alle auswählen“. Android lädt die Fotos zuerst herunter, das kann bei vielen Fotos dauern."
+    "cloudHint": "Öffnet die Android-Dateiauswahl. Dort im Menü ☰ Drive oder OneDrive wählen (die App muss installiert sein). Erstes Foto lange drücken, dann „Alle auswählen“. Android lädt die Fotos zuerst herunter, das kann bei vielen Fotos dauern.",
+    "opening": "Ordner wird gelesen …"
   },
   "stats": {
     "selected": "Ausgewählt",

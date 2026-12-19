@@ -41,6 +41,8 @@ const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i
 const PARALLEL = 16
 /** Photos handed on together, so the analysis starts while the folder is still being read. */
 const BATCH = 24
+/** The first batch is small, so the page can switch to the photos as soon as a few are found. */
+const FIRST_BATCH = 4
 
 /**
  * Lets the user pick a folder and hands on the photos in it and its subfolders in batches, as they are found.
@@ -78,12 +80,13 @@ export async function readFolder(dir: DirEntry, onBatch: (files: File[]) => void
   let count = 0
   let batch: File[] = []
   const running = new Set<Promise<void>>()
-  const flush = () => { if (batch.length) { onBatch(batch); batch = [] } }
+  let sent = false
+  const flush = () => { if (batch.length) { onBatch(batch); batch = []; sent = true } }
   const open = (entry: DirEntry) => {
     const job = entry.getFile!().then((f) => {
       batch.push(f)
       count++
-      if (batch.length >= BATCH) flush()
+      if (batch.length >= (sent ? BATCH : FIRST_BATCH)) flush()
     }).finally(() => running.delete(job))
     running.add(job)
     return job

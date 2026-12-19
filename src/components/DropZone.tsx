@@ -38,13 +38,17 @@ export function DropZone({ onFiles, mode, onMode, session, onForget }: Props) {
   const filesRef = useRef<HTMLInputElement>(null)
   useEffect(() => { if (folderPicker) void loadFolders().then(setFolders) }, [folderPicker])
 
+  const [loading, setLoading] = useState(false)
   const read = async (go: () => Promise<number | null>) => {
-    setReading(t('drop.reading', { count: 0 }))
+    setReading('')
+    setLoading(true)
     try {
       const n = await go()
+      setLoading(false)
       setReading(n === 0 ? t('drop.noImages') : '')
       return n
     } catch (e) {
+      setLoading(false)
       setReading(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
       return null
     }
@@ -127,6 +131,12 @@ export function DropZone({ onFiles, mode, onMode, session, onForget }: Props) {
           </div>
           {touch && <p className="hint">{t('drop.cloudHint')}</p>}
           {reading && <p className="hint" role="status">{reading}</p>}
+          {loading && (
+            <div className="loading" role="status">
+              <span className="spinner" aria-hidden="true" />
+              {t('drop.opening')}
+            </div>
+          )}
           {!touch && <p className="hint">{t('drop.title')}</p>}
           <fieldset className="mode">
             <legend>{t('mode.title')}</legend>
