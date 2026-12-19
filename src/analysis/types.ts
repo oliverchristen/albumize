@@ -1,5 +1,10 @@
 /** Measurements of one photo, computed in the analysis worker from a downscaled copy (long side 1024 px). */
+/** Raised when a measurement changes, so that saved results are measured again. */
+export const METRICS_VERSION = 2
+
 export interface Metrics {
+  /** `METRICS_VERSION` at the time of measuring (missing: version 1). */
+  v?: number
   /** Mean luminance, 0..1. */
   mean: number
   /** Standard deviation of luminance (global contrast), 0..1. */

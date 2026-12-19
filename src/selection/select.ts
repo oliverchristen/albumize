@@ -148,7 +148,8 @@ export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 're
     parts.composition = m.comp
     if (f && f.faces) parts.smile = f.smile
     const flags: Flag[] = []
-    if (m.sharp < blurLimit) flags.push('blurred')
+    // Skin is smooth and shows little detail even when sharp, so a photo with faces gets more room.
+    if (m.sharp < (f && f.faces ? 0.5 : 1) * blurLimit) flags.push('blurred')
     if (m.mean < 0.12) flags.push('dark')
     else if (m.mean > 0.88) flags.push('bright')
     if (m.hi > 0.25) flags.push('overexposed')

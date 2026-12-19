@@ -1,4 +1,4 @@
-import type { Photo } from './analysis/types'
+import { METRICS_VERSION, type Photo } from './analysis/types'
 import type { WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip } from './ml/clip'
 import type { Faces } from './ml/faces'
@@ -112,7 +112,7 @@ export class Pipeline {
     fresh.forEach((photo, i) => {
       const s = saved[i]
       if (!this.photos.includes(photo)) return
-      if (!s || (wantClip && !s.ml) || (wantFaces && !s.faces)) { this.queue.push(photo); return }
+      if (!s || s.metrics.v !== METRICS_VERSION || (wantClip && !s.ml) || (wantFaces && !s.faces)) { this.queue.push(photo); return }
       Object.assign(photo, {
         width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics,
         emb: s.emb, aes: s.aes, faces: s.faces, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',

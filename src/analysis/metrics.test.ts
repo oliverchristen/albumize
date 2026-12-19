@@ -19,6 +19,17 @@ describe('analyze', () => {
     expect(analyze(sharp, 120, 90).sharp).toBeGreaterThan(analyze(soft, 120, 90).sharp * 10)
   })
 
+  it('finds a small sharp subject in front of a blurred background', () => {
+    // A detailed patch of 2/12 x 1/12 of the image, like the eyes of a portrait; the rest is soft.
+    const w = 240, h = 180
+    const portrait = image(w, h, (x, y) => {
+      if (x >= 120 && x < 160 && y >= 60 && y < 75) return ((x >> 1) + (y >> 1)) % 2 ? [230, 230, 230] : [20, 20, 20]
+      const v = 128 + 100 * Math.sin(x / 15); return [v, v, v]
+    })
+    const allSharp = image(w, h, (x, y) => ((x >> 1) + (y >> 1)) % 2 ? [230, 230, 230] : [20, 20, 20])
+    expect(analyze(portrait, w, h).sharp).toBeGreaterThan(analyze(allSharp, w, h).sharp * 0.5)
+  })
+
   it('measures brightness and clipping', () => {
     const white = analyze(image(40, 30, () => [255, 255, 255]), 40, 30)
     expect(white.mean).toBeCloseTo(1, 2)

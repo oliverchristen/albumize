@@ -1,4 +1,4 @@
-import type { Metrics } from './types'
+import { METRICS_VERSION, type Metrics } from './types'
 
 /** Measures an RGBA image (as from getImageData). Pure, so it runs in the worker and in tests. */
 export function analyze(d: Uint8ClampedArray, w: number, h: number): Metrics {
@@ -23,8 +23,9 @@ export function analyze(d: Uint8ClampedArray, w: number, h: number): Metrics {
   const srg = Math.sqrt(Math.max(0, mrg2 / n - mrg * mrg)), syb = Math.sqrt(Math.max(0, myb2 / n - myb * myb))
   const colorful = Math.sqrt(srg * srg + syb * syb) + 0.3 * Math.sqrt(mrg * mrg + myb * myb)
 
-  // Laplacian variance per tile of a 6 x 6 grid; the mean of the three sharpest tiles is the subject's sharpness.
-  const G = 6
+  // Laplacian variance per tile of a 12 x 12 grid; the mean of the two sharpest tiles is the subject's sharpness.
+  // Small tiles find a small sharp subject (the eyes of a portrait) in front of a blurred background.
+  const G = 12
   const tv = new Float64Array(G * G), tm = new Float64Array(G * G), tc = new Float64Array(G * G)
   let gx = 0, gy = 0, ge = 0
   for (let y = 1; y < h - 1; y++) {
@@ -44,7 +45,7 @@ export function analyze(d: Uint8ClampedArray, w: number, h: number): Metrics {
     tiles.push(tv[t] / c - (tm[t] / c) ** 2)
   }
   tiles.sort((a, b) => b - a)
-  const sharp = (tiles[0] + tiles[1] + tiles[2]) / 3
+  const sharp = (tiles[0] + tiles[1]) / 2
 
   // Composition: centre of detail near a rule-of-thirds point (or the centre).
   const cx = ge ? gx / ge / w : 0.5, cy = ge ? gy / ge / h : 0.5
@@ -52,7 +53,7 @@ export function analyze(d: Uint8ClampedArray, w: number, h: number): Metrics {
   for (const px of [1 / 3, 0.5, 2 / 3]) for (const py of [1 / 3, 0.5, 2 / 3]) best = Math.min(best, Math.hypot(cx - px, cy - py))
   const comp = Math.max(0, 1 - best / 0.25)
 
-  return { mean: mean / 255, std: std / 255, hi: hi / n, lo: lo / n, sat: sat / n, colorful, sharp, comp, hash: dHash(L, w, h), col: colorGrid(d, w, h) }
+  return { v: METRICS_VERSION, mean: mean / 255, std: std / 255, hi: hi / n, lo: lo / n, sat: sat / n, colorful, sharp, comp, hash: dHash(L, w, h), col: colorGrid(d, w, h) }
 }
 
 /** 64-bit difference hash of a luminance image. */
