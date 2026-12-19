@@ -20,7 +20,7 @@ export interface Saved {
 }
 
 /** Saved photos not chosen again for this many days are deleted, e.g. photos deleted from the folder. */
-export const KEEP_DAYS = 90
+export const KEEP_DAYS = 365
 const DAY = 86_400_000
 
 export interface Session {
