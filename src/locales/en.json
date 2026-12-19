@@ -29,7 +29,18 @@
     "cloud": "From Drive, OneDrive …",
     "cloudHint": "Opens the Android file picker. Pick Drive or OneDrive in its ☰ menu (the app must be installed). Long-press the first photo, then “Select all”. Android downloads the photos first, which can take a while for many photos.",
     "opening": "Reading folder …",
-    "folderHint": "Chrome does not allow whole drives, your user folder or “Downloads”. Pick a subfolder or drag the folder here."
+    "folderHint": "Chrome does not allow whole drives, your user folder or “Downloads”. Pick a subfolder or drag the folder here.",
+    "trustUpload": "No uploads",
+    "trustAccount": "No account",
+    "trustOpen": "Open source",
+    "privacyTitle": "Your photos stay with you",
+    "privacy": [
+      "Your photos never leave your device. Albumize uploads nothing, not even for the AI.",
+      "The AI models run in your browser. They are downloaded once and then used locally.",
+      "No account, no cookies, no tracking, no ads.",
+      "The source code is open (AGPL). Anyone can check what Albumize does."
+    ],
+    "privacyLink": "Privacy policy"
   },
   "stats": {
     "selected": "Selected",
@@ -257,6 +268,10 @@
           {
             "q": "Why is a photo not in the album?",
             "a": "Tap the photo: the view gives the reason, such as “similar photo chosen” or “blurred”. For similar photos a strip shows the whole group, ✓ marks the one in the album. “Add to album” lets you decide yourself; “Reset all” undoes your changes."
+          },
+          {
+            "q": "Can I change the choice myself?",
+            "a": "Yes. Tap the tick of a photo, or open it and choose “Add to album” or “Remove from album”. Albumize remembers your choice, also when you continue later. “Number of photos in the album” sets how many photos Albumize picks itself."
           }
         ]
       },
@@ -311,6 +326,22 @@
           {
             "q": "How do I report a bug?",
             "a": "- **With a GitHub account:** [Report a bug](https://github.com/oliverchristen/albumize/issues/new?template=bug.yml). A form asks for browser, device and accuracy.\n- **Without a GitHub account:** email [albumize.ch@gmail.com](mailto:albumize.ch@gmail.com).\n\nA screenshot of the page helps. Please do not attach private photos."
+          },
+          {
+            "q": "Which accuracy should I choose?",
+            "a": "- **Fast:** for a first look or an old device. No download, but it finds similar photos only when they are nearly the same.\n- **Balanced:** for most cases. AI for similar photos and aesthetics.\n- **Precise:** for photos of people. Also finds closed eyes and smiles, and finds series best.\n\nYou can switch later with “Analyse more precisely”. Albumize then measures only what is missing."
+          },
+          {
+            "q": "How many photos can Albumize handle, and how long does it take?",
+            "a": "Albumize also handles more than 20,000 photos. It loads the photos bit by bit and keeps only a few in memory at a time.\n\n- **Computer with a graphics card:** about 10 to 20 photos per second, so 1000 photos in 1 to 2 minutes.\n- **Phone:** much slower.\n- **Photos on the network** (OneDrive, NAS): the network slows it down. Save the folder on the device first.\n\nYou can pause at any time, or close the page and continue later."
+          },
+          {
+            "q": "Are RAW files supported?",
+            "a": "No. Browsers cannot show RAW files (CR3, NEF, ARW, DNG …). Let the camera also save JPEG and choose the folder with the JPEG files."
+          },
+          {
+            "q": "Why is the location missing?",
+            "a": "Albumize shows the location when the file contains it. If it is missing, there are two common reasons:\n\n- **Android:** Android removes the location from photos that a browser opens. On a computer it shows.\n- **Camera:** saving the location is off, for example “Location tags” in the Samsung camera."
           }
         ]
       }
