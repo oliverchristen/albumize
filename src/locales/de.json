@@ -430,5 +430,12 @@
     "map": "In Google Maps zeigen",
     "mapNote": "Erst der Klick schickt den Ort an Google.",
     "none": "Keine Aufnahmedaten im Foto."
+  },
+  "shareApp": {
+    "button": "Albumize teilen",
+    "text": "Albumize wählt aus vielen Fotos die besten für ein Album aus. Kostenlos, ohne Konto, die Fotos bleiben auf dem Gerät.",
+    "copied": "Link zu Albumize kopiert.",
+    "failed": "Teilen hat nicht geklappt.",
+    "prompt": "Hat dir Albumize geholfen? Erzähl es weiter."
   }
 }

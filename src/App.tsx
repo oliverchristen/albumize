@@ -12,6 +12,7 @@ import { Pipeline } from './pipeline'
 import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
+import { ShareApp } from './components/ShareApp'
 import { Modal } from './components/Modal'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
@@ -185,9 +186,10 @@ export default function App() {
 
   return (
     <>
-      <header className="top">
+      <header className={started ? 'top started' : 'top'}>
         <a className="brand" href="./" onClick={(e) => { e.preventDefault(); home() }}><Logo /> {t('app.title')}</a>
         <Steps step={!started ? 1 : 2} onChoose={home} />
+        <ShareApp onToast={setToast} className="round" icon />
         <div className="lang" role="group" aria-label={t('app.language')}>
           {UI_LANGUAGES.map((l) => (
             <button key={l.code} type="button" lang={l.code} title={l.name} aria-pressed={i18n.resolvedLanguage === l.code} onClick={() => chooseLanguage(l.code)}>{l.label}</button>
@@ -201,6 +203,7 @@ export default function App() {
                 {t('app.more')}
                 <input type="file" accept="image/*" multiple onChange={(e) => { addFiles(e.target.files ?? []); e.target.value = ''; menu.current?.removeAttribute('open') }} />
               </label>
+              <ShareApp onToast={(m) => { menu.current?.removeAttribute('open'); setToast(m) }} className="menu-item narrow-only" />
               {mode !== 'precise' && <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); upgrade() }}>{t('stats.upgrade')}</button>}
               <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); restart() }}>{t('app.restart')}</button>
             </div>
@@ -234,7 +237,7 @@ export default function App() {
           )}
       </main>
       <footer>
-        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a> · <a href={i18n.language === 'en' ? 'en/privacy/' : 'datenschutz/'}>{t('footer.privacy')}</a> · <a href={BUG_URL}>{t('footer.bug')}</a></p>
+        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a> · <a href={i18n.language === 'en' ? 'en/privacy/' : 'datenschutz/'}>{t('footer.privacy')}</a> · <a href={BUG_URL}>{t('footer.bug')}</a> · <ShareApp onToast={setToast} /></p>
         <p>{t('footer.moreTools')} <a href={LESENEST_URL}>Lesenest</a> ({t('footer.lesenest')}) · <a href={artgraderUrl(i18n.language)}>ArtGrader</a> ({t('footer.artgrader')})</p>
       </footer>
       {started && (
