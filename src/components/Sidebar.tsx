@@ -19,11 +19,12 @@ interface Props {
   onShow(view: View, cause?: string): void
   /** Analyse again with the "Precise" mode; missing when it is already in use. */
   onUpgrade?(): void
+  onPause(paused: boolean): void
   /** Name of the folder the photos come from ('' when single files were picked). */
   source: string
 }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, source }: Props) {
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, source }: Props) {
   const { t, i18n } = useTranslation()
   const [ordered, setOrdered] = useState(true)
   const [name, setName] = useState<string | null>(null)
@@ -122,8 +123,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         )}
         {/* Kept in place (only hidden) when the analysis ends, so nothing below jumps up. */}
         <div className="live" style={{ visibility: done < photos.length ? 'visible' : 'hidden' }} aria-hidden={done >= photos.length}>
+          <div className="row pause">
+            <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
+          </div>
           <p className="note">
-            {pipeline.secondsLeft !== null
+            {pipeline.paused ? t('stats.paused') : pipeline.secondsLeft !== null
               ? t('stats.left', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })
               : t('stats.leftUnknown')}
           </p>
