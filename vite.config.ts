@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -65,21 +66,53 @@ function seo(): Plugin {
 }
 
 /**
- * ONNX Runtime's engine (27 MB) is over Cloudflare Pages' 25 MB file limit. Transformers.js loads it from jsDelivr
- * anyway, so the copy the bundler picks up is dropped.
+ * ONNX Runtime's engine, served from our own origin instead of jsDelivr. The engine (27 MB) is over Cloudflare Pages'
+ * 25 MB file limit, so it is split into parts; src/ml/engine.ts joins them and checks the SHA-256 sum.
  */
-function dropOnnxWasm(): Plugin {
+const ortDir = fileURLToPath(new URL('./node_modules/onnxruntime-web/dist', import.meta.url))
+const ORT_VERSION: string = JSON.parse(readFileSync(new URL('./node_modules/onnxruntime-web/package.json', import.meta.url), 'utf8')).version
+const PART = 20 * 1024 * 1024
+/** '' is the plain engine (older Safari without WebGPU), '.asyncify' the one with WebGPU, as Transformers.js chooses. */
+const ORT_VARIANTS = ['', '.asyncify'].map((variant) => {
+  const wasm = readFileSync(join(ortDir, `ort-wasm-simd-threaded${variant}.wasm`))
+  return { variant, wasm, parts: Math.ceil(wasm.length / PART), sha256: createHash('sha256').update(wasm).digest('hex') }
+})
+const ortFiles = () => ORT_VARIANTS.flatMap(({ variant, wasm, parts }) => [
+  { name: `ort-wasm-simd-threaded${variant}.mjs`, data: readFileSync(join(ortDir, `ort-wasm-simd-threaded${variant}.mjs`)) },
+  ...Array.from({ length: parts }, (_, i) => ({ name: `ort-wasm-simd-threaded${variant}.wasm.${i}`, data: wasm.subarray(i * PART, (i + 1) * PART) })),
+])
+
+function onnxEngine(): Plugin {
   return {
-    name: 'albumize-drop-onnx-wasm',
-    apply: 'build',
+    name: 'albumize-onnx-engine',
+    config: () => ({
+      define: {
+        __ORT_ENGINE__: JSON.stringify({
+          version: ORT_VERSION,
+          variants: Object.fromEntries(ORT_VARIANTS.map(({ variant, parts, sha256 }) => [variant, { parts, sha256 }])),
+        }),
+      },
+    }),
+    configureServer(server) {
+      const files = new Map(ortFiles().map((f) => [`ort/${ORT_VERSION}/${f.name}`, f.data]))
+      server.middlewares.use((req, res, next) => {
+        const path = req.url?.split('?')[0].replace(/^\//, '') ?? ''
+        const data = files.get(path)
+        if (!data) return next()
+        res.setHeader('Content-Type', path.endsWith('.mjs') ? 'text/javascript' : 'application/octet-stream')
+        res.end(data)
+      })
+    },
     generateBundle(_options, bundle) {
+      // The copy the bundler picks up is too large for Cloudflare Pages.
       for (const name of Object.keys(bundle)) if (/ort-wasm.*\.wasm$/.test(name)) delete bundle[name]
+      for (const f of ortFiles()) this.emitFile({ type: 'asset', fileName: `ort/${ORT_VERSION}/${f.name}`, source: f.data })
     },
   }
 }
 
 export default defineConfig({
-  plugins: [react(), seo(), mediapipeAssets(), securityHeaders(), dropOnnxWasm()],
+  plugins: [react(), seo(), mediapipeAssets(), securityHeaders(), onnxEngine()],
   build: { chunkSizeWarningLimit: 700 },
   base: './',
   worker: { format: 'es' },

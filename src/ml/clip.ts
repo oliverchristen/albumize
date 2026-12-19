@@ -1,10 +1,12 @@
 // CLIP ViT-B/32 (OpenAI, MIT) via Transformers.js (Apache-2.0): image embeddings for finding similar photos,
 // and the LAION Aesthetics Predictor V1 (LAION-AI, MIT), a linear head on the same embedding, for aesthetics.
-// The model (about 90 MB) comes from Hugging Face once and stays in the browser's cache. The ONNX Runtime engine
-// (27 MB) loads from jsDelivr, because Cloudflare Pages serves no file over 25 MB.
+// The model (about 90 MB) comes from Hugging Face once, at a fixed commit and checked by SHA-256 (see integrity.ts),
+// and stays in the browser's cache. The ONNX Runtime engine comes from this site (see engine.ts).
+import { setupEngine } from './engine'
+import { CLIP_MODEL, CLIP_REVISION, verifiedFetch } from './integrity'
 import laion from './laion_vit_b_32.json'
 
-export const CLIP_MODEL = 'Xenova/clip-vit-base-patch32'
+export { CLIP_MODEL }
 
 export interface ClipResult { emb: Float32Array; aes: number }
 export interface Clip { run(bitmaps: ImageBitmap[]): Promise<ClipResult[]> }
@@ -24,6 +26,8 @@ async function hasFastGpu(): Promise<boolean> {
 export async function loadClip(onProgress?: (loaded: number, total: number) => void): Promise<Clip> {
   const t = await import('@huggingface/transformers')
   t.env.allowLocalModels = false
+  t.env.fetch = verifiedFetch()
+  await setupEngine(t.env.backends.onnx.wasm as never)
   const files = new Map<string, [number, number]>()
   const progress = (p: { status: string; file?: string; loaded?: number; total?: number }) => {
     if (p.status === 'progress' && p.file && p.total) {
@@ -33,7 +37,7 @@ export async function loadClip(onProgress?: (loaded: number, total: number) => v
       onProgress?.(l, s)
     }
   }
-  const processor = await t.AutoProcessor.from_pretrained(CLIP_MODEL)
+  const processor = await t.AutoProcessor.from_pretrained(CLIP_MODEL, { revision: CLIP_REVISION })
   const canvas = new OffscreenCanvas(1, 1)
   const g = canvas.getContext('2d')!
   const image = (bmp: ImageBitmap) => {
@@ -45,7 +49,7 @@ export async function loadClip(onProgress?: (loaded: number, total: number) => v
     return t.RawImage.fromCanvas(canvas)
   }
   const load = (device: 'webgpu' | 'wasm') => t.CLIPVisionModelWithProjection.from_pretrained(CLIP_MODEL, {
-    device, dtype: device === 'webgpu' ? 'q4f16' : 'q8', progress_callback: progress as never,
+    revision: CLIP_REVISION, device, dtype: device === 'webgpu' ? 'q4f16' : 'q8', progress_callback: progress as never,
   })
   const embed = async (model: Awaited<ReturnType<typeof load>>, bitmaps: ImageBitmap[]) => {
     const inputs = await processor(bitmaps.map(image))

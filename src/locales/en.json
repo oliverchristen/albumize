@@ -196,11 +196,15 @@
           },
           {
             "q": "Where do the AI models come from?",
-            "a": "All models are open and free to use. The image model CLIP (OpenAI, MIT licence) comes once from Hugging Face, in a version for the browser (Xenova/clip-vit-base-patch32). Its engine (ONNX Runtime, Microsoft) comes from jsDelivr. The face model MediaPipe (Google, Apache 2.0) and the LAION aesthetics head (MIT) are served by Albumize itself. After that, all models stay in the browser cache. These servers only see your IP address and which file is loaded, never a photo. In “Fast” mode Albumize loads no models at all."
+            "a": "All models are open and free to use, also commercially. OpenAI published CLIP (image understanding, for similar photos) in 2021 with a research paper (MIT licence). It learned from about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser. The non-profit German association LAION trained the aesthetics part (LAION Aesthetics Predictor, MIT) on ratings by people. The face model MediaPipe Face Landmarker (Google, Apache 2.0) measures eyes and mouth. It does not recognise who a person is. The engine ONNX Runtime is by Microsoft (MIT). Source: Albumize loads CLIP once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo. Protection against swapped files: Albumize loads a fixed version of CLIP and checks every file against a SHA-256 checksum written in the source code. The same applies to the engine. If a checksum does not match, Albumize does not use the file. Limits: the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice. In “Fast” mode Albumize loads no models."
           },
           {
             "q": "Can anyone access my photos through Albumize?",
-            "a": "No. There is no server that takes photos, no account and no analytics or ad services. The browser gives the page only the photos and folders you pick yourself, read-only. It can write only to the export folder you choose. A security rule (Content Security Policy) lets the page connect only to Albumize itself and to the two model sources. The browser blocks connections to all other servers. All source code is open on GitHub for anyone to check."
+            "a": "No. There is no server that takes photos, no account and no analytics or ad services. The browser gives the page only the photos and folders you pick yourself, read-only. It can write only to the export folder you choose. A security rule (Content Security Policy) lets the page connect only to Albumize itself and to Hugging Face (for CLIP). The browser blocks connections to all other servers. All source code is open on GitHub for anyone to check."
+          },
+          {
+            "q": "Are browser extensions a risk?",
+            "a": "Yes, as on any website. An extension allowed to “read and change data on all websites” sees everything the page sees, including your photos. The page’s security rule does not apply to extensions. Install only extensions you trust and set their site access to “On click”. Chrome on Android has no extensions."
           },
           {
             "q": "What does Albumize store on my device?",

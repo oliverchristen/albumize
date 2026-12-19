@@ -2,18 +2,16 @@
 
 /** Hugging Face serves the CLIP model; its large files come from its CDN (hf.co, Xet storage). */
 const MODEL_SOURCES = ['https://huggingface.co', 'https://*.huggingface.co', 'https://*.hf.co']
-/** ONNX Runtime's WebAssembly engine is larger than Cloudflare Pages' 25 MB file limit, so it loads from jsDelivr. */
-const ENGINE_SOURCES = ['https://cdn.jsdelivr.net']
 
 export function contentSecurityPolicy(): string {
   return [
     "default-src 'self'",
     // The AI models run as WebAssembly.
-    "script-src 'self' 'wasm-unsafe-eval' blob: " + ENGINE_SOURCES.join(' '),
+    "script-src 'self' 'wasm-unsafe-eval' blob:",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
-    "connect-src 'self' blob: data: " + [...MODEL_SOURCES, ...ENGINE_SOURCES].join(' '),
+    "connect-src 'self' blob: data: " + MODEL_SOURCES.join(' '),
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
@@ -37,6 +35,9 @@ export function headersFile(): string {
     '  Cache-Control: no-cache',
     '/index.html',
     '  Cache-Control: no-cache',
+    // The engine's path carries its version, so it never changes.
+    '/ort/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
     '',
   ].join('\n')
 }

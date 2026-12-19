@@ -3,8 +3,8 @@
 | Part | Service | Where |
 | --- | --- | --- |
 | Web app (static files) | Cloudflare Pages | global CDN |
-| CLIP model (about 90 MB, downloaded once per browser) | Hugging Face | `Xenova/clip-vit-base-patch32` |
-| ONNX Runtime engine (27 MB, over the Pages limit of 25 MB per file) | jsDelivr | `onnxruntime-web` |
+| CLIP model (about 90 MB, downloaded once per browser) | Hugging Face, fixed commit, SHA-256 checked | `Xenova/clip-vit-base-patch32` |
+| ONNX Runtime engine (27 MB, over the Pages limit of 25 MB per file) | This site, split into 20 MB parts, SHA-256 checked | `onnxruntime-web` |
 
 There is no server and no database. Photos never leave the visitor's device.
 
@@ -31,6 +31,14 @@ Then run **Actions → Check and deploy → Run workflow** on `main` once. The s
 
 ## Security headers
 
-`src/build/headers.ts` writes `dist/_headers`. The Content-Security-Policy allows only this site, Hugging Face (model files)
-and jsDelivr (ONNX Runtime engine). Cross-origin isolation (`COOP: same-origin`, `COEP: credentialless`) lets the AI engine
+`src/build/headers.ts` writes `dist/_headers`. The Content-Security-Policy allows only this site, Hugging Face (model files). Cross-origin isolation (`COOP: same-origin`, `COEP: credentialless`) lets the AI engine
 use several threads.
+
+## Supply chain
+
+- CLIP loads from a fixed Hugging Face commit (`CLIP_REVISION` in `src/ml/integrity.ts`). Every file is checked against
+  the SHA-256 sum listed there; other files and other commits answer 404 without a request. To update the model, change
+  the commit and the sums together (the API `api/models/<model>/tree/<commit>` lists `lfs.oid` for the large files).
+- The ONNX Runtime engine comes from `node_modules` at build time (`vite.config.ts`), split into parts, and is joined and
+  checked against its SHA-256 sum in the browser (`src/ml/engine.ts`).
+- MediaPipe, its model and the LAION head are served by this site.
