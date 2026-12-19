@@ -52,7 +52,9 @@
     "errorsLine_one": "1 Foto ist nicht lesbar.",
     "errorsLine_other": "{{count}} Fotos sind nicht lesbar.",
     "singleFiles_one": "1 einzeln gewähltes Foto",
-    "singleFiles_other": "{{count}} einzeln gewählte Fotos"
+    "singleFiles_other": "{{count}} einzeln gewählte Fotos",
+    "finished": "Fertig. Prüfe unten die Auswahl und tausche Fotos, wenn du willst. Dann exportiere das Album.",
+    "toExport": "Zum Export"
   },
   "ml": {
     "off": "Ohne KI-Modelle: einfache Messwerte für Ähnlichkeit und Ästhetik.",
