@@ -2,6 +2,7 @@ import type { Photo } from './analysis/types'
 import type { WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip } from './ml/clip'
 import type { Faces } from './ml/faces'
+import { loadPhotos, photoKey, savePhotos, toSaved, type Saved } from './store'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
 export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number }
@@ -42,6 +43,11 @@ export class Pipeline {
   private faces?: Faces
   private nextId = 0
   private doneTimes: number[] = []
+  private thumbs = new Map<number, Blob>()
+  private toSave: [string, Saved][] = []
+  private saveTimer = 0
+  /** Photos restored from an earlier visit, without analysing them again. */
+  restored = 0
   private notifyTimer = 0
 
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn) } }
@@ -78,21 +84,55 @@ export class Pipeline {
   }
 
   add(files: Iterable<File>): number {
-    const known = new Set(this.photos.map((p) => p.file.name + '|' + p.file.size))
-    let added = 0
+    const known = new Set(this.photos.map((p) => p.key))
+    const fresh: Photo[] = []
     for (const file of files) {
-      if (!isImage(file) || known.has(file.name + '|' + file.size)) continue
-      known.add(file.name + '|' + file.size)
+      const key = photoKey(file)
+      if (!isImage(file) || known.has(key)) continue
+      known.add(key)
       const photo: Photo = {
-        id: this.nextId++, file, name: file.webkitRelativePath || file.name, status: 'wait',
+        id: this.nextId++, file, key, name: file.webkitRelativePath || file.name, status: 'wait',
         width: 0, height: 0, time: file.lastModified, hasExifTime: false,
       }
       this.photos.push(photo)
-      this.queue.push(photo)
-      added++
+      fresh.push(photo)
     }
-    if (added) { this.pump(); this.notify(true) }
-    return added
+    if (fresh.length) { void this.restore(fresh); this.notify(true) }
+    return fresh.length
+  }
+
+  /** Takes results saved on an earlier visit; only the other photos go to the analysis. */
+  private async restore(fresh: Photo[]) {
+    const saved = await loadPhotos(fresh.map((p) => p.key))
+    const wantModels = this.ml.clip !== 'off'
+    fresh.forEach((photo, i) => {
+      const s = saved[i]
+      if (!this.photos.includes(photo)) return
+      if (!s || (wantModels && !s.ml)) { this.queue.push(photo); return }
+      Object.assign(photo, {
+        width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics,
+        emb: s.emb, aes: s.aes, faces: s.faces, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
+      })
+      this.restored++
+    })
+    this.pump()
+    this.notify(true)
+  }
+
+  /** Saves a finished photo for later visits; writes are grouped, once a second. */
+  private finish(photo: Photo, ml: boolean) {
+    photo.status = 'ok'
+    this.doneTimes.push(performance.now())
+    const thumb = this.thumbs.get(photo.id)
+    this.thumbs.delete(photo.id)
+    if (!thumb) return
+    this.toSave.push([photo.key, toSaved(photo, thumb, ml)])
+    if (!this.saveTimer) {
+      this.saveTimer = window.setTimeout(() => {
+        this.saveTimer = 0
+        void savePhotos(this.toSave.splice(0))
+      }, 1000)
+    }
   }
 
   private pump() {
@@ -124,10 +164,11 @@ export class Pipeline {
     photo.width = r.width; photo.height = r.height; photo.metrics = r.metrics
     if (r.time) { photo.time = r.time; photo.hasExifTime = true }
     photo.thumbUrl = URL.createObjectURL(r.thumb)
+    this.thumbs.set(photo.id, r.thumb)
     if (this.ml.clip === 'off' || (!this.modelsLoading() && !this.clip && !this.faces)) {
       r.bitmap.close()
-      photo.status = 'ok'
-      this.doneTimes.push(performance.now())
+      // Models that failed to load count as tried: a later visit would fail the same way.
+      this.finish(photo, this.ml.clip !== 'off')
     } else {
       this.pending.push({ photo, bitmap: r.bitmap })
       void this.runModels()
@@ -155,8 +196,8 @@ export class Pipeline {
         }
         for (const { photo, bitmap } of batch) {
           bitmap.close()
-          photo.status = 'ok'
-          this.doneTimes.push(performance.now())
+          // Saved as done with the models unless CLIP missed it for a passing reason; then a later visit tries again.
+          this.finish(photo, photo.emb !== undefined || this.ml.clip === 'failed')
         }
         this.notify()
         this.pump()
@@ -181,6 +222,8 @@ export class Pipeline {
   get finished() { return this.photos.every((p) => p.status === 'ok' || p.status === 'err') }
 
   dispose() {
+    clearTimeout(this.saveTimer)
+    void savePhotos(this.toSave.splice(0))
     for (const s of this.workers) s.w.terminate()
     for (const p of this.photos) if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl)
     for (const x of this.pending) x.bitmap.close()

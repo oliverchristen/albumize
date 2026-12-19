@@ -11,6 +11,7 @@ import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { loadSettings, loadUseModels, saveSettings, saveUseModels } from './settings'
 import type { Photo } from './analysis/types'
+import { clearAll, loadSession, saveSession, type Session } from './store'
 
 export type SortOrder = 'time' | 'score' | 'name'
 
@@ -20,7 +21,9 @@ export default function App() {
   const version = useSyncExternalStore(pipeline.subscribe, pipeline.getVersion)
   const [settings, setSettings] = useState<Settings>(loadSettings)
   const [useModels, setUseModels] = useState(loadUseModels)
-  const [overrides, setOverrides] = useState(() => new Map<number, Override>())
+  // Manual choices by photo key, so they survive a reload and apply again when the same photos are chosen.
+  const [choices, setChoices] = useState(() => new Map<string, Override>())
+  const [session, setSession] = useState<Session | undefined>()
   const [view, setView] = useState<View>('selected')
   const [sort, setSort] = useState<SortOrder>('time')
   const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
@@ -41,6 +44,27 @@ export default function App() {
     return () => clearTimeout(h)
   }, [toast])
 
+  useEffect(() => {
+    void loadSession().then((saved) => {
+      if (!saved) return
+      setSession(saved)
+      setChoices((now) => now.size ? now : new Map(saved.overrides))
+    })
+  }, [])
+  const count = pipeline.photos.length
+  useEffect(() => {
+    if (!count) return
+    const h = setTimeout(() => void saveSession({ overrides: [...choices], count, savedAt: Date.now() }), 500)
+    return () => clearTimeout(h)
+  }, [choices, count])
+
+  const overrides = useMemo(() => {
+    const m = new Map<number, Override>()
+    if (choices.size) for (const p of pipeline.photos) { const o = choices.get(p.key); if (o) m.set(p.id, o) }
+    return m
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` marks changes inside the pipeline
+  }, [pipeline, version, choices])
+
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` marks changes inside the pipeline
   const result = useMemo(() => select(pipeline.photos, settings, overrides), [pipeline, version, settings, overrides])
 
@@ -55,19 +79,21 @@ export default function App() {
   const restart = () => {
     pipeline.dispose()
     setPipeline(new Pipeline())
-    setOverrides(new Map())
+    setChoices(new Map())
+    void saveSession({ overrides: [], count: 0, savedAt: Date.now() })
+    setSession(undefined)
     setViewer(null)
   }
 
   const toggle = (p: Photo) => {
-    const next = new Map(overrides)
-    next.set(p.id, result.selected.has(p.id) ? 'out' : 'in')
-    setOverrides(next)
+    const next = new Map(choices)
+    next.set(p.key, result.selected.has(p.id) ? 'out' : 'in')
+    setChoices(next)
   }
   const automatic = (p: Photo) => {
-    const next = new Map(overrides)
-    next.delete(p.id)
-    setOverrides(next)
+    const next = new Map(choices)
+    next.delete(p.key)
+    setChoices(next)
   }
 
   const started = pipeline.photos.length > 0
@@ -93,12 +119,15 @@ export default function App() {
       </header>
       <main>
         {!started
-          ? <DropZone onFiles={addFiles} useModels={useModels} onUseModels={setUseModels} />
+          ? <DropZone
+            onFiles={addFiles} useModels={useModels} onUseModels={setUseModels}
+            session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
+          />
           : (
             <div className="layout">
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
-                sort={sort} onClearOverrides={() => { setOverrides(new Map()); setToast(t('export.cleared')) }} onToast={setToast}
+                sort={sort} onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }} onToast={setToast}
               />
               <Results
                 photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={setView}

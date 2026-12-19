@@ -1,9 +1,10 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
 import type { SortOrder } from '../App'
 import { IconCheck } from './Icons'
-import { reasonText } from './reason'
+import { reasonKeys, reasonText } from './reason'
 import { sortPhotos } from './sort'
 
 export type View = 'selected' | 'groups' | 'rest' | 'all'
@@ -23,6 +24,7 @@ interface Props {
 export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen }: Props) {
   const { t } = useTranslation()
   const ok = photos.filter((p) => p.status === 'ok')
+  const [cause, setCause] = useState('')
 
   const card = (p: Photo, list: Photo[], i: number) => {
     const r = result.ratings.get(p.id)
@@ -60,10 +62,34 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
       : <div className="empty">{t('views.noGroups')}</div>
   } else {
     const base = view === 'selected' ? ok.filter((p) => result.selected.has(p.id)) : view === 'rest' ? ok.filter((p) => !result.selected.has(p.id)) : ok
-    const list = sortPhotos(base, sort, result)
-    body = list.length
-      ? <div className="grid">{list.map((p, i) => card(p, list, i))}</div>
-      : <div className="empty">{photos.length && !ok.length ? t('views.analysing') : t('views.empty')}</div>
+    let summary = null
+    let shown = base
+    if (view === 'rest' && base.length) {
+      // How many photos each reason left out, largest first; a tap shows only those photos.
+      const counts = new Map<string, number>()
+      for (const p of base) for (const k of reasonKeys(result.ratings.get(p.id)?.reason)) counts.set(k, (counts.get(k) ?? 0) + 1)
+      const active = counts.has(cause) ? cause : ''
+      if (active) shown = base.filter((p) => reasonKeys(result.ratings.get(p.id)?.reason).includes(active))
+      summary = (
+        <div className="causes" role="group" aria-label={t('views.causes')}>
+          <button type="button" aria-pressed={!active} onClick={() => setCause('')}>{t('views.allCauses')} <b>{base.length}</b></button>
+          {[...counts].sort((a, b) => b[1] - a[1]).map(([k, n]) => (
+            <button key={k} type="button" aria-pressed={active === k} onClick={() => setCause(active === k ? '' : k)}>
+              {t(k)} <b>{n}</b>
+            </button>
+          ))}
+        </div>
+      )
+    }
+    const list = sortPhotos(shown, sort, result)
+    body = (
+      <>
+        {summary}
+        {list.length
+          ? <div className="grid">{list.map((p, i) => card(p, list, i))}</div>
+          : <div className="empty">{photos.length && !ok.length ? t('views.analysing') : t('views.empty')}</div>}
+      </>
+    )
   }
 
   return (

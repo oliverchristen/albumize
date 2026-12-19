@@ -36,6 +36,8 @@ export type PhotoStatus = 'wait' | 'run' | 'ok' | 'err'
 export interface Photo {
   id: number
   file: File
+  /** Identifies the file across visits (see `photoKey`). */
+  key: string
   /** Path inside the chosen folder, or the file name. */
   name: string
   status: PhotoStatus

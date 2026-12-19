@@ -29,7 +29,12 @@ export type Reason =
   | { kind: 'chosen' }
   | { kind: 'flags'; flags: Flag[] }
   | { kind: 'similarChosen' }
-  | { kind: 'notNeeded' }
+  /** Scored just below the last chosen photo. */
+  | { kind: 'close' }
+  /** Clearly below the chosen photos; `parts` names its weakest points. */
+  | { kind: 'weak'; parts: string[] }
+  /** Clearly below the chosen photos, without one weak point that stands out. */
+  | { kind: 'lower' }
 
 export interface Rating {
   total: number
@@ -176,6 +181,11 @@ export function group(photos: Photo[], level: number, score: (p: Photo) => numbe
  * With `spread`, the time line is cut into stretches with the same number of photos and each stretch gets
  * its share of the album first, so a long event is not represented only by its best-lit hour.
  */
+/** Score gap to the last chosen photo that still counts as a close miss. */
+const CLOSE = 0.08
+/** Part scores (0..1, mostly ranks within the collection) below this count as a weak point. A missing smile does not: many good photos have none. */
+const WEAK = 0.3
+
 export function select(photos: Photo[], s: Settings, overrides: Map<number, Override>): Result {
   const ok = photos.filter((p) => p.status === 'ok' && p.metrics)
   const base = rate(ok, s)
@@ -218,6 +228,13 @@ export function select(photos: Photo[], s: Settings, overrides: Map<number, Over
     take(p)
   }
 
+  // Score of the weakest photo the selection chose itself: photos just below it were close.
+  let cutoff = Infinity
+  for (const id of selected) if (!overrides.has(id)) cutoff = Math.min(cutoff, base.get(id)!.total)
+  // Close misses: the best few photos left out (a quarter of the album size), and only if their score is near.
+  const close = new Set(candidates
+    .filter((p) => !selected.has(p.id) && !groupOf.get(p.id)!.some((x) => selected.has(x.id)) && cutoff - total(p) <= CLOSE)
+    .slice(0, Math.max(3, Math.ceil(target / 4))).map((p) => p.id))
   const ratings = new Map<number, Rating>()
   for (const p of ok) {
     const r = base.get(p.id)!
@@ -229,7 +246,11 @@ export function select(photos: Photo[], s: Settings, overrides: Map<number, Over
     else if (selected.has(p.id)) reason = g.length > 1 ? { kind: 'bestOf', n: g.length } : { kind: 'chosen' }
     else if (r.flags.length) reason = { kind: 'flags', flags: r.flags }
     else if (g.some((x) => selected.has(x.id))) reason = { kind: 'similarChosen' }
-    else reason = { kind: 'notNeeded' }
+    else if (close.has(p.id)) reason = { kind: 'close' }
+    else {
+      const weak = Object.entries(r.parts).filter(([k, v]) => v < WEAK && k !== 'smile').sort((a, b) => a[1] - b[1]).slice(0, 2).map(([k]) => k)
+      reason = weak.length ? { kind: 'weak', parts: weak } : { kind: 'lower' }
+    }
     ratings.set(p.id, { ...r, reason })
   }
   return { selected, groups, ratings }

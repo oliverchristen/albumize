@@ -21,7 +21,7 @@ export function photo(over: Partial<Photo> & { m?: Partial<Metrics> } = {}): Pho
   const id = over.id ?? next++
   const { m, ...rest } = over
   return {
-    id, file: new File(['x'], `IMG_${id}.jpg`), name: `IMG_${id}.jpg`, status: 'ok',
+    id, file: new File(['x'], `IMG_${id}.jpg`), key: `IMG_${id}.jpg`, name: `IMG_${id}.jpg`, status: 'ok',
     width: 4000, height: 3000, time: id * 3_600_000, hasExifTime: true,
     metrics: metrics({ hash: hash(id), col: new Array(48).fill(id % 200), ...m }),
     ...rest,

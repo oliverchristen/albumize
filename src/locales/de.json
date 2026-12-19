@@ -109,14 +109,17 @@
     "analysing": "Analyse läuft …",
     "open": "{{name}} öffnen",
     "pinIn": "fix drin",
-    "pinOut": "fix raus"
+    "pinOut": "fix raus",
+    "causes": "Gründe",
+    "allCauses": "Alle"
   },
   "reason": {
     "manualIn": "manuell gewählt",
     "manualOut": "manuell entfernt",
     "bestOf": "bestes von {{n}} ähnlichen",
     "similarChosen": "ähnliches Foto gewählt",
-    "notNeeded": "knapp nicht gewählt"
+    "close": "knapp nicht gewählt",
+    "lower": "andere Fotos waren besser"
   },
   "flag": {
     "blurred": "unscharf",
@@ -198,5 +201,22 @@
   "seo": {
     "title": "Albumize · Die besten Fotos für dein Fotoalbum automatisch auswählen",
     "description": "Albumize wählt aus hunderten Fotos die besten für dein Fotoalbum: scharf, gut belichtet, Augen offen, ohne Doppelte. Gratis, Open Source, läuft im Browser, deine Fotos bleiben auf deinem Gerät."
+  },
+  "weak": {
+    "sharpness": "wenig scharf",
+    "exposure": "mässig belichtet",
+    "contrast": "flau, wenig Kontrast",
+    "resolution": "kleine Auflösung",
+    "eyesOpen": "Augen halb geschlossen",
+    "aesthetics": "wenig ansprechend",
+    "colourfulness": "blasse Farben",
+    "composition": "schwacher Bildaufbau",
+    "smile": "kein Lächeln"
+  },
+  "resume": {
+    "title": "Weitermachen",
+    "text": "Letztes Mal ({{date}}): {{count}} Fotos, {{chosen}} von Hand geändert. Wähle denselben Ordner oder dieselben Fotos nochmals: Analysierte Fotos sind sofort da, deine Änderungen bleiben.",
+    "forget": "Gespeicherte Daten löschen",
+    "forgotten": "Gespeicherte Daten gelöscht"
   }
 }

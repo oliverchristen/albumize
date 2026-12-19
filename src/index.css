@@ -51,6 +51,8 @@ footer a { color: inherit; }
 .hero .lead { font-size: 18px; max-width: 46ch; opacity: 0.88; margin: 18px 0 26px; }
 .hero .pick { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero .hint { font-size: 14px; opacity: 0.7; margin: 14px 0 0; }
+.resume { display: grid; gap: 4px; margin: 0 0 18px; padding: 14px 16px; background: var(--card); border-left: 4px solid var(--coral); border-radius: 12px; box-shadow: var(--shadow); font-size: 15px; }
+.resume button.link { justify-self: start; min-height: 0; height: auto; padding: 4px 0; border: 0; background: none; color: var(--coral); font-weight: 600; text-decoration: underline; }
 .hero .check { margin-top: 22px; max-width: 52ch; }
 .hero .check input { accent-color: var(--coral); }
 
@@ -107,6 +109,10 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .tabs button { border: 0; min-height: 40px; padding: 0 16px; background: transparent; color: var(--mute); }
 .tabs button[aria-selected='true'] { background: var(--ink); color: var(--bg); }
 .tabs .spacer { flex: 1; }
+.causes { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 18px; }
+.causes button { min-height: 36px; height: auto; padding: 6px 14px; border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; font-weight: 500; font-size: 14px; color: var(--ink); }
+.causes button b { margin-left: 6px; font-weight: 700; }
+.causes button[aria-pressed='true'] { background: var(--coral); border-color: var(--coral); color: #fff; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
 .grid.small { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .photo { position: relative; display: block; width: 100%; padding: 0; border: 0; min-height: 0; background: var(--card); text-align: left; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-weight: 400; }

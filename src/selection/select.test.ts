@@ -104,4 +104,15 @@ describe('select', () => {
     const r = select([photo({ id: 1 }), photo({ id: 2, status: 'run', metrics: undefined })], s(), none)
     expect(r.ratings.size).toBe(1)
   })
+
+  it('says why a photo was left out: close miss or its weak points', () => {
+    // 20 photos with falling sharpness and composition; the album takes 5.
+    const ps = Array.from({ length: 20 }, (_, i) => photo({ id: 100 + i, m: { sharp: 1000 - i * 20, comp: 0.9 - i * 0.04 } }))
+    const r = select(ps, s({ target: 5, blur: 0 }), none)
+    expect(r.selected.size).toBe(5)
+    expect(r.ratings.get(105)!.reason).toEqual({ kind: 'close' })
+    const last = r.ratings.get(119)!.reason
+    expect(last.kind).toBe('weak')
+    expect(last.kind === 'weak' && last.parts).toContain('sharpness')
+  })
 })

@@ -3,11 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { canPickFolder, filesFromDrop, pickFolder } from './drop'
 import { IconCheck, IconSharp, IconSimilar, IconSpark } from './Icons'
 import { isTouch } from './media'
+import type { Session } from '../store'
 
 interface Props {
   onFiles(files: File[]): void
   useModels: boolean
   onUseModels(on: boolean): void
+  /** Work saved on an earlier visit. */
+  session?: Session
+  onForget(): void
 }
 
 /** Three prints on a table: the app's idea in one picture. */
@@ -22,8 +26,8 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, useModels, onUseModels }: Props) {
-  const { t } = useTranslation()
+export function DropZone({ onFiles, useModels, onUseModels, session, onForget }: Props) {
+  const { t, i18n } = useTranslation()
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
   const folderPicker = canPickFolder()
@@ -51,6 +55,13 @@ export function DropZone({ onFiles, useModels, onUseModels }: Props) {
         <div className="hero-text">
           <h1>{t('drop.headline')}</h1>
           <p className="lead">{t('drop.lead')}</p>
+          {!!session?.count && (
+            <div className="resume" role="note">
+              <b>{t('resume.title')}</b>
+              <span>{t('resume.text', { count: session.count, chosen: session.overrides.length, date: new Date(session.savedAt).toLocaleDateString(i18n.language) })}</span>
+              <button type="button" className="link" onClick={onForget}>{t('resume.forget')}</button>
+            </div>
+          )}
           <div className="pick">
             {touch && folderPicker && (
               <button type="button" className="primary" onClick={chooseFolder}>{t('drop.folder')}</button>

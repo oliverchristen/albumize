@@ -3,6 +3,9 @@
 Picks the best photos for a photo album from hundreds of photos, right in the browser. The photos stay on the device:
 nothing is uploaded.
 
+Results are saved in the browser (IndexedDB): analyses, thumbnails and manual choices. Choosing the same photos again
+later restores them at once. The start page can delete the saved data.
+
 The UI speaks German (default) and English.
 
 ## Features

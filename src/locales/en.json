@@ -109,14 +109,17 @@
     "analysing": "Analysing …",
     "open": "Open {{name}}",
     "pinIn": "kept in",
-    "pinOut": "kept out"
+    "pinOut": "kept out",
+    "causes": "Reasons",
+    "allCauses": "All"
   },
   "reason": {
     "manualIn": "chosen by hand",
     "manualOut": "removed by hand",
     "bestOf": "best of {{n}} similar",
     "similarChosen": "similar photo chosen",
-    "notNeeded": "just missed"
+    "close": "just missed",
+    "lower": "other photos were better"
   },
   "flag": {
     "blurred": "blurred",
@@ -198,5 +201,22 @@
   "seo": {
     "title": "Albumize · Automatically pick the best photos for your photo album",
     "description": "Albumize picks the best photos for your photo album from hundreds: sharp, well exposed, eyes open, no duplicates. Free, open source, runs in the browser; your photos stay on your device."
+  },
+  "weak": {
+    "sharpness": "not very sharp",
+    "exposure": "so-so exposure",
+    "contrast": "flat, low contrast",
+    "resolution": "small resolution",
+    "eyesOpen": "eyes half closed",
+    "aesthetics": "not very appealing",
+    "colourfulness": "dull colours",
+    "composition": "weak composition",
+    "smile": "no smile"
+  },
+  "resume": {
+    "title": "Pick up where you left off",
+    "text": "Last time ({{date}}): {{count}} photos, {{chosen}} changed by hand. Choose the same folder or photos again: analysed photos appear at once, your changes stay.",
+    "forget": "Delete saved data",
+    "forgotten": "Saved data deleted"
   }
 }
