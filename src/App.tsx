@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DropZone } from './components/DropZone'
-import { Logo } from './components/Icons'
+import { IconMenu, Logo } from './components/Icons'
+import { BottomBar, Steps } from './components/Steps'
 import { Results, type View } from './components/Results'
 import { Sidebar } from './components/Sidebar'
 import { Viewer } from './components/Viewer'
@@ -27,6 +28,7 @@ export default function App() {
   const [view, setView] = useState<View>('selected')
   const [sort, setSort] = useState<SortOrder>('time')
   const [cause, setCause] = useState('')
+  const menu = useRef<HTMLDetailsElement>(null)
   const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
   const [toast, setToast] = useState('')
 
@@ -116,22 +118,22 @@ export default function App() {
     <>
       <header className="top">
         <div className="brand"><Logo /> {t('app.title')}</div>
-        <div className="top-actions">
-          {started && (
-            <>
-              <label className="button ghost">
+        <Steps step={!started ? 1 : 2} />
+        {started && (
+          <details className="menu" ref={menu}>
+            <summary aria-label={t('app.menu')}><IconMenu /></summary>
+            <div className="menu-list">
+              <label className="menu-item">
                 {t('app.more')}
-                <input type="file" accept="image/*" multiple onChange={(e) => { addFiles(e.target.files ?? []); e.target.value = '' }} />
+                <input type="file" accept="image/*" multiple onChange={(e) => { addFiles(e.target.files ?? []); e.target.value = ''; menu.current?.removeAttribute('open') }} />
               </label>
-              <button type="button" className="ghost" onClick={restart}>{t('app.restart')}</button>
-            </>
-          )}
-          <select aria-label={t('app.language')} value={i18n.resolvedLanguage} onChange={(e) => i18n.changeLanguage(e.target.value)}>
-            {UI_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-          </select>
-        </div>
+              {mode !== 'precise' && <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); upgrade() }}>{t('stats.upgrade')}</button>}
+              <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); restart() }}>{t('app.restart')}</button>
+            </div>
+          </details>
+        )}
       </header>
-      <main>
+      <main className={started ? "working" : undefined}>
         {!started
           ? <DropZone
             onFiles={addFiles} mode={mode} onMode={setMode}
@@ -150,15 +152,24 @@ export default function App() {
               />
               <Results
                 photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={setView}
-                sort={sort} onSort={setSort} onOpen={(list, index) => setViewer({ list, index })}
+                sort={sort} onSort={setSort} onOpen={(list, index) => setViewer({ list, index })} onToggle={toggle}
                 cause={cause} onCause={setCause}
               />
             </div>
           )}
       </main>
       <footer>
-        {t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a>
+        <select aria-label={t('app.language')} value={i18n.resolvedLanguage} onChange={(e) => i18n.changeLanguage(e.target.value)}>
+          {UI_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+        </select>
+        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a></p>
       </footer>
+      {started && (
+        <BottomBar
+          busy={busy} done={pipeline.photos.filter((p) => p.status === 'ok' || p.status === 'err').length}
+          all={pipeline.photos.length} selected={result.selected.size}
+        />
+      )}
       {viewer && (
         <Viewer
           list={viewer.list} index={viewer.index} result={result} overrides={overrides}

@@ -5,7 +5,8 @@
     "privacy": "Your photos stay on your device. Everything runs in the browser.",
     "language": "Language",
     "more": "More photos",
-    "restart": "Start again"
+    "restart": "Start again",
+    "menu": "Menu"
   },
   "drop": {
     "title": "Drop photos here or choose a folder",
@@ -77,7 +78,8 @@
       "very strict"
     ],
     "eyes": "Sort out photos with closed eyes",
-    "title": "Settings"
+    "title": "Settings",
+    "more": "More settings"
   },
   "export": {
     "folder": "Copy to a new folder",
@@ -236,5 +238,10 @@
     "fastHint": "Simple measures only: sharpness, exposure, colour. Similar photos only when nearly identical. Much faster, no download.",
     "balancedHint": "AI for similar photos and aesthetics (CLIP, LAION), without closed-eye detection. A little faster than “Precise”. One-time download of about 120 MB.",
     "preciseHint": "Everything: AI for similar photos and aesthetics, plus closed eyes and smiles. Slowest. One-time download of about 130 MB."
+  },
+  "steps": {
+    "choose": "Choose",
+    "check": "Check",
+    "export": "Export"
   }
 }

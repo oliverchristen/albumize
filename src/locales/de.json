@@ -5,7 +5,8 @@
     "privacy": "Deine Fotos bleiben auf deinem Gerät. Alles läuft im Browser.",
     "language": "Sprache",
     "more": "Weitere Fotos",
-    "restart": "Neu beginnen"
+    "restart": "Neu beginnen",
+    "menu": "Menü"
   },
   "drop": {
     "title": "Fotos hierher ziehen oder Ordner wählen",
@@ -77,7 +78,8 @@
       "sehr streng"
     ],
     "eyes": "Fotos mit geschlossenen Augen aussortieren",
-    "title": "Einstellungen"
+    "title": "Einstellungen",
+    "more": "Mehr Einstellungen"
   },
   "export": {
     "folder": "In neuen Ordner kopieren",
@@ -236,5 +238,10 @@
     "fastHint": "Nur einfache Messwerte: Schärfe, Belichtung, Farben. Ähnliche Fotos nur bei fast gleichem Bild. Deutlich schneller, ohne Download.",
     "balancedHint": "KI für ähnliche Fotos und Ästhetik (CLIP, LAION), ohne Erkennung geschlossener Augen. Etwas schneller als „Genau“. Einmalig ca. 120 MB Download.",
     "preciseHint": "Alles: KI für ähnliche Fotos und Ästhetik, dazu geschlossene Augen und Lächeln. Am langsamsten. Einmalig ca. 130 MB Download."
+  },
+  "steps": {
+    "choose": "Wählen",
+    "check": "Prüfen",
+    "export": "Exportieren"
   }
 }

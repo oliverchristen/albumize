@@ -118,11 +118,18 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
         {done < photos.length && <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>}
       </div>
 
-      <details className="box form" open={wide}>
-        <summary>{t('settings.title')}</summary>
+      <div className="box form album">
         <label htmlFor="target">{t('settings.target')}</label>
-        <input id="target" type="number" min={1} max={5000} inputMode="numeric" value={settings.target}
-          onChange={(e) => set({ target: Math.max(1, Number(e.target.value) || 1) })} />
+        <div className="stepper">
+          <button type="button" aria-label="−" onClick={() => set({ target: Math.max(1, settings.target - 5) })}>−</button>
+          <input id="target" type="number" min={1} max={5000} inputMode="numeric" value={settings.target}
+            onChange={(e) => set({ target: Math.max(1, Number(e.target.value) || 1) })} />
+          <button type="button" aria-label="+" onClick={() => set({ target: Math.min(5000, settings.target + 5) })}>+</button>
+        </div>
+      </div>
+
+      <details className="box form" open={wide}>
+        <summary>{t('settings.more')}</summary>
         <label className="check"><input type="checkbox" checked={settings.spread} onChange={(e) => set({ spread: e.target.checked })} /> {t('settings.spread')}</label>
         <div>
           <div className="row"><span>{t('settings.quality')}</span><b>{100 - settings.weight} : {settings.weight}</b><span>{t('settings.beauty')}</span></div>
@@ -140,7 +147,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
         <label className="check"><input type="checkbox" checked={settings.eyes} onChange={(e) => set({ eyes: e.target.checked })} /> {t('settings.eyes')}</label>
       </details>
 
-      <div className="box buttons">
+      <div className="box buttons" id="export">
         <h2>{t('export.title')}</h2>
         {folder && <button type="button" className="primary" disabled={!!busy || !total} onClick={toFolder}>{t('export.folder')}</button>}
         {share && (

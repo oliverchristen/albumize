@@ -18,30 +18,42 @@ interface Props {
   sort: SortOrder
   onSort(s: SortOrder): void
   onOpen(list: Photo[], index: number): void
+  /** Puts a photo into the album or takes it out. */
+  onToggle(p: Photo): void
   /** Reason filter in the left-out view (a key from `reasonKeys`), or '' for all. */
   cause: string
   onCause(cause: string): void
 }
 
-export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, cause, onCause }: Props) {
+export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, cause, onCause }: Props) {
   const { t } = useTranslation()
   const ok = photos.filter((p) => p.status === 'ok')
+  const counts: Record<View, number> = {
+    selected: result.selected.size,
+    groups: result.groups.filter((g) => g.length > 1).length,
+    rest: ok.length - result.selected.size,
+    all: ok.length,
+  }
 
   const card = (p: Photo, list: Photo[], i: number) => {
     const r = result.ratings.get(p.id)
     const inAlbum = result.selected.has(p.id)
     const o = overrides.get(p.id)
     return (
-      <button key={p.id} type="button" className={'photo' + (inAlbum ? ' in' : ' out')} onClick={() => onOpen(list, i)} aria-label={t('views.open', { name: p.file.name })}>
-        <img loading="lazy" src={p.thumbUrl} alt="" />
-        <span className="score">{Math.round((r?.total ?? 0) * 100)}</span>
-        {inAlbum && <span className="tick" aria-hidden="true"><IconCheck /></span>}
-        {o && <span className="pin">{o === 'in' ? t('views.pinIn') : t('views.pinOut')}</span>}
-        <span className="meta">
-          <span className="name">{p.file.name}</span>
-          <span>{reasonText(t, r?.reason) || '\u00a0'}</span>
-        </span>
-      </button>
+      <div key={p.id} className={'photo' + (inAlbum ? ' in' : ' out')}>
+        <button type="button" className="open" onClick={() => onOpen(list, i)} aria-label={t('views.open', { name: p.file.name })}>
+          <img loading="lazy" src={p.thumbUrl} alt="" />
+          <span className="score">{Math.round((r?.total ?? 0) * 100)}</span>
+          {o && <span className="pin">{o === 'in' ? t('views.pinIn') : t('views.pinOut')}</span>}
+          <span className="meta">{reasonText(t, r?.reason) || '\u00a0'}</span>
+        </button>
+        <button
+          type="button" className="tick" aria-pressed={inAlbum} onClick={() => onToggle(p)}
+          aria-label={inAlbum ? t('viewer.remove') : t('viewer.add')} title={inAlbum ? t('viewer.remove') : t('viewer.add')}
+        >
+          <IconCheck />
+        </button>
+      </div>
     )
   }
 
@@ -97,9 +109,12 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     <div>
       <div className="tabs" role="tablist" id="views">
         {VIEWS.map((v) => (
-          <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => onView(v)}>{t(`views.${v}`)}</button>
+          <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => onView(v)}>
+            {t(`views.${v}`)} <span className="count">{counts[v]}</span>
+          </button>
         ))}
-        <span className="spacer" />
+      </div>
+      <div className="toolbar">
         <select aria-label={t('views.sort')} value={sort} onChange={(e) => onSort(e.target.value as SortOrder)}>
           <option value="time">{t('views.byTime')}</option>
           <option value="score">{t('views.byScore')}</option>
