@@ -120,6 +120,29 @@ export async function saveSession(s: Session): Promise<void> {
   }
 }
 
+/**
+ * Saves the choices for this tab's photos (`own`, by photo key) and keeps the saved choices of all other photos, so
+ * a tab with another folder does not overwrite them. Read and write happen in one transaction.
+ */
+export async function saveChoices(own: Set<string>, choices: Map<string, Override>, count: number): Promise<Session> {
+  const mine = [...choices].filter(([k]) => own.has(k))
+  let saved: Session = { overrides: mine, count, savedAt: Date.now() }
+  try {
+    const tx = (await open()).transaction('session', 'readwrite')
+    const store = tx.objectStore('session')
+    const req = store.get('last') as IDBRequest<Session | undefined>
+    req.onsuccess = () => {
+      const others = (req.result?.overrides ?? []).filter(([k]) => !own.has(k))
+      saved = { overrides: [...others, ...mine], count, savedAt: Date.now() }
+      store.put(saved, 'last')
+    }
+    await done(tx)
+  } catch (e) {
+    console.warn('Could not save the choices', e)
+  }
+  return saved
+}
+
 /** Deletes everything saved: analyses, thumbnails and choices. */
 export async function clearAll(): Promise<void> {
   try {
