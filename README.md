@@ -93,6 +93,10 @@ Libraries: [Transformers.js](https://github.com/huggingface/transformers.js) (Ap
 (Apache-2.0), [JSZip](https://github.com/Stuk/jszip) (MIT), React (MIT), i18next (MIT). Font: Plus Jakarta Sans (SIL Open Font
 License), shipped with the app.
 
+Start page photos (`public/hero/`), CC0 from Wikimedia Commons:
+[Beach Montechiaro](https://commons.wikimedia.org/wiki/File:Beach_Montechiaro.jpg) by Jebulon (also cropped as `bay-2.webp`),
+[Fishing boats, Rincon de la Victoria](https://commons.wikimedia.org/wiki/File:Fishing_boats,_morning,_Beach,_Rincon_de_la_Victoria,_Andalusia,_Spain.jpg) by Jebulon.
+
 ## Licence
 
 Albumize is free and its source code is open. It is under the
