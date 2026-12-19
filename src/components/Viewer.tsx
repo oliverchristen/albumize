@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
 import { reasonText } from './reason'
+import { ZoomImage } from './ZoomImage'
 
 /** Object URLs of the last few full-size images; older ones are released. */
 const urls = new Map<File, string>()
@@ -37,7 +38,6 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const p = list[index]
   const url = p ? fullImageUrl(p.file) : ''
   const closeRef = useRef<HTMLButtonElement>(null)
-  const touchX = useRef<number | null>(null)
   const wide = useWide()
   useEffect(() => { closeRef.current?.focus() }, [])
   useEffect(() => {
@@ -62,20 +62,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
 
   return (
     <div className="viewer" role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
-      <figure
-        onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
-        onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
-        onTouchEnd={(e) => {
-          const start = touchX.current
-          touchX.current = null
-          if (start === null) return
-          const dx = e.changedTouches[0].clientX - start
-          if (dx > 50) prev()
-          else if (dx < -50) next()
-        }}
-      >
-        {url && <img src={url} alt="" />}
-      </figure>
+      {url && <ZoomImage key={p.id} src={url} onSwipe={(d) => (d < 0 ? prev() : next())} onBackground={onClose} />}
       <div className="side">
         <div>
           <div className="file">{p.file.name}</div>
