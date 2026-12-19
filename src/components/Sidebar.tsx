@@ -37,6 +37,9 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
   const errors = photos.filter((p) => p.status === 'err').length
   const pct = photos.length ? Math.round((done / photos.length) * 100) : 0
   const flagged = [...result.ratings.values()].filter((r) => r.flags.length).length
+  // The album never holds more photos than there are; the saved wish stays for the next, larger collection.
+  const maxTarget = Math.max(1, photos.length)
+  const target = Math.min(settings.target, maxTarget)
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch })
   const chosen = () => sortPhotos(photos.filter((p) => result.selected.has(p.id)), sort, result)
   const simLevels = t('settings.similarityLevels', { returnObjects: true }) as string[]
@@ -121,10 +124,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
       <div className="box form album">
         <label htmlFor="target">{t('settings.target')}</label>
         <div className="stepper">
-          <button type="button" aria-label="−" onClick={() => set({ target: Math.max(1, settings.target - 5) })}>−</button>
-          <input id="target" type="number" min={1} max={5000} inputMode="numeric" value={settings.target}
-            onChange={(e) => set({ target: Math.max(1, Number(e.target.value) || 1) })} />
-          <button type="button" aria-label="+" onClick={() => set({ target: Math.min(5000, settings.target + 5) })}>+</button>
+          <button type="button" aria-label="−" disabled={target <= 1} onClick={() => set({ target: Math.max(1, target - 5) })}>−</button>
+          <input id="target" type="number" min={1} max={maxTarget} inputMode="numeric" value={target}
+            onChange={(e) => set({ target: Math.min(maxTarget, Math.max(1, Number(e.target.value) || 1)) })} />
+          <button type="button" aria-label="+" disabled={target >= maxTarget} onClick={() => set({ target: Math.min(maxTarget, target + 5) })}>+</button>
         </div>
       </div>
 
