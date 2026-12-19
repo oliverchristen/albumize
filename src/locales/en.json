@@ -177,7 +177,10 @@
     "licence": "Open source (AGPL-3.0).",
     "models": "Models: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), MediaPipe Face Landmarker (Apache-2.0).",
     "source": "Source code",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "moreTools": "More tools by me:",
+    "lesenest": "find books, collect them and read in comfort",
+    "artgrader": "AI-suggested assessment of student artwork for art teachers"
   },
   "illo": {
     "best": "Best pick",

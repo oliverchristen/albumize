@@ -1,4 +1,5 @@
 import { blocks, LINK, plain } from '../components/faqText.ts'
+import { LESENEST_URL, artgraderUrl } from '../otherApps.ts'
 
 /**
  * Search engines and AI assistants read the HTML before any JavaScript runs. These helpers put the start page's
@@ -18,7 +19,7 @@ interface Texts {
   seo: { title: string; description: string; ogTitle: string; ogDescription: string; imageAlt: string; noscript: string }
   drop: { headline: string; lead: string; qualityTitle: string; quality: string; similarTitle: string; similar: string; beautyTitle: string; beauty: string; formats: string }
   faq: { title: string; groups: { title: string; items: { q: string; a: string }[] }[] }
-  footer: { licence: string; models: string; source: string }
+  footer: { licence: string; models: string; source: string; moreTools: string; lesenest: string; artgrader: string }
 }
 
 
@@ -52,7 +53,7 @@ export function headTags(t: Texts, lang: Lang): string {
   ].join('\n    ')
 }
 
-export function staticContent(t: Texts): string {
+export function staticContent(t: Texts, lang: Lang): string {
   return `
       <main class="static">
         <h1>Albumize</h1>
@@ -67,6 +68,7 @@ export function staticContent(t: Texts): string {
         <h2>${esc(t.faq.title)}</h2>
         ${t.faq.groups.map((g) => `<h3>${esc(g.title)}</h3>\n        ` + g.items.map((i) => `<h4>${esc(i.q)}</h4>\n        ${html(i.a)}`).join('\n        ')).join('\n        ')}
         <p>${esc(t.footer.licence)} ${esc(t.footer.models)} <a href="${REPO_URL}">${esc(t.footer.source)}</a></p>
+        <p>${esc(t.footer.moreTools)} <a href="${LESENEST_URL}">Lesenest</a> (${esc(t.footer.lesenest)}) · <a href="${artgraderUrl(lang)}">ArtGrader</a> (${esc(t.footer.artgrader)})</p>
         <noscript><p>${esc(t.seo.noscript)}</p></noscript>
       </main>`
 }

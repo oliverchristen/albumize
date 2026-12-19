@@ -53,7 +53,7 @@ function seo(): Plugin {
   const mark = (name: string, body: string) => `<!--${name}-->${body}<!--/${name}-->`
   const parts = (lang: Lang) => {
     const t = texts(lang)
-    return { head: headTags(t, lang), 'static-content': staticContent(t), 'structured-data': structuredData(t, lang) }
+    return { head: headTags(t, lang), 'static-content': staticContent(t, lang), 'structured-data': structuredData(t, lang) }
   }
   return {
     name: 'albumize-seo',
