@@ -89,14 +89,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
     ? t('export.shareAgain')
     : t(total > SHARE_PACKET ? 'export.sharePart' : 'export.share', { first: from + 1, last: Math.min(total, from + SHARE_PACKET), all: total })
 
-  const copyNames = async () => {
-    try {
-      await navigator.clipboard.writeText(chosen().map((p) => p.name).join('\n'))
-      onToast(t('export.copied', { count: result.selected.size }))
-    } catch {
-      onToast(t('export.copyFailed'))
-    }
-  }
+
 
   return (
     <aside>
@@ -159,7 +152,6 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
         <button type="button" className={folder || share ? '' : 'primary'} disabled={!!busy || !total} onClick={toZip}>{t('export.zip')}</button>
         {busy && <p className="note" role="status">{busy}</p>}
         <label className="check small"><input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)} /> {t('export.ordered')}</label>
-        <button type="button" onClick={copyNames}>{t('export.copy')}</button>
         <button type="button" onClick={onClearOverrides}>{t('export.clear')}</button>
       </div>
     </aside>
