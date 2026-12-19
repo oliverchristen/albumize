@@ -56,6 +56,8 @@ export interface Photo {
   metrics?: Metrics
   /** Normalised CLIP image embedding (512 values). */
   emb?: Float32Array
+  /** Normalised DINOv2 features (384 values), precise mode only: the better measure for similar photos. */
+  dino?: Float32Array
   /** LAION aesthetic score, roughly 1..10. */
   aes?: number
   faces?: FaceInfo

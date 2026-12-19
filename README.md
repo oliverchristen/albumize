@@ -3,7 +3,7 @@
 Picks the best photos for a photo album from hundreds of photos, right in the browser. The photos stay on the device:
 nothing is uploaded.
 
-Three accuracy modes: Fast (simple measures only), Balanced (adds CLIP and LAION) and Precise (adds faces).
+Three accuracy modes: Fast (simple measures only), Balanced (adds CLIP and LAION) and Precise (adds faces and DINOv2 for series).
 
 Results are saved in the browser (IndexedDB): analyses, thumbnails and manual choices. Choosing the same photos again
 later restores them at once. Data of photos not chosen again for a year is deleted; the start page can delete all of it.
@@ -39,7 +39,7 @@ The UI speaks German (default) and English.
 | AI models | main thread (`src/ml/`) | CLIP embedding and LAION score, faces, eyes, smiles |
 | Rating and selection | `src/selection/select.ts` | percentile ranks within the collection, flags, grouping, selection |
 
-Models load once (about 130 MB in all) and stay in the browser's cache. If they cannot load, the simple measures apply.
+Models load once (about 130 MB, plus about 24 MB for DINOv2 in Precise mode) and stay in the browser's cache. If they cannot load, the simple measures apply.
 
 ## Search engines and AI assistants
 
@@ -87,6 +87,7 @@ Issues and pull requests are welcome. Please run `npm run check` before opening 
 | Model | Source | Licence |
 | --- | --- | --- |
 | CLIP ViT-B/32, ONNX (quantised) | OpenAI, converted by [Xenova](https://huggingface.co/Xenova/clip-vit-base-patch32) | MIT |
+| DINOv2 small, ONNX (quantised), Precise mode only | Meta AI, converted by [onnx-community](https://huggingface.co/onnx-community/dinov2-small) | Apache-2.0 |
 | LAION Aesthetics Predictor V1, ViT-B/32 linear head (`src/ml/laion_vit_b_32.json`, converted from `sa_0_4_vit_b_32_linear.pth`) | [LAION-AI/aesthetic-predictor](https://github.com/LAION-AI/aesthetic-predictor) | MIT |
 | Face Landmarker (`public/models/face_landmarker.task`) | [Google MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) | Apache-2.0 |
 

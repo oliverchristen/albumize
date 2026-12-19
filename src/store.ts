@@ -13,6 +13,7 @@ export interface Saved {
   metrics: Metrics
   thumb: Blob
   emb?: Float32Array
+  dino?: Float32Array
   aes?: number
   faces?: FaceInfo
   /** The AI models ran on this photo (or tried to). */
@@ -98,7 +99,7 @@ export async function savePhotos(items: [string, Saved][]): Promise<void> {
 }
 
 export function toSaved(p: Photo, thumb: Blob, ml: boolean): Saved {
-  return { width: p.width, height: p.height, time: p.time, hasExifTime: p.hasExifTime, metrics: p.metrics!, thumb, emb: p.emb, aes: p.aes, faces: p.faces, ml, used: Date.now() }
+  return { width: p.width, height: p.height, time: p.time, hasExifTime: p.hasExifTime, metrics: p.metrics!, thumb, emb: p.emb, dino: p.dino, aes: p.aes, faces: p.faces, ml, used: Date.now() }
 }
 
 export async function loadSession(): Promise<Session | undefined> {

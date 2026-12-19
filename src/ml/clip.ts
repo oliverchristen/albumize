@@ -3,12 +3,13 @@
 // The model (about 90 MB) comes from Hugging Face once, at a fixed commit and checked by SHA-256 (see integrity.ts),
 // and stays in the browser's cache. The ONNX Runtime engine comes from this site (see engine.ts).
 import { setupEngine } from './engine'
-import { CLIP_MODEL, CLIP_REVISION, verifiedFetch } from './integrity'
+import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, verifiedFetch } from './integrity'
 import laion from './laion_vit_b_32.json'
 
 export { CLIP_MODEL }
 
-export interface ClipResult { emb: Float32Array; aes: number }
+/** dino: DINOv2 features (normalised, 384 values), only in the precise mode. */
+export interface ClipResult { emb: Float32Array; aes: number; dino?: Float32Array }
 export interface Clip { run(bitmaps: ImageBitmap[]): Promise<ClipResult[]> }
 
 type GpuNavigator = Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }
@@ -23,7 +24,7 @@ async function hasFastGpu(): Promise<boolean> {
   }
 }
 
-export async function loadClip(onProgress?: (loaded: number, total: number) => void): Promise<Clip> {
+export async function loadClip(onProgress?: (loaded: number, total: number) => void, opts: { dino?: boolean } = {}): Promise<Clip> {
   const t = await import('@huggingface/transformers')
   t.env.allowLocalModels = false
   t.env.fetch = verifiedFetch()
@@ -59,6 +60,25 @@ export async function loadClip(onProgress?: (loaded: number, total: number) => v
     return bitmaps.map((_, i) => embedAndScore(data.subarray(i * dim, (i + 1) * dim)))
   }
 
+  // DINOv2 tells series and near-duplicates apart far better than CLIP (see docs/models.md); CLIP stays for aesthetics.
+  const dinoProcessor = opts.dino ? await t.AutoProcessor.from_pretrained(DINO_MODEL, { revision: DINO_REVISION }) : null
+  const loadDino = (device: 'webgpu' | 'wasm') => t.AutoModel.from_pretrained(DINO_MODEL, {
+    revision: DINO_REVISION, device, dtype: device === 'webgpu' ? 'q4f16' : 'q8', progress_callback: progress as never,
+  })
+  const dinoFeatures = async (model: Awaited<ReturnType<typeof loadDino>>, bitmaps: ImageBitmap[]) => {
+    const { last_hidden_state: h } = await model(await dinoProcessor!(bitmaps.map(image)))
+    const [, tokens, dim] = h.dims as number[]
+    const data = h.data as Float32Array
+    // The first token (CLS) describes the whole image.
+    return bitmaps.map((_, i) => normalise(data.subarray(i * tokens * dim, i * tokens * dim + dim)))
+  }
+  let dino: Awaited<ReturnType<typeof loadDino>> | null = null
+  const both = async (clip: Awaited<ReturnType<typeof load>>, bitmaps: ImageBitmap[]) => {
+    const out = await embed(clip, bitmaps)
+    if (dino) (await dinoFeatures(dino, bitmaps)).forEach((d, i) => { out[i].dino = d })
+    return out
+  }
+
   /** Rejects when a step takes too long: some phone GPUs hang instead of failing. */
   const within = <T,>(ms: number, work: Promise<T>) => Promise.race([
     work,
@@ -70,32 +90,46 @@ export async function loadClip(onProgress?: (loaded: number, total: number) => v
   if (!matchMedia('(pointer: coarse)').matches && await hasFastGpu()) {
     try {
       model = await load('webgpu')
+      if (opts.dino) dino = await loadDino('webgpu')
       // A first run proves the GPU path works on this device, with a full batch.
       const probe = new OffscreenCanvas(32, 32)
       probe.getContext('2d')!.fillRect(0, 0, 16, 16)
       const bmp = probe.transferToImageBitmap()
-      await within(30000, embed(model, Array(8).fill(bmp)))
+      await within(30000, both(model, Array(8).fill(bmp)))
       bmp.close()
     } catch (e) {
       console.warn('CLIP on WebGPU failed, using WebAssembly', e)
       model = null
+      dino = null
     }
   }
   let ready = model ?? await load('wasm')
+  if (opts.dino && !dino) dino = await loadDino('wasm')
   let onGpu = !!model
   return {
     async run(bitmaps) {
-      if (!onGpu) return embed(ready, bitmaps)
+      if (!onGpu) return both(ready, bitmaps)
       try {
-        return await within(30000, embed(ready, bitmaps))
+        return await within(30000, both(ready, bitmaps))
       } catch (e) {
         console.warn('CLIP on WebGPU failed, switching to WebAssembly', e)
         onGpu = false
         ready = await load('wasm')
-        return embed(ready, bitmaps)
+        if (opts.dino) dino = await loadDino('wasm')
+        return both(ready, bitmaps)
       }
     },
   }
+}
+
+/** A copy scaled to length 1, so the dot product of two is their cosine similarity. */
+export function normalise(raw: ArrayLike<number>): Float32Array {
+  const v = Float32Array.from(raw)
+  let n = 0
+  for (const x of v) n += x * x
+  n = Math.sqrt(n) || 1
+  for (let i = 0; i < v.length; i++) v[i] /= n
+  return v
 }
 
 /** Normalises the CLIP embedding and applies the LAION aesthetic head (as in the reference implementation). */

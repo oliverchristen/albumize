@@ -67,7 +67,7 @@ export class Pipeline {
     if (this.ml.clip !== 'off') return
     this.ml = { ...this.ml, clip: 'loading', faces: faces ? 'loading' : 'off' }
     this.notify(true)
-    import('./ml/clip').then((m) => m.loadClip((loaded, total) => { this.ml = { ...this.ml, loaded, total }; this.notify() }))
+    import('./ml/clip').then((m) => m.loadClip((loaded, total) => { this.ml = { ...this.ml, loaded, total }; this.notify() }, { dino: faces }))
       .then((c) => { this.clip = c; this.ml = { ...this.ml, clip: 'ready' } })
       .catch((e) => { console.warn('CLIP failed to load', e); this.ml = { ...this.ml, clip: 'failed' } })
       .finally(() => this.modelSettled())
@@ -112,10 +112,10 @@ export class Pipeline {
     fresh.forEach((photo, i) => {
       const s = saved[i]
       if (!this.photos.includes(photo)) return
-      if (!s || s.metrics.v !== METRICS_VERSION || (wantClip && !s.ml) || (wantFaces && !s.faces)) { this.queue.push(photo); return }
+      if (!s || s.metrics.v !== METRICS_VERSION || (wantClip && !s.ml) || (wantFaces && !s.faces) || (wantFaces && s.emb && !s.dino)) { this.queue.push(photo); return }
       Object.assign(photo, {
         width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics,
-        emb: s.emb, aes: s.aes, faces: s.faces, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
+        emb: s.emb, dino: s.dino, aes: s.aes, faces: s.faces, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
       })
       this.restored++
     })

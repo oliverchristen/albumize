@@ -202,11 +202,11 @@
           },
           {
             "q": "Woher kommen die KI-Modelle?",
-            "a": "Alle Modelle sind offen und frei nutzbar, auch kommerziell.\n\n- **CLIP** (ähnliche Fotos): OpenAI, 2021 mit einer Forschungsarbeit veröffentlicht, MIT-Lizenz. Gelernt an rund 400 Millionen Bild-Text-Paaren aus dem Internet. Joshua Lochner (Hugging Face) hat es für den Browser umgewandelt.\n- **LAION Aesthetics Predictor** (Attraktivität): LAION, ein gemeinnütziger Verein aus Deutschland, MIT-Lizenz. Gelernt aus Bewertungen von Menschen.\n- **MediaPipe Face Landmarker** (Augen, Lächeln): Google, Apache 2.0. Misst Augen und Mund, erkennt aber nicht, wer eine Person ist.\n- **ONNX Runtime** (Rechen-Engine): Microsoft, MIT-Lizenz.\n\n**Herkunft:** CLIP lädt Albumize einmalig von Hugging Face. Alles andere liefert Albumize selbst aus. Danach liegt alles im Cache des Browsers. Hugging Face sieht nur deine IP-Adresse und welche Datei geladen wird, nie ein Foto.\n\n**Schutz vor ausgetauschten Dateien:** Albumize lädt CLIP in einer fest gewählten Version. Jede Datei, auch die Engine, wird mit einer SHA-256-Prüfsumme aus dem Quellcode verglichen. Stimmt sie nicht, verwendet Albumize die Datei nicht.\n\n**Grenzen:** Der Geschmack der Modelle kommt aus Internetdaten und ist eher westlich geprägt. Gesichter werden je nach Licht, Alter oder Hautfarbe unterschiedlich gut erkannt. Darum kannst du jede Wahl ändern.\n\nIm Modus „Schnell“ lädt Albumize keine Modelle."
+            "a": "Alle Modelle sind offen und frei nutzbar, auch kommerziell.\n\n- **CLIP** (ähnliche Fotos): OpenAI, 2021 mit einer Forschungsarbeit veröffentlicht, MIT-Lizenz. Gelernt an rund 400 Millionen Bild-Text-Paaren aus dem Internet. Joshua Lochner (Hugging Face) hat es für den Browser umgewandelt.\n- **DINOv2** (Serien, nur im Modus „Genau“): Meta, Apache 2.0. Erkennt Serien und Fast-Duplikate genauer als CLIP, weil es auf den Bildaufbau achtet.\n- **LAION Aesthetics Predictor** (Attraktivität): LAION, ein gemeinnütziger Verein aus Deutschland, MIT-Lizenz. Gelernt aus Bewertungen von Menschen.\n- **MediaPipe Face Landmarker** (Augen, Lächeln): Google, Apache 2.0. Misst Augen und Mund, erkennt aber nicht, wer eine Person ist.\n- **ONNX Runtime** (Rechen-Engine): Microsoft, MIT-Lizenz.\n\n**Herkunft:** CLIP lädt Albumize einmalig von Hugging Face. Alles andere liefert Albumize selbst aus. Danach liegt alles im Cache des Browsers. Hugging Face sieht nur deine IP-Adresse und welche Datei geladen wird, nie ein Foto.\n\n**Schutz vor ausgetauschten Dateien:** Albumize lädt CLIP in einer fest gewählten Version. Jede Datei, auch die Engine, wird mit einer SHA-256-Prüfsumme aus dem Quellcode verglichen. Stimmt sie nicht, verwendet Albumize die Datei nicht.\n\n**Grenzen:** Der Geschmack der Modelle kommt aus Internetdaten und ist eher westlich geprägt. Gesichter werden je nach Licht, Alter oder Hautfarbe unterschiedlich gut erkannt. Darum kannst du jede Wahl ändern.\n\nIm Modus „Schnell“ lädt Albumize keine Modelle."
           },
           {
             "q": "Kann jemand über Albumize auf meine Fotos zugreifen?",
-            "a": "Nein.\n\n- **Kein Server:** Es gibt keinen Server, der Fotos annimmt, kein Konto und keine Statistik- oder Werbe-Dienste.\n- **Nur was du wählst:** Der Browser gibt der Seite nur die Fotos und Ordner, die du selbst wählst, und nur zum Lesen. Schreiben darf sie nur in den Export-Ordner, den du wählst.\n- **Sicherheitsregel (CSP):** Die Seite darf sich nur mit Albumize selbst und mit Hugging Face (für CLIP) verbinden. Alle anderen Server blockiert der Browser.\n- **Offener Code:** Der ganze Quellcode ist auf GitHub und kann geprüft werden."
+            "a": "Nein.\n\n- **Kein Server:** Es gibt keinen Server, der Fotos annimmt, kein Konto und keine Statistik- oder Werbe-Dienste.\n- **Nur was du wählst:** Der Browser gibt der Seite nur die Fotos und Ordner, die du selbst wählst, und nur zum Lesen. Schreiben darf sie nur in den Export-Ordner, den du wählst.\n- **Sicherheitsregel (CSP):** Die Seite darf sich nur mit Albumize selbst und mit Hugging Face (für CLIP und DINOv2) verbinden. Alle anderen Server blockiert der Browser.\n- **Offener Code:** Der ganze Quellcode ist auf GitHub und kann geprüft werden."
           },
           {
             "q": "Sind Browser-Erweiterungen ein Risiko?",
@@ -235,7 +235,7 @@
           },
           {
             "q": "Wie findet Albumize ähnliche Fotos und Serien?",
-            "a": "Das offene KI-Modell CLIP beschreibt jedes Foto als Zahlenvektor. Sehr ähnliche Fotos und Serienbilder, die wenige Sekunden auseinander liegen, bilden eine Gruppe. Ins Album kommt nur das beste Foto jeder Gruppe."
+            "a": "Das offene KI-Modell CLIP beschreibt jedes Foto als Zahlenvektor. Im Modus „Genau“ vergleicht zusätzlich DINOv2 den Bildaufbau und findet so deutlich mehr Serien. Sehr ähnliche Fotos und Serienbilder, die wenige Sekunden auseinander liegen, bilden eine Gruppe. Ins Album kommt nur das beste Foto jeder Gruppe."
           },
           {
             "q": "Wie wird die Attraktivität eines Fotos bewertet?",
@@ -341,7 +341,7 @@
     "precise": "Genau",
     "fastHint": "Nur einfache Messwerte: Schärfe, Belichtung, Farben. Ähnliche Fotos nur bei fast gleichem Bild. Deutlich schneller, ohne Download.",
     "balancedHint": "KI für ähnliche Fotos und Ästhetik (CLIP, LAION), ohne Erkennung geschlossener Augen. Etwas schneller als „Genau“. Einmalig ca. 120 MB Download.",
-    "preciseHint": "Alles: KI für ähnliche Fotos und Ästhetik, dazu geschlossene Augen und Lächeln. Am langsamsten. Einmalig ca. 130 MB Download."
+    "preciseHint": "Alles: KI für ähnliche Fotos und Ästhetik, dazu geschlossene Augen und Lächeln. Am langsamsten. Einmalig ca. 155 MB Download."
   },
   "steps": {
     "choose": "Wählen",

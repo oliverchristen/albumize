@@ -125,3 +125,21 @@ describe('sharpness', () => {
     expect(sharpness(2)).toBe(0)
   })
 })
+
+describe('select with DINOv2', () => {
+  const unit = (deg: number, n: number) => { const v = new Float32Array(n); v[0] = Math.cos(deg * Math.PI / 180); v[1] = Math.sin(deg * Math.PI / 180); return v }
+  it('groups by DINOv2 when both photos have it, even if CLIP differs', () => {
+    // CLIP cosine 0.5 (different), DINOv2 cosine 0.8 (a series)
+    const a = photo({ id: 1, emb: unit(0, 512), dino: unit(0, 384), m: { sharp: 900 } })
+    const b = photo({ id: 2, emb: unit(60, 512), dino: unit(37, 384), m: { sharp: 300 } })
+    const r = select([a, b], s({ target: 2 }), none)
+    expect([...r.selected]).toEqual([1])
+  })
+  it('keeps photos apart when DINOv2 says they differ, even if CLIP is close', () => {
+    // CLIP cosine 0.97, DINOv2 cosine 0.34
+    const a = photo({ id: 1, emb: unit(0, 512), dino: unit(0, 384) })
+    const b = photo({ id: 2, emb: unit(14, 512), dino: unit(70, 384) })
+    const r = select([a, b], s({ target: 2 }), none)
+    expect(r.selected.size).toBe(2)
+  })
+})

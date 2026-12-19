@@ -80,8 +80,19 @@ const BURST = [0, 5, 10, 20, 40, 90]
 
 /** Photos taken further apart than this are never grouped: two hours apart, a scene is a new moment for the album. */
 const MAX_APART = 2 * 3600 * 1000
-/** Lowest CLIP similarity any level can use; only pairs above it are remembered. */
+/**
+ * DINOv2 cosine similarity per level (precise mode). Measured on 49 photos: different photos stayed below 0.63, series
+ * and burst-like shots mostly above 0.65 (docs/models.md).
+ */
+const DINO = [1, 0.85, 0.75, 0.66, 0.6, 0.54]
+
+/** Lowest similarity any level can use; only pairs above it are remembered. */
 const MIN_COS = COS[5] - 0.05
+const MIN_DINO = DINO[5] - 0.05
+
+/** Both photos have DINOv2 features: compare those, else CLIP. */
+const byDino = (a: Photo, b: Photo) => !!(a.dino && b.dino)
+const vec = (p: Photo, dino: boolean) => (dino ? p.dino : p.emb)
 
 const apart = (a: Photo, b: Photo) => a.hasExifTime && b.hasExifTime && Math.abs(a.time - b.time) > MAX_APART
 
@@ -98,8 +109,9 @@ function indexEmbeddings(photos: Photo[]) {
   for (const p of fresh) neighbours.set(p, new Map())
   const link = (a: Photo, b: Photo) => {
     if (apart(a, b)) return
-    const c = cosine(a.emb!, b.emb!)
-    if (c >= MIN_COS) { neighbours.get(a)!.set(b, c); neighbours.get(b)!.set(a, c) }
+    const d = byDino(a, b)
+    const c = cosine(vec(a, d)!, vec(b, d)!)
+    if (c >= (d ? MIN_DINO : MIN_COS)) { neighbours.get(a)!.set(b, c); neighbours.get(b)!.set(a, c) }
   }
   for (let i = 0; i < fresh.length; i++) {
     for (const k of known) link(fresh[i], k)
@@ -111,8 +123,10 @@ export function similar(a: Photo, b: Photo, level: number): boolean {
   if (apart(a, b)) return false
   const close = a.hasExifTime && b.hasExifTime && Math.abs(a.time - b.time) <= BURST[level] * 1000
   if (a.emb && b.emb) {
-    const c = neighbours.get(a)?.get(b) ?? (neighbours.has(a) && neighbours.has(b) ? -1 : cosine(a.emb, b.emb))
-    return c >= COS[level] || (close && c >= COS[level] - 0.05)
+    const d = byDino(a, b)
+    const limit = (d ? DINO : COS)[level]
+    const c = neighbours.get(a)?.get(b) ?? (neighbours.has(a) && neighbours.has(b) ? -1 : cosine(vec(a, d)!, vec(b, d)!))
+    return c >= limit || (close && c >= limit - 0.05)
   }
   const ma = a.metrics!, mb = b.metrics!
   const hd = hamming(ma.hash, mb.hash), cd = colorDistance(ma.col, mb.col)
