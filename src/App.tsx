@@ -87,6 +87,18 @@ export default function App() {
     setViewer(null)
   }
 
+  /** Analyses the same photos again with "Precise"; photos already analysed that way are taken from storage. */
+  const upgrade = () => {
+    const files = pipeline.photos.map((p) => p.file)
+    pipeline.dispose()
+    const next = new Pipeline()
+    next.enableModels(true)
+    next.add(files)
+    setPipeline(next)
+    setMode('precise')
+    setViewer(null)
+  }
+
   const toggle = (p: Photo) => {
     const next = new Map(choices)
     next.set(p.key, result.selected.has(p.id) ? 'out' : 'in')
@@ -130,6 +142,7 @@ export default function App() {
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
                 sort={sort} onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }} onToast={setToast}
+                onUpgrade={mode === 'precise' ? undefined : upgrade}
                 onShow={(v, c = '') => {
                   setView(v); setCause(c)
                   requestAnimationFrame(() => document.getElementById('views')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))

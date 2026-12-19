@@ -19,9 +19,11 @@ interface Props {
   onToast(text: string): void
   /** Opens a view below, e.g. from a tap on a stats tile. */
   onShow(view: View, cause?: string): void
+  /** Analyse again with the "Precise" mode; missing when it is already in use. */
+  onUpgrade?(): void
 }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearOverrides, onToast, onShow }: Props) {
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearOverrides, onToast, onShow, onUpgrade }: Props) {
   const { t } = useTranslation()
   const [ordered, setOrdered] = useState(true)
   const [busy, setBusy] = useState('')
@@ -117,6 +119,9 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onClearO
           <p className="note">{t('stats.left', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })}</p>
         )}
         <p className="note">{mlText}</p>
+        {onUpgrade && (
+          <button type="button" className="upgrade" onClick={onUpgrade}>{t('stats.upgrade')}</button>
+        )}
         {done < photos.length && <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>}
       </div>
 

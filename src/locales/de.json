@@ -38,7 +38,8 @@
     "errors": "{{count}} nicht lesbar",
     "screenOn": "Der Bildschirm bleibt an, bis die Analyse fertig ist. Lass die Seite offen, sonst pausiert sie.",
     "keepOpen": "Lass die Seite offen und den Bildschirm an, sonst pausiert die Analyse.",
-    "left": "Noch etwa {{minutes}} Min."
+    "left": "Noch etwa {{minutes}} Min.",
+    "upgrade": "Genauer analysieren (Genau)"
   },
   "ml": {
     "off": "Ohne KI-Modelle: einfache Messwerte für Ähnlichkeit und Ästhetik.",

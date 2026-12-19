@@ -190,3 +190,4 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .photo:hover, button:hover, .button:hover { transform: none; } }
 #views { scroll-margin-top: 12px; }
+.upgrade { margin-top: 10px; width: 100%; }
