@@ -25,7 +25,11 @@ export function ZoomImage({ src, onSwipe, onBackground }: Props) {
 
   const sizes = () => {
     const f = frame.current!.getBoundingClientRect()
-    return { img: { w: img.current!.offsetWidth, h: img.current!.offsetHeight }, box: { w: f.width, h: f.height }, f }
+    // The photo is drawn "contained" in the element: its visible size is what may be panned.
+    const el = img.current!
+    const r = el.naturalWidth ? Math.min(el.offsetWidth / el.naturalWidth, el.offsetHeight / el.naturalHeight) : 1
+    const w = el.naturalWidth ? el.naturalWidth * r : el.offsetWidth, h = el.naturalHeight ? el.naturalHeight * r : el.offsetHeight
+    return { img: { w, h }, box: { w: f.width, h: f.height }, f }
   }
   /** Point in px from the frame centre. */
   const rel = (x: number, y: number) => {
