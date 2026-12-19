@@ -11,7 +11,7 @@ import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { loadSettings, loadUseModels, saveSettings, saveUseModels } from './settings'
 import type { Photo } from './analysis/types'
-import { clearAll, loadSession, saveSession, type Session } from './store'
+import { clearAll, loadSession, prune, saveSession, type Session } from './store'
 
 export type SortOrder = 'time' | 'score' | 'name'
 
@@ -45,6 +45,7 @@ export default function App() {
   }, [toast])
 
   useEffect(() => {
+    void prune()
     void loadSession().then((saved) => {
       if (!saved) return
       setSession(saved)

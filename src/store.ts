@@ -15,7 +15,13 @@ export interface Saved {
   faces?: FaceInfo
   /** The AI models ran on this photo (or tried to). */
   ml: boolean
+  /** Last time this photo was analysed or chosen again (ms); data unused for `KEEP_DAYS` is deleted. */
+  used?: number
 }
+
+/** Saved photos not chosen again for this many days are deleted, e.g. photos deleted from the folder. */
+export const KEEP_DAYS = 90
+const DAY = 86_400_000
 
 export interface Session {
   /** Manual choices by photo key. */
@@ -46,10 +52,35 @@ const result = <T>(r: IDBRequest<T>) => new Promise<T>((resolve, reject) => { r.
 /** Saved results for these keys; missing ones are undefined. Never throws: without storage, everything is analysed anew. */
 export async function loadPhotos(keys: string[]): Promise<(Saved | undefined)[]> {
   try {
-    const store = (await open()).transaction('photos').objectStore('photos')
-    return await Promise.all(keys.map((k) => result(store.get(k) as IDBRequest<Saved | undefined>)))
+    const store = (await open()).transaction('photos', 'readwrite').objectStore('photos')
+    const now = Date.now()
+    const found = await Promise.all(keys.map((k) => result(store.get(k) as IDBRequest<Saved | undefined>)))
+    // Mark them as used, at most once a day, so the clean-up keeps them.
+    found.forEach((v, i) => { if (v && (v.used ?? 0) < now - DAY) store.put({ ...v, used: now }, keys[i]) })
+    return found
   } catch {
     return keys.map(() => undefined)
+  }
+}
+
+/** Deletes saved photos unused for `KEEP_DAYS`. Older data without a date gets today's date and a new term. */
+export async function prune(now = Date.now()): Promise<number> {
+  try {
+    const tx = (await open()).transaction('photos', 'readwrite')
+    let deleted = 0
+    const req = tx.objectStore('photos').openCursor()
+    req.onsuccess = () => {
+      const c = req.result
+      if (!c) return
+      const v = c.value as Saved
+      if (v.used === undefined) c.update({ ...v, used: now })
+      else if (v.used < now - KEEP_DAYS * DAY) { c.delete(); deleted++ }
+      c.continue()
+    }
+    await done(tx)
+    return deleted
+  } catch {
+    return 0
   }
 }
 
@@ -65,7 +96,7 @@ export async function savePhotos(items: [string, Saved][]): Promise<void> {
 }
 
 export function toSaved(p: Photo, thumb: Blob, ml: boolean): Saved {
-  return { width: p.width, height: p.height, time: p.time, hasExifTime: p.hasExifTime, metrics: p.metrics!, thumb, emb: p.emb, aes: p.aes, faces: p.faces, ml }
+  return { width: p.width, height: p.height, time: p.time, hasExifTime: p.hasExifTime, metrics: p.metrics!, thumb, emb: p.emb, aes: p.aes, faces: p.faces, ml, used: Date.now() }
 }
 
 export async function loadSession(): Promise<Session | undefined> {

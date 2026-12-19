@@ -4,7 +4,7 @@ Picks the best photos for a photo album from hundreds of photos, right in the br
 nothing is uploaded.
 
 Results are saved in the browser (IndexedDB): analyses, thumbnails and manual choices. Choosing the same photos again
-later restores them at once. The start page can delete the saved data.
+later restores them at once. Data of photos not chosen again for 90 days is deleted; the start page can delete all of it.
 
 The UI speaks German (default) and English.
 
