@@ -30,6 +30,35 @@ describe('analyze', () => {
     expect(analyze(portrait, w, h).sharp).toBeGreaterThan(analyze(allSharp, w, h).sharp * 0.5)
   })
 
+  describe('grain, camera shake and light spots', () => {
+    // A scene of soft-edged blocks at the analysis size, as a camera sees it.
+    const W = 1024, H = 683
+    let seed = 7
+    const rnd = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32 }
+    const scene = new Float32Array(W * H)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) scene[y * W + x] = ((x >> 5) + (y >> 5)) % 2 ? 200 : 30
+    const blur = (src: Float32Array, r: number) => {
+      // box blur in both directions: camera shake and missed focus smear edges over r pixels
+      const t = new Float32Array(W * H), o = new Float32Array(W * H)
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, c = 0; for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < W) { s += src[y * W + xx]; c++ } } t[y * W + x] = s / c }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, c = 0; for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < H) { s += t[yy * W + x]; c++ } } o[y * W + x] = s / c }
+      return o
+    }
+    // Street lights: far brighter than the sensor can hold, smeared by the shake like the rest, clipped at white.
+    const lit = scene.map((v, i) => ((i % W % 128) - 64) ** 2 + ((Math.floor(i / W) % 128) - 64) ** 2 < 100 ? 3000 : v)
+    const toImage = (src: Float32Array, grain: number) => image(W, H, (x, y) => {
+      const v = Math.min(255, src[y * W + x]) + (rnd() - 0.5) * 2 * grain
+      return [v, v, v]
+    })
+    const sharpGrain = analyze(toImage(blur(scene, 1), 15), W, H).sharp
+    const shaken = analyze(toImage(blur(scene, 6), 15), W, H).sharp
+    const shakenLights = analyze(toImage(blur(lit, 6), 15), W, H).sharp
+
+    it('keeps a sharp photo with film grain about as sharp as without', () => expect(sharpGrain).toBeGreaterThan(4 * analyze(toImage(blur(scene, 1), 0), W, H).sharp / 5))
+    it('rates a shaken photo with film grain as blurred', () => expect(shaken).toBeLessThan(sharpGrain / 4))
+    it('does not count bright light spots as sharp detail', () => expect(shakenLights).toBeLessThan(sharpGrain / 4))
+  })
+
   it('measures brightness and clipping', () => {
     const white = analyze(image(40, 30, () => [255, 255, 255]), 40, 30)
     expect(white.mean).toBeCloseTo(1, 2)

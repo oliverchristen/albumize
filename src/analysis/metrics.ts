@@ -23,29 +23,14 @@ export function analyze(d: Uint8ClampedArray, w: number, h: number): Metrics {
   const srg = Math.sqrt(Math.max(0, mrg2 / n - mrg * mrg)), syb = Math.sqrt(Math.max(0, myb2 / n - myb * myb))
   const colorful = Math.sqrt(srg * srg + syb * syb) + 0.3 * Math.sqrt(mrg * mrg + myb * myb)
 
-  // Laplacian variance per tile of a 12 x 12 grid; the mean of the two sharpest tiles is the subject's sharpness.
-  // Small tiles find a small sharp subject (the eyes of a portrait) in front of a blurred background.
-  const G = 12
-  const tv = new Float64Array(G * G), tm = new Float64Array(G * G), tc = new Float64Array(G * G)
+  // Centre of detail, for the composition below.
   let gx = 0, gy = 0, ge = 0
-  for (let y = 1; y < h - 1; y++) {
-    const ty = Math.min(G - 1, Math.floor((y * G) / h))
-    for (let x = 1; x < w - 1; x++) {
-      const i = y * w + x
-      const v = 4 * L[i] - L[i - 1] - L[i + 1] - L[i - w] - L[i + w]
-      const t = ty * G + Math.min(G - 1, Math.floor((x * G) / w))
-      tv[t] += v * v; tm[t] += v; tc[t]++
-      const a = Math.abs(v)
-      gx += a * x; gy += a * y; ge += a
-    }
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x
+    const a = Math.abs(4 * L[i] - L[i - 1] - L[i + 1] - L[i - w] - L[i + w])
+    gx += a * x; gy += a * y; ge += a
   }
-  const tiles: number[] = []
-  for (let t = 0; t < G * G; t++) {
-    const c = tc[t] || 1
-    tiles.push(tv[t] / c - (tm[t] / c) ** 2)
-  }
-  tiles.sort((a, b) => b - a)
-  const sharp = (tiles[0] + tiles[1]) / 2
+  const sharp = sharpValue(L, w, h)
 
   // Composition: centre of detail near a rule-of-thirds point (or the centre).
   const cx = ge ? gx / ge / w : 0.5, cy = ge ? gy / ge / h : 0.5
@@ -54,6 +39,56 @@ export function analyze(d: Uint8ClampedArray, w: number, h: number): Metrics {
   const comp = Math.max(0, 1 - best / 0.25)
 
   return { v: METRICS_VERSION, mean: mean / 255, std: std / 255, hi: hi / n, lo: lo / n, sat: sat / n, colorful, sharp, comp, hash: dHash(L, w, h), col: colorGrid(d, w, h) }
+}
+
+/**
+ * Sharpness from the width of edges, at about 512 px so film grain and sensor noise average out.
+ * Per tile of a 12 x 12 grid: contrast range / steepest gradient = edge width in pixels. A sharp edge is about one
+ * pixel wide, blur and camera shake make it wider. The two sharpest tiles count, so a small sharp subject (the eyes of
+ * a portrait) in front of a blurred background is sharp. Pixels at bright light spots do not count: their glow is not
+ * an edge. Returned on the scale of the earlier Laplacian measure: 400 for 1.1 px, 25 for 2.2 px.
+ */
+export function sharpValue(L0: Float32Array, w0: number, h0: number): number {
+  const bin = Math.max(1, Math.round(Math.max(w0, h0) / 512))
+  const W = Math.floor(w0 / bin), H = Math.floor(h0 / bin)
+  const L = new Float32Array(W * H), clip = new Uint8Array(W * H)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let s = 0, mx = 0
+    for (let j = 0; j < bin; j++) for (let i = 0; i < bin; i++) { const v = L0[(y * bin + j) * w0 + x * bin + i]; s += v; if (v > mx) mx = v }
+    L[y * W + x] = s / (bin * bin); clip[y * W + x] = mx >= 235 ? 1 : 0
+  }
+  // A light spot glows into its surroundings, and its clipped edge looks sharp even when the photo is shaken:
+  // leave out 2 pixels around it as well.
+  const near = new Uint8Array(W * H)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (clip[y * W + x]) {
+    for (let j = Math.max(0, y - 2); j <= Math.min(H - 1, y + 2); j++) for (let i = Math.max(0, x - 2); i <= Math.min(W - 1, x + 2); i++) near[j * W + i] = 1
+  }
+  const G = 12
+  const widths = (minRange: number) => {
+    const res: number[] = []
+    for (let ty = 0; ty < G; ty++) for (let tx = 0; tx < G; tx++) {
+      const x0 = Math.max(1, Math.floor((tx * W) / G)), x1 = Math.min(W - 1, Math.floor(((tx + 1) * W) / G))
+      const y0 = Math.max(1, Math.floor((ty * H) / G)), y1 = Math.min(H - 1, Math.floor(((ty + 1) * H) / G))
+      const vals: number[] = [], grads: number[] = []
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const i = y * W + x
+        if (near[i]) continue
+        vals.push(L[i])
+        grads.push(Math.max(Math.abs(L[i + 1] - L[i - 1]), Math.abs(L[i + W] - L[i - W])) / 2)
+      }
+      if (vals.length < 30) continue
+      vals.sort((a, b) => a - b); grads.sort((a, b) => a - b)
+      const range = vals[Math.floor(vals.length * 0.98)] - vals[Math.floor(vals.length * 0.02)]
+      if (range < minRange) continue
+      res.push(range / Math.max(grads[Math.floor(grads.length * 0.99)], 0.5))
+    }
+    return res.sort((a, b) => a - b)
+  }
+  let res = widths(40)
+  if (res.length < 2) res = widths(15) // dark or misty photos have little contrast
+  if (res.length < 2) return 1
+  const width = (res[0] + res[1]) / 2
+  return 25 * 16 ** ((2.2 - width) / 1.1)
 }
 
 /** 64-bit difference hash of a luminance image. */
