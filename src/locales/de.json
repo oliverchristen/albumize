@@ -29,7 +29,18 @@
     "cloud": "Aus Drive, OneDrive …",
     "cloudHint": "Öffnet die Android-Dateiauswahl. Dort im Menü ☰ Drive oder OneDrive wählen (die App muss installiert sein). Erstes Foto lange drücken, dann „Alle auswählen“. Android lädt die Fotos zuerst herunter, das kann bei vielen Fotos dauern.",
     "opening": "Ordner wird gelesen …",
-    "folderHint": "Ganze Laufwerke, den Benutzerordner und „Downloads“ lässt Chrome nicht zu. Wähle einen Unterordner oder ziehe den Ordner hierher."
+    "folderHint": "Ganze Laufwerke, den Benutzerordner und „Downloads“ lässt Chrome nicht zu. Wähle einen Unterordner oder ziehe den Ordner hierher.",
+    "trustUpload": "Keine Uploads",
+    "trustAccount": "Kein Konto",
+    "trustOpen": "Open Source",
+    "privacyTitle": "Deine Fotos bleiben bei dir",
+    "privacy": [
+      "Die Fotos verlassen dein Gerät nie. Albumize lädt nichts hoch, auch nicht für die KI.",
+      "Die KI-Modelle laufen in deinem Browser. Sie werden einmal heruntergeladen und danach lokal genutzt.",
+      "Kein Konto, keine Cookies, kein Tracking, keine Werbung.",
+      "Der Quelltext ist offen (AGPL). Jeder kann prüfen, was Albumize macht."
+    ],
+    "privacyLink": "Datenschutzerklärung"
   },
   "stats": {
     "selected": "Ausgewählt",
@@ -257,6 +268,10 @@
           {
             "q": "Warum ist ein Foto nicht im Album?",
             "a": "Tippe auf das Foto: Die Ansicht nennt den Grund, zum Beispiel „ähnliches Foto gewählt“ oder „unscharf“. Bei ähnlichen Fotos zeigt eine Leiste alle Fotos der Gruppe, ✓ markiert das Foto im Album. Mit „Ins Album aufnehmen“ entscheidest du selbst, „Alle zurücksetzen“ hebt deine Änderungen wieder auf."
+          },
+          {
+            "q": "Kann ich die Auswahl selbst ändern?",
+            "a": "Ja. Tippe auf das Häkchen eines Fotos oder öffne es und wähle „Ins Album aufnehmen“ oder „Aus Album entfernen“. Albumize merkt sich deine Wahl, auch wenn du später weitermachst. „Anzahl Fotos im Album“ legt fest, wie viele Fotos Albumize selbst wählt."
           }
         ]
       },
@@ -311,6 +326,22 @@
           {
             "q": "Wie melde ich einen Fehler?",
             "a": "- **Mit GitHub-Konto:** [Fehler melden](https://github.com/oliverchristen/albumize/issues/new?template=bug.yml). Ein Formular fragt nach Browser, Gerät und Genauigkeit.\n- **Ohne GitHub-Konto:** E-Mail an [albumize.ch@gmail.com](mailto:albumize.ch@gmail.com).\n\nEin Screenshot der Seite hilft. Bitte keine privaten Fotos anhängen."
+          },
+          {
+            "q": "Welche Genauigkeit soll ich wählen?",
+            "a": "- **Schnell:** für einen ersten Überblick oder ein altes Gerät. Ohne Download, aber ähnliche Fotos findet es nur bei fast gleichem Bild.\n- **Ausgewogen:** für die meisten Fälle. KI für ähnliche Fotos und Ästhetik.\n- **Genau:** für Fotos mit Menschen. Erkennt zusätzlich geschlossene Augen und Lächeln und findet Serien am besten.\n\nDu kannst später mit „Genauer analysieren“ wechseln. Albumize misst dann nur das Fehlende neu."
+          },
+          {
+            "q": "Wie viele Fotos schafft Albumize, und wie lange dauert es?",
+            "a": "Albumize schafft auch mehr als 20 000 Fotos. Es lädt die Fotos nach und nach und hält nur wenige gleichzeitig im Speicher.\n\n- **Computer mit Grafikkarte:** etwa 10 bis 20 Fotos pro Sekunde, also 1000 Fotos in 1 bis 2 Minuten.\n- **Handy:** deutlich langsamer.\n- **Fotos im Netz** (OneDrive, NAS): Das Netz bremst. Speichere den Ordner vorher auf dem Gerät.\n\nDu kannst jederzeit pausieren oder die Seite schliessen und später weitermachen."
+          },
+          {
+            "q": "Werden RAW-Dateien unterstützt?",
+            "a": "Nein. Browser können RAW-Dateien (CR3, NEF, ARW, DNG …) nicht anzeigen. Lass die Kamera zusätzlich JPEG speichern und wähle den Ordner mit den JPEG-Dateien."
+          },
+          {
+            "q": "Warum fehlt der Aufnahmeort?",
+            "a": "Albumize zeigt den Ort, wenn er in der Datei steht. Es gibt zwei häufige Gründe, wenn er fehlt:\n\n- **Android:** Android entfernt den Ort aus Fotos, die ein Browser öffnet. Am Computer erscheint er.\n- **Kamera:** Das Speichern des Orts ist ausgeschaltet, zum Beispiel „Standort-Tags“ in der Samsung-Kamera."
           }
         ]
       }

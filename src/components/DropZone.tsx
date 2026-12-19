@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
 import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
-import { IconCheck, IconSharp, IconSimilar, IconSpark, IconTrash } from './Icons'
+import { IconCheck, IconCode, IconLock, IconNoUser, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch } from './media'
 import { forgetFolder, loadFolders, rememberFolder, type Folder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
@@ -135,6 +135,11 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
         <div className="hero-text">
           <h1>{t('drop.headline')}</h1>
           <p className="lead">{t('drop.lead')}</p>
+          <ul className="trust">
+            <li><IconLock />{t('drop.trustUpload')}</li>
+            <li><IconNoUser />{t('drop.trustAccount')}</li>
+            <li><IconCode />{t('drop.trustOpen')}</li>
+          </ul>
           {(!!session?.count || folders.length > 0) && (
             <div className="resume">
               <b>{t('resume.title')}</b>
@@ -243,6 +248,14 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
         <li><span className="icon"><IconSimilar /></span><b>{t('drop.similarTitle')}</b>{t('drop.similar')}</li>
         <li><span className="icon"><IconSpark /></span><b>{t('drop.beautyTitle')}</b>{t('drop.beauty')}</li>
       </ul>
+      <section className="privacy-band">
+        <span className="icon"><IconShield /></span>
+        <div>
+          <h2>{t('drop.privacyTitle')}</h2>
+          <ul>{(t('drop.privacy', { returnObjects: true }) as string[]).map((x) => <li key={x}>{x}</li>)}</ul>
+          <a href={i18n.language === 'en' ? 'en/privacy/' : 'datenschutz/'}>{t('drop.privacyLink')}</a>
+        </div>
+      </section>
       <Faq />
     </>
   )

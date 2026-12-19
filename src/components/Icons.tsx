@@ -15,3 +15,7 @@ export const IconSpark = () => <svg {...base}><path d="M12 3l2.2 5.8L20 11l-5.8 
 export const IconCheck = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 export const IconMenu = () => <svg {...base}><circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="19" cy="12" r="1.2" /></svg>
 export const IconTrash = () => <svg {...base}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+export const IconLock = () => <svg {...base}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+export const IconNoUser = () => <svg {...base}><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0M3 3l18 18" /></svg>
+export const IconCode = () => <svg {...base}><path d="M9 8l-5 4 5 4M15 8l5 4-5 4" /></svg>
+export const IconShield = () => <svg {...base}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>

@@ -17,7 +17,7 @@ const LOCALE: Record<Lang, string> = { de: 'de_CH', en: 'en_GB' }
 
 interface Texts {
   seo: { title: string; description: string; ogTitle: string; ogDescription: string; imageAlt: string; noscript: string }
-  drop: { headline: string; lead: string; qualityTitle: string; quality: string; similarTitle: string; similar: string; beautyTitle: string; beauty: string; formats: string }
+  drop: { headline: string; lead: string; privacyTitle: string; privacy: string[]; qualityTitle: string; quality: string; similarTitle: string; similar: string; beautyTitle: string; beauty: string; formats: string }
   faq: { title: string; groups: { title: string; items: { q: string; a: string }[] }[] }
   footer: { licence: string; models: string; source: string; moreTools: string; lesenest: string; artgrader: string }
 }
@@ -63,6 +63,10 @@ export function staticContent(t: Texts, lang: Lang): string {
           <li><strong>${esc(t.drop.qualityTitle)}:</strong> ${esc(t.drop.quality)}</li>
           <li><strong>${esc(t.drop.similarTitle)}:</strong> ${esc(t.drop.similar)}</li>
           <li><strong>${esc(t.drop.beautyTitle)}:</strong> ${esc(t.drop.beauty)}</li>
+        </ul>
+        <h2>${esc(t.drop.privacyTitle)}</h2>
+        <ul>
+          ${t.drop.privacy.map((x) => `<li>${esc(x)}</li>`).join('\n          ')}
         </ul>
         <p>${esc(t.drop.formats)}</p>
         <h2>${esc(t.faq.title)}</h2>
@@ -120,6 +124,10 @@ export function llmsTxt(de: Texts, en: Texts): string {
     `- ${en.drop.beautyTitle}: ${en.drop.beauty}`,
     '- Selection: the best N photos, at most one per group of similar photos, optionally spread over the time of the event.',
     '- Export: the chosen originals into a new folder or a ZIP, numbered (001_…) for photo book software.',
+    '',
+    `## ${en.drop.privacyTitle}`,
+    '',
+    ...en.drop.privacy.map((x) => `- ${x}`),
     '',
     '## FAQ',
     '',
