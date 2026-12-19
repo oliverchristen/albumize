@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
 import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, safeName, sharePacket, sharePacketSize } from '../export/export'
 import type { Pipeline } from '../pipeline'
@@ -26,7 +27,8 @@ interface Props {
 
 export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, source }: Props) {
   const { t, i18n } = useTranslation()
-  const [ordered, setOrdered] = useState(true)
+  const [ordered, setOrdered] = useStored('ordered', true)
+  const [more, setMore] = useStored('moreSettings', false)
   const [name, setName] = useState<string | null>(null)
   const [busy, setBusy] = useState('')
   // Sharing goes in packets; `sig` ties the progress to the current selection, so a new selection starts again.
@@ -145,7 +147,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         </div>
       </div>
 
-      <details className="box form">
+      <details className="box form" open={more} onToggle={(e) => { if (e.currentTarget.open !== more) setMore(e.currentTarget.open) }}>
         <summary>{t('settings.more')}</summary>
         <div>
           <div className="row"><span>{t('settings.quality')}</span><b>{100 - settings.weight} : {settings.weight}</b><span>{t('settings.beauty')}</span></div>

@@ -6,6 +6,7 @@ import type { Override, Result } from '../selection/select'
 import { reasonText } from './reason'
 import { ZoomImage } from './ZoomImage'
 import { ShotDetails } from './ShotDetails'
+import { useStored } from '../settings'
 
 /** Phones have less memory: they keep fewer decoded photos ready. */
 const SMALL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
@@ -77,6 +78,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const url = p ? fullImageUrl(p.file) : ''
   const closeRef = useRef<HTMLButtonElement>(null)
   const wide = useWide()
+  // Open or closed as last time; at first open on wide screens.
+  const [rating, setRating] = useStored<boolean | null>('ratingDetails', null, (v): v is boolean | null => v === null || typeof v === 'boolean')
   useEffect(() => { closeRef.current?.focus() }, [])
   // Paging direction and speed, for loading ahead.
   const pace = useRef({ index, at: 0, dir: 1 as 1 | -1, fast: false })
@@ -148,7 +151,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
           </div>
         )}
         {r && (
-          <details className="parts" open={wide}>
+          <details className="parts" open={rating ?? wide} onToggle={(e) => { if (e.currentTarget.open !== (rating ?? wide)) setRating(e.currentTarget.open) }}>
             <summary>{t('viewer.details')}</summary>
             <div className="small">{t('viewer.summary', { total: pct(r.total), q: pct(r.quality), a: pct(r.attractiveness) })}</div>
             {Object.entries(r.parts).map(([k, v]) => (

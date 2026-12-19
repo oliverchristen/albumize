@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { exifInfo, type ShotInfo } from '../analysis/exif'
+import { useStored } from '../settings'
 
 /** The camera name, without the maker twice ("Canon Canon EOS R6"). */
 function camera(i: ShotInfo) {
@@ -16,7 +17,7 @@ const exposureText = (s: number) => (s >= 1 ? `${+s.toFixed(1)} s` : `1/${Math.r
  */
 export function ShotDetails({ file }: { file: File }) {
   const { t, i18n } = useTranslation()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useStored('shotDetails', false)
   const [read, setRead] = useState<{ file: File; info: ShotInfo | null } | null>(null)
   // undefined while the details of this photo are still being read
   const info = read?.file === file ? read.info : undefined
@@ -43,7 +44,7 @@ export function ShotDetails({ file }: { file: File }) {
   const hasPlace = info?.lat !== undefined && info?.lon !== undefined
 
   return (
-    <details className="parts shot" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details className="parts shot" open={open} onToggle={(e) => { if (e.currentTarget.open !== open) setOpen(e.currentTarget.open) }}>
       <summary>{t('shot.title')}</summary>
       {open && info === undefined && <div className="small">…</div>}
       {open && info !== undefined && !rows.length && !hasPlace && <div className="small">{t('shot.none')}</div>}
