@@ -180,7 +180,7 @@ export default function App() {
           )}
       </main>
       <footer>
-        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a></p>
+        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a> · <a href={i18n.language === 'en' ? 'en/privacy/' : 'datenschutz/'}>{t('footer.privacy')}</a></p>
         <p>{t('footer.moreTools')} <a href={LESENEST_URL}>Lesenest</a> ({t('footer.lesenest')}) · <a href={artgraderUrl(i18n.language)}>ArtGrader</a> ({t('footer.artgrader')})</p>
       </footer>
       {started && (

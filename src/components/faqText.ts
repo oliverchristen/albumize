@@ -13,10 +13,13 @@ export function blocks(answer: string): Block[] {
   })
 }
 
+/** Links: [label](address), only to this site (relative) or https. */
+export const LINK = /\[([^\]]+)\]\(((?:https:\/\/|[a-z][a-z/-]*\/)[^)\s]*)\)/g
+
 /** Splits **bold** parts: odd entries are bold. */
 export const boldParts = (s: string) => s.split('**')
 
 /** The answer as plain text, for search and structured data. */
 export const plain = (answer: string) => blocks(answer)
-  .map((b) => (b.list ? b.items.map((i) => `• ${i}`).join('\n') : b.text).replaceAll('**', ''))
+  .map((b) => (b.list ? b.items.map((i) => `• ${i}`).join('\n') : b.text).replaceAll('**', '').replace(LINK, '$1'))
   .join('\n')

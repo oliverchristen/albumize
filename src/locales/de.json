@@ -176,8 +176,8 @@
   "footer": {
     "licence": "Open Source (AGPL-3.0).",
     "models": "Modelle: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), MediaPipe Face Landmarker (Apache-2.0).",
-    "source": "Quellcode"
-,
+    "source": "Quellcode",
+    "privacy": "Datenschutz",
     "moreTools": "Weitere Tools von mir:",
     "lesenest": "Bücher finden, sammeln und gemütlich lesen",
     "artgrader": "KI-Vorschlag für die Beurteilung im Bildnerischen Gestalten"
@@ -198,7 +198,7 @@
         "items": [
           {
             "q": "Werden meine Fotos hochgeladen?",
-            "a": "Nein. Albumize läuft komplett in deinem Browser. Die Fotos werden auf deinem Gerät gelesen und bewertet und verlassen es nie. Aus dem Internet lädt Albumize nur einmalig die KI-Modelle."
+            "a": "Nein. Albumize läuft komplett in deinem Browser. Die Fotos werden auf deinem Gerät gelesen und bewertet und verlassen es nie. Aus dem Internet lädt Albumize nur einmalig die KI-Modelle.\n\nMehr dazu in der [Datenschutzerklärung](datenschutz/)."
           },
           {
             "q": "Woher kommen die KI-Modelle?",
