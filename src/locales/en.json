@@ -271,7 +271,7 @@
           },
           {
             "q": "Can I install Albumize as an app?",
-            "a": "Yes. Open Albumize in Chrome and tap “Install app” in the ⋮ menu. It then starts like an app, with its own icon, and the browser does not delete the saved data by itself. On Android, Edge only adds a shortcut with the Edge icon."
+            "a": "Yes, on every system. Albumize then starts like an app, with its own icon and window. Android: in Chrome, tap menu ⋮ → “Install app”. Edge on Android only adds a shortcut with the Edge icon. iPhone and iPad: in Safari, tap “Share” → “Add to Home Screen” and keep “Open as Web App” on. Mac: in Safari, “File” → “Add to Dock”. In Chrome, click the install icon at the right of the address bar. Windows: in Chrome or Edge, click the install icon at the right of the address bar. Installed is also safer for your data: Safari deletes a website’s stored data after 7 days without a visit, but not for an installed app. Other browsers also clear an installed app’s storage less often when space runs low."
           },
           {
             "q": "Which devices and browsers are supported?",
