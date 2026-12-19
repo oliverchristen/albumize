@@ -12,7 +12,7 @@ export function reasonText(t: TFunction, r: Reason | undefined): string {
 /** Keys of the reasons a photo was left out, one per cause: a photo with two weak points counts under both. */
 export function reasonKeys(r: Reason | undefined): string[] {
   if (!r) return []
-  // `views.flagged` gathers every photo with a flaw, as the "Rejected" tile counts them.
+  // `views.flagged` gathers every photo with a flaw (blurred, too dark, eyes closed …).
   if (r.kind === 'flags') return ['views.flagged', ...r.flags.map((f) => `flag.${f}`)]
   if (r.kind === 'weak') return r.parts.map((k) => `weak.${k}`)
   return [`reason.${r.kind}`]

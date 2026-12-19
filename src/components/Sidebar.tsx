@@ -35,7 +35,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const done = photos.filter((p) => p.status === 'ok' || p.status === 'err').length
   const errors = photos.filter((p) => p.status === 'err').length
   const pct = photos.length ? Math.round((done / photos.length) * 100) : 0
-  const flagged = [...result.ratings.values()].filter((r) => r.flags.length).length
+  const notChosen = photos.filter((p) => p.status === 'ok' && !result.selected.has(p.id)).length
   // The album never holds more photos than there are; the saved wish stays for the next, larger collection.
   const maxTarget = Math.max(1, photos.length)
   const target = Math.min(settings.target, maxTarget)
@@ -100,7 +100,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <button type="button" className="hi" onClick={() => onShow('selected')}><b>{result.selected.size}</b>{t('stats.selected')}</button>
           <button type="button" onClick={() => onShow('all')}><b>{photos.length}</b>{t('stats.photos')}</button>
           <button type="button" onClick={() => onShow('groups')}><b>{result.groups.filter((g) => g.length > 1).length}</b>{t('stats.groups')}</button>
-          <button type="button" onClick={() => onShow('rest', 'views.flagged')}><b>{flagged}</b>{t('stats.flagged')}</button>
+          <button type="button" onClick={() => onShow('rest')}><b>{notChosen}</b>{t('stats.rest')}</button>
         </div>
         <div className="row small">
           <span>

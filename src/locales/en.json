@@ -34,14 +34,14 @@
     "selected": "Selected",
     "photos": "All photos",
     "groups": "Similar groups",
-    "flagged": "Rejected",
     "progress": "Analysing {{done}} of {{all}}",
     "done": "{{all}} photos analysed",
     "errors": "{{count}} unreadable",
     "screenOn": "The screen stays on until the analysis is done. Keep the page open, or it pauses.",
     "keepOpen": "Keep the page open and the screen on, or the analysis pauses.",
     "left": "About {{minutes}} min left",
-    "upgrade": "Analyse more precisely (Precise)"
+    "upgrade": "Analyse more precisely (Precise)",
+    "rest": "Not chosen"
   },
   "ml": {
     "off": "Without AI models: simple measures for similarity and aesthetics.",
@@ -120,7 +120,7 @@
     "pinOut": "kept out",
     "causes": "Reasons",
     "allCauses": "All",
-    "flagged": "Rejected",
+    "flagged": "with flaws",
     "manual_one": "1 photo chosen or removed by hand.",
     "manual_other": "{{count}} photos chosen or removed by hand."
   },
