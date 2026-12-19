@@ -255,5 +255,13 @@
     "choose": "Wählen",
     "check": "Prüfen",
     "export": "Export"
+  },
+  "copies": {
+    "name": "Fotos vom {{date}}",
+    "title": "Kopie für „Weitermachen“",
+    "warn": "Damit du später weitermachen kannst, speichert Albumize eine Kopie der {{count}} Fotos im Browser. Sie braucht {{need}}.",
+    "warnFree": "Damit du später weitermachen kannst, speichert Albumize eine Kopie der {{count}} Fotos im Browser. Sie braucht {{need}}, frei sind {{free}}.",
+    "yes": "Kopie speichern",
+    "no": "Ohne Kopie"
   }
 }

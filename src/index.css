@@ -285,3 +285,5 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .confirm span { flex: 1 1 100%; font-weight: 600; }
 .confirm button { min-height: 40px; padding: 0 16px; }
 .confirm .danger { background: #d9485f; color: #fff; }
+.ask { display: grid; gap: 8px; padding: 16px 18px; border-radius: 16px; background: var(--butter); color: var(--ink); }
+.ask .confirm button { min-height: 44px; }

@@ -7,6 +7,8 @@ Three accuracy modes: Fast (simple measures only), Balanced (adds CLIP and LAION
 
 Results are saved in the browser (IndexedDB): analyses, thumbnails and manual choices. Choosing the same photos again
 later restores them at once. Data of photos not chosen again for a year is deleted; the start page can delete all of it.
+Photos picked one by one (or from Drive, OneDrive …) are also copied into browser-private storage (OPFS), since the
+browser forgets its access to them; the app asks first when the copy is large. The copies never leave the device.
 
 The UI speaks German (default) and English.
 

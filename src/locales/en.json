@@ -255,5 +255,13 @@
     "choose": "Choose",
     "check": "Check",
     "export": "Export"
+  },
+  "copies": {
+    "name": "Photos of {{date}}",
+    "title": "Copy to pick up later",
+    "warn": "So you can pick up later, Albumize keeps a copy of the {{count}} photos in the browser. It needs {{need}}.",
+    "warnFree": "So you can pick up later, Albumize keeps a copy of the {{count}} photos in the browser. It needs {{need}}, {{free}} are free.",
+    "yes": "Keep a copy",
+    "no": "No copy"
   }
 }

@@ -3,6 +3,7 @@
 import type { FaceInfo, Metrics, Photo } from './analysis/types'
 import type { Override } from './selection/select'
 import type { DirEntry } from './components/drop'
+import { pruneCopies } from './copies'
 
 export interface Saved {
   width: number
@@ -124,6 +125,7 @@ export async function clearAll(): Promise<void> {
     const tx = (await open()).transaction(['photos', 'session'], 'readwrite')
     tx.objectStore('photos').clear(); tx.objectStore('session').clear()
     await done(tx)
+    await pruneCopies([])
   } catch (e) {
     console.warn('Could not delete saved data', e)
   }
@@ -136,6 +138,8 @@ export interface Folder {
   count: number
   /** Last time it was opened (ms). */
   opened: number
+  /** A copy in browser storage of photos picked one by one (see copies.ts). */
+  copy?: boolean
 }
 
 type SameEntry = DirEntry & { isSameEntry?(other: DirEntry): Promise<boolean> }
@@ -151,20 +155,21 @@ export async function loadFolders(): Promise<Folder[]> {
 }
 
 /** Adds the folder to the list, or updates it if it is there already. Keeps the 30 newest. */
-export async function rememberFolder(handle: DirEntry, count: number): Promise<Folder[]> {
+export async function rememberFolder(handle: DirEntry, count: number, copy = false): Promise<Folder[]> {
   try {
     const list = await loadFolders()
     let i = -1
     for (let k = 0; k < list.length && i < 0; k++) {
       if (await (list[k].handle as SameEntry).isSameEntry?.(handle)) i = k
     }
-    const entry: Folder = { name: handle.name, handle, count, opened: Date.now() }
+    const entry: Folder = { name: handle.name, handle, count, opened: Date.now(), ...(copy ? { copy } : {}) }
     if (i >= 0) list.splice(i, 1)
     list.unshift(entry)
     const keep = list.slice(0, 30)
     const tx = (await open()).transaction('session', 'readwrite')
     tx.objectStore('session').put(keep, 'folders')
     await done(tx)
+    if (list.length > keep.length) await pruneCopies(keep.filter((f) => f.copy).map((f) => f.name))
     return keep
   } catch (e) {
     console.warn('Could not remember the folder', e)

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { copiesSupported, readCopies, saveCopies, spaceFor, type Space } from '../copies'
 import { useTranslation } from 'react-i18next'
 import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
 import { IconCheck, IconSharp, IconSimilar, IconSpark } from './Icons'
@@ -37,9 +38,30 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
   const [reading, setReading] = useState<string>('')
   const [folders, setFolders] = useState<Folder[]>([])
   const [confirm, setConfirm] = useState(false)
+  /** Photos picked one by one wait here while the user decides about a large copy. */
+  const [ask, setAsk] = useState<{ files: File[]; space: Space } | null>(null)
+  /** Starts the analysis; keeps a copy for "Pick up where you left off" if the user agrees. */
+  const pickFiles = async (files: File[]) => {
+    const images = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(f.name))
+    if (!images.length || !copiesSupported()) { onFiles(files); return }
+    const space = await spaceFor(images)
+    if (space.warn) setAsk({ files, space })
+    else start(files, true)
+  }
+  const start = (files: File[], copy: boolean) => {
+    setAsk(null)
+    onSource('')
+    onFiles(files)
+    if (!copy) return
+    const images = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(f.name))
+    const name = t('copies.name', { date: new Date().toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) }).replace(/[\\/:*?"<>|]/g, '.')
+    // Runs on after the start page is gone; the folder appears in the list once all copies are written.
+    void saveCopies(images, name).then((dir) => rememberFolder(dir, images.length, true)).catch((e) => console.warn('Could not keep a copy', e))
+  }
+  const size = (b: number) => b >= 1e9 ? `${(b / 1e9).toLocaleString(i18n.language, { maximumFractionDigits: 1 })} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`
   const dirInput = useRef<HTMLInputElement>(null)
   const filesRef = useRef<HTMLInputElement>(null)
-  useEffect(() => { if (folderPicker) void loadFolders().then(setFolders) }, [folderPicker])
+  useEffect(() => { if (folderPicker || copiesSupported()) void loadFolders().then(setFolders) }, [folderPicker])
 
   const [loading, setLoading] = useState(false)
   const read = async (go: () => Promise<number | null>) => {
@@ -65,9 +87,9 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
   /** Opens a folder from an earlier visit again; the browser asks for permission once more. */
   const reopen = async (f: Folder) => {
     onSource(f.name)
-    const n = await read(() => reopenFolder(f.handle, (batch) => onFiles(batch)))
+    const n = await read(() => (f.copy ? readCopies(f.handle, (batch) => onFiles(batch)) : reopenFolder(f.handle, (batch) => onFiles(batch))))
     if (n === null) setReading(t('resume.denied'))
-    else remember(f.handle, n)
+    else if (n) void rememberFolder(f.handle, n, f.copy).then(setFolders)
   }
   /** Without a remembered folder: the same picker as last time. */
   const resume = () => {
@@ -75,7 +97,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
     else (touch ? filesRef : dirInput).current?.click()
   }
   const filesInput = (
-    <input ref={filesRef} type="file" accept="image/*" multiple onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+    <input ref={filesRef} type="file" accept="image/*" multiple onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
   )
   return (
     <>
@@ -83,7 +105,7 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
         className={'hero' + (over ? ' over' : '')}
         onDragOver={(e) => { e.preventDefault(); setOver(true) }}
         onDragLeave={() => setOver(false)}
-        onDrop={async (e) => { e.preventDefault(); setOver(false); onFiles(await filesFromDrop(e)) }}
+        onDrop={async (e) => { e.preventDefault(); setOver(false); void pickFiles(await filesFromDrop(e)) }}
       >
         <div className="hero-text">
           <h1>{t('drop.headline')}</h1>
@@ -137,12 +159,24 @@ export function DropZone({ onFiles, mode, onMode, session, onForget, onSource }:
               // Without an image type, Android opens its file picker, which includes Drive and OneDrive, not the photo picker.
               <label className="button light">
                 {t('drop.cloud')}
-                <input type="file" multiple onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+                <input type="file" multiple onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
               </label>
             )}
           </div>
           {touch && <p className="hint">{t('drop.cloudHint')}</p>}
           {reading && <p className="hint" role="status">{reading}</p>}
+          {ask && (
+            <div className="ask" role="alertdialog" aria-label={t('copies.title')}>
+              <b>{t('copies.title')}</b>
+              <span>{ask.space.free !== undefined
+                ? t('copies.warnFree', { count: ask.files.length, need: size(ask.space.need), free: size(ask.space.free) })
+                : t('copies.warn', { count: ask.files.length, need: size(ask.space.need) })}</span>
+              <div className="confirm">
+                <button type="button" className="primary" onClick={() => start(ask.files, true)}>{t('copies.yes')}</button>
+                <button type="button" onClick={() => start(ask.files, false)}>{t('copies.no')}</button>
+              </div>
+            </div>
+          )}
           {loading && (
             <div className="loading" role="status">
               <span className="spinner" aria-hidden="true" />
