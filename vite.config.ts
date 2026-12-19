@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { headersFile } from './src/build/headers.ts'
-import { llmsTxt, robotsTxt, sitemap, staticContent, structuredData } from './src/build/seo.ts'
+import { headTags, llmsTxt, robotsTxt, sitemap, staticContent, structuredData, type Lang } from './src/build/seo.ts'
 
 // Writes dist/_headers (security headers, read by Cloudflare Pages).
 function securityHeaders(): Plugin {
@@ -48,19 +48,32 @@ const texts = (lang: string) => JSON.parse(readFileSync(new URL(`./src/locales/$
 
 /** Content, structured data and files for search engines and AI assistants (see src/build/seo.ts). */
 function seo(): Plugin {
+  // Generated parts carry markers, so the English page can swap them.
+  const mark = (name: string, body: string) => `<!--${name}-->${body}<!--/${name}-->`
+  const parts = (lang: Lang) => {
+    const t = texts(lang)
+    return { head: headTags(t, lang), 'static-content': staticContent(t), 'structured-data': structuredData(t, lang) }
+  }
   return {
     name: 'albumize-seo',
     transformIndexHtml(html) {
-      const de = texts('de')
-      return html
-        .replace('<!--static-content-->', staticContent(de))
-        .replace('<!--structured-data-->', structuredData(de))
+      let out = html
+      for (const [name, body] of Object.entries(parts('de'))) out = out.replace(`<!--${name}-->`, mark(name, body))
+      return out
     },
-    generateBundle() {
+    generateBundle(_options, bundle) {
       const today = new Date().toISOString().slice(0, 10)
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(texts('de'), texts('en')) })
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(today) })
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt })
+      // en/index.html: the same app; <base> makes its relative links point to the root.
+      const index = bundle['index.html']
+      if (index?.type !== 'asset') return
+      let en = String(index.source).replace('<html lang="de">', '<html lang="en">').replace('<head>', '<head>\n    <base href="../" />')
+      for (const [name, body] of Object.entries(parts('en'))) {
+        en = en.replace(new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->`), () => mark(name, body))
+      }
+      this.emitFile({ type: 'asset', fileName: 'en/index.html', source: en })
     },
   }
 }
@@ -112,7 +125,7 @@ function onnxEngine(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), seo(), mediapipeAssets(), securityHeaders(), onnxEngine()],
+  plugins: [react(), { ...seo(), enforce: 'post' }, mediapipeAssets(), securityHeaders(), onnxEngine()],
   build: { chunkSizeWarningLimit: 700 },
   base: './',
   worker: { format: 'es' },

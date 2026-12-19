@@ -8,7 +8,7 @@ interface Blend { faceLandmarks?: { x: number }[][]; faceBlendshapes?: { categor
 
 export async function loadFaces(): Promise<Faces> {
   const { FilesetResolver, FaceLandmarker } = await import('@mediapipe/tasks-vision')
-  const base = new URL('./', location.href).href
+  const base = new URL('./', document.baseURI).href
   const fileset = await FilesetResolver.forVisionTasks(base + 'mediapipe')
   const create = (delegate: 'GPU' | 'CPU') => FaceLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetPath: base + 'models/face_landmarker.task', delegate },

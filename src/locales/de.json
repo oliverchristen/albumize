@@ -296,8 +296,12 @@
     ]
   },
   "seo": {
-    "title": "Albumize · Die besten Fotos für dein Fotoalbum automatisch auswählen",
-    "description": "Albumize wählt aus hunderten Fotos die besten für dein Fotoalbum: scharf, gut belichtet, Augen offen, ohne Doppelte. Gratis, Open Source, läuft im Browser, deine Fotos bleiben auf deinem Gerät."
+    "title": "Albumize: Die besten Fotos fürs Fotoalbum automatisch wählen",
+    "description": "Albumize wählt aus hunderten Fotos die besten fürs Fotoalbum: scharf, Augen offen, ohne Doppelte. Gratis, Open Source, deine Fotos bleiben bei dir.",
+    "ogTitle": "Albumize · Die besten Fotos für dein Fotoalbum",
+    "ogDescription": "Aus hunderten Fotos die schönsten für dein Album: scharf, Augen offen, keine Doppelten. Gratis, Open Source, deine Fotos bleiben auf deinem Gerät.",
+    "imageAlt": "Albumize: drei Fotos, eines als beste Wahl markiert",
+    "noscript": "Albumize braucht JavaScript."
   },
   "weak": {
     "sharpness": "wenig scharf",

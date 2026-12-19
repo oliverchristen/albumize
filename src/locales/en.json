@@ -296,8 +296,12 @@
     ]
   },
   "seo": {
-    "title": "Albumize · Automatically pick the best photos for your photo album",
-    "description": "Albumize picks the best photos for your photo album from hundreds: sharp, well exposed, eyes open, no duplicates. Free, open source, runs in the browser; your photos stay on your device."
+    "title": "Albumize: Automatically pick the best photos for your album",
+    "description": "Albumize picks the best photos for your photo album from hundreds: sharp, eyes open, no duplicates. Free, open source, your photos stay with you.",
+    "ogTitle": "Albumize · The best photos for your photo album",
+    "ogDescription": "The nicest photos for your album from hundreds: sharp, eyes open, no duplicates. Free, open source, your photos stay on your device.",
+    "imageAlt": "Albumize: three photos, one marked as the best pick",
+    "noscript": "Albumize needs JavaScript."
   },
   "weak": {
     "sharpness": "not very sharp",

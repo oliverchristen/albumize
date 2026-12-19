@@ -9,8 +9,13 @@ import { blocks, plain } from '../components/faqText.ts'
 export const SITE_URL = 'https://albumize.pages.dev/'
 export const REPO_URL = 'https://github.com/oliverchristen/albumize'
 
+export type Lang = 'de' | 'en'
+/** Each language has its own address, so search engines index both. German is the default at the root. */
+export const PAGE_URL: Record<Lang, string> = { de: SITE_URL, en: SITE_URL + 'en/' }
+const LOCALE: Record<Lang, string> = { de: 'de_CH', en: 'en_GB' }
+
 interface Texts {
-  seo: { title: string; description: string }
+  seo: { title: string; description: string; ogTitle: string; ogDescription: string; imageAlt: string; noscript: string }
   drop: { headline: string; lead: string; qualityTitle: string; quality: string; similarTitle: string; similar: string; beautyTitle: string; beauty: string; formats: string }
   faq: { title: string; groups: { title: string; items: { q: string; a: string }[] }[] }
   footer: { licence: string; models: string; source: string }
@@ -25,6 +30,27 @@ const html = (answer: string) => blocks(answer).map((b) => {
   return b.list ? `<ul>${b.items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>` : `<p>${inline(b.text)}</p>`
 }).join('')
 const json = (v: unknown) => JSON.stringify(v, null, 2).replace(/</g, '\\u003c')
+
+/** The language-dependent part of <head>: title, description, canonical and alternate addresses, social previews. */
+export function headTags(t: Texts, lang: Lang): string {
+  const other: Lang = lang === 'de' ? 'en' : 'de'
+  return [
+    `<title>${esc(t.seo.title)}</title>`,
+    `<meta name="description" content="${esc(t.seo.description)}" />`,
+    `<link rel="canonical" href="${PAGE_URL[lang]}" />`,
+    `<link rel="alternate" hreflang="de" href="${PAGE_URL.de}" />`,
+    `<link rel="alternate" hreflang="en" href="${PAGE_URL.en}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${PAGE_URL.de}" />`,
+    `<meta property="og:url" content="${PAGE_URL[lang]}" />`,
+    `<meta property="og:title" content="${esc(t.seo.ogTitle)}" />`,
+    `<meta property="og:description" content="${esc(t.seo.ogDescription)}" />`,
+    `<meta property="og:image:alt" content="${esc(t.seo.imageAlt)}" />`,
+    `<meta property="og:locale" content="${LOCALE[lang]}" />`,
+    `<meta property="og:locale:alternate" content="${LOCALE[other]}" />`,
+    `<meta name="twitter:title" content="${esc(t.seo.ogTitle)}" />`,
+    `<meta name="twitter:description" content="${esc(t.seo.ogDescription)}" />`,
+  ].join('\n    ')
+}
 
 export function staticContent(t: Texts): string {
   return `
@@ -41,16 +67,16 @@ export function staticContent(t: Texts): string {
         <h2>${esc(t.faq.title)}</h2>
         ${t.faq.groups.map((g) => `<h3>${esc(g.title)}</h3>\n        ` + g.items.map((i) => `<h4>${esc(i.q)}</h4>\n        ${html(i.a)}`).join('\n        ')).join('\n        ')}
         <p>${esc(t.footer.licence)} ${esc(t.footer.models)} <a href="${REPO_URL}">${esc(t.footer.source)}</a></p>
-        <noscript><p>Albumize braucht JavaScript. Albumize needs JavaScript.</p></noscript>
+        <noscript><p>${esc(t.seo.noscript)}</p></noscript>
       </main>`
 }
 
-export function structuredData(t: Texts): string {
+export function structuredData(t: Texts, lang: Lang): string {
   const app = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Albumize',
-    url: SITE_URL,
+    url: PAGE_URL[lang],
     description: t.seo.description,
     applicationCategory: 'MultimediaApplication',
     applicationSubCategory: 'Photo selection',
@@ -68,6 +94,8 @@ export function structuredData(t: Texts): string {
   const faq = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    inLanguage: lang,
+    url: PAGE_URL[lang],
     mainEntity: t.faq.groups.flatMap((g) => g.items).map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: plain(i.a) } })),
   }
   return `<script type="application/ld+json">\n${json(app)}\n    </script>\n    <script type="application/ld+json">\n${json(faq)}\n    </script>`
@@ -101,7 +129,8 @@ export function llmsTxt(de: Texts, en: Texts): string {
     ...de.faq.groups.flatMap((g) => [`### ${g.title}`, '', ...g.items.flatMap((i) => [`#### ${i.q}`, '', i.a, ''])]),
     '## Links',
     '',
-    `- [App](${SITE_URL})`,
+    `- [App, Deutsch](${PAGE_URL.de})`,
+    `- [App, English](${PAGE_URL.en})`,
     `- [Source code (AGPL-3.0)](${REPO_URL})`,
     '',
   ].join('\n')
@@ -109,8 +138,14 @@ export function llmsTxt(de: Texts, en: Texts): string {
 
 export function sitemap(lastmod: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${SITE_URL}</loc><lastmod>${lastmod}</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${(['de', 'en'] as const).map((l) => `  <url>
+    <loc>${PAGE_URL[l]}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="${PAGE_URL.de}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${PAGE_URL.en}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${PAGE_URL.de}" />
+  </url>`).join('\n')}
 </urlset>
 `
 }

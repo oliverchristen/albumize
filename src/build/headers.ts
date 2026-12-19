@@ -35,6 +35,8 @@ export function headersFile(): string {
     '  Cache-Control: no-cache',
     '/index.html',
     '  Cache-Control: no-cache',
+    '/en/*',
+    '  Cache-Control: no-cache',
     // The engine's path carries its version, so it never changes.
     '/ort/*',
     '  Cache-Control: public, max-age=31536000, immutable',

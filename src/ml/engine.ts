@@ -10,7 +10,7 @@ export async function setupEngine(wasm: { wasmPaths?: unknown; wasmBinary?: Arra
   const variant = oldSafari ? '' : '.asyncify'
   const { version, variants } = __ORT_ENGINE__
   const { parts, sha256: want } = variants[variant]
-  const base = new URL(`ort/${version}/ort-wasm-simd-threaded${variant}`, location.href).href
+  const base = new URL(`ort/${version}/ort-wasm-simd-threaded${variant}`, document.baseURI).href
   const chunks = await Promise.all(Array.from({ length: parts }, async (_, i) => {
     const res = await fetch(`${base}.wasm.${i}`)
     if (!res.ok) throw new Error(`Engine part ${i}: HTTP ${res.status}`)
