@@ -226,7 +226,8 @@
     "colon": ": ",
     "lesenest": "find and read books",
     "artgrader": "assess student artwork in class",
-    "bug": "Report a bug"
+    "bug": "Report a bug",
+    "version": "Version {{id}}"
   },
   "illo": {
     "best": "Best pick",
