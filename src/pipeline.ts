@@ -2,6 +2,7 @@ import type { Photo } from './analysis/types'
 import type { WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip } from './ml/clip'
 import type { Faces } from './ml/faces'
+import { held, onRelease } from './priority'
 import { loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type Saved } from './store'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
@@ -67,6 +68,10 @@ export class Pipeline {
     this.successor = next
     this.dispose()
   }
+  /** The analysis goes on once the viewer has loaded its photos (see priority.ts). */
+  private offRelease = onRelease(() => { this.pump(); void this.runModels(); if (this.late) { this.late = false; this.notify() } })
+  /** An update that waited for the viewer: drawing thousands of photos would slow its photos down. */
+  private late = false
   private onVisible = () => { if (document.visibilityState === 'visible') this.shownAt = performance.now() }
   private queue: Photo[] = []
   private pending: { photo: Photo; bitmap: ImageBitmap }[] = []
@@ -86,7 +91,12 @@ export class Pipeline {
   getVersion = () => this.version
 
   private notify(now = false) {
-    const fire = () => { this.notifyTimer = 0; this.version++; for (const fn of this.listeners) fn() }
+    const fire = () => {
+      this.notifyTimer = 0
+      if (!now && held()) { this.late = true; return }
+      this.version++
+      for (const fn of this.listeners) fn()
+    }
     // Large collections update less often: rating and drawing thousands of photos takes time on a phone.
     const delay = this.photos.length > 1000 ? 2000 : this.photos.length > 300 ? 1000 : 400
     if (now) { clearTimeout(this.notifyTimer); fire() } else if (!this.notifyTimer) this.notifyTimer = window.setTimeout(fire, delay)
@@ -223,7 +233,7 @@ export class Pipeline {
   }
 
   private pump() {
-    if (this.paused || this.disposed) return
+    if (this.paused || this.disposed || held()) return
     // Phones get two workers: decoding several 12-megapixel photos at once can run out of memory there. Computers get
     // one per two cores, up to 8: decoding is the slowest step (measured on 32 threads: 4 workers 15, 8 workers 22
     // photos per second), and the AI models need about 30 ms per photo each on the GPU.
@@ -270,7 +280,7 @@ export class Pipeline {
     if (this.mlRunning || this.modelsLoading()) return
     this.mlRunning = true
     try {
-      while (this.pending.length && !this.paused && !this.disposed) {
+      while (this.pending.length && !this.paused && !this.disposed && !held()) {
         const batch = this.pending.splice(0, ML_BATCH)
         this.pump()
         let hidden = document.visibilityState === 'hidden'
@@ -323,6 +333,7 @@ export class Pipeline {
 
   dispose() {
     this.disposed = true
+    this.offRelease()
     document.removeEventListener('visibilitychange', this.onVisible)
     clearTimeout(this.saveTimer)
     void savePhotos(this.toSave.splice(0))

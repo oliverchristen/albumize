@@ -1,5 +1,6 @@
 // The viewer's full-size photos: object URLs with decoded copies, loaded ahead of paging and released when it closes.
 import type { Photo } from '../analysis/types'
+import { first } from '../priority'
 
 /** Phones have less memory: they keep fewer decoded photos ready. */
 const SMALL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
@@ -40,21 +41,23 @@ export function releaseFullImages() {
 /** Each new preload round cancels the previous one, so only the photos around the shown one load. */
 let round = 0
 /**
- * Loads and decodes the photos around the shown one, nearest first and one at a time, so paging shows them at once.
- * `dir` is the paging direction, `fast` whether the user pages quickly.
+ * Loads and decodes the shown photo, then the photos around it, nearest first and one at a time, so paging shows them
+ * at once. `dir` is the paging direction, `fast` whether the user pages quickly. The analysis waits meanwhile.
  */
-export async function preload(list: Photo[], index: number, dir: 1 | -1, fast: boolean) {
+export function preload(list: Photo[], index: number, dir: 1 | -1, fast: boolean) {
   const me = ++round
   const ahead = fast ? AHEAD_FAST : AHEAD
-  const order: number[] = []
+  const order: number[] = [index]
   for (let d = 1; d <= ahead; d++) { order.push(index + dir * d); if (d <= BEHIND) order.push(index - dir * d) }
-  for (const i of order) {
-    if (me !== round) return
-    const q = list[i]
-    if (!q) continue
-    const e = entry(q.file)
-    if (!e.img.src) { e.img.src = e.url; await e.img.decode().catch(() => {}) }
-  }
-  // The shown photo stays the most recent, so it is never released first.
-  if (list[index]) entry(list[index].file)
+  return first((async () => {
+    for (const i of order) {
+      if (me !== round) return
+      const q = list[i]
+      if (!q) continue
+      const e = entry(q.file)
+      if (!e.img.src) { e.img.src = e.url; await e.img.decode().catch(() => {}) }
+    }
+    // The shown photo stays the most recent, so it is never released first.
+    if (list[index]) entry(list[index].file)
+  })())
 }
