@@ -10,7 +10,7 @@ function camera(i: ShotInfo) {
   return i.make && !i.model.toLowerCase().startsWith(i.make.toLowerCase().split(' ')[0]) ? `${i.make} ${i.model}` : i.model
 }
 
-/** Android's photo picker removes the GPS position; the hint says how to keep it. */
+/** Android removes the GPS position from every photo a browser gets (no ACCESS_MEDIA_LOCATION); the hint says so. */
 const ANDROID = typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent)
 
 const exposureText = (s: number) => (s >= 1 ? `${+s.toFixed(1)} s` : `1/${Math.round(1 / s)} s`)

@@ -10,8 +10,9 @@ later restores them at once. Data of photos not chosen again for a year is delet
 Photos picked one by one (or from Drive, OneDrive …) are also copied into browser-private storage (OPFS), since the
 browser forgets its access to them; the app asks first when the copy is large. The copies never leave the device.
 
-On Android the photo picker removes the GPS position from photos, so the photo view cannot link to Google Maps. The
-installed app is a share target instead: photos shared from a gallery app keep their position (`src/share.ts`).
+On Android, photos reach the browser without their GPS position (Chrome lacks `ACCESS_MEDIA_LOCATION`), in the photo
+picker, the file picker and when shared, so the photo view cannot link to Google Maps there. The installed app is a
+share target (`src/share.ts`): photos shared from a gallery app open in Albumize at once.
 
 The UI speaks German (default), English, French, Italian and Spanish. It follows the browser language; each language has its own address (/en/, /fr/, /it/, /es/).
 

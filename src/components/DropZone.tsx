@@ -11,10 +11,6 @@ import { forgetFolder, loadFolders, rememberFolder, type Folder, type Session } 
 import { MODES, type Mode } from '../settings'
 import { takeShared } from '../share'
 
-/** Android's photo picker removes the GPS position; photos shared from a gallery app to the installed app keep it. */
-const ANDROID = typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent)
-const STANDALONE = typeof matchMedia !== 'undefined' && matchMedia('(display-mode: standalone)').matches
-
 interface Props {
   onFiles(files: File[]): void
   /** A folder is being read: more photos will come. */
@@ -249,7 +245,6 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
             )}
           </div>
           {touch && <p className="hint">{t('drop.cloudHint')}</p>}
-          {ANDROID && <p className="hint">{t(STANDALONE ? 'drop.placeShared' : 'drop.placeInstall')}</p>}
           {reading && <p className="hint" role="status">{reading}</p>}
           {ask && (
             <Modal title={t('copies.title')} onCancel={() => start(ask.files, false)}>
