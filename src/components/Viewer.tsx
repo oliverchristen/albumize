@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useWide } from './media'
 import { useTranslation } from 'react-i18next'
 import type { Photo } from '../analysis/types'
@@ -9,6 +9,7 @@ import { ShotDetails } from './ShotDetails'
 import { useStored } from '../settings'
 import { isLang, LOCALE } from '../languages'
 import { fullImageUrl, preload } from './fullImages'
+import { IconArrowLeft, IconArrowRight, IconFullscreen, IconFullscreenEnd } from './Icons'
 
 interface Props {
   list: Photo[]
@@ -32,6 +33,31 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   // Open or closed as last time; at first open on wide screens.
   const [rating, setRating] = useStored<boolean | null>('ratingDetails', null, (v): v is boolean | null => v === null || typeof v === 'boolean')
   useEffect(() => { closeRef.current?.focus() }, [])
+  const root = useRef<HTMLDivElement>(null)
+  // Only the photo, on black. On all devices; the browser's full screen comes on top where it exists (not on the iPhone).
+  const [immersive, setImmersive] = useState(false)
+  const [fullscreen, setFullscreen] = useState(false)
+  const canFullscreen = typeof document !== 'undefined' && document.fullscreenEnabled
+  // Escape that ends the browser's full screen can also reach the page; it must not close the viewer too.
+  const fullscreenEnd = useRef(0)
+  useEffect(() => {
+    const el = root.current
+    const change = () => {
+      const on = !!el && document.fullscreenElement === el
+      setFullscreen(on)
+      if (on) setImmersive(true)
+      else { setImmersive(false); fullscreenEnd.current = performance.now() }
+    }
+    document.addEventListener('fullscreenchange', change)
+    return () => {
+      document.removeEventListener('fullscreenchange', change)
+      if (el && document.fullscreenElement === el) void document.exitFullscreen().catch(() => {})
+    }
+  }, [])
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+    else void root.current?.requestFullscreen().catch(() => setImmersive(true))
+  }
   // Paging direction and speed, for loading ahead.
   const pace = useRef({ index, at: 0, dir: 1 as 1 | -1, fast: false })
   useEffect(() => {
@@ -44,13 +70,20 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   }, [list, index])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        if (performance.now() - fullscreenEnd.current < 500) return
+        if (immersive) setImmersive(false)
+        else onClose()
+      } else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) {
+        if (canFullscreen) toggleFullscreen()
+        else setImmersive((v) => !v)
+      }
       else if (e.key === 'ArrowLeft' && index > 0) onIndex(index - 1)
       else if (e.key === 'ArrowRight' && index < list.length - 1) onIndex(index + 1)
     }
     document.addEventListener('keydown', key)
     return () => document.removeEventListener('keydown', key)
-  }, [index, list.length, onClose, onIndex])
+  })
 
   if (!p) return null
   const r = result.ratings.get(p.id)
@@ -64,21 +97,33 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const next = () => { if (index < list.length - 1) onIndex(index + 1) }
 
   return (
-    <div className="viewer" role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
-      {url && <ZoomImage key={p.id} src={url} placeholder={p.thumbUrl} onSwipe={(d) => (d < 0 ? prev() : next())} onBackground={onClose} />}
+    <div ref={root} className={immersive ? 'viewer immersive' : 'viewer'} role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
+      {url && (
+        <ZoomImage
+          key={p.id} src={url} placeholder={p.thumbUrl} onSwipe={(d) => (d < 0 ? prev() : next())}
+          // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
+          onTap={(onPhoto) => (immersive ? setImmersive(false) : onPhoto ? setImmersive(true) : onClose())}
+        />
+      )}
       <div className="side">
         {/* Buttons first, in rows of fixed height, so they stay in place from photo to photo. */}
         <div className="nav">
-          <button type="button" aria-label={t('viewer.prev')} disabled={index === 0} onClick={prev}>←</button>
-          <button type="button" aria-label={t('viewer.next')} disabled={index >= list.length - 1} onClick={next}>→</button>
+          <button type="button" aria-label={t('viewer.prev')} disabled={index === 0} onClick={prev}><IconArrowLeft /></button>
+          <button type="button" aria-label={t('viewer.next')} disabled={index >= list.length - 1} onClick={next}><IconArrowRight /></button>
+          {canFullscreen && (
+            <button
+              type="button" className="full" aria-keyshortcuts="F" onClick={toggleFullscreen}
+              aria-label={t(fullscreen ? 'viewer.fullscreenEnd' : 'viewer.fullscreen')} title={t(fullscreen ? 'viewer.fullscreenEnd' : 'viewer.fullscreen') + ' (F)'}
+            >{fullscreen ? <IconFullscreenEnd /> : <IconFullscreen />}</button>
+          )}
           <button type="button" ref={closeRef} onClick={onClose}>{t('viewer.close')}</button>
         </div>
+        {/* The main button spans the row like the buttons above; ↺ takes its place at the end only when the user decided. */}
         <div className="act">
           <button type="button" className="primary" onClick={() => onToggle(p)}>{inAlbum ? t('viewer.remove') : t('viewer.add')}</button>
-          <button
-            type="button" className="auto" aria-label={t('viewer.auto')} title={t('viewer.auto')}
-            style={{ visibility: overrides.has(p.id) ? 'visible' : 'hidden' }} onClick={() => onAutomatic(p)}
-          >↺</button>
+          {overrides.has(p.id) && (
+            <button type="button" className="auto" aria-label={t('viewer.auto')} title={t('viewer.auto')} onClick={() => onAutomatic(p)}>↺</button>
+          )}
         </div>
         <div>
           <div className="file" title={p.file.name}>{p.file.name}</div>

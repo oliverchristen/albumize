@@ -227,7 +227,8 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .viewer { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) 340px; background: #12111a; color: #ece9f6; }
 .viewer figure { margin: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch; padding: 20px; min-height: 0; overflow: hidden; touch-action: none; user-select: none; cursor: zoom-in; }
 .viewer figure.zoomed { cursor: grab; }
-.viewer figure img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; transform-origin: center; will-change: transform; -webkit-user-drag: none; }
+.viewer figure img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; transform-origin: center; -webkit-user-drag: none; }
+.viewer figure.moving img { will-change: transform; }
 .viewer figure img { grid-area: 1 / 1; }
 .viewer figure img.placeholder { filter: blur(6px); }
 .viewer .side { background: #1d1b29; padding: 22px; overflow: auto; display: grid; gap: 14px; align-content: start; }
@@ -245,9 +246,15 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .viewer .meter { height: 8px; background: #2c2a3c; border-radius: 999px; overflow: hidden; }
 .viewer .meter i { display: block; height: 100%; background: linear-gradient(90deg, #c9b8f4, #9fd3df); border-radius: 999px; }
 .viewer .nav { display: flex; gap: 8px; }
-.viewer .nav button { flex: 1; padding: 0 10px; }
-.viewer .act { display: grid; grid-template-columns: 1fr 48px; gap: 8px; }
-.viewer .act .auto { padding: 0; font-size: 20px; }
+.viewer .nav button { flex: 1; padding: 0 10px; display: grid; place-items: center; }
+.viewer .nav .full { flex: 0 0 48px; padding: 0; }
+/* Only the photo, on black: a tap brings the rest back. */
+.viewer.immersive { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); background: #000; }
+.viewer.immersive .side { display: none; }
+.viewer.immersive figure { padding: 0; }
+.viewer .act { display: flex; gap: 8px; }
+.viewer .act .primary { flex: 1; }
+.viewer .act .auto { flex: 0 0 48px; padding: 0; font-size: 20px; }
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 18px; z-index: 50; max-width: 90vw; border-radius: 14px; box-shadow: var(--shadow); }
 
 @media (max-width: 900px) {

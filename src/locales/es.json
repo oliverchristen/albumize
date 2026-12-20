@@ -199,6 +199,8 @@
     "prev": "Foto anterior",
     "next": "Foto siguiente",
     "close": "Cerrar",
+    "fullscreen": "Pantalla completa",
+    "fullscreenEnd": "Salir de pantalla completa",
     "details": "Valoración en detalle",
     "similar_one": "1 foto en el grupo",
     "similar_many": "{{count}} fotos parecidas, ✓ = en el álbum:",
