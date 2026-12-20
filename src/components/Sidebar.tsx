@@ -1,3 +1,4 @@
+import { scrollToId } from '../stickyHeader'
 import { useOffline } from '../online'
 import { ShareApp } from './ShareApp'
 import { InstallOffer } from './InstallOffer'
@@ -170,7 +171,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <div className="finished" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
             <p className="note">{t('stats.finished')}</p>
             <div className="row pause">
-              <button type="button" className="primary" onClick={() => document.getElementById('export')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{t('stats.toExport')}</button>
+              <button type="button" className="primary" onClick={() => scrollToId('export')}>{t('stats.toExport')}</button>
             </div>
           </div>
         </div>

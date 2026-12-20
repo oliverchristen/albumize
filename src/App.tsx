@@ -15,6 +15,7 @@ import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { ShareApp } from './components/ShareApp'
+import { scrollToId, stickyHeader } from './stickyHeader'
 import { Modal } from './components/Modal'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
@@ -40,6 +41,8 @@ export default function App() {
   const [sort, setSort] = useStored<SortOrder>('sort', 'time', (v): v is SortOrder => ['time', 'score', 'name'].includes(v as string))
   const [cause, setCause] = useState('')
   const menu = useRef<HTMLDetailsElement>(null)
+  const header = useRef<HTMLElement>(null)
+  useEffect(() => (header.current ? stickyHeader(header.current) : undefined), [])
   const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
   // The open viewer is a history entry (#photo), so the back button of the browser or phone closes it instead of
   // leaving the page. Paging through photos does not add entries.
@@ -246,7 +249,7 @@ export default function App() {
 
   return (
     <>
-      <header className={started ? 'top started' : 'top'}>
+      <header ref={header} className={started ? 'top started' : 'top'}>
         <a className="brand" href="./" onClick={(e) => { e.preventDefault(); home() }}><Logo /> {t('app.title')}</a>
         <Steps step={!started ? 1 : 2} onChoose={home} />
         <ShareApp onToast={setToast} className="round" icon />
@@ -286,7 +289,7 @@ export default function App() {
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
                 onShow={(v, c = '') => {
                   setView(v); setCause(c)
-                  requestAnimationFrame(() => document.getElementById('views')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+                  requestAnimationFrame(() => scrollToId('views'))
                 }}
               />
               <Results

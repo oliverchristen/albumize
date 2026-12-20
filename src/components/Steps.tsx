@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { IconCheck } from './Icons'
 
-const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+import { scrollToId as scrollTo } from '../stickyHeader'
 
 /** Where the user is: 1 choose photos, 2 check the choice, 3 export. Steps 2 and 3 jump to their part of the page. */
 export function Steps({ step, onChoose }: { step: 1 | 2; onChoose(): void }) {
