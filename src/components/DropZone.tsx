@@ -5,7 +5,7 @@ import { Faq } from './Faq'
 import { Modal } from './Modal'
 import { canPickFolder, pickFolder, readDrop, readFolder, reopenFolder, type DirEntry } from './drop'
 import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
-import { isTouch } from './media'
+import { isTouch, touchSystem } from './media'
 import { policyUrl } from '../i18n'
 import { forgetFolder, loadFolders, rememberFolder, type Folder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
@@ -40,6 +40,7 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
   const { t, i18n } = useTranslation()
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
+  const [system] = useState(() => (touch ? touchSystem() : 'other'))
   const folderPicker = canPickFolder()
   const [reading, setReading] = useState<string>('')
   const [folders, setFolders] = useState<Folder[]>([])
@@ -215,7 +216,7 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
             </div>
             <p className="hint">{t(`mode.${mode}Hint`)}</p>
           </fieldset>
-          <div className="pick">
+          <div className={'pick' + (touch ? ' touch' : '')}>
             {folderPicker && (
               <button type="button" className="primary" onClick={() => void chooseFolder()}>{t('drop.folder')}</button>
             )}
@@ -244,7 +245,12 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
               </label>
             )}
           </div>
-          {touch && <p className="hint">{t('drop.cloudHint')}</p>}
+          {touch && system !== 'other' && (
+            <details className="how">
+              <summary>{t('drop.cloudHow')}</summary>
+              <ol>{(t(system === 'ios' ? 'drop.cloudStepsIos' : 'drop.cloudStepsAndroid', { returnObjects: true }) as string[]).map((x) => <li key={x}>{x}</li>)}</ol>
+            </details>
+          )}
           {reading && <p className="hint" role="status">{reading}</p>}
           {ask && (
             <Modal title={t('copies.title')} onCancel={() => start(ask.files, false)}>
@@ -265,7 +271,7 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
           )}
           {!touch && <p className="hint">{t('drop.title')}</p>}
           {!touch && folderPicker && <p className="hint">{t('drop.folderHint')}</p>}
-          <p className="hint">{t('drop.formats')}</p>
+          <p className="hint">{t(system === 'ios' ? 'drop.formatsIos' : system === 'android' ? 'drop.formatsAndroid' : 'drop.formats')}</p>
         </div>
         <Prints />
       </section>

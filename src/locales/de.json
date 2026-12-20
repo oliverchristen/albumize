@@ -13,6 +13,8 @@
     "folder": "Ordner wählen",
     "files": "Einzelne Fotos wählen",
     "formats": "JPEG, PNG und WebP. HEIC (iPhone) nur in Safari. Am besten in Chrome oder Edge am Computer.",
+    "formatsAndroid": "JPEG, PNG und WebP.",
+    "formatsIos": "JPEG, PNG, WebP und HEIC.",
     "qualityTitle": "Bildqualität",
     "quality": "Schärfe im Motiv, Belichtung, Kontrast, Auflösung. Geschlossene Augen werden erkannt.",
     "similarTitle": "Keine ähnlichen Fotos",
@@ -26,8 +28,18 @@
     "lead": "Scharf, gut belichtet, Augen offen und keine Doppelten. Deine Fotos bleiben auf deinem Gerät, alles läuft im Browser.",
     "reading": "Ordner wird gelesen … {{count}} Fotos gefunden",
     "readFailed": "Der Ordner konnte nicht gelesen werden: {{error}}",
-    "cloud": "Aus Drive, OneDrive …",
-    "cloudHint": "Öffnet die Android-Dateiauswahl. Dort im Menü ☰ Drive oder OneDrive wählen (die App muss installiert sein). Erstes Foto lange drücken, dann „Alle auswählen“. Android lädt die Fotos zuerst herunter, das kann bei vielen Fotos dauern.",
+    "cloud": "Aus der Cloud",
+    "cloudHow": "So holst du Fotos aus Drive oder OneDrive",
+    "cloudStepsAndroid": [
+      "Tippe auf „Aus der Cloud“. Wähle im Menü ☰ Drive oder OneDrive. Die App muss installiert sein.",
+      "Drücke lange auf das erste Foto, dann tippe auf „Alle auswählen“.",
+      "Android lädt die Fotos zuerst herunter. Bei vielen Fotos dauert das etwas."
+    ],
+    "cloudStepsIos": [
+      "Tippe auf „Aus der Cloud“, dann auf „Datei auswählen“.",
+      "Wähle unter „Durchsuchen“ iCloud Drive, Drive oder OneDrive. Die App muss installiert sein.",
+      "Tippe oben auf „Auswählen“, dann auf die Fotos und zuletzt auf „Öffnen“."
+    ],
     "opening": "Ordner wird gelesen …",
     "folderHint": "Ganze Laufwerke, den Benutzerordner und „Downloads“ lässt Chrome nicht zu. Wähle einen Unterordner oder ziehe den Ordner hierher.",
     "trustUpload": "Keine Uploads",
