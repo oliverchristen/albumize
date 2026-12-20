@@ -7,6 +7,7 @@ import { BottomBar, Steps } from './components/Steps'
 import { Results, type View } from './components/Results'
 import { Sidebar } from './components/Sidebar'
 import { Viewer } from './components/Viewer'
+import { releaseFullImages } from './components/fullImages'
 import { chooseLanguage, policyUrl, UI_LANGUAGES } from './i18n'
 import { isLang } from './languages'
 import { Pipeline } from './pipeline'
@@ -43,7 +44,7 @@ export default function App() {
   // leaving the page. Paging through photos does not add entries.
   const viewerOpen = viewer !== null
   useEffect(() => {
-    if (!viewerOpen) return
+    if (!viewerOpen) { releaseFullImages(); return }
     if (history.state?.viewer !== true) history.pushState({ viewer: true }, '', '#photo')
     const back = () => setViewer(null)
     window.addEventListener('popstate', back)

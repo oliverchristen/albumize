@@ -3,7 +3,7 @@ import { copiesSupported, readCopies, saveCopies, spaceFor, type Space } from '.
 import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
-import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
+import { canPickFolder, pickFolder, readDrop, readFolder, reopenFolder, type DirEntry } from './drop'
 import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch } from './media'
 import { policyUrl } from '../i18n'
@@ -110,6 +110,11 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
     const n = await read(() => pickFolder((batch) => onFiles(batch), (d) => { dir = d; onSource(d.name) }))
     if (dir) remember(dir, n)
   }
+  /** A folder dropped on the page (Chrome and Edge): read and listed like a picked folder, without a copy. */
+  const openDropped = async (dir: DirEntry) => {
+    onSource(dir.name)
+    remember(dir, await read(() => readFolder(dir, (batch) => onFiles(batch))))
+  }
   /** Opens a folder from an earlier visit again; the browser asks for permission once more. */
   const reopen = async (f: Folder) => {
     onSource(f.name)
@@ -131,7 +136,11 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
         className={'hero' + (over ? ' over' : '')}
         onDragOver={(e) => { e.preventDefault(); setOver(true) }}
         onDragLeave={() => setOver(false)}
-        onDrop={async (e) => { e.preventDefault(); setOver(false); void pickFiles(await filesFromDrop(e)) }}
+        onDrop={(e) => {
+          e.preventDefault(); setOver(false)
+          const drop = readDrop(e)
+          void drop.folder.then((dir) => (dir ? openDropped(dir) : drop.files().then(pickFiles)))
+        }}
       >
         <div className="hero-text">
           <h1>{t('drop.headline')}</h1>

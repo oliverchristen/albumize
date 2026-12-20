@@ -1,8 +1,8 @@
-import { METRICS_VERSION, type Photo } from './analysis/types'
+import type { Photo } from './analysis/types'
 import type { WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip } from './ml/clip'
 import type { Faces } from './ml/faces'
-import { loadPhotos, photoKey, savePhotos, toSaved, type Saved } from './store'
+import { loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type Saved } from './store'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
 export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; error?: string }
@@ -12,6 +12,14 @@ const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i
 const MAX_PENDING = 24
 /** Photos the AI models take in one pass; batches run faster than single photos. */
 const ML_BATCH = 8
+
+/**
+ * Longest time a worker may take for one photo while the page is visible. A worker that crashes (e.g. out of memory)
+ * often says nothing; without a limit the analysis would wait for ever.
+ */
+const WORKER_TIMEOUT = 90000
+
+interface Slot { w: Worker; busy: boolean; photo?: Photo; started?: number; timer?: number }
 
 /** Longest time one batch may take in the AI models before the analysis carries on without them. */
 const MODEL_TIMEOUT = 120000
@@ -40,7 +48,11 @@ export class Pipeline {
   reading = false
   version = 0
   private listeners = new Set<() => void>()
-  private workers: { w: Worker; busy: boolean }[] = []
+  private workers: Slot[] = []
+  /** Last time the page became visible: a hidden or frozen page says nothing about a worker that hangs. */
+  private shownAt = 0
+  private disposed = false
+  private onVisible = () => { if (document.visibilityState === 'visible') this.shownAt = performance.now() }
   private queue: Photo[] = []
   private pending: { photo: Photo; bitmap: ImageBitmap }[] = []
   private mlRunning = false
@@ -114,12 +126,11 @@ export class Pipeline {
   /** Takes results saved on an earlier visit; only the other photos go to the analysis. */
   private async restore(fresh: Photo[]) {
     const saved = await loadPhotos(fresh.map((p) => p.key))
-    const wantClip = this.ml.clip !== 'off'
-    const wantFaces = this.ml.faces === 'loading' || this.ml.faces === 'ready'
+    const want = { clip: this.ml.clip !== 'off', faces: this.ml.faces === 'loading' || this.ml.faces === 'ready' }
     fresh.forEach((photo, i) => {
       const s = saved[i]
       if (!this.photos.includes(photo)) return
-      if (!s || s.metrics.v !== METRICS_VERSION || (wantClip && !s.ml) || (wantFaces && !s.faces) || (wantFaces && s.emb && !s.dino)) { this.queue.push(photo); return }
+      if (!s || needsAnalysis(s, want)) { this.queue.push(photo); return }
       Object.assign(photo, {
         width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics,
         emb: s.emb, dino: s.dino, aes: s.aes, faces: s.faces, shot: s.shot, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
@@ -161,8 +172,41 @@ export class Pipeline {
     this.notify(true)
   }
 
+  private spawn(): Slot {
+    const slot: Slot = { w: new Worker(new URL('./analysis/worker.ts', import.meta.url), { type: 'module' }), busy: false }
+    if (!this.workers.length) document.addEventListener('visibilitychange', this.onVisible)
+    slot.w.onmessage = (e: MessageEvent<WorkerResponse>) => { this.release(slot); this.done(e.data); this.pump() }
+    slot.w.onerror = (e) => { e.preventDefault(); this.fail(slot, e.message || 'The analysis stopped') }
+    return slot
+  }
+
+  private release(slot: Slot) {
+    clearTimeout(slot.timer)
+    slot.busy = false
+    slot.photo = undefined
+  }
+
+  /** Ends a worker that crashed or hangs; its photo counts as failed and a new worker takes the next ones. */
+  private fail(slot: Slot, error: string) {
+    const photo = slot.photo
+    this.release(slot)
+    slot.w.terminate()
+    this.workers = this.workers.filter((x) => x !== slot)
+    if (photo?.status === 'run') { photo.status = 'err'; photo.error = error; this.notify() }
+    this.pump()
+  }
+
+  private watch(slot: Slot, wait = WORKER_TIMEOUT) {
+    slot.timer = window.setTimeout(() => {
+      const since = Math.max(slot.started!, this.shownAt)
+      const left = WORKER_TIMEOUT - (performance.now() - since)
+      if (document.visibilityState === 'hidden' || left > 0) this.watch(slot, Math.max(left, 1000))
+      else this.fail(slot, `no answer after ${WORKER_TIMEOUT / 1000} s`)
+    }, wait)
+  }
+
   private pump() {
-    if (this.paused) return
+    if (this.paused || this.disposed) return
     // Phones get two workers: decoding several 12-megapixel photos at once can run out of memory there. Computers get
     // one per two cores, up to 8: decoding is the slowest step (measured on 32 threads: 4 workers 15, 8 workers 22
     // photos per second), and the AI models need about 30 ms per photo each on the GPU.
@@ -170,19 +214,16 @@ export class Pipeline {
     const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
     const max = matchMedia('(pointer: coarse)').matches ? 2 : memory < 8 ? 4 : 8
     const n = Math.max(1, Math.min(max, Math.floor(cores / 2), cores - 1))
-    while (this.workers.length < n) {
-      const w = new Worker(new URL('./analysis/worker.ts', import.meta.url), { type: 'module' })
-      const slot = { w, busy: false }
-      w.onmessage = (e: MessageEvent<WorkerResponse>) => { slot.busy = false; this.done(e.data); this.pump() }
-      w.onerror = () => { slot.busy = false; this.pump() }
-      this.workers.push(slot)
-    }
+    while (this.workers.length < n) this.workers.push(this.spawn())
     for (const slot of this.workers) {
       if (slot.busy || !this.queue.length) continue
       if (this.pending.length >= MAX_PENDING) break
       const photo = this.queue.shift()!
       photo.status = 'run'
       slot.busy = true
+      slot.photo = photo
+      slot.started = performance.now()
+      this.watch(slot)
       const msg: WorkerRequest = { id: photo.id, file: photo.file }
       slot.w.postMessage(msg)
     }
@@ -199,7 +240,7 @@ export class Pipeline {
     this.thumbs.set(photo.id, r.thumb)
     if (this.ml.clip === 'off' || (!this.modelsLoading() && !this.clip && !this.faces)) {
       r.bitmap.close()
-      // Models that failed to load count as tried: a later visit would fail the same way.
+      // Models that failed to load count as tried; a later visit tries again after a day (see needsAnalysis).
       this.finish(photo, this.ml.clip !== 'off')
     } else {
       this.pending.push({ photo, bitmap: r.bitmap })
@@ -212,7 +253,7 @@ export class Pipeline {
     if (this.mlRunning || this.modelsLoading()) return
     this.mlRunning = true
     try {
-      while (this.pending.length && !this.paused) {
+      while (this.pending.length && !this.paused && !this.disposed) {
         const batch = this.pending.splice(0, ML_BATCH)
         this.pump()
         let hidden = document.visibilityState === 'hidden'
@@ -238,6 +279,7 @@ export class Pipeline {
         for (const { photo, bitmap } of batch) {
           bitmap.close()
           // Saved as done with the models unless CLIP missed it for a passing reason; then a later visit tries again.
+          // After a failure of the model itself, a visit a day later tries again (see needsAnalysis).
           this.finish(photo, photo.emb !== undefined || this.ml.clip === 'failed')
         }
         this.notify()
@@ -263,10 +305,12 @@ export class Pipeline {
   get finished() { return !this.reading && this.photos.every((p) => p.status === 'ok' || p.status === 'err') }
 
   dispose() {
+    this.disposed = true
+    document.removeEventListener('visibilitychange', this.onVisible)
     clearTimeout(this.saveTimer)
     void savePhotos(this.toSave.splice(0))
-    for (const s of this.workers) s.w.terminate()
+    for (const s of this.workers) { clearTimeout(s.timer); s.w.terminate() }
     for (const p of this.photos) if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl)
-    for (const x of this.pending) x.bitmap.close()
+    for (const x of this.pending.splice(0)) x.bitmap.close()
   }
 }

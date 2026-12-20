@@ -122,6 +122,7 @@
     "folderDone": "{{count}} foto salvate nella cartella «{{name}}».",
     "folderFailed": "La copia nella cartella non è riuscita.",
     "zipDone": "ZIP creato.",
+    "zipFailed": "Non è stato possibile creare lo ZIP. Con moltissime foto, copiale in una cartella o condividile.",
     "noFolderApi": "Questo browser non può scrivere direttamente in una cartella. Usa lo ZIP.",
     "title": "Esporta",
     "share": "Condividi (con un’app di fotolibri, Google Foto …)",

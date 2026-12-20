@@ -122,6 +122,7 @@
     "folderDone": "{{count}} photos enregistrées dans le dossier « {{name}} ».",
     "folderFailed": "La copie dans le dossier a échoué.",
     "zipDone": "ZIP créé.",
+    "zipFailed": "Le ZIP n'a pas pu être créé. Avec beaucoup de photos, copiez-les plutôt dans un dossier ou partagez-les.",
     "noFolderApi": "Ce navigateur ne peut pas écrire directement dans un dossier. Prends le ZIP.",
     "title": "Exporter",
     "share": "Partager (vers une app de livre photo, Google Photos …)",

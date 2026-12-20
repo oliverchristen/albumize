@@ -1,3 +1,8 @@
-/** The author's other apps, linked in the footer. ArtGrader has one page per language. */
+/** The author's other apps, linked in the footer. Lesenest has one address for all languages. */
 export const LESENEST_URL = 'https://lesenest.pages.dev/'
-export const artgraderUrl = (lang: string) => `https://oliverchristen.github.io/ArtGrader/${lang.startsWith('de') ? 'de' : 'en'}/`
+/** ArtGrader has a page in German, English, French and Italian; other languages get English. */
+const ARTGRADER_LANGS = ['de', 'en', 'fr', 'it']
+export const artgraderUrl = (lang: string) => {
+  const l = lang.slice(0, 2)
+  return `https://oliverchristen.github.io/ArtGrader/${ARTGRADER_LANGS.includes(l) ? l : 'en'}/`
+}

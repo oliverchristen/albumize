@@ -26,22 +26,31 @@ const mediapipeDir = fileURLToPath(new URL('./node_modules/@mediapipe/tasks-visi
 
 /** MediaPipe's WebAssembly engine, served from our own origin instead of a CDN. */
 const MEDIAPIPE_FILES = ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']
+const MEDIAPIPE_VERSION: string = JSON.parse(readFileSync(new URL('./node_modules/@mediapipe/tasks-vision/package.json', import.meta.url), 'utf8')).version
+/** The face model's address carries its SHA-256, so a new model never comes from an old cache. */
+const FACE_MODEL_HASH = createHash('sha256').update(readFileSync(new URL('./public/models/face_landmarker.task', import.meta.url))).digest('hex').slice(0, 12)
 
+/**
+ * The engine's path carries its version (mediapipe/<version>/), as the ONNX engine's does: the service worker keeps
+ * these files, and an old engine must never meet a new loader script after an update.
+ */
 function mediapipeAssets(): Plugin {
+  const dir = `mediapipe/${MEDIAPIPE_VERSION}/`
   return {
     name: 'albumize-mediapipe-assets',
+    config: () => ({ define: { __MEDIAPIPE__: JSON.stringify({ version: MEDIAPIPE_VERSION, faceModel: FACE_MODEL_HASH }) } }),
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const path = req.url?.split('?')[0].replace(/^\//, '') ?? ''
-        const name = path.replace(/^mediapipe\//, '')
-        if (!path.startsWith('mediapipe/') || !MEDIAPIPE_FILES.includes(name)) return next()
+        const name = path.slice(dir.length)
+        if (!path.startsWith(dir) || !MEDIAPIPE_FILES.includes(name)) return next()
         res.setHeader('Content-Type', name.endsWith('.js') ? 'text/javascript' : 'application/wasm')
         res.end(readFileSync(join(mediapipeDir, name)))
       })
     },
     generateBundle() {
       for (const name of MEDIAPIPE_FILES) {
-        this.emitFile({ type: 'asset', fileName: `mediapipe/${name}`, source: readFileSync(join(mediapipeDir, name)) })
+        this.emitFile({ type: 'asset', fileName: dir + name, source: readFileSync(join(mediapipeDir, name)) })
       }
     },
   }
@@ -149,7 +158,9 @@ function offline(): Plugin {
       const files = walk(outDir).filter((f) => !skip.test(f) && statSync(join(outDir, f)).size < 3_000_000).sort()
       const hash = createHash('sha256')
       for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)))
-      writeFileSync(join(outDir, 'sw.js'), serviceWorker(hash.digest('hex').slice(0, 12), files))
+      // The cache of the large files (AI engines, face model) is renewed when one of them changes, so old copies go.
+      const runtime = createHash('sha256').update([ORT_VERSION, MEDIAPIPE_VERSION, FACE_MODEL_HASH].join('|')).digest('hex').slice(0, 12)
+      writeFileSync(join(outDir, 'sw.js'), serviceWorker(hash.digest('hex').slice(0, 12), files, runtime))
     },
   }
 }

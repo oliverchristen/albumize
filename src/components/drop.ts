@@ -14,12 +14,27 @@ async function readEntry(entry: FileSystemEntry, out: File[]): Promise<void> {
   }
 }
 
-export async function filesFromDrop(e: DragEvent): Promise<File[]> {
-  const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry?.()).filter((x): x is FileSystemEntry => !!x)
-  if (!entries.length) return [...e.dataTransfer.files]
-  const out: File[] = []
-  for (const en of entries) await readEntry(en, out)
-  return out
+type HandleItem = DataTransferItem & { getAsFileSystemHandle?(): Promise<DirEntry | null> }
+
+/**
+ * What was dropped, taken from the event at once (the browser empties it after the event). `folder`: one dropped
+ * folder as a handle (Chrome and Edge), which can be opened again on a later visit like a picked folder; null
+ * otherwise. `files` reads all dropped files and folders.
+ */
+export function readDrop(e: DragEvent): { folder: Promise<DirEntry | null>; files: () => Promise<File[]> } {
+  const items = [...e.dataTransfer.items].filter((i) => i.kind === 'file') as HandleItem[]
+  const folder = items.length === 1 && items[0].getAsFileSystemHandle
+    ? items[0].getAsFileSystemHandle().then((h) => (h?.kind === 'directory' ? h : null), () => null)
+    : Promise.resolve(null)
+  const entries = items.map((i) => i.webkitGetAsEntry?.()).filter((x): x is FileSystemEntry => !!x)
+  const plain = [...e.dataTransfer.files]
+  const files = async () => {
+    if (!entries.length) return plain
+    const out: File[] = []
+    for (const en of entries) await readEntry(en, out)
+    return out
+  }
+  return { folder, files }
 }
 
 export interface DirEntry {
@@ -87,6 +102,9 @@ export async function readFolder(dir: DirEntry, onBatch: (files: File[]) => void
       batch.push(f)
       count++
       if (batch.length >= (sent ? BATCH : FIRST_BATCH)) flush()
+    }, (e) => {
+      // One file that cannot be read (deleted, only in the cloud, no access) must not stop the whole folder.
+      console.warn('Could not read', entry.name, e)
     }).finally(() => running.delete(job))
     running.add(job)
     return job
@@ -94,7 +112,10 @@ export async function readFolder(dir: DirEntry, onBatch: (files: File[]) => void
   const walk = async (d: DirEntry) => {
     for await (const e of d.values!()) {
       if (e.name.startsWith('.')) continue
-      if (e.kind === 'directory') await walk(e)
+      if (e.kind === 'directory') {
+        // The same for a subfolder that cannot be read; the chosen folder itself must be readable.
+        try { await walk(e) } catch (err) { console.warn('Could not read', e.name, err) }
+      }
       else if (IMAGE_NAME.test(e.name)) {
         void open(e)
         if (running.size >= PARALLEL) await Promise.race(running)

@@ -12,7 +12,11 @@ async function acquire() {
   const wl = (navigator as WakeNavigator).wakeLock
   if (!wl || !wanted || document.visibilityState !== 'visible' || (sentinel && !sentinel.released)) return
   try {
-    sentinel = await wl.request('screen')
+    const s = await wl.request('screen')
+    // Turned off, or hidden, while the browser was still deciding.
+    if (!wanted || document.visibilityState !== 'visible') { void s.release(); return }
+    if (sentinel && !sentinel.released) { void s.release(); return } // a second request was faster
+    sentinel = s
   } catch {
     // denied (battery saver) or unsupported: the analysis just pauses with the screen
   }

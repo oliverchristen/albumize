@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { photo } from '../test/factories'
-import { DEFAULT_SETTINGS, select, sharpness, type Override } from './select'
+import { hamming } from '../analysis/metrics'
+import { hash, photo } from '../test/factories'
+import { DEFAULT_SETTINGS, group, hashDistance, select, sharpness, type Override } from './select'
 
 const s = (over = {}) => ({ ...DEFAULT_SETTINGS, spread: false, ...over })
 const none = new Map<number, Override>()
@@ -141,5 +142,23 @@ describe('select with DINOv2', () => {
     const b = photo({ id: 2, emb: unit(14, 512), dino: unit(70, 384) })
     const r = select([a, b], s({ target: 2 }), none)
     expect(r.selected.size).toBe(2)
+  })
+})
+
+describe('grouping', () => {
+  it('counts different hash bits like hamming', () => {
+    for (let i = 0; i < 100; i++) expect(hashDistance(hash(i), hash(3 * i + 7))).toBe(hamming(hash(i), hash(3 * i + 7)))
+  })
+
+  it('groups similar photos taken close in time, also across a stretch border, and never hours apart', () => {
+    const h = hash(42)
+    const hour = 3600_000
+    // 1:59 and 2:01 lie in two stretches of two hours, but only two minutes apart.
+    const a = photo({ id: 1, time: 2 * hour - 60_000, m: { hash: h } })
+    const b = photo({ id: 2, time: 2 * hour + 60_000, m: { hash: h } })
+    const c = photo({ id: 3, time: 9 * hour, m: { hash: h } })
+    const d = photo({ id: 4, time: 0, hasExifTime: false, m: { hash: h } })
+    const groups = group([a, b, c, d], 3, (p) => -p.id)
+    expect(groups.map((g) => g.map((p) => p.id))).toEqual([[1, 2, 4], [3]])
   })
 })

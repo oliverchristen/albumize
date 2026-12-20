@@ -5,9 +5,26 @@ const KEY = 'albumize/settings'
 
 export function loadSettings(): Settings {
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    return parseSettings(JSON.parse(localStorage.getItem(KEY) ?? '{}'))
   } catch {
     return DEFAULT_SETTINGS
+  }
+}
+
+/** Saved settings, each checked: a missing, old or damaged value gets its default. */
+export function parseSettings(raw: unknown): Settings {
+  const v = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof Settings, unknown>>
+  const d = DEFAULT_SETTINGS
+  const num = (x: unknown, min: number, max: number, def: number) =>
+    typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(min, Math.round(x))) : def
+  const bool = (x: unknown, def: boolean) => (typeof x === 'boolean' ? x : def)
+  return {
+    target: num(v.target, 1, 100_000, d.target),
+    weight: num(v.weight, 0, 100, d.weight),
+    similarity: num(v.similarity, 1, 5, d.similarity),
+    blur: num(v.blur, 0, 4, d.blur),
+    eyes: bool(v.eyes, d.eyes),
+    spread: bool(v.spread, d.spread),
   }
 }
 
