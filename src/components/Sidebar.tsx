@@ -12,6 +12,7 @@ import type { SortOrder } from '../App'
 import type { View } from './Results'
 import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
+import { progress } from './progress'
 
 interface Props {
   pipeline: Pipeline
@@ -45,12 +46,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const times = photos.filter((p) => p.hasExifTime).map((p) => p.time).sort((a, b) => a - b)
   const month = times.length ? new Date(times[times.length >> 1]).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' }) : ''
   const album = name ?? (source ? t('export.nameFrom', { source }) : month ? t('export.nameFrom', { source: month }) : t('export.nameDefault'))
-  const done = photos.filter((p) => p.status === 'ok' || p.status === 'err').length
   const errors = photos.filter((p) => p.status === 'err').length
-  const running = !pipeline.finished
-  // Never 100 % while photos are still being read or analysed.
-  const all = pipeline.total
-  const pct = all ? Math.min(running ? 99 : 100, Math.round((done / all) * 100)) : 0
+  const { running, all, pct, line, status, reading } = progress(pipeline, t)
   const notChosen = photos.filter((p) => p.status === 'ok' && !result.selected.has(p.id)).length
   // The album never holds more photos than there are; the saved wish stays for the next, larger collection.
   const maxTarget = Math.max(1, photos.length)
@@ -139,16 +136,17 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         <h2 className="source" title={folderName}>{folderName}</h2>
         <div className="stats">
           <button type="button" className="hi" onClick={() => onShow('selected')}><b>{result.selected.size}</b>{t('stats.selected')}</button>
-          <button type="button" onClick={() => onShow('all')}><b>{photos.length}</b>{t('stats.photos')}</button>
+          <button type="button" onClick={() => onShow('all')}><b>{all}</b>{t('stats.photos')}</button>
           <button type="button" onClick={() => onShow('groups')}><b>{result.groups.filter((g) => g.length > 1).length}</b>{t('stats.groups')}</button>
           <button type="button" onClick={() => onShow('rest')}><b>{notChosen}</b>{t('stats.rest')}</button>
         </div>
         {/* One line each, fixed width for the percentage: changing numbers must not move anything. */}
         <div className="row small progress">
-          <span>{running ? t(pipeline.totalKnown ? 'stats.progress' : 'stats.progressReading', { done, all }) : t('stats.done', { all: photos.length })}</span>
+          <span>{line}</span>
           <span className="pct">{pct}&nbsp;%</span>
         </div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
+        {reading && <p className="note">{reading}</p>}
         {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}{offline && ` ${t('stats.errorsOffline')}`}</p>}
         <p className="note">{mlText}</p>
         {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
@@ -162,12 +160,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
             <div className="row pause">
               <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
             </div>
-            <p className="note">
-              {/* While the folder is still listed, more photos come: the time from the photos known so far is a lower bound. */}
-              {pipeline.paused ? t('stats.paused') : pipeline.secondsLeft !== null
-                ? t(pipeline.totalKnown ? 'stats.left' : 'stats.leftReading', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })
-                : pipeline.totalKnown ? t('stats.leftUnknown') : t('stats.reading')}
-            </p>
+            <p className="note">{status}</p>
             <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
           </div>
           <div className="finished" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
