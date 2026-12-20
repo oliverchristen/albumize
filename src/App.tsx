@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LESENEST_URL, artgraderUrl } from './otherApps'
 import { DropZone } from './components/DropZone'
@@ -44,13 +44,17 @@ export default function App() {
   // The open viewer is a history entry (#photo), so the back button of the browser or phone closes it instead of
   // leaving the page. Paging through photos does not add entries.
   const viewerOpen = viewer !== null
-  // Keyboard focus stays inside the open viewer and goes back to the photo it was opened from.
+  // Keyboard focus stays inside the open viewer and goes back to the photo it was opened from. The photo is taken
+  // before the viewer's own effect moves the focus into it.
+  const opener = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    if (viewerOpen) opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  }, [viewerOpen])
   useEffect(() => {
     if (!viewerOpen) { releaseFullImages(); return }
     if (history.state?.viewer !== true) history.pushState({ viewer: true }, '', '#photo')
     const back = () => setViewer(null)
     window.addEventListener('popstate', back)
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const trap = (e: KeyboardEvent) => {
       const box = document.querySelector<HTMLElement>('.viewer')
       if (e.key !== 'Tab' || !box) return
@@ -65,7 +69,8 @@ export default function App() {
     document.addEventListener('keydown', trap)
     return () => {
       document.removeEventListener('keydown', trap)
-      if (opener?.isConnected) opener.focus({ preventScroll: true })
+      const photo = opener.current
+      if (photo?.isConnected) photo.focus({ preventScroll: true })
       window.removeEventListener('popstate', back)
       // Closed by a button: take our entry off again.
       if (history.state?.viewer === true) history.back()
