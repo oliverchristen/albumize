@@ -197,6 +197,24 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
 
+  // The overview is a history entry (#album) over the start page, so the back button of the browser or phone goes
+  // to the start page instead of leaving the app. Only the start page lets it leave. The open viewer (#photo) is one
+  // more entry on top of it.
+  const started = pipeline.photos.length > 0
+  const goHome = useRef(home)
+  useEffect(() => { goHome.current = home })
+  useEffect(() => {
+    if (!started) return
+    if (history.state?.work !== true && history.state?.viewer !== true) history.pushState({ work: true }, '', '#album')
+    const back = () => { if (history.state?.work !== true && history.state?.viewer !== true) goHome.current() }
+    window.addEventListener('popstate', back)
+    return () => {
+      window.removeEventListener('popstate', back)
+      // Closed by the logo, step 1 or "Start again": take our entry off again.
+      if (history.state?.work === true) history.back()
+    }
+  }, [started])
+
   const restart = () => {
     pipeline.dispose()
     releaseTab()
@@ -244,8 +262,6 @@ export default function App() {
     next.delete(p.key)
     setChoices(next)
   }
-
-  const started = pipeline.photos.length > 0
 
   return (
     <>
