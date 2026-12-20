@@ -6,6 +6,7 @@ import { Modal } from './Modal'
 import { canPickFolder, filesFromDrop, pickFolder, reopenFolder, type DirEntry } from './drop'
 import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch } from './media'
+import { policyUrl } from '../i18n'
 import { forgetFolder, loadFolders, rememberFolder, type Folder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 
@@ -254,7 +255,7 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
         <div>
           <h2>{t('drop.privacyTitle')}</h2>
           <ul>{(t('drop.privacy', { returnObjects: true }) as string[]).map((x) => <li key={x}>{x}</li>)}</ul>
-          <a href={i18n.language === 'en' ? 'en/privacy/' : 'datenschutz/'}>{t('drop.privacyLink')}</a>
+          <a href={policyUrl()}>{t('drop.privacyLink')}</a>
         </div>
       </section>
       <Faq />

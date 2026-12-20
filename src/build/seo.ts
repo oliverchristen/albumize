@@ -1,19 +1,24 @@
 import { blocks, LINK, plain } from '../components/faqText.ts'
+import { LANG_CODES, LANGUAGES, PAGE_PATH, POLICY_PATH, type Lang } from '../languages.ts'
 import { LESENEST_URL, artgraderUrl } from '../otherApps.ts'
 
 /**
  * Search engines and AI assistants read the HTML before any JavaScript runs. These helpers put the start page's
- * content, the FAQ and structured data (JSON-LD) into index.html at build time, from the German UI texts, so there is
- * one source for both. React replaces the static content when the app starts.
+ * content, the FAQ and structured data (JSON-LD) into index.html at build time, from the UI texts of each language, so
+ * there is one source for both. React replaces the static content when the app starts.
  */
 
 export const SITE_URL = 'https://albumize.pages.dev/'
 export const REPO_URL = 'https://github.com/oliverchristen/albumize'
 
-export type Lang = 'de' | 'en'
-/** Each language has its own address, so search engines index both. German is the default at the root. */
-export const PAGE_URL: Record<Lang, string> = { de: SITE_URL, en: SITE_URL + 'en/' }
-const LOCALE: Record<Lang, string> = { de: 'de_CH', en: 'en_GB' }
+export type { Lang }
+/** Each language has its own address, so search engines index each. German is the default at the root. */
+export const PAGE_URL = Object.fromEntries(LANG_CODES.map((l) => [l, SITE_URL + PAGE_PATH[l]])) as Record<Lang, string>
+const OG_LOCALE: Record<Lang, string> = { de: 'de_CH', en: 'en_GB', fr: 'fr_CH', it: 'it_CH', es: 'es_ES' }
+/** hreflang links to every language of a page; the root (German, which picks the browser's language) is the default. */
+const POLICY_URL = Object.fromEntries(LANG_CODES.map((l) => [l, SITE_URL + POLICY_PATH[l]])) as Record<Lang, string>
+const alternates = (url: Record<Lang, string>, tag: 'link' | 'xhtml:link') =>
+  [...LANG_CODES.map((l) => `<${tag} rel="alternate" hreflang="${l}" href="${url[l]}" />`), `<${tag} rel="alternate" hreflang="x-default" href="${url.de}" />`]
 
 interface Texts {
   seo: { title: string; description: string; ogTitle: string; ogDescription: string; imageAlt: string; noscript: string }
@@ -34,20 +39,17 @@ const json = (v: unknown) => JSON.stringify(v, null, 2).replace(/</g, '\\u003c')
 
 /** The language-dependent part of <head>: title, description, canonical and alternate addresses, social previews. */
 export function headTags(t: Texts, lang: Lang): string {
-  const other: Lang = lang === 'de' ? 'en' : 'de'
   return [
     `<title>${esc(t.seo.title)}</title>`,
     `<meta name="description" content="${esc(t.seo.description)}" />`,
     `<link rel="canonical" href="${PAGE_URL[lang]}" />`,
-    `<link rel="alternate" hreflang="de" href="${PAGE_URL.de}" />`,
-    `<link rel="alternate" hreflang="en" href="${PAGE_URL.en}" />`,
-    `<link rel="alternate" hreflang="x-default" href="${PAGE_URL.de}" />`,
+    ...alternates(PAGE_URL, 'link'),
     `<meta property="og:url" content="${PAGE_URL[lang]}" />`,
     `<meta property="og:title" content="${esc(t.seo.ogTitle)}" />`,
     `<meta property="og:description" content="${esc(t.seo.ogDescription)}" />`,
     `<meta property="og:image:alt" content="${esc(t.seo.imageAlt)}" />`,
-    `<meta property="og:locale" content="${LOCALE[lang]}" />`,
-    `<meta property="og:locale:alternate" content="${LOCALE[other]}" />`,
+    `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
+    ...LANG_CODES.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`),
     `<meta name="twitter:title" content="${esc(t.seo.ogTitle)}" />`,
     `<meta name="twitter:description" content="${esc(t.seo.ogDescription)}" />`,
   ].join('\n    ')
@@ -88,7 +90,7 @@ export function structuredData(t: Texts, lang: Lang): string {
     applicationSubCategory: 'Photo selection',
     operatingSystem: 'Any (web browser)',
     browserRequirements: 'Requires JavaScript and WebAssembly. Best in Chrome or Edge.',
-    inLanguage: ['de', 'en'],
+    inLanguage: [...LANG_CODES],
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' },
     license: 'https://www.gnu.org/licenses/agpl-3.0.html',
@@ -114,7 +116,7 @@ export function llmsTxt(de: Texts, en: Texts): string {
     '',
     `> ${en.seo.description}`,
     '',
-    `Albumize is a free, open-source web app at ${SITE_URL} (German and English UI). It rates every photo of a collection`,
+    `Albumize is a free, open-source web app at ${SITE_URL} (UI in German, English, French, Italian and Spanish). It rates every photo of a collection`,
     'in the browser and picks the best ones for a photo album. Nothing is uploaded.',
     '',
     '## How it works',
@@ -139,8 +141,7 @@ export function llmsTxt(de: Texts, en: Texts): string {
     ...de.faq.groups.flatMap((g) => [`### ${g.title}`, '', ...g.items.flatMap((i) => [`#### ${i.q}`, '', i.a, ''])]),
     '## Links',
     '',
-    `- [App, Deutsch](${PAGE_URL.de})`,
-    `- [App, English](${PAGE_URL.en})`,
+    ...LANGUAGES.map((l) => `- [App, ${l.name}](${PAGE_URL[l.code]})`),
     `- [Source code (AGPL-3.0)](${REPO_URL})`,
     '',
   ].join('\n')
@@ -149,19 +150,11 @@ export function llmsTxt(de: Texts, en: Texts): string {
 export function sitemap(lastmod: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${(['de', 'en'] as const).map((l) => `  <url>
-    <loc>${PAGE_URL[l]}</loc>
+${[PAGE_URL, POLICY_URL].flatMap((url) => LANG_CODES.map((l) => `  <url>
+    <loc>${url[l]}</loc>
     <lastmod>${lastmod}</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="${PAGE_URL.de}" />
-    <xhtml:link rel="alternate" hreflang="en" href="${PAGE_URL.en}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${PAGE_URL.de}" />
-  </url>`).join('\n')}
-${(['de', 'en'] as const).map((l) => `  <url>
-    <loc>${SITE_URL}${l === 'de' ? 'datenschutz/' : 'en/privacy/'}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="${SITE_URL}datenschutz/" />
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}en/privacy/" />
-  </url>`).join('\n')}
+    ${alternates(url, 'xhtml:link').join('\n    ')}
+  </url>`)).join('\n')}
 </urlset>
 `
 }

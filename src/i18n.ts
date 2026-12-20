@@ -1,29 +1,28 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { isLang, LANG_CODES, LANGUAGES, PAGE_PATH, pathLanguage, POLICY_PATH, type Lang } from './languages'
 import de from './locales/de.json'
 import en from './locales/en.json'
+import es from './locales/es.json'
+import fr from './locales/fr.json'
+import it from './locales/it.json'
 
-export const UI_LANGUAGES = [
-  { code: 'de', label: 'DE', name: 'Deutsch' },
-  { code: 'en', label: 'EN', name: 'English' },
-] as const
+export const UI_LANGUAGES = LANGUAGES
+export { pathLanguage }
 
 const STORAGE_KEY = 'albumize/ui-language'
 
-/** The page's language from its address: /en/ is English, the root German. */
-export const pathLanguage = (path: string): 'de' | 'en' | null => (/^\/en(\/|$)/.test(path) ? 'en' : null)
-
 /**
- * The /en/ address, else the language the user picked, else the first of German or English in the browser settings,
- * else English.
+ * The language's address (/fr/ …), else the language the user picked, else the first supported language in the
+ * browser settings, else English.
  */
-export function startLanguage(saved: string | null, browser: readonly string[], path = '/'): 'de' | 'en' {
+export function startLanguage(saved: string | null, browser: readonly string[], path = '/'): Lang {
   const fromPath = pathLanguage(path)
   if (fromPath) return fromPath
-  if (saved === 'de' || saved === 'en') return saved
+  if (isLang(saved)) return saved
   for (const l of browser) {
     const base = l.toLowerCase().slice(0, 2)
-    if (base === 'de' || base === 'en') return base
+    if (isLang(base)) return base
   }
   return 'en'
 }
@@ -36,11 +35,20 @@ function savedLanguage(): string | null {
   }
 }
 
+/** The site root, fixed at start: the address changes with the language, so later document.baseURI may not be it. */
+const ROOT = new URL('./', document.baseURI)
+/** The current language, as a supported code. */
+const current = (): Lang => (isLang(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'de')
+/** The app's address in the current (or given) language. */
+export const pageUrl = (lng: Lang = current()) => new URL(PAGE_PATH[lng], ROOT).href
+/** The privacy policy's address in the current language. */
+export const policyUrl = (lng: Lang = current()) => new URL(POLICY_PATH[lng], ROOT).href
+
 /** Switches the language and remembers the choice; without one, the browser setting decides on each visit. */
-export function chooseLanguage(lng: 'de' | 'en') {
+export function chooseLanguage(lng: Lang) {
   void i18n.changeLanguage(lng)
   // The address follows, so a shared link opens in the same language.
-  const url = new URL(lng === 'en' ? 'en/' : './', document.baseURI)
+  const url = new URL(pageUrl(lng))
   if (url.pathname !== location.pathname) history.replaceState(history.state, '', url.pathname + location.search + location.hash)
   try {
     localStorage.setItem(STORAGE_KEY, lng)
@@ -49,10 +57,12 @@ export function chooseLanguage(lng: 'de' | 'en') {
   }
 }
 
+const texts = { de, en, fr, it, es }
 i18n.use(initReactI18next).init({
-  resources: { de: { translation: de }, en: { translation: en } },
+  resources: Object.fromEntries(LANG_CODES.map((l) => [l, { translation: texts[l] }])),
   lng: startLanguage(savedLanguage(), navigator.languages ?? [navigator.language], location.pathname),
-  fallbackLng: 'de',
+  fallbackLng: 'en',
+  supportedLngs: LANG_CODES,
   interpolation: { escapeValue: false },
 })
 document.documentElement.lang = i18n.language
