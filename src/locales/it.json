@@ -275,7 +275,7 @@
           },
           {
             "q": "Come elimino i dati salvati?",
-            "a": "Sulla pagina iniziale, sotto «Riprendi da dove eri rimasto», con «Elimina i dati salvati». Questo elimina analisi, anteprime, copie e le tue modifiche. Le tue foto restano. I dati delle foto che non apri da un anno vengono eliminati automaticamente."
+            "a": "Sulla pagina iniziale, sotto «Riprendi da dove avevi lasciato», con «Elimina i dati salvati». Questo elimina analisi, anteprime, copie e le tue modifiche. Le tue foto restano. I dati delle foto che non apri da un anno vengono eliminati automaticamente."
           }
         ]
       },
@@ -334,7 +334,7 @@
         "items": [
           {
             "q": "Posso continuare più tardi?",
-            "a": "Sì. Albumize conserva le analisi e le tue modifiche nel browser.\n\n- **Cartelle:** sotto «Riprendi da dove eri rimasto» le riapri con un tocco.\n- **Foto scelte una per una, Drive, OneDrive:** qui il browser dimentica l’accesso. Per questo Albumize conserva una copia nel browser. Se è grande, Albumize chiede prima.\n\nPuoi anche fermare l’analisi con «Pausa» e continuarla con «Riprendi». Se Albumize è aperto in due schede, ne lavora solo una. L’altra chiede se deve subentrare."
+            "a": "Sì. Albumize conserva le analisi e le tue modifiche nel browser.\n\n- **Cartelle:** sotto «Riprendi da dove avevi lasciato» le riapri con un tocco.\n- **Foto scelte una per una, Drive, OneDrive:** qui il browser dimentica l’accesso. Per questo Albumize conserva una copia nel browser. Se è grande, Albumize chiede prima.\n\nPuoi anche fermare l’analisi con «Pausa» e continuarla con «Riprendi». Se Albumize è aperto in due schede, ne lavora solo una. L’altra chiede se deve subentrare."
           },
           {
             "q": "Posso installare Albumize come app?",
@@ -396,7 +396,7 @@
     "smile": "nessun sorriso"
   },
   "resume": {
-    "title": "Riprendi da dove eri rimasto",
+    "title": "Riprendi da dove avevi lasciato",
     "text": "L’ultima volta ({{date}}): {{count}} foto, {{chosen}} cambiate a mano. Le foto analizzate compaiono subito, le tue modifiche restano.",
     "forget": "Elimina i dati salvati",
     "forgotten": "Dati salvati eliminati",

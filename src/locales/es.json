@@ -299,7 +299,7 @@
             "a": "Toca la foto: la vista da el motivo, por ejemplo «se eligió una foto parecida» o «borrosa». En fotos parecidas, una barra muestra todo el grupo y ✓ marca la foto del álbum. Con «Añadir al álbum» decides tú; «Restablecer todo» deshace tus cambios."
           },
           {
-            "q": "¿Puedo cambiar la selección yo mismo?",
+            "q": "¿Puedo cambiar la selección por mi cuenta?",
             "a": "Sí. Toca la marca de una foto, o ábrela y elige «Añadir al álbum» o «Quitar del álbum». Albumize recuerda tu elección, también cuando continúas más tarde. «Número de fotos en el álbum» fija cuántas fotos elige Albumize por sí mismo."
           }
         ]
