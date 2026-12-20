@@ -230,7 +230,8 @@
     "colon": ": ",
     "lesenest": "trovare e leggere libri",
     "artgrader": "valutare i lavori degli allievi a scuola",
-    "bug": "Segnala un errore"
+    "bug": "Segnala un errore",
+    "version": "Versione {{id}}"
   },
   "illo": {
     "best": "Scelta migliore",

@@ -226,7 +226,8 @@
     "colon": ": ",
     "lesenest": "Bücher finden und lesen",
     "artgrader": "Bilder im Unterricht beurteilen",
-    "bug": "Fehler melden"
+    "bug": "Fehler melden",
+    "version": "Version {{id}}"
   },
   "illo": {
     "best": "Beste Wahl",

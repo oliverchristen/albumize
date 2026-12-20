@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react'
+import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -174,7 +175,14 @@ function offline(): Plugin {
   }
 }
 
+/** The commit this build comes from (short), shown in the footer so a test can tell which version runs. */
+function buildId(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7)
+  try { return execSync('git rev-parse --short=7 HEAD', { encoding: 'utf8' }).trim() } catch { return 'dev' }
+}
+
 export default defineConfig({
+  define: { __BUILD__: JSON.stringify(buildId()) },
   plugins: [react(), { ...seo(), enforce: 'post' }, mediapipeAssets(), securityHeaders(), onnxEngine(), offline(), inferenceQueue],
   optimizeDeps: { rolldownOptions: { plugins: [inferenceQueue] } },
   build: { chunkSizeWarningLimit: 700 },

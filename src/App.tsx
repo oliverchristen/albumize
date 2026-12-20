@@ -346,7 +346,7 @@ export default function App() {
       <footer>
         <p>{t('footer.licence')} · <a href="#faq-models" onClick={showModels}>{t('footer.models')}</a></p>
         <p className="links"><a href={principlesUrl()}>{t('footer.principles')}</a> · <a href={policyUrl()}>{t('footer.privacy')}</a> · <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a></p>
-        <p className="links"><a href={BUG_URL}>{t('footer.bug')}</a> · <ShareApp onToast={setToast} /></p>
+        <p className="links"><a href={BUG_URL}>{t('footer.bug')}</a> · <ShareApp onToast={setToast} /> · <span className="build">{t('footer.version', { id: __BUILD__ })}</span></p>
         <div className="more-tools">
           <p>{t('footer.moreTools')}</p>
           <ul>
