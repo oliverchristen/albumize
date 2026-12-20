@@ -57,10 +57,12 @@ export default function App() {
   const [toast, setToast] = useState('')
 
   useEffect(() => saveSettings(settings), [settings])
+  // While photos are open, the side bar sets the tab title (with the progress).
+  const working = pipeline.photos.length > 0
   useEffect(() => {
-    document.title = t('seo.title')
+    if (!working) document.title = t('seo.title')
     document.querySelector('meta[name="description"]')?.setAttribute('content', t('seo.description'))
-  }, [t, i18n.language])
+  }, [t, i18n.language, working])
   const busy = pipeline.photos.length > 0 && !pipeline.finished
   useEffect(() => { keepScreenOn(busy && !pipeline.paused) }, [busy, pipeline.paused, version])
   // Another tab working on the photos: 'busy' when this tab starts while it runs, 'lost' when it takes over.

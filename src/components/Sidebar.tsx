@@ -123,10 +123,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
 
 
   const folderName = source || t('stats.singleFiles', { count: photos.length })
-  // The tab title tells several Albumize tabs apart, with the progress while it runs.
+  // The tab title tells several Albumize tabs apart, with the progress while it runs. Set again after a change of
+  // language, as the effect below resets it then.
   useEffect(() => {
     document.title = `${running ? `${pct} % · ` : ''}${folderName} – Albumize`
-  }, [running, pct, folderName])
+  }, [running, pct, folderName, t])
   useEffect(() => () => { document.title = t('seo.title') }, [t])
 
   return (
