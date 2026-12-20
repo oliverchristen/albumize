@@ -1,5 +1,6 @@
 import { useOffline } from '../online'
 import { ShareApp } from './ShareApp'
+import { InstallOffer } from './InstallOffer'
 import { useEffect, useState } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
@@ -214,6 +215,9 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         <label className="check small"><input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)} /> {t('export.ordered')}</label>
         {exported && <p className="note share-prompt">{t('shareApp.prompt')} <ShareApp onToast={onToast} /></p>}
       </div>
+
+      {/* Only once the app has been used: an offer on the first visit would come before the user knows the app. */}
+      {!running && <InstallOffer />}
     </aside>
   )
 }

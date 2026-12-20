@@ -5,6 +5,8 @@ import '@fontsource/plus-jakarta-sans/latin-400.css'
 import '@fontsource/plus-jakarta-sans/latin-600.css'
 import '@fontsource/plus-jakarta-sans/latin-800.css'
 import './i18n'
+// Catches the browser's install event early, before the offer is shown.
+import './install'
 import './index.css'
 import App from './App'
 
