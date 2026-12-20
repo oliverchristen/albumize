@@ -26,6 +26,9 @@ import type { Photo } from './analysis/types'
 import { clearAll, listedCopies, loadSession, prune, rememberFolder, saveChoices, type Session } from './store'
 import { addCopies, pruneOrphanCopies } from './copies'
 import { reopenFolder } from './components/drop'
+import { Hint } from './components/Hint'
+import { hintSeen, settleHints, useHint } from './hints'
+import { isTouch } from './components/media'
 
 export type SortOrder = 'time' | 'score' | 'name'
 
@@ -52,6 +55,7 @@ export default function App() {
   const header = useRef<HTMLElement>(null)
   useEffect(() => (header.current ? stickyHeader(header.current) : undefined), [])
   const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
+  const gridHint = useHint('grid')
   // The open viewer is a history entry (#photo), so the back button of the browser or phone closes it instead of
   // leaving the page. Paging through photos does not add entries.
   const viewerOpen = viewer !== null
@@ -62,7 +66,7 @@ export default function App() {
     if (viewerOpen) opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
   }, [viewerOpen])
   useEffect(() => {
-    if (!viewerOpen) { releaseFullImages(); return }
+    if (!viewerOpen) { releaseFullImages(); settleHints(); return }
     if (history.state?.viewer !== true) history.pushState({ viewer: true }, '', '#photo')
     const back = () => setViewer(null)
     window.addEventListener('popstate', back)
@@ -295,6 +299,7 @@ export default function App() {
   const tick = (p: Photo) => {
     const inAlbum = result.selected.has(p.id)
     toggle(p)
+    hintSeen('grid')
     if (inAlbum) { setToastText(''); setUndo({ key: p.key, before: choices.get(p.key) }) } else setUndo(null)
   }
   const undoRemove = () => {
@@ -369,7 +374,7 @@ export default function App() {
               />
               <Results
                 photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={setView}
-                sort={sort} onSort={setSort} onOpen={(list, index) => setViewer({ list, index })} onToggle={tick}
+                sort={sort} onSort={setSort} onOpen={(list, index) => { hintSeen('grid'); setViewer({ list, index }) }} onToggle={tick}
                 onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }}
                 cause={cause} onCause={setCause}
               />
@@ -402,6 +407,9 @@ export default function App() {
           onIndex={(index) => setViewer({ ...viewer, index })} onClose={() => setViewer(null)}
           onToggle={toggle} onAutomatic={automatic} onOpen={(list, index) => setViewer({ list, index })}
         />
+      )}
+      {gridHint && started && !viewer && !toast && !undo && pipeline.photos.some((p) => p.status === 'ok') && (
+        <Hint id="grid" text={t(isTouch() ? 'hint.gridTouch' : 'hint.gridMouse')} />
       )}
       <div className={undo ? 'toast undo' : 'toast'} role="status" hidden={!toast && !undo}>
         {undo

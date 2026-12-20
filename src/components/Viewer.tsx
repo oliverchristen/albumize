@@ -10,6 +10,8 @@ import { useStored } from '../settings'
 import { isLang, LOCALE } from '../languages'
 import { fullImageUrl, preload, screenImageUrl } from './fullImages'
 import { startViewing } from '../priority'
+import { Hint } from './Hint'
+import { hintSeen, hintShown, useHint } from '../hints'
 import { IconArrowLeft, IconArrowRight, IconFullscreen, IconFullscreenEnd } from './Icons'
 
 interface Props {
@@ -48,6 +50,11 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   // Only the photo, on black. On all devices; the browser's full screen comes on top where it exists (not on the iPhone).
   const [immersive, setImmersive] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
+  // The hint on paging shows the first time there is more than one photo; paging or closing the viewer counts as seen.
+  const showHint = useHint('viewer') && !immersive && list.length > 1
+  useEffect(() => { if (showHint) hintShown('viewer') }, [showHint])
+  const firstIndex = useRef(index)
+  useEffect(() => { if (index !== firstIndex.current) hintSeen('viewer') }, [index])
   const canFullscreen = typeof document !== 'undefined' && document.fullscreenEnabled
   // Escape that ends the browser's full screen can also reach the page; it must not close the viewer too.
   const fullscreenEnd = useRef(0)
@@ -132,6 +139,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
           onTap={(onPhoto) => (immersive || onPhoto ? tapPhoto() : onClose())}
         />
       )}
+      {showHint && <Hint id="viewer" className="on-photo" text={t(isTouch() ? 'hint.viewerTouch' : 'hint.viewerKeys')} />}
       <div className="side">
         {/* Buttons first, in rows of fixed height, so they stay in place from photo to photo. */}
         <div className="nav">
