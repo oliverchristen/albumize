@@ -149,7 +149,9 @@ export class Pipeline {
       this.photos.push(photo)
       fresh.push(photo)
     }
-    if (fresh.length) { void this.restore(fresh); this.notify(true) }
+    // Only the first photos show at once (the page switches to them). A folder comes in batches of 24: drawing all
+    // photos again for each one kept the main thread busy, and on phones the AI models run there.
+    if (fresh.length) { void this.restore(fresh); this.notify(this.photos.length === fresh.length) }
     return fresh.length
   }
 
@@ -170,7 +172,7 @@ export class Pipeline {
       this.restored++
     })
     this.pump()
-    this.notify(true)
+    this.notify()
   }
 
   /** Saves a finished photo for later visits; writes are grouped, once a second. */
@@ -199,7 +201,7 @@ export class Pipeline {
   setExpected(n: number) {
     if (this.expected === n) return
     this.expected = n
-    this.notify(true)
+    this.notify()
   }
 
   /** All photos, including those of the folder not read yet, once their number is known. */
@@ -343,10 +345,12 @@ export class Pipeline {
   /** Remaining time in seconds, from the pace of the last photos; null until it can be estimated. */
   get secondsLeft(): number | null {
     const left = this.photos.filter((p) => p.status === 'wait' || p.status === 'run').length + this.total - this.photos.length
-    const t = this.doneTimes
-    if (!left || t.length < 10) return null
-    const recent = t.slice(-60)
-    const perPhoto = (recent[recent.length - 1] - recent[0]) / (recent.length - 1) / 1000
+    // The AI models finish photos in batches of up to 8 at the same moment: the pace counts the photos finished after
+    // the first moment, so a batch does not count as 8 photos done in no time.
+    const recent = this.doneTimes.slice(-60)
+    const after = recent.filter((x) => x > recent[0]).length
+    if (!left || after < 8) return null
+    const perPhoto = (recent[recent.length - 1] - recent[0]) / after / 1000
     return Math.round(left * perPhoto)
   }
 
