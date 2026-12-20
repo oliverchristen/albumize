@@ -196,6 +196,8 @@
     "prev": "Previous photo",
     "next": "Next photo",
     "close": "Close",
+    "fullscreen": "Full screen",
+    "fullscreenEnd": "Exit full screen",
     "details": "Rating in detail",
     "similar_one": "1 photo in the group",
     "similar_other": "{{count}} similar photos, ✓ = in the album:"
