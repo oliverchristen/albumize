@@ -25,29 +25,35 @@ async function hasFastGpu(): Promise<boolean> {
 }
 
 type Progress = (loaded: number, total: number) => void
-const loading = new Map<boolean, { clip: Promise<Clip>; listeners: Set<Progress>; last?: [number, number] }>()
+
+/** CLIP once per page, shared by every accuracy; DINOv2 is added to it when "Precise" needs it. */
+interface Models { run(bitmaps: ImageBitmap[], dino: boolean): Promise<ClipResult[]>; addDino(): Promise<void> }
+interface Loading { models: Promise<Models>; listeners: Set<Progress>; last?: [number, number] }
+let loading: Loading | null = null
 
 /**
- * Loads the models once per variant (with or without DINOv2): a second call, e.g. after the start page preloaded them,
- * gets the same models and the download progress from then on.
+ * Loads the models once: a second call, e.g. after the start page preloaded them, gets the same models and the
+ * download progress from then on. With `dino`, DINOv2 is loaded as well (also onto models loaded before without it);
+ * CLIP is never loaded twice, so switching to "Precise" does not hold two copies in memory.
  */
 export function loadClip(onProgress?: Progress, opts: { dino?: boolean } = {}): Promise<Clip> {
-  const key = !!opts.dino
-  let entry = loading.get(key)
-  if (!entry) {
+  if (!loading) {
     const listeners = new Set<Progress>()
-    const e: { clip: Promise<Clip>; listeners: Set<Progress>; last?: [number, number] } = { listeners, clip: null as never }
-    e.clip = createClip((l, t) => { e.last = [l, t]; for (const f of listeners) f(l, t) }, opts)
+    const e: Loading = { listeners, models: null as never }
+    e.models = createModels((l, t) => { e.last = [l, t]; for (const f of listeners) f(l, t) })
     // A failed load may be tried again.
-    e.clip.catch(() => { if (loading.get(key) === e) loading.delete(key) })
-    loading.set(key, e)
-    entry = e
+    e.models.catch(() => { if (loading === e) loading = null })
+    loading = e
   }
-  if (onProgress) { entry.listeners.add(onProgress); if (entry.last) onProgress(...entry.last) }
-  return entry.clip
+  if (onProgress) { loading.listeners.add(onProgress); if (loading.last) onProgress(...loading.last) }
+  const dino = !!opts.dino
+  return loading.models
+    // Without DINOv2, CLIP still groups similar photos: a failed DINOv2 costs only the finer grouping.
+    .then(async (m) => { if (dino) await m.addDino().catch((e) => console.warn('DINOv2 failed to load', e)); return m })
+    .then((m) => ({ run: (bitmaps) => m.run(bitmaps, dino) }))
 }
 
-async function createClip(onProgress: Progress, opts: { dino?: boolean }): Promise<Clip> {
+async function createModels(onProgress: Progress): Promise<Models> {
   const t = await import('@huggingface/transformers')
   t.env.allowLocalModels = false
   t.env.fetch = verifiedFetch()
@@ -84,10 +90,12 @@ async function createClip(onProgress: Progress, opts: { dino?: boolean }): Promi
   }
 
   // DINOv2 tells series and near-duplicates apart far better than CLIP (see docs/models.md); CLIP stays for aesthetics.
-  const dinoProcessor = opts.dino ? await t.AutoProcessor.from_pretrained(DINO_MODEL, { revision: DINO_REVISION }) : null
   const loadDino = (device: 'webgpu' | 'wasm') => t.AutoModel.from_pretrained(DINO_MODEL, {
     revision: DINO_REVISION, device, dtype: device === 'webgpu' ? 'q4f16' : 'q8', progress_callback: progress as never,
   })
+  let dinoProcessor: Awaited<ReturnType<typeof t.AutoProcessor.from_pretrained>> | null = null
+  let dino: Awaited<ReturnType<typeof loadDino>> | null = null
+  let dinoLoading: Promise<void> | null = null
   const dinoFeatures = async (model: Awaited<ReturnType<typeof loadDino>>, bitmaps: ImageBitmap[]) => {
     const { last_hidden_state: h } = await model(await dinoProcessor!(bitmaps.map(image)))
     const [, tokens, dim] = h.dims as number[]
@@ -95,10 +103,9 @@ async function createClip(onProgress: Progress, opts: { dino?: boolean }): Promi
     // The first token (CLS) describes the whole image.
     return bitmaps.map((_, i) => normalise(data.subarray(i * tokens * dim, i * tokens * dim + dim)))
   }
-  let dino: Awaited<ReturnType<typeof loadDino>> | null = null
-  const both = async (clip: Awaited<ReturnType<typeof load>>, bitmaps: ImageBitmap[]) => {
+  const both = async (clip: Awaited<ReturnType<typeof load>>, bitmaps: ImageBitmap[], withDino: boolean) => {
     const out = await embed(clip, bitmaps)
-    if (dino) (await dinoFeatures(dino, bitmaps)).forEach((d, i) => { out[i].dino = d })
+    if (withDino && dino) (await dinoFeatures(dino, bitmaps)).forEach((d, i) => { out[i].dino = d })
     return out
   }
 
@@ -107,39 +114,61 @@ async function createClip(onProgress: Progress, opts: { dino?: boolean }): Promi
     work,
     new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`no answer after ${ms / 1000} s`)), ms)),
   ])
+  const probe = () => {
+    const c = new OffscreenCanvas(32, 32)
+    c.getContext('2d')!.fillRect(0, 0, 16, 16)
+    return c.transferToImageBitmap()
+  }
 
   let model = null
   // Phones use WebAssembly: on several Android GPUs, CLIP on WebGPU stalls or returns wrong values.
   if (!matchMedia('(pointer: coarse)').matches && await hasFastGpu()) {
+    const bmp = probe()
     try {
       model = await load('webgpu')
-      if (opts.dino) dino = await loadDino('webgpu')
       // A first run proves the GPU path works on this device, with a full batch.
-      const probe = new OffscreenCanvas(32, 32)
-      probe.getContext('2d')!.fillRect(0, 0, 16, 16)
-      const bmp = probe.transferToImageBitmap()
-      await within(30000, both(model, Array(8).fill(bmp)))
-      bmp.close()
+      await within(30000, embed(model, Array(8).fill(bmp)))
     } catch (e) {
       console.warn('CLIP on WebGPU failed, using WebAssembly', e)
       model = null
-      dino = null
+    } finally {
+      bmp.close()
     }
   }
   let ready = model ?? await load('wasm')
-  if (opts.dino && !dino) dino = await loadDino('wasm')
   let onGpu = !!model
   return {
-    async run(bitmaps) {
-      if (!onGpu) return both(ready, bitmaps)
+    addDino() {
+      dinoLoading ??= (async () => {
+        dinoProcessor ??= await t.AutoProcessor.from_pretrained(DINO_MODEL, { revision: DINO_REVISION })
+        if (onGpu) {
+          const bmp = probe()
+          try {
+            const m = await loadDino('webgpu')
+            await within(30000, dinoFeatures(m, Array(8).fill(bmp)))
+            dino = m
+          } catch (e) {
+            console.warn('DINOv2 on WebGPU failed, using WebAssembly', e)
+          } finally {
+            bmp.close()
+          }
+        }
+        dino ??= await loadDino('wasm')
+      })()
+      // A failed load may be tried again.
+      dinoLoading.catch(() => { dinoLoading = null })
+      return dinoLoading
+    },
+    async run(bitmaps, withDino) {
+      if (!onGpu) return both(ready, bitmaps, withDino)
       try {
-        return await within(30000, both(ready, bitmaps))
+        return await within(30000, both(ready, bitmaps, withDino))
       } catch (e) {
         console.warn('CLIP on WebGPU failed, switching to WebAssembly', e)
         onGpu = false
         ready = await load('wasm')
-        if (opts.dino) dino = await loadDino('wasm')
-        return both(ready, bitmaps)
+        if (dino) dino = await loadDino('wasm')
+        return both(ready, bitmaps, withDino)
       }
     },
   }
