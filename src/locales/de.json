@@ -120,6 +120,7 @@
     "folderDone": "{{count}} Fotos im Ordner „{{name}}“ gespeichert.",
     "folderFailed": "Kopieren in den Ordner hat nicht geklappt.",
     "zipDone": "ZIP erstellt.",
+    "zipFailed": "Das ZIP konnte nicht erstellt werden. Bei sehr vielen Fotos hilft das Kopieren in einen Ordner oder Teilen.",
     "noFolderApi": "Dieser Browser kann nicht direkt in einen Ordner schreiben. Nimm das ZIP.",
     "title": "Exportieren",
     "share": "Teilen (an Fotobuch-App, Google Fotos …)",

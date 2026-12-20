@@ -81,10 +81,17 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   }
   const toZip = async () => {
     const list = chosen()
-    await downloadZip(list, ordered, album, (p) => setBusy(t('export.zipping', { pct: Math.round(p) })))
-    setBusy('')
-    setExported(true)
-    onToast(t('export.zipDone'))
+    try {
+      await downloadZip(list, ordered, album, (p) => setBusy(t('export.zipping', { pct: Math.round(p) })))
+      setExported(true)
+      onToast(t('export.zipDone'))
+    } catch (e) {
+      // E.g. out of memory with a large album on a phone: the buttons must work again.
+      console.warn(e)
+      onToast(t('export.zipFailed'))
+    } finally {
+      setBusy('')
+    }
   }
   const sig = [...result.selected].sort((a, b) => a - b).join(',') + (ordered ? '+' : '-')
   const from = shared.sig === sig ? shared.from : 0

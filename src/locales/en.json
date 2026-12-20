@@ -120,6 +120,7 @@
     "folderDone": "{{count}} photos saved in the folder “{{name}}”.",
     "folderFailed": "Copying to the folder failed.",
     "zipDone": "ZIP created.",
+    "zipFailed": "The ZIP could not be made. With very many photos, copy them into a folder or share them instead.",
     "noFolderApi": "This browser cannot write to a folder directly. Use the ZIP.",
     "title": "Export",
     "share": "Share (to a photo book app, Google Photos …)",
