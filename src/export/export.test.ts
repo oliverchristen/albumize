@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { photo } from '../test/factories'
-import { exportNames, safeName, sharePacketSize } from './export'
+import { exportNames, newFolder, safeName, sharePacketSize } from './export'
 
 describe('exportNames', () => {
   it('numbers the files in album order', () => {
@@ -58,5 +58,23 @@ describe('sharePacketSize', () => {
     expect(sharePacketSize(macSafari, 0)).toBe(Infinity)
     expect(sharePacketSize(android, 5)).toBe(10)
     expect(sharePacketSize(windows, 0)).toBe(10)
+  })
+})
+
+describe('newFolder', () => {
+  /** A parent folder: name → files in it, or 'file' for a file of that name. */
+  const parent = (entries: Record<string, string[] | 'file'>) => ({
+    async getDirectoryHandle(name: string, { create }: { create: boolean }) {
+      const e = entries[name]
+      if (e === 'file') throw new DOMException('file', 'TypeMismatchError')
+      if (!e && !create) throw new DOMException('missing', 'NotFoundError')
+      entries[name] ??= []
+      return { name, async *keys() { yield* entries[name] as string[] } }
+    },
+  })
+  it('takes a new or empty folder and never one with files in it', async () => {
+    expect((await newFolder(parent({}), 'Ferien')).name).toBe('Ferien')
+    expect((await newFolder(parent({ Ferien: [] }), 'Ferien')).name).toBe('Ferien')
+    expect((await newFolder(parent({ Ferien: ['001_a.jpg'], 'Ferien (2)': 'file' }), 'Ferien')).name).toBe('Ferien (3)')
   })
 })

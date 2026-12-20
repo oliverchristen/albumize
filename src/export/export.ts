@@ -19,6 +19,8 @@ export function exportNames(photos: Photo[], ordered: boolean): string[] {
 }
 
 interface DirHandle {
+  name: string
+  keys(): AsyncIterable<string>
   getDirectoryHandle(name: string, opts: { create: boolean }): Promise<DirHandle>
   getFileHandle(name: string, opts: { create: boolean }): Promise<{ createWritable(): Promise<{ write(d: Blob): Promise<void>; close(): Promise<void> }> }>
 }
@@ -31,19 +33,44 @@ export function safeName(name: string): string {
   return name.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '').slice(0, 80) || 'Album'
 }
 
+interface Parent<D> { getDirectoryHandle(name: string, opts: { create: boolean }): Promise<D> }
+
+/**
+ * A new or empty folder `name` in `parent`; if that name holds files (or is a file), `name (2)`, `name (3)` … so
+ * photos of an earlier export or copy never mix with new ones.
+ */
+export async function newFolder<D extends { keys(): AsyncIterable<string> }>(parent: Parent<D>, name: string): Promise<D> {
+  for (let k = 1; ; k++) {
+    const n = k === 1 ? name : `${name} (${k})`
+    let dir: D
+    try {
+      dir = await parent.getDirectoryHandle(n, { create: false })
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'NotFoundError') return parent.getDirectoryHandle(n, { create: true })
+      if (e instanceof DOMException && e.name === 'TypeMismatchError') continue // a file of that name
+      throw e
+    }
+    let empty = true
+    for await (const _ of dir.keys()) { empty = false; break }
+    if (empty) return dir
+  }
+}
+
 /**
  * Copies the photos, unchanged, into a new folder `album` inside a folder the user picks (File System Access API,
  * Chrome and Edge). Galleries on phones show such a folder as an album.
+ * A folder of that name with files in it stays as it is; the photos go to `album (2)` (see `newFolder`).
+ * Returns the name of the folder, or null when the user cancelled.
  */
-export async function copyToFolder(photos: Photo[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<boolean> {
+export async function copyToFolder(photos: Photo[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<string | null> {
   const picker = (window as PickerWindow).showDirectoryPicker
-  if (!picker) return false
+  if (!picker) return null
   let dir: DirHandle
   try {
     const parent = await picker({ mode: 'readwrite', id: 'albumize-export', startIn: 'pictures' })
-    dir = await parent.getDirectoryHandle(safeName(album), { create: true })
+    dir = await newFolder(parent, safeName(album))
   } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') return false // the user cancelled
+    if (e instanceof DOMException && e.name === 'AbortError') return null // the user cancelled
     throw e
   }
   const names = exportNames(photos, ordered)
@@ -54,7 +81,7 @@ export async function copyToFolder(photos: Photo[], ordered: boolean, album: str
     await w.close()
     onProgress(i + 1)
   }
-  return true
+  return dir.name
 }
 
 /** Packs the photos, unchanged (no compression), into a ZIP and downloads it. */

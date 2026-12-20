@@ -70,9 +70,9 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     if (!canWriteFolder()) { onToast(t('export.noFolderApi')); return }
     const list = chosen()
     try {
-      const ok = await copyToFolder(list, ordered, album, (n) => setBusy(t('export.copying', { done: n, all: list.length })))
-      if (ok) setExported(true)
-      if (ok) onToast(t('export.folderDone', { count: list.length, name: safeName(album) }))
+      const made = await copyToFolder(list, ordered, album, (n) => setBusy(t('export.copying', { done: n, all: list.length })))
+      if (made) setExported(true)
+      if (made) onToast(t('export.folderDone', { count: list.length, name: made }))
     } catch (e) {
       console.warn(e)
       onToast(t('export.folderFailed'))

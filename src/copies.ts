@@ -1,5 +1,6 @@
 import type { DirEntry } from './components/drop'
 import { readFolder } from './components/drop'
+import { newFolder } from './export/export'
 
 /**
  * Copies of photos picked one by one (or from Drive, OneDrive …) in browser-private storage (OPFS). The browser
@@ -48,7 +49,8 @@ export async function spaceFor(files: File[]): Promise<Space> {
 export async function saveCopies(files: File[], name: string): Promise<DirEntry> {
   void navigator.storage.persist?.().catch(() => false)
   const r = await root()
-  const dir = await r.getDirectoryHandle(name, { create: true })
+  // Two picks with the same name (the same minute) get folders of their own.
+  const dir = await newFolder(r, name)
   const manifest: Record<string, { name: string; lastModified: number }> = {}
   const used = new Set<string>()
   for (const f of files) {
