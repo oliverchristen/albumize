@@ -9,6 +9,7 @@ import { headersFile } from './src/build/headers.ts'
 import { serviceWorker } from './src/build/sw.ts'
 import { POLICY_PATH, policyPage } from './src/build/privacy.ts'
 import { headTags, llmsTxt, robotsTxt, sitemap, staticContent, structuredData, type Lang } from './src/build/seo.ts'
+import { LANG_CODES, PAGE_PATH } from './src/languages.ts'
 
 // Writes dist/_headers (security headers, read by Cloudflare Pages).
 function securityHeaders(): Plugin {
@@ -59,7 +60,7 @@ const texts = (lang: string) => JSON.parse(readFileSync(new URL(`./src/locales/$
 
 /** Content, structured data and files for search engines and AI assistants (see src/build/seo.ts). */
 function seo(): Plugin {
-  // Generated parts carry markers, so the English page can swap them.
+  // Generated parts carry markers, so the page of each other language can swap them.
   const mark = (name: string, body: string) => `<!--${name}-->${body}<!--/${name}-->`
   const parts = (lang: Lang) => {
     const t = texts(lang)
@@ -77,15 +78,17 @@ function seo(): Plugin {
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(texts('de'), texts('en')) })
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(today) })
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt })
-      for (const lang of ['de', 'en'] as const) this.emitFile({ type: 'asset', fileName: `${POLICY_PATH[lang]}index.html`, source: policyPage(lang) })
-      // en/index.html: the same app; <base> makes its relative links point to the root.
+      for (const lang of LANG_CODES) this.emitFile({ type: 'asset', fileName: `${POLICY_PATH[lang]}index.html`, source: policyPage(lang) })
+      // en/index.html, fr/index.html …: the same app; <base> makes its relative links point to the root.
       const index = bundle['index.html']
       if (index?.type !== 'asset') return
-      let en = String(index.source).replace('<html lang="de">', '<html lang="en">').replace('<head>', '<head>\n    <base href="../" />')
-      for (const [name, body] of Object.entries(parts('en'))) {
-        en = en.replace(new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->`), () => mark(name, body))
+      for (const lang of LANG_CODES.filter((l) => l !== 'de')) {
+        let page = String(index.source).replace('<html lang="de">', `<html lang="${lang}">`).replace('<base href="./" />', '<base href="../" />')
+        for (const [name, body] of Object.entries(parts(lang))) {
+          page = page.replace(new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->`), () => mark(name, body))
+        }
+        this.emitFile({ type: 'asset', fileName: `${PAGE_PATH[lang]}index.html`, source: page })
       }
-      this.emitFile({ type: 'asset', fileName: 'en/index.html', source: en })
     },
   }
 }

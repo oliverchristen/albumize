@@ -1,0 +1,456 @@
+{
+  "app": {
+    "title": "Albumize",
+    "subtitle": "Las mejores fotos para tu álbum de fotos",
+    "privacy": "Tus fotos se quedan en tu dispositivo. Todo funciona en el navegador.",
+    "language": "Idioma",
+    "more": "Más fotos",
+    "restart": "Empezar de nuevo",
+    "menu": "Menú"
+  },
+  "drop": {
+    "title": "Arrastra las fotos aquí o elige una carpeta",
+    "folder": "Elegir carpeta",
+    "files": "Elegir fotos sueltas",
+    "formats": "JPEG, PNG y WebP. HEIC (iPhone) solo en Safari. Funciona mejor en Chrome o Edge en un ordenador.",
+    "qualityTitle": "Calidad de imagen",
+    "quality": "Nitidez del motivo, exposición, contraste, resolución. Detecta ojos cerrados.",
+    "similarTitle": "Sin fotos parecidas",
+    "similar": "Las ráfagas y las fotos casi iguales se agrupan. Solo queda la mejor de cada grupo.",
+    "beautyTitle": "Atractivo",
+    "beauty": "Valoración estética con el modelo abierto LAION, además de sonrisas, color y composición.",
+    "noImages": "No se han encontrado archivos de imagen nuevos.",
+    "titleTouch": "Elige fotos para tu álbum",
+    "filesTouch": "Elegir fotos",
+    "headline": "Las fotos más bonitas para tu álbum, elegidas entre cientos.",
+    "lead": "Nítidas, bien expuestas, ojos abiertos y sin duplicados. Tus fotos se quedan en tu dispositivo, todo funciona en el navegador.",
+    "reading": "Leyendo la carpeta … {{count}} fotos encontradas",
+    "readFailed": "No se ha podido leer la carpeta: {{error}}",
+    "cloud": "Desde Drive, OneDrive …",
+    "cloudHint": "Abre el selector de archivos de Android. En su menú ☰ elige Drive u OneDrive (la app debe estar instalada). Mantén pulsada la primera foto y luego «Seleccionar todo». Android descarga primero las fotos, lo que puede tardar si son muchas.",
+    "opening": "Leyendo la carpeta …",
+    "folderHint": "Chrome no permite unidades enteras, tu carpeta de usuario ni «Descargas». Elige una subcarpeta o arrastra la carpeta aquí.",
+    "trustUpload": "Sin subidas",
+    "trustAccount": "Sin cuenta",
+    "trustOpen": "Código abierto",
+    "privacyTitle": "Tus fotos se quedan contigo",
+    "privacy": [
+      "Tus fotos nunca salen de tu dispositivo. Albumize no sube nada, ni siquiera para la IA.",
+      "Los modelos de IA funcionan en tu navegador. Se descargan una vez y luego se usan en local.",
+      "Sin cuenta, sin cookies, sin seguimiento, sin publicidad.",
+      "El código fuente es abierto (AGPL). Cualquiera puede comprobar qué hace Albumize."
+    ],
+    "privacyLink": "Política de privacidad",
+    "trustOffline": "También sin conexión"
+  },
+  "stats": {
+    "selected": "Seleccionadas",
+    "photos": "Todas las fotos",
+    "groups": "Grupos parecidos",
+    "progress": "Analizando {{done}} de {{all}}",
+    "done": "{{all}} fotos analizadas",
+    "errors": "{{count}} ilegibles",
+    "screenOn": "La pantalla queda encendida hasta que termina el análisis. Deja la página abierta o se pausará.",
+    "keepOpen": "Deja la página abierta y la pantalla encendida, o el análisis se pausará.",
+    "left": "Quedan unos {{minutes}} min",
+    "upgrade": "Analizar con más precisión (Preciso)",
+    "rest": "No elegidas",
+    "leftUnknown": "Calculando el tiempo restante …",
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "paused": "En pausa. «Continuar» reanuda el análisis.",
+    "progressReading": "Analizando {{done}} de {{all}}+",
+    "reading": "La carpeta aún se está leyendo, llegan más fotos.",
+    "errorsLine_one": "1 foto no se puede leer.",
+    "errorsLine_many": "{{count}} fotos no se pueden leer.",
+    "errorsLine_other": "{{count}} fotos no se pueden leer.",
+    "singleFiles_one": "1 foto elegida suelta",
+    "singleFiles_many": "{{count}} fotos elegidas sueltas",
+    "singleFiles_other": "{{count}} fotos elegidas sueltas",
+    "finished": "Listo. Revisa la selección de abajo y cambia fotos si quieres. Después exporta el álbum.",
+    "toExport": "Ir a exportar",
+    "errorsOffline": "Sin conexión: las fotos que solo están en la nube (p. ej., OneDrive) no son accesibles. Guárdalas antes en el dispositivo."
+  },
+  "ml": {
+    "off": "Sin modelos de IA: medidas sencillas para la similitud y la estética.",
+    "loading": "Cargando los modelos de IA …",
+    "loadingBytes": "Cargando los modelos de IA: {{loaded}} de {{total}} MB",
+    "ready": "IA activa: CLIP, estética LAION, caras.",
+    "partial": "IA activa en parte: {{which}}.",
+    "failed": "No se han podido cargar los modelos de IA. Se usan medidas sencillas.",
+    "clip": "CLIP y estética LAION",
+    "faces": "caras",
+    "reason": "Motivo: {{error}}"
+  },
+  "settings": {
+    "target": "Número de fotos en el álbum",
+    "spread": "Repartir en el tiempo, para que aparezca todo el evento",
+    "quality": "Calidad",
+    "beauty": "Atractivo",
+    "weight": "Peso de la calidad frente al atractivo",
+    "similarity": "Contar como duplicadas",
+    "similarityLow": "se descartan menos",
+    "similarityHigh": "se descartan más",
+    "similarityLevels": [
+      "",
+      "solo casi iguales",
+      "muy parecidas",
+      "normal",
+      "también parecidas",
+      "también algo parecidas"
+    ],
+    "blur": "Descartar fotos borrosas",
+    "blurLevels": [
+      "no",
+      "suave",
+      "normal",
+      "estricto",
+      "muy estricto"
+    ],
+    "eyes": "Descartar fotos con ojos cerrados",
+    "title": "Ajustes",
+    "more": "Más ajustes"
+  },
+  "export": {
+    "folder": "Guardar como carpeta de álbum",
+    "zip": "Descargar como ZIP",
+    "ordered": "Nombres de archivo con orden (001_…), para fotolibros",
+    "clear": "Restablecer todo",
+    "cleared": "Cambios manuales restablecidos.",
+    "copying": "Copiando {{done}} de {{all}} …",
+    "zipping": "Creando el ZIP … {{pct}} %",
+    "folderDone": "{{count}} fotos guardadas en la carpeta «{{name}}».",
+    "folderFailed": "No se ha podido copiar en la carpeta.",
+    "zipDone": "ZIP creado.",
+    "zipFailed": "No se pudo crear el ZIP. Con muchas fotos, cópialas en una carpeta o compártelas.",
+    "noFolderApi": "Este navegador no puede escribir directamente en una carpeta. Usa el ZIP.",
+    "title": "Exportar",
+    "share": "Compartir (con una app de fotolibros, Google Fotos …)",
+    "sharePart": "Compartir: fotos {{first}}–{{last}} de {{all}}",
+    "shareAgain": "Todo compartido ✓ Compartir otra vez",
+    "shareDone": "Las {{count}} fotos se han compartido.",
+    "shareFailed": "No se ha podido compartir.",
+    "shareHint": "El navegador comparte como máximo {{n}} fotos a la vez. Tras cada paquete, toca otra vez «Compartir» y elige la misma app.",
+    "name": "Nombre del álbum",
+    "nameFrom": "Álbum {{source}}",
+    "nameDefault": "Álbum",
+    "folderHint": "Elige la carpeta «Pictures» (Imágenes). Albumize crea en ella la carpeta «{{name}}». Samsung Galería y Google Fotos la muestran como álbum."
+  },
+  "views": {
+    "selected": "Seleccionadas",
+    "groups": "Grupos parecidos",
+    "rest": "No elegidas",
+    "all": "Todas las fotos",
+    "sort": "Orden",
+    "byTime": "por fecha de captura",
+    "byScore": "por valoración",
+    "byName": "por nombre de archivo",
+    "groupTitle": "{{count}} fotos parecidas",
+    "noGroups": "No se han encontrado fotos parecidas.",
+    "empty": "No hay fotos en esta vista.",
+    "analysing": "Analizando …",
+    "open": "Abrir {{name}}",
+    "pinIn": "siempre dentro",
+    "pinOut": "siempre fuera",
+    "causes": "Motivos",
+    "allCauses": "Todos",
+    "flagged": "con defectos",
+    "manual_one": "1 foto elegida o quitada a mano.",
+    "manual_many": "{{count}} fotos elegidas o quitadas a mano.",
+    "manual_other": "{{count}} fotos elegidas o quitadas a mano."
+  },
+  "reason": {
+    "manualIn": "elegida a mano",
+    "manualOut": "quitada a mano",
+    "bestOf": "la mejor de {{n}} parecidas",
+    "similarChosen": "se eligió una foto parecida",
+    "close": "por poco no elegida",
+    "lower": "otras fotos eran mejores"
+  },
+  "flag": {
+    "blurred": "borrosa",
+    "dark": "demasiado oscura",
+    "bright": "demasiado clara",
+    "overexposed": "sobreexpuesta",
+    "lowRes": "baja resolución",
+    "eyesClosed": "ojos cerrados"
+  },
+  "part": {
+    "sharpness": "Nitidez",
+    "exposure": "Exposición",
+    "contrast": "Contraste",
+    "resolution": "Resolución",
+    "eyesOpen": "Ojos abiertos",
+    "aesthetics": "Estética (LAION)",
+    "colourfulness": "Colorido",
+    "composition": "Composición",
+    "smile": "Sonrisa"
+  },
+  "viewer": {
+    "label": "Vista de foto",
+    "noTime": "sin fecha de captura",
+    "summary": "Total {{total}} (calidad {{q}}, atractivo {{a}})",
+    "inAlbum": "En el álbum",
+    "notInAlbum": "No está en el álbum",
+    "remove": "Quitar del álbum",
+    "add": "Añadir al álbum",
+    "auto": "Dejar que decida la herramienta",
+    "prev": "Foto anterior",
+    "next": "Foto siguiente",
+    "close": "Cerrar",
+    "details": "Valoración en detalle",
+    "similar_one": "1 foto en el grupo",
+    "similar_many": "{{count}} fotos parecidas, ✓ = en el álbum:",
+    "similar_other": "{{count}} fotos parecidas, ✓ = en el álbum:"
+  },
+  "footer": {
+    "licence": "Código abierto (AGPL-3.0).",
+    "models": "Modelos: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), DINOv2 small (Meta, Apache-2.0), MediaPipe Face Landmarker (Apache-2.0).",
+    "source": "Código fuente",
+    "privacy": "Privacidad",
+    "moreTools": "Más herramientas mías:",
+    "lesenest": "encontrar libros, coleccionarlos y leer con comodidad",
+    "artgrader": "propuesta de evaluación con IA para clases de artes visuales",
+    "bug": "Informar de un error"
+  },
+  "illo": {
+    "best": "Mejor elección",
+    "blurred": "borrosa",
+    "similar": "parecida",
+    "label": "Tres fotos: una elegida, una borrosa, una demasiado parecida"
+  },
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "search": "Buscar en las preguntas",
+    "none": "No se ha encontrado ninguna pregunta.",
+    "groups": [
+      {
+        "title": "Privacidad y seguridad",
+        "items": [
+          {
+            "q": "¿Se suben mis fotos a internet?",
+            "a": "No. Albumize funciona por completo en tu navegador. Las fotos se leen y valoran en tu dispositivo y nunca salen de él. De internet, Albumize solo carga los modelos de IA, una vez.\n\nMás información en la [política de privacidad](es/privacidad/)."
+          },
+          {
+            "q": "¿Funciona Albumize sin conexión?",
+            "a": "Sí, después de la primera visita. Albumize se guarda en el navegador. Con wifi carga los modelos de IA ya en la página de inicio, si no, en el primer uso. Después arranca y funciona sin internet, por ejemplo en modo avión.\n\n- **Precisión:** elige la precisión una vez con internet, para que se carguen los modelos.\n- **Actualizaciones:** una versión nueva llega en la siguiente visita con internet.\n- **Fotos en la nube:** las fotos que solo están en OneDrive, Google Drive o Google Fotos no se pueden leer sin conexión. Guarda antes la carpeta en el dispositivo, en OneDrive con «Mantener siempre en este dispositivo».\n- **iPhone:** instala Albumize como app. Si no, Safari puede borrar los datos guardados tras 7 días sin visitas."
+          },
+          {
+            "q": "¿De dónde vienen los modelos de IA?",
+            "a": "Todos los modelos son abiertos y de uso libre, también comercial.\n\n- **CLIP** (fotos parecidas): OpenAI, publicado en 2021 con un artículo de investigación, licencia MIT. Entrenado con unos 400 millones de pares de imagen y texto de internet. Joshua Lochner (Hugging Face) lo convirtió para el navegador.\n- **DINOv2** (series, solo en modo «Preciso»): Meta, Apache 2.0. Detecta series y casi duplicados con más fiabilidad que CLIP, porque se fija en la estructura de la imagen.\n- **LAION Aesthetics Predictor** (atractivo): LAION, una asociación alemana sin ánimo de lucro, licencia MIT. Entrenado con valoraciones de personas.\n- **MediaPipe Face Landmarker** (ojos, sonrisas): Google, Apache 2.0. Mide ojos y boca, pero no reconoce quién es una persona.\n- **ONNX Runtime** (motor de cálculo): Microsoft, licencia MIT.\n\n**Origen:** Albumize carga CLIP una sola vez desde Hugging Face y sirve todo lo demás por sí mismo. Después, todo queda en la caché del navegador. Hugging Face solo ve tu dirección IP y qué archivo se carga, nunca una foto.\n\n**Protección contra archivos cambiados:** Albumize carga una versión fija de CLIP. Cada archivo, también el motor, se compara con una suma de control SHA-256 del código fuente. Si no coincide, Albumize no usa el archivo.\n\n**Límites:** el gusto de los modelos viene de datos de internet y es más bien occidental. Las caras se detectan mejor o peor según la luz, la edad o el color de piel. Por eso puedes cambiar cada elección.\n\nEn modo «Rápido», Albumize no carga ningún modelo."
+          },
+          {
+            "q": "¿Puede alguien acceder a mis fotos a través de Albumize?",
+            "a": "No.\n\n- **Sin servidor:** no hay ningún servidor que reciba fotos, ni cuenta, ni servicios de estadísticas o publicidad.\n- **Solo lo que eliges:** el navegador solo da a la página las fotos y carpetas que tú eliges, solo para leer. Solo puede escribir en la carpeta de exportación que elijas.\n- **Regla de seguridad (CSP):** la página solo puede conectarse con Albumize y con Hugging Face (para CLIP y DINOv2). El navegador bloquea todos los demás servidores.\n- **Código abierto:** todo el código fuente está en GitHub y cualquiera puede revisarlo."
+          },
+          {
+            "q": "¿Son un riesgo las extensiones del navegador?",
+            "a": "Sí, como en cualquier sitio web. Una extensión con permiso para «leer y cambiar los datos de todos los sitios web» ve todo lo que ve la página, también tus fotos. La regla de seguridad de la página no se aplica a las extensiones.\n\n- Instala solo extensiones de confianza.\n- Pon su acceso a sitios en «Al hacer clic».\n- Chrome en Android no tiene extensiones."
+          },
+          {
+            "q": "¿Qué mensajes muestra el navegador al acceder a archivos?",
+            "a": "El navegador te pregunta antes de que un sitio web pueda ver o cambiar archivos. Eso te protege, también de Albumize. Tus fotos se quedan igualmente en tu dispositivo.\n\n- **Chrome y Edge en un ordenador, elegir carpeta:** «¿Permitir que el sitio vea los archivos?» → «Ver archivos». Cuando continúas más tarde, el navegador vuelve a preguntar. «Permitir en cada visita» lo evita.\n- **Chrome y Edge, guardar la carpeta de álbum:** «¿Guardar los cambios?» → «Editar archivos». Albumize solo escribe en la carpeta elegida.\n- **«No se puede abrir esta carpeta porque contiene archivos del sistema»:** Chrome y Edge bloquean unidades enteras, tu carpeta de usuario, la propia «Descargas» y las carpetas del sistema. Elige una subcarpeta o arrastra la carpeta a la página.\n- **Firefox y Safari en un ordenador:** «¿Subir X archivos?». La palabra «subir» confunde: los archivos solo van a la página en tu navegador, no a internet.\n- **Firefox, almacenamiento persistente:** con fotos elegidas una a una, Firefox pregunta si Albumize puede guardar datos de forma persistente. «Permitir» evita que Firefox borre tus análisis cuando falta espacio.\n- **Android:** con «Elegir carpeta», Android pregunta «¿Permitir el acceso a los archivos de esta carpeta?» → «Permitir». «Elegir fotos» no muestra ningún mensaje.\n- **iPhone y iPad:** el selector de fotos de iOS solo comparte las fotos elegidas. No hay ningún mensaje."
+          },
+          {
+            "q": "¿Qué guarda Albumize en mi dispositivo?",
+            "a": "Solo en el almacenamiento de tu navegador:\n\n- medidas y miniaturas pequeñas\n- tus cambios\n- el acceso a las carpetas elegidas\n- de las fotos elegidas una a una, una copia para que puedas continuar más tarde\n\nOtros sitios web y apps no pueden leer estos datos. Tras un año sin uso, Albumize los borra por sí mismo."
+          },
+          {
+            "q": "¿Cómo borro los datos guardados?",
+            "a": "En la página de inicio, en «Seguir donde lo dejaste», con «Borrar datos guardados». Esto borra los análisis, las miniaturas, las copias y tus cambios. Tus fotos se quedan. Los datos de fotos que no has abierto en un año se borran solos."
+          }
+        ]
+      },
+      {
+        "title": "Cómo elige Albumize",
+        "items": [
+          {
+            "q": "¿Cómo detecta Albumize las fotos borrosas?",
+            "a": "Albumize mide lo anchos que son los bordes en la foto. Los bordes nítidos son estrechos; el desenfoque y la trepidación los ensanchan.\n\n- **Cuenta el motivo:** cuentan los bordes más nítidos. Un fondo desenfocado, un cielo o una superficie de agua en calma no perjudican.\n- **Foto movida:** Albumize mide en 4 direcciones. El movimiento ensancha los bordes en sentido transversal, por eso se nota.\n- **Grano y luces:** el grano, el ruido y los puntos de luz brillantes no cuentan como nitidez.\n- **Ajustable:** en «Más ajustes» decides con qué rigor se descartan las fotos borrosas."
+          },
+          {
+            "q": "¿Cómo encuentra Albumize fotos parecidas y ráfagas?",
+            "a": "El modelo de IA abierto CLIP describe cada foto como un vector de números. En modo «Preciso», DINOv2 compara además la estructura de la imagen y así encuentra muchas más series. Las fotos muy parecidas y las ráfagas tomadas con pocos segundos de diferencia forman un grupo. Al álbum solo va la mejor foto de cada grupo."
+          },
+          {
+            "q": "¿Cómo se valora el atractivo de una foto?",
+            "a": "Con el LAION Aesthetics Predictor abierto, además de sonrisas, colorido y composición. El modelo de caras MediaPipe detecta los ojos cerrados."
+          },
+          {
+            "q": "¿Por qué una foto no está en el álbum?",
+            "a": "Toca la foto: la vista da el motivo, por ejemplo «se eligió una foto parecida» o «borrosa». En fotos parecidas, una barra muestra todo el grupo y ✓ marca la foto del álbum. Con «Añadir al álbum» decides tú; «Restablecer todo» deshace tus cambios."
+          },
+          {
+            "q": "¿Puedo cambiar la selección yo mismo?",
+            "a": "Sí. Toca la marca de una foto, o ábrela y elige «Añadir al álbum» o «Quitar del álbum». Albumize recuerda tu elección, también cuando continúas más tarde. «Número de fotos en el álbum» fija cuántas fotos elige Albumize por sí mismo."
+          }
+        ]
+      },
+      {
+        "title": "Exportar el álbum",
+        "items": [
+          {
+            "q": "¿Funciona Albumize con fotolibros?",
+            "a": "Sí. Albumize copia los originales elegidos en una carpeta nueva o en un archivo ZIP. Si quieres, los nombres de archivo llevan un número (001_…), para que los programas de fotolibros mantengan el orden."
+          },
+          {
+            "q": "¿Cómo exporto el álbum en Android?",
+            "a": "- **Como carpeta:** en Chrome, «Guardar como carpeta de álbum» y elegir la carpeta «Pictures» (Imágenes).\n- **Samsung Galería:** muestra la carpeta nueva como álbum.\n- **Google Fotos:** la muestra en «Colecciones» → «En este dispositivo». Para un álbum de verdad: selecciona las fotos → «+» → «Álbum».\n- **Compartir:** pasa las fotos a otras apps, por ejemplo una app de fotolibros, en paquetes de 10."
+          },
+          {
+            "q": "¿Cómo exporto el álbum en iPhone o iPad?",
+            "a": "- **A la app Fotos:** «Compartir» → «Guardar imágenes» guarda todas las fotos de una vez. Un sitio web no puede crear un álbum: selecciona las fotos → «Añadir a álbum».\n- **Como ZIP:** va a la app Archivos; un toque lo descomprime.\n- **En una carpeta:** Safari no puede hacerlo."
+          },
+          {
+            "q": "¿Cómo exporto el álbum en Windows?",
+            "a": "- **Como carpeta:** en Chrome o Edge, «Guardar como carpeta de álbum» y elegir la carpeta «Imágenes». Dentro se crea una carpeta con el nombre del álbum. La app Fotos de Windows y los programas de fotolibros la encuentran ahí.\n- **En Firefox** solo funciona el ZIP: clic derecho → «Extraer todo»."
+          },
+          {
+            "q": "¿Cómo exporto el álbum en un Mac?",
+            "a": "- **Como carpeta:** en Chrome o Edge, «Guardar como carpeta de álbum» y elegir la carpeta «Imágenes».\n- **En Safari** solo funciona el ZIP. Safari suele descomprimirlo solo en «Descargas».\n- **App Fotos:** arrastra la carpeta al icono de Fotos, selecciona las fotos nuevas y elige «Archivo» → «Nuevo álbum con la selección»."
+          }
+        ]
+      },
+      {
+        "title": "General",
+        "items": [
+          {
+            "q": "¿Puedo continuar más tarde?",
+            "a": "Sí. Albumize guarda los análisis y tus cambios en el navegador.\n\n- **Carpetas:** en «Seguir donde lo dejaste» las vuelves a abrir con un toque.\n- **Fotos elegidas una a una, Drive, OneDrive:** aquí el navegador olvida el acceso. Por eso Albumize guarda una copia en el navegador. Si es grande, Albumize pregunta antes.\n\nTambién puedes detener el análisis con «Pausar» y seguir con «Continuar». Si Albumize está abierto en dos pestañas, solo trabaja una. La otra pregunta si debe tomar el relevo."
+          },
+          {
+            "q": "¿Puedo instalar Albumize como app?",
+            "a": "Sí, en todos los sistemas. Albumize arranca entonces como una app, con su propio icono y su propia ventana.\n\n- **Android:** en Chrome, menú ⋮ → «Instalar aplicación». Edge solo crea un acceso directo con el icono de Edge.\n- **iPhone y iPad:** en Safari, «Compartir» → «Añadir a pantalla de inicio», deja activado «Abrir como app web».\n- **Mac:** en Safari, «Archivo» → «Añadir al Dock». En Chrome, el icono de instalar a la derecha de la barra de direcciones.\n- **Windows:** en Chrome o Edge, el icono de instalar a la derecha de la barra de direcciones.\n\n**Más seguro para tus datos:** Safari borra los datos de un sitio web tras 7 días sin visitas, pero no los de una app instalada. Otros navegadores también vacían con menos frecuencia el almacenamiento de una app instalada."
+          },
+          {
+            "q": "Chrome dice: «No se puede abrir esta carpeta porque contiene archivos del sistema». ¿Qué hago?",
+            "a": "Chrome protege algunas carpetas: unidades enteras (p. ej., C:\\), tu carpeta de usuario, la propia «Descargas» y las carpetas del sistema. Los sitios web nunca pueden abrirlas, tampoco Albumize.\n\n- **Elige una subcarpeta:** por ejemplo «Imágenes\\Vacaciones 2026» en lugar de «Imágenes» o «Descargas».\n- **Arrastra:** arrastra la carpeta desde el Explorador o el Finder a la página de inicio. Suele funcionar también con carpetas protegidas.\n- **Elige fotos sueltas:** en la carpeta pulsa Ctrl+A (Mac: ⌘+A)."
+          },
+          {
+            "q": "¿Qué dispositivos y navegadores son compatibles?",
+            "a": "Lo mejor es Chrome o Edge en un ordenador. En Android funciona en Chrome, en iPhone en Safari (también fotos HEIC). Cientos de fotos tardan de uno a tres minutos en un ordenador."
+          },
+          {
+            "q": "¿Cuesta algo Albumize?",
+            "a": "No. Albumize es gratis, sin cuenta y sin publicidad. Su código fuente es abierto (AGPL-3.0)."
+          },
+          {
+            "q": "¿Cómo informo de un error?",
+            "a": "- **Con cuenta de GitHub:** [Informar de un error](https://github.com/oliverchristen/albumize/issues/new?template=bug.yml). Un formulario pregunta por el navegador, el dispositivo y la precisión.\n- **Sin cuenta de GitHub:** correo a [albumize.ch@gmail.com](mailto:albumize.ch@gmail.com).\n\nUna captura de pantalla de la página ayuda. Por favor, no adjuntes fotos privadas."
+          },
+          {
+            "q": "¿Qué precisión debo elegir?",
+            "a": "- **Rápido:** para una primera vista o un dispositivo antiguo. Sin descarga, pero solo encuentra fotos parecidas si son casi iguales.\n- **Equilibrado:** para la mayoría de los casos. IA para fotos parecidas y estética.\n- **Preciso:** para fotos de personas. Detecta además ojos cerrados y sonrisas, y encuentra mejor las series.\n\nPuedes cambiar más tarde con «Analizar con más precisión». Albumize mide entonces solo lo que falta."
+          },
+          {
+            "q": "¿Cuántas fotos puede procesar Albumize y cuánto tarda?",
+            "a": "Albumize procesa también más de 20 000 fotos. Carga las fotos poco a poco y solo guarda unas pocas en memoria a la vez.\n\n- **Ordenador con tarjeta gráfica:** unas 10 a 20 fotos por segundo, es decir, 1000 fotos en 1 a 2 minutos.\n- **Móvil:** bastante más lento.\n- **Fotos en la red** (OneDrive, NAS): la red frena. Guarda antes la carpeta en el dispositivo.\n\nPuedes pausar en cualquier momento, o cerrar la página y continuar más tarde."
+          },
+          {
+            "q": "¿Se admiten archivos RAW?",
+            "a": "No. Los navegadores no pueden mostrar archivos RAW (CR3, NEF, ARW, DNG …). Haz que la cámara guarde también JPEG y elige la carpeta con los archivos JPEG."
+          },
+          {
+            "q": "¿Por qué falta el lugar de la foto?",
+            "a": "Albumize muestra el lugar si está en el archivo. Si falta, hay dos motivos frecuentes:\n\n- **Android:** Android quita el lugar de las fotos que abre un navegador. En un ordenador aparece.\n- **Cámara:** guardar el lugar está desactivado, por ejemplo «Etiquetas de ubicación» en la cámara de Samsung."
+          }
+        ]
+      }
+    ]
+  },
+  "seo": {
+    "title": "Albumize: elige automáticamente las mejores fotos para tu álbum",
+    "description": "Albumize elige entre cientos de fotos las mejores para tu álbum: nítidas, ojos abiertos, sin duplicados. Gratis, de código abierto, tus fotos se quedan contigo.",
+    "ogTitle": "Albumize · Las mejores fotos para tu álbum de fotos",
+    "ogDescription": "Las fotos más bonitas para tu álbum, entre cientos: nítidas, ojos abiertos, sin duplicados. Gratis, de código abierto, tus fotos se quedan en tu dispositivo.",
+    "imageAlt": "Albumize: tres fotos, una marcada como la mejor elección",
+    "noscript": "Albumize necesita JavaScript."
+  },
+  "weak": {
+    "sharpness": "poco nítida",
+    "exposure": "exposición regular",
+    "contrast": "plana, poco contraste",
+    "resolution": "resolución pequeña",
+    "eyesOpen": "ojos entrecerrados",
+    "aesthetics": "poco atractiva",
+    "colourfulness": "colores apagados",
+    "composition": "composición débil",
+    "smile": "sin sonrisa"
+  },
+  "resume": {
+    "title": "Seguir donde lo dejaste",
+    "text": "La última vez ({{date}}): {{count}} fotos, {{chosen}} cambiadas a mano. Las fotos analizadas aparecen al instante, tus cambios se mantienen.",
+    "forget": "Borrar datos guardados",
+    "forgotten": "Datos guardados borrados",
+    "choose": "Toca y elige otra vez la misma carpeta o las mismas fotos",
+    "denied": "Sin permiso, el navegador no puede leer la carpeta. Elígela con «Elegir carpeta».",
+    "folder": "{{count}} fotos · última vez {{date}}",
+    "forgetAsk": "¿Borrar todos los análisis, carpetas y cambios manuales? Tus fotos se quedan.",
+    "forgetYes": "Borrar",
+    "forgetNo": "Cancelar",
+    "remove": "Quitar «{{name}}»",
+    "removeAsk": "¿Quitar la carpeta de la lista? Tus fotos se quedan y los análisis siguen guardados.",
+    "removeCopyAsk": "¿Borrar la copia del navegador y quitarla de la lista? Tus fotos originales se quedan.",
+    "removeYes": "Quitar"
+  },
+  "mode": {
+    "title": "Precisión",
+    "fast": "Rápido",
+    "balanced": "Equilibrado",
+    "precise": "Preciso",
+    "fastHint": "Solo medidas sencillas: nitidez, exposición, colores. Fotos parecidas solo si son casi iguales. Mucho más rápido, sin descarga.",
+    "balancedHint": "IA para fotos parecidas y estética (CLIP, LAION), sin detección de ojos cerrados. Algo más rápido que «Preciso». Descarga única de unos 120 MB.",
+    "preciseHint": "Todo: IA para fotos parecidas y estética, además de ojos cerrados y sonrisas. El más lento. Descarga única de unos 155 MB."
+  },
+  "steps": {
+    "choose": "Elegir",
+    "check": "Revisar",
+    "export": "Exportar"
+  },
+  "copies": {
+    "name": "Fotos del {{date}}",
+    "title": "Copia para seguir más tarde",
+    "warn": "Para que puedas seguir más tarde, Albumize guarda una copia de las {{count}} fotos en el navegador. Ocupa {{need}}.",
+    "warnFree": "Para que puedas seguir más tarde, Albumize guarda una copia de las {{count}} fotos en el navegador. Ocupa {{need}}, hay {{free}} libres.",
+    "yes": "Guardar copia",
+    "no": "Sin copia"
+  },
+  "tab": {
+    "busyTitle": "Albumize ya está abierto en otra pestaña",
+    "busy": "Otra pestaña está analizando fotos. Dos pestañas lo harían todo dos veces y tu selección podría perderse.",
+    "lostTitle": "Continuado en otra pestaña",
+    "lost": "Otra pestaña ha tomado el relevo. Esta pestaña está en pausa.",
+    "here": "Continuar aquí"
+  },
+  "shot": {
+    "title": "Datos de captura",
+    "camera": "Cámara",
+    "lens": "Objetivo",
+    "aperture": "Diafragma",
+    "exposure": "Velocidad de obturación",
+    "iso": "ISO",
+    "focal": "Distancia focal",
+    "equiv": "{{mm}} mm equiv.",
+    "place": "Lugar",
+    "map": "Ver en Google Maps",
+    "mapNote": "El lugar solo se envía a Google al hacer clic.",
+    "none": "La foto no tiene datos de captura."
+  },
+  "shareApp": {
+    "button": "Compartir Albumize",
+    "text": "Albumize elige entre muchas fotos las mejores para un álbum. Gratis, sin cuenta, las fotos se quedan en el dispositivo.",
+    "copied": "Enlace a Albumize copiado.",
+    "failed": "No se ha podido compartir.",
+    "prompt": "¿Te ha ayudado Albumize? Cuéntaselo a otros."
+  },
+  "install": {
+    "title": "Albumize como app",
+    "prompt": "Instala Albumize como app. Así arranca con su propio icono y ventana, y el navegador borra tus análisis con menos frecuencia.",
+    "button": "Instalar app",
+    "ios": "Instala Albumize como app: en Safari, «Compartir» → «Añadir a pantalla de inicio». Así arranca con su propio icono y Safari no borra tus análisis tras 7 días.",
+    "mac-safari": "Instala Albumize como app: «Archivo» → «Añadir al Dock». Así arranca con su propio icono y Safari no borra tus análisis tras 7 días.",
+    "firefox": "Abre Albumize en Chrome o Edge. Allí puedes instalarlo como app y elegir carpetas enteras.",
+    "android-other": "Abre Albumize en Chrome y toca menú ⋮ → «Instalar aplicación».",
+    "dismiss": "No volver a mostrar"
+  }
+}

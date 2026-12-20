@@ -10,7 +10,7 @@ later restores them at once. Data of photos not chosen again for a year is delet
 Photos picked one by one (or from Drive, OneDrive …) are also copied into browser-private storage (OPFS), since the
 browser forgets its access to them; the app asks first when the copy is large. The copies never leave the device.
 
-The UI speaks German (default) and English.
+The UI speaks German (default), English, French, Italian and Spanish. It follows the browser language; each language has its own address (/en/, /fr/, /it/, /es/).
 
 ## Features
 
@@ -76,7 +76,7 @@ Hosting on Cloudflare Pages: see [docs/hosting.md](docs/hosting.md).
 ## Conventions
 
 - Code, identifiers and comments are in English; user-facing text lives only in `src/locales/`.
-- German is the default UI language. The English translation is machine-made.
+- German is the default UI language. The English, French, Italian and Spanish translations are machine-made. `src/locales/locales.test.ts` checks that every language has the same texts, placeholders and plural forms.
 - CI runs type check, lint, unit tests and the build on every push and pull request.
 
 ## Contributing

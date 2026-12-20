@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { IconShareApp } from './Icons'
+import { pageUrl } from '../i18n'
 
 /** Shares the link to Albumize (not any photo) with the system share sheet, or copies it. */
 export function ShareApp({ onToast, className = 'link', icon = false }: { onToast(text: string): void, className?: string, icon?: boolean }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const share = async () => {
-    const url = new URL(i18n.language === 'en' ? 'en/' : './', document.baseURI).href
+    const url = pageUrl()
     const data = { title: 'Albumize', text: t('shareApp.text'), url }
     try {
       if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {

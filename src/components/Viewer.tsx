@@ -7,6 +7,7 @@ import { reasonText } from './reason'
 import { ZoomImage } from './ZoomImage'
 import { ShotDetails } from './ShotDetails'
 import { useStored } from '../settings'
+import { isLang, LOCALE } from '../languages'
 import { fullImageUrl, preload } from './fullImages'
 
 interface Props {
@@ -55,7 +56,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const r = result.ratings.get(p.id)
   const inAlbum = result.selected.has(p.id)
   const pct = (x: number) => Math.round(x * 100)
-  const when = p.hasExifTime ? new Date(p.time).toLocaleString(i18n.language === 'de' ? 'de-CH' : 'en-GB') : t('viewer.noTime')
+  const when = p.hasExifTime ? new Date(p.time).toLocaleString(isLang(i18n.language) ? LOCALE[i18n.language] : undefined) : t('viewer.noTime')
   const why = reasonText(t, r?.reason)
   const group = result.groups.find((g) => g.length > 1 && g.some((x) => x.id === p.id))
 

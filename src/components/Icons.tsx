@@ -20,4 +20,5 @@ export const IconNoUser = () => <svg {...base}><circle cx="12" cy="8" r="4" /><p
 export const IconCode = () => <svg {...base}><path d="M9 8l-5 4 5 4M15 8l5 4-5 4" /></svg>
 export const IconShield = () => <svg {...base}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
 export const IconOffline = () => <svg {...base}><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0" /><circle cx="12" cy="19.5" r="0.8" /><path d="M3 3l18 18" /></svg>
+export const IconChevron = () => <svg {...base} width={14} height={14} strokeWidth={2.5}><path d="M6 9l6 6 6-6" /></svg>
 export const IconShareApp = () => <svg {...base}><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
