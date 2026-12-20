@@ -315,7 +315,7 @@
           },
           {
             "q": "Can I install Albumize as an app?",
-            "a": "Yes, on every system. Albumize then starts like an app, with its own icon and window.\n\n- **Android:** in Chrome, menu ⋮ → “Install app”.with the Edge icon.\n- **iPhone and iPad:** in Safari, “Share” → “Add to Home Screen”, keep “Open as Web App” on.\n- **Mac:** in Safari, “File” → “Add to Dock”. In Chrome, the install icon at the right of the address bar.\n- **Windows:** in Chrome or Edge, the install icon at the right of the address bar.\n\n**Safer for your data:** Safari deletes a website’s data after 7 days without a visit, but not for an installed app. Other browsers also clear an installed app’s storage less often."
+            "a": "Yes, on every system. Albumize then starts like an app, with its own icon and window.\n\n- **Android:** in Chrome, menu ⋮ → “Install app”. Edge only adds a shortcut with the Edge icon.\n- **iPhone and iPad:** in Safari, “Share” → “Add to Home Screen”, keep “Open as Web App” on.\n- **Mac:** in Safari, “File” → “Add to Dock”. In Chrome, the install icon at the right of the address bar.\n- **Windows:** in Chrome or Edge, the install icon at the right of the address bar.\n\n**Safer for your data:** Safari deletes a website’s data after 7 days without a visit, but not for an installed app. Other browsers also clear an installed app’s storage less often."
           },
           {
             "q": "Chrome says: “Can’t open this folder because it contains system files”. What now?",

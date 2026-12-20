@@ -35,8 +35,7 @@ export function headersFile(): string {
     '  Cache-Control: no-cache',
     '/index.html',
     '  Cache-Control: no-cache',
-    '/en/*',
-    '  Cache-Control: no-cache',
+    ...['en', 'fr', 'it', 'es'].flatMap((l) => [`/${l}/*`, '  Cache-Control: no-cache']),
     // The browser must see a new service worker at once.
     '/sw.js',
     '  Cache-Control: no-cache',

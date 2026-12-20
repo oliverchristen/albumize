@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { useTranslation } from 'react-i18next'
 import { LESENEST_URL, artgraderUrl } from './otherApps'
 import { DropZone } from './components/DropZone'
-import { IconMenu, Logo } from './components/Icons'
+import { IconChevron, IconMenu, Logo } from './components/Icons'
 import { BottomBar, Steps } from './components/Steps'
 import { Results, type View } from './components/Results'
 import { Sidebar } from './components/Sidebar'
 import { Viewer } from './components/Viewer'
-import { chooseLanguage, UI_LANGUAGES } from './i18n'
+import { chooseLanguage, policyUrl, UI_LANGUAGES } from './i18n'
+import { isLang } from './languages'
 import { Pipeline } from './pipeline'
 import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
@@ -190,11 +191,13 @@ export default function App() {
         <a className="brand" href="./" onClick={(e) => { e.preventDefault(); home() }}><Logo /> {t('app.title')}</a>
         <Steps step={!started ? 1 : 2} onChoose={home} />
         <ShareApp onToast={setToast} className="round" icon />
-        <div className="lang" role="group" aria-label={t('app.language')}>
-          {UI_LANGUAGES.map((l) => (
-            <button key={l.code} type="button" lang={l.code} title={l.name} aria-pressed={i18n.resolvedLanguage === l.code} onClick={() => chooseLanguage(l.code)}>{l.label}</button>
-          ))}
-        </div>
+        <label className="lang" title={t('app.language')}>
+          <span aria-hidden="true">{UI_LANGUAGES.find((l) => l.code === i18n.resolvedLanguage)?.label ?? 'DE'}</span>
+          <IconChevron />
+          <select aria-label={t('app.language')} value={i18n.resolvedLanguage} onChange={(e) => { if (isLang(e.target.value)) chooseLanguage(e.target.value) }}>
+            {UI_LANGUAGES.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}
+          </select>
+        </label>
         {started && (
           <details className="menu" ref={menu}>
             <summary aria-label={t('app.menu')}><IconMenu /></summary>
@@ -237,7 +240,7 @@ export default function App() {
           )}
       </main>
       <footer>
-        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a> · <a href={i18n.language === 'en' ? 'en/privacy/' : 'datenschutz/'}>{t('footer.privacy')}</a> · <a href={BUG_URL}>{t('footer.bug')}</a> · <ShareApp onToast={setToast} /></p>
+        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a> · <a href={policyUrl()}>{t('footer.privacy')}</a> · <a href={BUG_URL}>{t('footer.bug')}</a> · <ShareApp onToast={setToast} /></p>
         <p>{t('footer.moreTools')} <a href={LESENEST_URL}>Lesenest</a> ({t('footer.lesenest')}) · <a href={artgraderUrl(i18n.language)}>ArtGrader</a> ({t('footer.artgrader')})</p>
       </footer>
       {started && (
