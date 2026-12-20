@@ -133,12 +133,13 @@ export function toSaved(p: Photo, thumb: Blob, ml: boolean, precise = false): Sa
  * True when a saved photo must be analysed again: no result, an older measure, or AI results missing for the chosen
  * accuracy. A photo the AI models missed (e.g. offline, or the models failed to load) is tried again after a day, so a
  * passing failure does not cost it the AI for good, and a device where the models never work does not analyse
- * everything again on each visit. The same holds for the face model and DINOv2 of "Precise".
+ * everything again on each visit. The same holds for the face model and DINOv2 of "Precise". Faces saved before
+ * expressions were measured count as missing.
  */
 export function needsAnalysis(s: Saved | undefined, want: { clip: boolean; faces: boolean }, now = Date.now()): boolean {
   if (!s || s.metrics.v !== METRICS_VERSION) return true
   if (want.clip && (!s.ml || (!s.emb && (s.mlTried ?? 0) < now - DAY))) return true
-  return want.faces && (!s.faces || (!!s.emb && !s.dino)) && (s.preciseTried ?? 0) < now - DAY
+  return want.faces && (!s.faces || s.faces.half === undefined || (!!s.emb && !s.dino)) && (s.preciseTried ?? 0) < now - DAY
 }
 
 export async function loadSession(): Promise<Session | undefined> {

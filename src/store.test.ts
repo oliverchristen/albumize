@@ -48,7 +48,9 @@ describe('store', () => {
       const precise = { clip: true, faces: true }
       expect(needsAnalysis(done({ ml: true, emb, preciseTried: now - 3600_000 }), precise, now)).toBe(false)
       expect(needsAnalysis(done({ ml: true, emb, preciseTried: now - 2 * DAY }), precise, now)).toBe(true)
-      expect(needsAnalysis(done({ ml: true, emb, faces: { faces: 1, closed: 0, smile: 0.5 }, dino: emb }), precise, now)).toBe(false)
+      expect(needsAnalysis(done({ ml: true, emb, faces: { faces: 1, closed: 0, half: 0, talking: 0, away: 0, smile: 0.5 }, dino: emb }), precise, now)).toBe(false)
+      // Faces saved before expressions were measured.
+      expect(needsAnalysis(done({ ml: true, emb, faces: { faces: 1, closed: 0, smile: 0.5 }, dino: emb }), precise, now)).toBe(true)
     })
     it('does not need the models in the fast mode', () => {
       expect(needsAnalysis(done({ ml: false }), { clip: false, faces: false }, now)).toBe(false)

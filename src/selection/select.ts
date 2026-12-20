@@ -184,12 +184,14 @@ export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 're
     const mp = (p.width * p.height) / 1e6
     const resolution = clamp(mp / 4)
     const f = p.faces
-    const eyesOpen = f && f.faces ? 1 - f.closed / f.faces : 1
-    const quality = clamp(0.5 * sharp + 0.2 * exposure + 0.12 * contrast + 0.08 * resolution + 0.1 * eyesOpen)
+    // Unflattering expressions only lower the score; unlike closed eyes they never sort a photo out.
+    const eyesOpen = f && f.faces ? clamp(1 - (f.closed + 0.5 * (f.half ?? 0)) / f.faces) : 1
+    const expression = f && f.faces ? clamp(1 - 0.5 * ((f.talking ?? 0) + (f.away ?? 0)) / f.faces) : 1
+    const quality = clamp(0.46 * sharp + 0.2 * exposure + 0.12 * contrast + 0.04 * resolution + 0.1 * eyesOpen + 0.08 * expression)
     const smile = f && f.faces ? f.smile : 0.5
     let attractiveness: number
     const parts: Record<string, number> = { sharpness: sharp, exposure, contrast, resolution }
-    if (f && f.faces) parts.eyesOpen = eyesOpen
+    if (f && f.faces) { parts.eyesOpen = eyesOpen; parts.expression = expression }
     if (p.aes !== undefined) {
       const aes = rAes.get(p.id)!
       attractiveness = clamp(0.6 * aes + 0.15 * color + 0.1 * m.comp + 0.15 * smile)

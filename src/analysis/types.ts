@@ -33,6 +33,12 @@ export interface FaceInfo {
   faces: number
   /** Faces with both eyes closed. */
   closed: number
+  /** Faces with both eyes half closed, without a laugh (missing in results saved before it was measured). */
+  half?: number
+  /** Faces with the mouth open mid-speech, without a laugh. */
+  talking?: number
+  /** Faces that look or turn far to the side. */
+  away?: number
   /** Mean smile, 0..1. */
   smile: number
 }
