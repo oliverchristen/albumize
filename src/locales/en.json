@@ -5,6 +5,10 @@
     "privacy": "Your photos stay on your device. Everything runs in the browser.",
     "language": "Language",
     "more": "More photos",
+    "rescan": "Read folder again",
+    "rescanned_zero": "No new photos in the folder.",
+    "rescanned_one": "1 new photo added.",
+    "rescanned_other": "{{count}} new photos added.",
     "restart": "Start again",
     "menu": "Menu"
   },
@@ -226,7 +230,8 @@
     "colon": ": ",
     "lesenest": "find and read books",
     "artgrader": "assess student artwork in class",
-    "bug": "Report a bug"
+    "bug": "Report a bug",
+    "version": "Version {{id}}"
   },
   "illo": {
     "best": "Best pick",

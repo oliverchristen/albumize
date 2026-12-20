@@ -5,6 +5,11 @@
     "privacy": "Le tue foto restano sul tuo dispositivo. Tutto avviene nel browser.",
     "language": "Lingua",
     "more": "Altre foto",
+    "rescan": "Rileggi la cartella",
+    "rescanned_zero": "Nessuna nuova foto nella cartella.",
+    "rescanned_one": "1 nuova foto aggiunta.",
+    "rescanned_many": "{{count}} nuove foto aggiunte.",
+    "rescanned_other": "{{count}} nuove foto aggiunte.",
     "restart": "Ricomincia",
     "menu": "Menu"
   },
@@ -230,7 +235,8 @@
     "colon": ": ",
     "lesenest": "trovare e leggere libri",
     "artgrader": "valutare i lavori degli allievi a scuola",
-    "bug": "Segnala un errore"
+    "bug": "Segnala un errore",
+    "version": "Versione {{id}}"
   },
   "illo": {
     "best": "Scelta migliore",
