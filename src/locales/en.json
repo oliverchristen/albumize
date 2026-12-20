@@ -240,7 +240,7 @@
           },
           {
             "q": "Where do the AI models come from?",
-            "a": "All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads a fixed version of CLIP. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\nIn “Fast” mode Albumize loads no models."
+            "a": "All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads a fixed version of CLIP. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\n“Fast” mode uses no AI models."
           },
           {
             "q": "Can anyone access my photos through Albumize?",
@@ -343,7 +343,7 @@
           },
           {
             "q": "Which accuracy should I choose?",
-            "a": "- **Fast:** for a first look or an old device. No download, but it finds similar photos only when they are nearly the same.\n- **Balanced:** for most cases. AI for similar photos and aesthetics.\n- **Precise:** for photos of people. Also finds closed eyes and smiles, and finds series best.\n\nYou can switch later with “Analyse more precisely”. Albumize then measures only what is missing."
+            "a": "- **Fast:** for a first look or an old device. No AI models, but it finds similar photos only when they are nearly the same.\n- **Balanced:** for most cases. AI for similar photos and aesthetics.\n- **Precise:** for photos of people. Also finds closed eyes and smiles, and finds series best.\n\nYou can switch later with “Analyse more precisely”. Albumize then measures only what is missing."
           },
           {
             "q": "How many photos can Albumize handle, and how long does it take?",
@@ -401,7 +401,7 @@
     "fast": "Fast",
     "balanced": "Balanced",
     "precise": "Precise",
-    "fastHint": "Simple measures only: sharpness, exposure, colour. Similar photos only when nearly identical. Much faster, no download.",
+    "fastHint": "Simple measures only: sharpness, exposure, colour. Similar photos only when nearly identical. Much faster, no AI models.",
     "balancedHint": "AI for similar photos and aesthetics (CLIP, LAION), without closed-eye detection. A little faster than “Precise”. One-time download of about 120 MB.",
     "preciseHint": "Everything: AI for similar photos and aesthetics, plus closed eyes and smiles. Slowest. One-time download of about 155 MB."
   },
