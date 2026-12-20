@@ -1,4 +1,5 @@
 import type { DragEvent } from 'react'
+import { held, viewing, whenIdle } from '../priority'
 
 /** Reads dropped folders recursively. */
 async function readEntry(entry: FileSystemEntry, out: File[]): Promise<void> {
@@ -129,6 +130,8 @@ export async function readFolder(dir: DirEntry, onBatch: OnBatch): Promise<numbe
       }
       else if (IMAGE_NAME.test(e.name)) {
         if (stop) { count++; continue }
+        // Opening files is slow on Android and slows down the photos the viewer loads: reading waits while it is open.
+        if (viewing() || held()) { await Promise.all(running); flush(); await whenIdle() }
         void open(e)
         if (running.size >= PARALLEL) await Promise.race(running)
       }
