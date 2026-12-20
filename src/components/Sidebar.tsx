@@ -72,7 +72,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     try {
       const made = await copyToFolder(list, ordered, album, (n) => setBusy(t('export.copying', { done: n, all: list.length })))
       if (made) setExported(true)
-      if (made) onToast(t('export.folderDone', { count: list.length, name: made }))
+      if (made) {
+        onToast(made.missing.length
+          ? t('export.folderPartial', { done: list.length - made.missing.length, all: list.length, name: made.name, first: made.missing[0] })
+          : t('export.folderDone', { count: list.length, name: made.name }))
+      }
     } catch (e) {
       console.warn(e)
       onToast(t('export.folderFailed'))
