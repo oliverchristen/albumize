@@ -1,7 +1,7 @@
 import type { DirEntry } from './components/drop'
 import { readFolder, type OnBatch } from './components/drop'
 import { newFolder } from './export/export'
-import { whenFree } from './priority'
+import { whenIdle } from './priority'
 
 /**
  * Copies of photos picked one by one (or from Drive, OneDrive …) in browser-private storage (OPFS). The browser
@@ -94,8 +94,8 @@ async function writeManifest(dir: Dir, manifest: Manifest) {
 
 async function writeFiles(dir: Dir, plan: (readonly [string, File])[]) {
   for (const [copy, f] of plan) {
-    // Reading and writing large files slows down the photos the viewer loads.
-    await whenFree()
+    // Reading and writing large files slows down the photos the viewer loads: the copy waits while it is open.
+    await whenIdle()
     const w = await (await dir.getFileHandle(copy, { create: true })).createWritable()
     await w.write(f)
     await w.close()
