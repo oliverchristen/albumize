@@ -175,10 +175,10 @@ function offline(): Plugin {
   }
 }
 
-/** The commit this build comes from (short), shown in the footer so a test can tell which version runs. */
+/** The commit this build comes from, shown in the footer (linked) so a test can tell which version runs. */
 function buildId(): string {
-  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7)
-  try { return execSync('git rev-parse --short=7 HEAD', { encoding: 'utf8' }).trim() } catch { return 'dev' }
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA
+  try { return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim() } catch { return 'dev' }
 }
 
 export default defineConfig({
