@@ -2,23 +2,18 @@
  * The privacy policy (Swiss revFADP and EU GDPR) as static pages, one per language (see POLICY_PATH): /datenschutz/
  * in German, /en/privacy/ in English and so on. Plain HTML without JavaScript, so it can be read and linked on its own.
  */
-import { LANG_CODES, LANGUAGES, PAGE_PATH, POLICY_PATH, type Lang } from '../languages.ts'
+import { LANG_CODES, POLICY_PATH, type Lang } from '../languages.ts'
 import { SITE_URL } from './seo.ts'
+import { staticPage, type PageText } from './staticPage.ts'
 
 export type PolicyLang = Lang
 export { POLICY_PATH }
 export const POLICY_URL = Object.fromEntries(LANG_CODES.map((l) => [l, SITE_URL + POLICY_PATH[l]])) as Record<Lang, string>
 
-const CONTACT = { name: 'Oliver Christen', email: 'albumize.ch@gmail.com' }
+export const CONTACT = { name: 'Oliver Christen', email: 'albumize.ch@gmail.com' }
 const UPDATED: Record<Lang, string> = { de: '20. Dezember 2026', en: '20 December 2026', fr: '20 décembre 2026', it: '20 dicembre 2026', es: '20 de diciembre de 2026' }
 
-interface Section { h: string; body: string[] }
-
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-/** Text with [label](https://…) links; everything else is escaped. */
-const rich = (s: string) => esc(s).replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+|mailto:[^)\s]+)\)/g, '<a href="$2">$1</a>')
-
-const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; back: string; updated: string }> = {
+const TEXT: Record<Lang, PageText> = {
   de: {
     title: 'Datenschutzerklärung',
     lead: 'Albumize ist eine kostenlose Web-App ohne Konto und ohne Server, der Fotos annimmt. Deine Fotos bleiben auf deinem Gerät, mit einer seltenen Ausnahme beim Teilen (siehe unten). Diese Erklärung gilt nach dem Schweizer Datenschutzgesetz (DSG) und der EU-Datenschutz-Grundverordnung (DSGVO).',
@@ -161,45 +156,4 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
   },
 }
 
-export function policyPage(lang: PolicyLang): string {
-  const t = TEXT[lang]
-  // Back to the root from datenschutz/ (one level) or en/privacy/ (two levels).
-  const root = '../'.repeat(POLICY_PATH[lang].split('/').filter(Boolean).length)
-  const others = LANGUAGES.filter((l) => l.code !== lang)
-  return `<!doctype html>
-<html lang="${lang}">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>${esc(t.title)} · Albumize</title>
-<meta name="description" content="${esc(t.lead)}" />
-<link rel="canonical" href="${POLICY_URL[lang]}" />
-${LANG_CODES.map((l) => `<link rel="alternate" hreflang="${l}" href="${POLICY_URL[l]}" />`).join('\n')}
-<link rel="icon" type="image/svg+xml" href="${root}favicon.svg" />
-<meta name="color-scheme" content="light dark" />
-<style>
-  :root { color-scheme: light dark; --bg: light-dark(#f7f5fc, #15141d); --ink: light-dark(#2b2840, #ece9f6); --mute: light-dark(#5d5873, #a9a5bf); --accent: light-dark(#5b45c9, #b3a5f6); }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 32px; line-height: 1.2; margin: 24px 0 12px; }
-  h2 { font-size: 19px; margin: 28px 0 6px; }
-  p { margin: 0 0 10px; }
-  .lead { font-size: 18px; }
-  .small { color: var(--mute); font-size: 14px; }
-  a { color: var(--accent); }
-  nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; }
-  nav span { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-</style>
-</head>
-<body>
-<main>
-<nav><a href="${root}${PAGE_PATH[lang]}">← ${esc(t.back)}</a><span>${others.map((o) => `<a href="${root}${POLICY_PATH[o.code]}" hreflang="${o.code}" lang="${o.code}">${esc(o.name)}</a>`).join('')}</span></nav>
-<h1>${esc(t.title)}</h1>
-<p class="lead">${esc(t.lead)}</p>
-${t.sections.map((s) => `<h2>${esc(s.h)}</h2>\n${s.body.map((b) => `<p>${rich(b)}</p>`).join('\n')}`).join('\n')}
-<p class="small">${esc(t.updated)}</p>
-</main>
-</body>
-</html>
-`
-}
+export const policyPage = (lang: PolicyLang): string => staticPage(lang, TEXT[lang], POLICY_PATH, POLICY_URL)

@@ -209,6 +209,7 @@
     "models": "Models: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), DINOv2 small (Meta, Apache-2.0), MediaPipe Face Landmarker (Apache-2.0).",
     "source": "Source code",
     "privacy": "Privacy",
+    "principles": "Principles",
     "moreTools": "More tools by me:",
     "lesenest": "find books, collect them and read in comfort",
     "artgrader": "AI-suggested assessment of student artwork for art teachers",
