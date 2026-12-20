@@ -24,7 +24,7 @@ export function ShareApp({ onToast, className = 'link', icon = false }: { onToas
       type="button" className={`share-app ${className}`} onClick={() => void share()}
       aria-label={icon ? t('shareApp.button') : undefined} title={icon ? t('shareApp.button') : undefined}
     >
-      <IconShareApp />{!icon && ` ${t('shareApp.button')}`}
+      {className === 'link' ? t('shareApp.button') : <><IconShareApp />{!icon && ` ${t('shareApp.button')}`}</>}
     </button>
   )
 }
