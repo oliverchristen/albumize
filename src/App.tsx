@@ -397,8 +397,7 @@ export default function App() {
       </footer>
       {started && (
         <BottomBar
-          busy={busy} done={pipeline.photos.filter((p) => p.status === 'ok' || p.status === 'err').length}
-          all={pipeline.photos.length} selected={result.selected.size}
+          pipeline={pipeline} selected={result.selected.size}
         />
       )}
       {viewer && (

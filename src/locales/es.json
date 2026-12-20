@@ -74,6 +74,8 @@
     "rest": "No elegidas",
     "leftUnknown": "Calculando el tiempo restante …",
     "leftReading": "Quedan al menos {{minutes}} min, la carpeta aún se está leyendo.",
+    "waitModels": "El análisis empieza en cuanto se carguen los modelos de IA.",
+    "opening": "Leyendo la carpeta: {{read}} de {{all}} fotos abiertas.",
     "pause": "Pausar",
     "resume": "Continuar",
     "paused": "En pausa. «Continuar» reanuda el análisis.",

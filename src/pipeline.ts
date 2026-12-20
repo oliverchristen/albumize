@@ -127,7 +127,7 @@ export class Pipeline {
       .finally(() => this.modelSettled())
   }
 
-  private modelsLoading() { return this.ml.clip === 'loading' || this.ml.faces === 'loading' }
+  modelsLoading() { return this.ml.clip === 'loading' || this.ml.faces === 'loading' }
 
   private modelSettled() {
     this.notify(true)
@@ -269,6 +269,8 @@ export class Pipeline {
       if (free-- <= 0) break
       if (this.pending.length >= MAX_PENDING) break
       const photo = this.queue.shift()!
+      // The pace starts with the first photo started; with AI models still loading, with their first batch instead.
+      if (!this.doneTimes.length && !this.modelsLoading()) this.doneTimes.push(performance.now())
       photo.status = 'run'
       slot.busy = true
       slot.photo = photo
@@ -305,6 +307,7 @@ export class Pipeline {
     try {
       while (this.pending.length && !this.paused && !this.disposed && !held()) {
         const batch = this.pending.splice(0, viewing() ? ML_BATCH_VIEWING : ML_BATCH)
+        if (!this.doneTimes.length) this.doneTimes.push(performance.now())
         this.pump()
         let hidden = document.visibilityState === 'hidden'
         const onHide = () => { hidden = true }
@@ -342,7 +345,10 @@ export class Pipeline {
     }
   }
 
-  /** Remaining time in seconds, from the pace of the last photos; null until it can be estimated. */
+  /**
+   * Remaining time in seconds, from the pace of the last photos; null until it can be estimated. `doneTimes` starts
+   * with the moment the first photo started, so a first batch of the AI models is enough.
+   */
   get secondsLeft(): number | null {
     const left = this.photos.filter((p) => p.status === 'wait' || p.status === 'run').length + this.total - this.photos.length
     // The AI models finish photos in batches of up to 8 at the same moment: the pace counts the photos finished after
