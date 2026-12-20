@@ -431,6 +431,7 @@
     "place": "Place",
     "map": "Show in Google Maps",
     "mapNote": "Only the click sends the place to Google.",
+    "noPlaceAndroid": "No place: the Android photo picker removes it. Share the photos from your gallery app to Albumize instead (installed as an app); the place then usually stays.",
     "none": "No capture details in this photo."
   },
   "shareApp": {

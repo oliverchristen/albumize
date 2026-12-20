@@ -435,6 +435,7 @@
     "place": "Lieu",
     "map": "Afficher dans Google Maps",
     "mapNote": "Le lieu n’est envoyé à Google qu’au clic.",
+    "noPlaceAndroid": "Pas de lieu : le sélecteur de photos d’Android le supprime. Partage plutôt les photos depuis ton app Galerie vers Albumize (installée comme app) : le lieu est alors en général conservé.",
     "none": "Aucune donnée de prise de vue dans la photo."
   },
   "shareApp": {
