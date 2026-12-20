@@ -65,7 +65,8 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
   if (view === 'groups') {
     const groups = result.groups.filter((g) => g.length > 1).sort((a, b) => a[0].time - b[0].time)
     const flat = groups.flat()
-    const starts = groups.map((_, i) => groups.slice(0, i).reduce((n, g) => n + g.length, 0))
+    const starts: number[] = []
+    groups.reduce((n, g) => { starts.push(n); return n + g.length }, 0)
     body = groups.length
       ? groups.map((g, gi) => {
         const start = starts[gi]

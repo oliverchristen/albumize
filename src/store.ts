@@ -71,24 +71,38 @@ export async function loadPhotos(keys: string[]): Promise<(Saved | undefined)[]>
   }
 }
 
-/** Deletes saved photos unused for `KEEP_DAYS`. Older data without a date gets today's date and a new term. */
+/**
+ * Deletes saved photos unused for `KEEP_DAYS`, and the choices made for them. Older data without a date gets today's
+ * date and a new term.
+ */
 export async function prune(now = Date.now()): Promise<number> {
   try {
-    const tx = (await open()).transaction('photos', 'readwrite')
-    let deleted = 0
+    const tx = (await open()).transaction(['photos', 'session'], 'readwrite')
+    const gone = new Set<string>()
     const req = tx.objectStore('photos').openCursor()
     req.onsuccess = () => {
       const c = req.result
-      if (!c) return
+      if (!c) { forgetChoices(tx.objectStore('session'), gone); return }
       const v = c.value as Saved
       if (v.used === undefined) c.update({ ...v, used: now })
-      else if (v.used < now - KEEP_DAYS * DAY) { c.delete(); deleted++ }
+      else if (v.used < now - KEEP_DAYS * DAY) { c.delete(); gone.add(String(c.key)) }
       c.continue()
     }
     await done(tx)
-    return deleted
+    return gone.size
   } catch {
     return 0
+  }
+}
+
+/** Takes the choices for these photo keys out of the saved session, so it does not grow for ever. */
+function forgetChoices(store: IDBObjectStore, keys: Set<string>) {
+  if (!keys.size) return
+  const r = store.get('last') as IDBRequest<Session | undefined>
+  r.onsuccess = () => {
+    const s = r.result
+    if (!s?.overrides.some(([k]) => keys.has(k))) return
+    store.put({ ...s, overrides: s.overrides.filter(([k]) => !keys.has(k)) }, 'last')
   }
 }
 

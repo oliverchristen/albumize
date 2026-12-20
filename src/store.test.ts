@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
-import { KEEP_DAYS, loadPhotos, needsAnalysis, prune, savePhotos, type Saved } from './store'
+import { KEEP_DAYS, loadPhotos, loadSession, needsAnalysis, prune, saveChoices, savePhotos, type Saved } from './store'
 import { METRICS_VERSION } from './analysis/types'
 import { metrics } from './test/factories'
 
@@ -18,6 +18,14 @@ describe('store', () => {
     expect(old).toBeUndefined()
     expect(recent).toBeDefined()
     expect(undated!.used).toBe(now)
+  })
+
+  it('forgets the choices made for deleted photos', async () => {
+    const now = Date.now()
+    await savePhotos([['gone', saved(now - (KEEP_DAYS + 1) * DAY)], ['kept', saved(now)]])
+    await saveChoices(new Set(['gone', 'kept']), new Map([['gone', 'in'], ['kept', 'out']]), 2)
+    expect(await prune(now)).toBe(1)
+    expect((await loadSession())!.overrides).toEqual([['kept', 'out']])
   })
 
   describe('needsAnalysis', () => {
