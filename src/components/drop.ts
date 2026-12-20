@@ -87,6 +87,9 @@ export async function readFolder(dir: DirEntry, onBatch: (files: File[]) => void
       batch.push(f)
       count++
       if (batch.length >= (sent ? BATCH : FIRST_BATCH)) flush()
+    }, (e) => {
+      // One file that cannot be read (deleted, only in the cloud, no access) must not stop the whole folder.
+      console.warn('Could not read', entry.name, e)
     }).finally(() => running.delete(job))
     running.add(job)
     return job
@@ -94,7 +97,10 @@ export async function readFolder(dir: DirEntry, onBatch: (files: File[]) => void
   const walk = async (d: DirEntry) => {
     for await (const e of d.values!()) {
       if (e.name.startsWith('.')) continue
-      if (e.kind === 'directory') await walk(e)
+      if (e.kind === 'directory') {
+        // The same for a subfolder that cannot be read; the chosen folder itself must be readable.
+        try { await walk(e) } catch (err) { console.warn('Could not read', e.name, err) }
+      }
       else if (IMAGE_NAME.test(e.name)) {
         void open(e)
         if (running.size >= PARALLEL) await Promise.race(running)

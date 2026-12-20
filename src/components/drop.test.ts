@@ -4,7 +4,7 @@ import { pickFolder } from './drop'
 const file = (name: string) => ({ kind: 'file' as const, name, getFile: vi.fn(async () => new File(['x'], name)) })
 const dir = (name: string, entries: object[]) => ({ kind: 'directory' as const, name, async *values() { yield* entries } })
 
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 describe('pickFolder', () => {
   it('collects photos from subfolders, skipping hidden folders and other files', async () => {
@@ -25,6 +25,17 @@ describe('pickFolder', () => {
     expect(await pickFolder((b) => sizes.push(b.length))).toBe(60)
     expect(sizes.length).toBeGreaterThan(1)
     expect(sizes.reduce((a, b) => a + b, 0)).toBe(60)
+  })
+
+  it('skips files and subfolders that cannot be read', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const broken = { kind: 'file' as const, name: 'gone.jpg', getFile: async () => { throw new DOMException('gone', 'NotFoundError') } }
+    const locked = { kind: 'directory' as const, name: 'Locked', async *values() { yield file('x.jpg'); throw new DOMException('no', 'NotAllowedError') } }
+    const root = dir('Camera', [file('a.jpg'), broken, locked, file('b.jpg')])
+    vi.stubGlobal('window', { showDirectoryPicker: async () => root })
+    const got: File[] = []
+    expect(await pickFolder((b) => got.push(...b))).toBe(3)
+    expect(got.map((f) => f.name).sort()).toEqual(['a.jpg', 'b.jpg', 'x.jpg'])
   })
 
   it('returns null when the user cancels and throws other errors', async () => {
