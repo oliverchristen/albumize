@@ -9,10 +9,21 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run. Runs on main are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
+    # The name is a required status check (ruleset "secure main"). Do not change it.
     name: Check and test
     runs-on: ubuntu-latest
+    # On main, the deploy steps run in this job (no second job, no second install and build).
+    # Only one run uploads at a time.
+    concurrency: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'deploy-production' || format('check-{0}', github.run_id) }}
+    env:
+      PAGES_PROJECT: albumize
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
@@ -20,8 +31,19 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: npm
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache@v6
+        with:
+          # Build caches (tsc, vite) stay out, so every run checks and builds from scratch.
+          path: |
+            node_modules
+            !node_modules/.tmp
+            !node_modules/.vite
+          # Exact key only: a changed package-lock.json always gets a clean npm ci.
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}
       - name: Install dependencies
+        if: steps.modules.outputs.cache-hit != 'true'
         run: npm ci
       - name: Type check
         run: npm run typecheck
@@ -31,47 +53,21 @@ jobs:
         run: npm test
       - name: Build the website
         run: npm run build
-      - name: Summary
-        if: always()
-        run: |
-          if [ "${{ job.status }}" = "success" ]; then
-            echo "### ✅ Checks passed" >> "$GITHUB_STEP_SUMMARY"
-            echo "Type check, lint, tests and build passed." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "### ❌ Checks failed" >> "$GITHUB_STEP_SUMMARY"
-            echo "The step marked red shows what failed. Nothing is deployed." >> "$GITHUB_STEP_SUMMARY"
-          fi
 
-  deploy:
-    name: Deploy website (Cloudflare)
-    # Publishes main to Cloudflare Pages. Skipped until the Cloudflare secrets exist (see docs/hosting.md).
-    needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    concurrency: deploy-production
-    # The Cloudflare secrets are given only to the step that uploads. Install and build run without them, so a
-    # changed npm package cannot read them.
-    env:
-      PAGES_PROJECT: albumize
-    steps:
-      - name: Skip when main has moved on
-        id: newest
+      # Deployment to Cloudflare Pages: only for main. Skipped until the Cloudflare secrets exist (see docs/hosting.md).
+      - name: Check deployment
+        id: settings
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         # Only the run for the current head of main deploys, so an older commit never replaces a newer one.
         env:
           GH_TOKEN: ${{ github.token }}
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
         run: |
           head=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
           if [ "$head" != "$GITHUB_SHA" ]; then
             echo "::notice::main is now at ${head:0:7}; the run for that commit deploys instead of this one."
             echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Check Cloudflare settings
-        id: settings
-        env:
-          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
-          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
-        run: |
-          if [ "${{ steps.newest.outputs.skip }}" = "true" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
           elif [ "$HAS_TOKEN" != "true" ] || [ "$HAS_ACCOUNT" != "true" ]; then
             echo "::notice::Cloudflare secrets are not set, skipping the deployment."
@@ -79,37 +75,33 @@ jobs:
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.settings.outputs.ready == 'true'
-        name: Check out the code
-        uses: actions/checkout@v7
-      - if: steps.settings.outputs.ready == 'true'
-        name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - if: steps.settings.outputs.ready == 'true'
-        name: Install dependencies
-        run: npm ci
-      - if: steps.settings.outputs.ready == 'true'
-        name: Build the website
-        run: npm run build
-      - if: steps.settings.outputs.ready == 'true'
-        name: Upload to Cloudflare Pages
+      - name: Upload to Cloudflare Pages
+        if: steps.settings.outputs.ready == 'true'
+        # The Cloudflare secrets are given only to this step. Install and build run without them, so a changed npm
+        # package cannot read them. Wrangler comes from package-lock.json (fixed version, checked by npm), never
+        # fetched on the fly.
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        # Wrangler comes from package-lock.json (fixed version, checked by npm), never fetched on the fly.
         run: |
           # Creates the Pages project on the first run; later runs only deploy.
           npx --no-install wrangler pages project list | grep -qw "$PAGES_PROJECT" \
             || npx --no-install wrangler pages project create "$PAGES_PROJECT" --production-branch=main
           npx --no-install wrangler pages deploy dist --project-name="$PAGES_PROJECT" --branch=main --commit-hash="$GITHUB_SHA"
+
       - name: Summary
         if: always()
         run: |
           {
-            if [ "${{ steps.newest.outputs.skip }}" = "true" ]; then
+            if [ "${{ steps.settings.outcome }}" = "skipped" ] || [ -z "${{ steps.settings.outcome }}" ]; then
+              if [ "${{ job.status }}" = "success" ]; then
+                echo "### ✅ Checks passed"
+                echo "Type check, lint, tests and build passed."
+              else
+                echo "### ❌ Checks failed"
+                echo "The step marked red shows what failed. Nothing is deployed."
+              fi
+            elif [ "${{ steps.settings.outputs.skip }}" = "true" ]; then
               echo "### ⏭️ Website not deployed"
               echo "\`main\` has moved on. The run for the newer commit deploys the website, including these changes."
             elif [ "${{ steps.settings.outputs.ready }}" != "true" ]; then
