@@ -130,10 +130,10 @@ export const isImageFile = (f: File) => /^image\//.test(f.type) || /\.(jpe?g|png
 export async function readCopies(dir: DirEntry, onBatch: OnBatch): Promise<number> {
   // No manifest: the copies keep their own names.
   const manifest = await readManifest(dir)
-  return readFolder(dir, (files) => onBatch(files.map((f) => {
+  return readFolder(dir, (files, total) => onBatch(files.map((f) => {
     const m = manifest[f.name]
     return m ? new File([f], m.name, { type: f.type, lastModified: m.lastModified }) : f
-  })))
+  }), total))
 }
 
 /**

@@ -49,7 +49,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const errors = photos.filter((p) => p.status === 'err').length
   const running = !pipeline.finished
   // Never 100 % while photos are still being read or analysed.
-  const pct = photos.length ? Math.min(running ? 99 : 100, Math.round((done / photos.length) * 100)) : 0
+  const all = pipeline.total
+  const pct = all ? Math.min(running ? 99 : 100, Math.round((done / all) * 100)) : 0
   const notChosen = photos.filter((p) => p.status === 'ok' && !result.selected.has(p.id)).length
   // The album never holds more photos than there are; the saved wish stays for the next, larger collection.
   const maxTarget = Math.max(1, photos.length)
@@ -144,7 +145,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         </div>
         {/* One line each, fixed width for the percentage: changing numbers must not move anything. */}
         <div className="row small progress">
-          <span>{running ? t(pipeline.reading ? 'stats.progressReading' : 'stats.progress', { done, all: photos.length }) : t('stats.done', { all: photos.length })}</span>
+          <span>{running ? t(pipeline.totalKnown ? 'stats.progress' : 'stats.progressReading', { done, all }) : t('stats.done', { all: photos.length })}</span>
           <span className="pct">{pct}&nbsp;%</span>
         </div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
@@ -162,10 +163,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
               <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
             </div>
             <p className="note">
-              {/* While the folder is still read, more photos come: the time from the photos known so far is a lower bound. */}
+              {/* While the folder is still listed, more photos come: the time from the photos known so far is a lower bound. */}
               {pipeline.paused ? t('stats.paused') : pipeline.secondsLeft !== null
-                ? t(pipeline.reading ? 'stats.leftReading' : 'stats.left', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })
-                : pipeline.reading ? t('stats.reading') : t('stats.leftUnknown')}
+                ? t(pipeline.totalKnown ? 'stats.left' : 'stats.leftReading', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })
+                : pipeline.totalKnown ? t('stats.leftUnknown') : t('stats.reading')}
             </p>
             <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
           </div>

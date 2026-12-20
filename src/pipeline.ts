@@ -49,6 +49,8 @@ export class Pipeline {
   paused = false
   /** The folder is still being read, so more photos will come. */
   reading = false
+  /** While reading: the number of photos in the folder by name, once it is listed; 0 until then. */
+  expected = 0
   version = 0
   private listeners = new Set<() => void>()
   private workers: Slot[] = []
@@ -67,6 +69,7 @@ export class Pipeline {
   /** Hands the photos to `next` and closes this pipeline; photos of a folder still being read go on there. */
   handOver(next: Pipeline) {
     next.setReading(this.reading)
+    next.expected = this.expected
     this.successor = next
     this.dispose()
   }
@@ -189,8 +192,21 @@ export class Pipeline {
   setReading(reading: boolean) {
     if (this.reading === reading) return
     this.reading = reading
+    if (!reading) this.expected = 0
     this.notify(true)
   }
+
+  setExpected(n: number) {
+    if (this.expected === n) return
+    this.expected = n
+    this.notify(true)
+  }
+
+  /** All photos, including those of the folder not read yet, once their number is known. */
+  get total() { return this.reading ? Math.max(this.expected, this.photos.length) : this.photos.length }
+
+  /** False while photos still come and their number is not known yet. */
+  get totalKnown() { return !this.reading || this.expected > 0 }
 
   /** Pauses or resumes the analysis. */
   setPaused(paused: boolean) {
@@ -326,7 +342,7 @@ export class Pipeline {
 
   /** Remaining time in seconds, from the pace of the last photos; null until it can be estimated. */
   get secondsLeft(): number | null {
-    const left = this.photos.filter((p) => p.status === 'wait' || p.status === 'run').length
+    const left = this.photos.filter((p) => p.status === 'wait' || p.status === 'run').length + this.total - this.photos.length
     const t = this.doneTimes
     if (!left || t.length < 10) return null
     const recent = t.slice(-60)

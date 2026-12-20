@@ -14,8 +14,11 @@ import { takeShared } from '../share'
 export interface Origin { dir: DirEntry; copy: boolean }
 
 interface Props {
-  /** Takes photos; false when they are no longer wanted (the user went back to the start page), then reading stops. */
-  onFiles(files: File[]): boolean
+  /**
+   * Takes photos; false when they are no longer wanted (the user went back to the start page), then reading stops.
+   * `total`: the number of photos in the folder, once it is known.
+   */
+  onFiles(files: File[], total?: number): boolean
   /** A folder is being read: more photos will come. */
   onReading?(reading: boolean): void
   mode: Mode
@@ -131,12 +134,12 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
    */
   const readAndList = async (dir: () => DirEntry | undefined, copy: boolean, go: (onBatch: OnBatch) => Promise<number | null>) => {
     let first = true
-    const n = await read(() => go((batch) => {
+    const n = await read(() => go((batch, total) => {
       const d = dir()
       // The count found so far must not lower the count from an earlier visit.
       if (d && first) void rememberFolder(d, batch.length, copy, true)
       first = false
-      return onFiles(batch)
+      return onFiles(batch, total)
     }))
     const d = dir()
     if (d && n) void rememberFolder(d, n, copy).then(setFolders)
