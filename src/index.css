@@ -245,9 +245,15 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .viewer .meter { height: 8px; background: #2c2a3c; border-radius: 999px; overflow: hidden; }
 .viewer .meter i { display: block; height: 100%; background: linear-gradient(90deg, #c9b8f4, #9fd3df); border-radius: 999px; }
 .viewer .nav { display: flex; gap: 8px; }
-.viewer .nav button { flex: 1; padding: 0 10px; }
-.viewer .act { display: grid; grid-template-columns: 1fr 48px; gap: 8px; }
-.viewer .act .auto { padding: 0; font-size: 20px; }
+.viewer .nav button { flex: 1; padding: 0 10px; display: grid; place-items: center; }
+.viewer .nav .full { flex: 0 0 48px; padding: 0; }
+/* Only the photo, on black: a tap brings the rest back. */
+.viewer.immersive { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); background: #000; }
+.viewer.immersive .side { display: none; }
+.viewer.immersive figure { padding: 0; }
+.viewer .act { display: flex; gap: 8px; }
+.viewer .act .primary { flex: 1; }
+.viewer .act .auto { flex: 0 0 48px; padding: 0; font-size: 20px; }
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 18px; z-index: 50; max-width: 90vw; border-radius: 14px; box-shadow: var(--shadow); }
 
 @media (max-width: 900px) {

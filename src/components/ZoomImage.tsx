@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { clampView, TAP_ZOOM, zoomAt, type View } from './zoom'
 
 interface Props {
@@ -7,15 +7,18 @@ interface Props {
   placeholder?: string
   /** Swipe at scale 1: -1 for the previous photo, 1 for the next. */
   onSwipe(dir: -1 | 1): void
-  /** Tap beside the photo. */
-  onBackground(): void
+  /** Single tap, once it is clear that no second tap follows. `onPhoto` is false for a tap beside the unzoomed photo. */
+  onTap(onPhoto: boolean): void
 }
+
+/** Time for the second tap of a double tap. */
+const DOUBLE_TAP = 300
 
 /**
  * The full-size photo with zoom: pinch or mouse wheel, double tap or double click, and drag to move a zoomed photo.
  * At scale 1, a horizontal swipe changes the photo. Mount it with a `key` per photo so each photo starts unzoomed.
  */
-export function ZoomImage({ src, placeholder, onSwipe, onBackground }: Props) {
+export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
   const [loaded, setLoaded] = useState(false)
   const frame = useRef<HTMLElement>(null)
   const img = useRef<HTMLImageElement>(null)
@@ -23,6 +26,12 @@ export function ZoomImage({ src, placeholder, onSwipe, onBackground }: Props) {
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const gesture = useRef<{ start: View; dist: number; mid: { x: number; y: number }; x0: number; y0: number; moved: boolean } | null>(null)
   const lastTap = useRef(0)
+  // A single tap waits until no second tap can follow, so a double tap only zooms.
+  const pendingTap = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const tapRef = useRef(onTap)
+  useEffect(() => { tapRef.current = onTap })
+  const cancelTap = () => { clearTimeout(pendingTap.current); pendingTap.current = undefined }
+  useEffect(() => cancelTap, [])
   // With pointer capture, pointerup always targets the frame; remember where the press began.
   const onPhoto = useRef(false)
 
@@ -59,6 +68,8 @@ export function ZoomImage({ src, placeholder, onSwipe, onBackground }: Props) {
       onPointerDown={(e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return
         if (!pointers.current.size) onPhoto.current = e.target === img.current
+        // A second press is a double tap or a gesture, not a single tap.
+        cancelTap()
         frame.current!.setPointerCapture(e.pointerId)
         pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
         begin(view)
@@ -88,13 +99,14 @@ export function ZoomImage({ src, placeholder, onSwipe, onBackground }: Props) {
         const dx = e.clientX - g.x0
         if (!g.moved) {
           const now = e.timeStamp
-          if (now - lastTap.current < 300) {
+          if (now - lastTap.current < DOUBLE_TAP) {
             lastTap.current = 0
             if (view.s > 1) setView({ s: 1, x: 0, y: 0 })
             else zoomTo(TAP_ZOOM, e.clientX, e.clientY)
           } else {
             lastTap.current = now
-            if (!onPhoto.current && view.s === 1) onBackground()
+            const photo = onPhoto.current || view.s > 1
+            pendingTap.current = setTimeout(() => { pendingTap.current = undefined; tapRef.current(photo) }, DOUBLE_TAP)
           }
         } else if (g.start.s === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - g.y0)) {
           onSwipe(dx > 0 ? -1 : 1)
