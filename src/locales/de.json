@@ -475,5 +475,12 @@
     "firefox": "Öffne Albumize in Chrome oder Edge. Dort kannst du es als App installieren und ganze Ordner wählen.",
     "android-other": "Öffne Albumize in Chrome und tippe im Menü ⋮ auf „App installieren“.",
     "dismiss": "Nicht mehr zeigen"
+  },
+  "hint": {
+    "close": "Hinweis schliessen",
+    "gridTouch": "Tippe auf ein Foto, um es gross zu sehen. Mit ✓ legst du es ins Album oder nimmst es heraus.",
+    "gridMouse": "Klicke auf ein Foto, um es gross zu sehen. Mit ✓ legst du es ins Album oder nimmst es heraus.",
+    "viewerTouch": "Wische zur Seite für das nächste Foto. Tippe auf das Foto, um es allein zu sehen.",
+    "viewerKeys": "Mit ← und → blätterst du durch die Fotos. Mit F siehst du das Foto allein."
   }
 }
