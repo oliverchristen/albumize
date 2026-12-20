@@ -113,6 +113,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
 
   return (
     <div ref={root} className={immersive ? 'viewer immersive' : 'viewer'} role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
+      {/* Alone on black, the space beside the photo shows the photo itself, blurred and dark, instead of black bars. */}
+      {immersive && p.thumbUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(p.thumbUrl)})` }} />}
       {url && (
         <ZoomImage
           key={p.id} src={url} placeholder={p.thumbUrl} ratio={p.width / p.height || 1.5} onSwipe={(d) => (d < 0 ? prev() : next())}
