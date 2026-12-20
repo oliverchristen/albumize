@@ -6,6 +6,8 @@
  * - AI engine and face model (large, same origin): stored on first use, in a cache named after their versions
  *   (`runtime`), so an update removes the old copies. Their paths carry the version as well.
  * - The AI models from Hugging Face are stored by Transformers.js itself (Cache Storage), checked by SHA-256.
+ * - Photos shared to the installed app (manifest share_target) arrive as a POST to `./?share-target`. They are kept in
+ *   the cache `albumize-share` and the start page opens with `./?shared`, which reads them (src/share.ts).
  *
  * Cloudflare Pages answers a missing file with the start page and status 200 (for example during a deploy).
  * Such an answer must never be stored for a script or style sheet, or the app stays broken. So only
@@ -39,11 +41,30 @@ self.addEventListener('activate', (e) => {
 // "/", "/en/", "/datenschutz/" are stored as ".../index.html".
 const pageKey = (url) => (url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname)
 
+const SHARE = 'albumize-share'
+
+/** Keeps the shared photos (numbered, in their order) and opens the start page, which reads them. */
+async function receiveShare(req, url) {
+  try {
+    const data = await req.formData()
+    const files = data.getAll('photos').filter((f) => typeof f !== 'string')
+    await caches.delete(SHARE)
+    const c = await caches.open(SHARE)
+    await Promise.all(files.map((f, i) => c.put(new Request('share/' + i), new Response(f, {
+      headers: { 'content-type': f.type || 'application/octet-stream', 'x-name': encodeURIComponent(f.name), 'x-modified': String(f.lastModified || 0) },
+    }))))
+  } catch (err) {
+    console.warn('Could not receive the shared photos', err)
+  }
+  return Response.redirect(new URL('./?shared', url).href, 303)
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request
-  if (req.method !== 'GET') return
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
+  if (req.method === 'POST' && url.searchParams.has('share-target')) { e.respondWith(receiveShare(req, url)); return }
+  if (req.method !== 'GET') return
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req, { cache: 'no-store' }).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(pageKey(url), copy)) }

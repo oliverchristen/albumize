@@ -9,6 +9,11 @@ import { isTouch } from './media'
 import { policyUrl } from '../i18n'
 import { forgetFolder, loadFolders, rememberFolder, type Folder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
+import { takeShared } from '../share'
+
+/** Android's photo picker removes the GPS position; photos shared from a gallery app to the installed app keep it. */
+const ANDROID = typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent)
+const STANDALONE = typeof matchMedia !== 'undefined' && matchMedia('(display-mode: standalone)').matches
 
 interface Props {
   onFiles(files: File[]): void
@@ -71,6 +76,13 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
   useEffect(() => { if (folderPicker || copiesSupported()) void loadFolders().then(setFolders) }, [folderPicker])
 
   const [loading, setLoading] = useState(false)
+  // Photos shared from a gallery app start at once, as if picked one by one.
+  useEffect(() => {
+    let live = true
+    void takeShared().then((files) => { if (live && files.length) void pickFiles(files) })
+    return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the start page opens
+  }, [])
   /**
    * After the system picker closes, Android can take seconds (e.g. to download from the cloud) before the input fires
    * `change`. The page gets focus back at once, so the spinner shows from then on; `cancel` hides it again.
@@ -230,6 +242,7 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
             )}
           </div>
           {touch && <p className="hint">{t('drop.cloudHint')}</p>}
+          {ANDROID && <p className="hint">{t(STANDALONE ? 'drop.placeShared' : 'drop.placeInstall')}</p>}
           {reading && <p className="hint" role="status">{reading}</p>}
           {ask && (
             <Modal title={t('copies.title')} onCancel={() => start(ask.files, false)}>
