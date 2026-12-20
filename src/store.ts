@@ -241,6 +241,13 @@ export async function forgetFolder(folder: Folder): Promise<Folder[]> {
   return list
 }
 
+const folderEvents = new EventTarget()
+/** Calls `f` whenever the folder list was saved; returns the function that stops it. */
+export function onFoldersChanged(f: () => void): () => void {
+  folderEvents.addEventListener('change', f)
+  return () => folderEvents.removeEventListener('change', f)
+}
+
 /** Adds the folder to the list, or updates it if it is there already. Keeps the 30 newest. */
 export async function rememberFolder(handle: DirEntry, count: number, copy = false): Promise<Folder[]> {
   try {
@@ -256,6 +263,7 @@ export async function rememberFolder(handle: DirEntry, count: number, copy = fal
     const tx = (await open()).transaction('session', 'readwrite')
     tx.objectStore('session').put(keep, 'folders')
     await done(tx)
+    folderEvents.dispatchEvent(new Event('change'))
     await deleteCopies(list.slice(keep.length).filter((f) => f.copy).map((f) => f.name))
     return keep
   } catch (e) {
