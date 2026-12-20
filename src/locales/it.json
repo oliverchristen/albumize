@@ -73,6 +73,7 @@
     "upgrade": "Analizza in modo più preciso (Precisa)",
     "rest": "Non scelte",
     "leftUnknown": "Calcolo del tempo rimanente …",
+    "leftReading": "Ancora almeno {{minutes}} min, la cartella è ancora in lettura.",
     "pause": "Pausa",
     "resume": "Riprendi",
     "paused": "In pausa. «Riprendi» fa ripartire l’analisi.",

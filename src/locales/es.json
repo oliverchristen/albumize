@@ -73,6 +73,7 @@
     "upgrade": "Analizar con más precisión (Preciso)",
     "rest": "No elegidas",
     "leftUnknown": "Calculando el tiempo restante …",
+    "leftReading": "Quedan al menos {{minutes}} min, la carpeta aún se está leyendo.",
     "pause": "Pausar",
     "resume": "Continuar",
     "paused": "En pausa. «Continuar» reanuda el análisis.",

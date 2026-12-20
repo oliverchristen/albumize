@@ -162,9 +162,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
               <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
             </div>
             <p className="note">
-              {pipeline.paused ? t('stats.paused') : pipeline.reading ? t('stats.reading') : pipeline.secondsLeft !== null
-                ? t('stats.left', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })
-                : t('stats.leftUnknown')}
+              {/* While the folder is still read, more photos come: the time from the photos known so far is a lower bound. */}
+              {pipeline.paused ? t('stats.paused') : pipeline.secondsLeft !== null
+                ? t(pipeline.reading ? 'stats.leftReading' : 'stats.left', { minutes: Math.max(1, Math.round(pipeline.secondsLeft / 60)) })
+                : pipeline.reading ? t('stats.reading') : t('stats.leftUnknown')}
             </p>
             <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
           </div>
