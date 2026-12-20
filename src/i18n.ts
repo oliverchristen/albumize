@@ -37,8 +37,8 @@ function savedLanguage(): string | null {
 
 /** The site root, fixed at start: the address changes with the language, so later document.baseURI may not be it. */
 const ROOT = new URL('./', document.baseURI)
-/** The current language, as a supported code. */
-const current = (): Lang => (isLang(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'de')
+/** The current language, as a supported code; English when unknown, as in `startLanguage` and `fallbackLng`. */
+const current = (): Lang => (isLang(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'en')
 /** The app's address in the current (or given) language. */
 export const pageUrl = (lng: Lang = current()) => new URL(PAGE_PATH[lng], ROOT).href
 /** The privacy policy's address in the current language. */

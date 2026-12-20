@@ -126,6 +126,8 @@ export class Pipeline {
   /** Takes results saved on an earlier visit; only the other photos go to the analysis. */
   private async restore(fresh: Photo[]) {
     const saved = await loadPhotos(fresh.map((p) => p.key))
+    // Closed meanwhile (start page, restart): nothing more to show, and no thumbnail URL that no one frees.
+    if (this.disposed) return
     const want = { clip: this.ml.clip !== 'off', faces: this.ml.faces === 'loading' || this.ml.faces === 'ready' }
     fresh.forEach((photo, i) => {
       const s = saved[i]

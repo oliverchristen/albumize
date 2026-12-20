@@ -29,7 +29,8 @@ export function Steps({ step, onChoose }: { step: 1 | 2; onChoose(): void }) {
 /** Phones: progress or the number chosen, and the way to export, always in reach at the bottom. */
 export function BottomBar({ busy, done, all, selected }: { busy: boolean; done: number; all: number; selected: number }) {
   const { t } = useTranslation()
-  const pct = all ? Math.round((done / all) * 100) : 0
+  // Never 100 % while photos are still being read or analysed, as in the side bar.
+  const pct = all ? Math.min(busy ? 99 : 100, Math.round((done / all) * 100)) : 0
   return (
     <div className="bottombar">
       <div className="bb-status">
