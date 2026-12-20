@@ -3,7 +3,7 @@ import { copiesSupported, isImageFile, readCopies, saveCopies, spaceFor, type Sp
 import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
-import { canPickFolder, pickFolder, readDrop, readFolder, reopenFolder, type DirEntry } from './drop'
+import { canPickFolder, pickFolder, readDrop, readFolder, reopenFolder, type DirEntry, type OnBatch } from './drop'
 import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch, touchSystem } from './media'
 import { policyUrl } from '../i18n'
@@ -14,7 +14,8 @@ import { takeShared } from '../share'
 export interface Origin { dir: DirEntry; copy: boolean }
 
 interface Props {
-  onFiles(files: File[]): void
+  /** Takes photos; false when they are no longer wanted (the user went back to the start page), then reading stops. */
+  onFiles(files: File[]): boolean
   /** A folder is being read: more photos will come. */
   onReading?(reading: boolean): void
   mode: Mode
@@ -124,25 +125,39 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
       onReading?.(false)
     }
   }
-  const remember = (dir: DirEntry, n: number | null) => { if (n) void rememberFolder(dir, n).then(setFolders) }
+  /**
+   * Reads a folder and lists it: already with the first photos, as reading thousands of photos takes minutes and the
+   * user may go back to the start page before it ends. Reading stops then; the rest is only counted.
+   */
+  const readAndList = async (dir: () => DirEntry | undefined, copy: boolean, go: (onBatch: OnBatch) => Promise<number | null>) => {
+    let first = true
+    const n = await read(() => go((batch) => {
+      const d = dir()
+      // The count found so far must not lower the count from an earlier visit.
+      if (d && first) void rememberFolder(d, batch.length, copy, true)
+      first = false
+      return onFiles(batch)
+    }))
+    const d = dir()
+    if (d && n) void rememberFolder(d, n, copy).then(setFolders)
+    return n
+  }
   const chooseFolder = async () => {
     let dir: DirEntry | undefined
-    const n = await read(() => pickFolder((batch) => onFiles(batch), (d) => { dir = d; onSource(d.name); onOrigin({ dir: d, copy: false }) }))
-    if (dir) remember(dir, n)
+    await readAndList(() => dir, false, (onBatch) => pickFolder(onBatch, (d) => { dir = d; onSource(d.name); onOrigin({ dir: d, copy: false }) }))
   }
   /** A folder dropped on the page (Chrome and Edge): read and listed like a picked folder, without a copy. */
   const openDropped = async (dir: DirEntry) => {
     onSource(dir.name)
     onOrigin({ dir, copy: false })
-    remember(dir, await read(() => readFolder(dir, (batch) => onFiles(batch))))
+    await readAndList(() => dir, false, (onBatch) => readFolder(dir, onBatch))
   }
   /** Opens a folder from an earlier visit again; the browser asks for permission once more. */
   const reopen = async (f: Folder) => {
     onSource(f.name)
     onOrigin({ dir: f.handle, copy: !!f.copy })
-    const n = await read(() => (f.copy ? readCopies(f.handle, (batch) => onFiles(batch)) : reopenFolder(f.handle, (batch) => onFiles(batch))))
+    const n = await readAndList(() => f.handle, !!f.copy, (onBatch) => (f.copy ? readCopies(f.handle, onBatch) : reopenFolder(f.handle, onBatch)))
     if (n === null) setReading(t('resume.denied'))
-    else if (n) void rememberFolder(f.handle, n, f.copy).then(setFolders)
   }
   /** Without a remembered folder: the same picker as last time. */
   const resume = () => {

@@ -196,14 +196,16 @@ export default function App() {
    * its pipeline may have been taken over ("Precise"), then the batch goes to the new one, or closed (back to the start
    * page), then reading has no more use.
    */
-  const addFiles = (files: Iterable<File>) => {
+  /** Returns false when the photos are no longer wanted (back on the start page), so a folder stops being read. */
+  const addFiles = (files: Iterable<File>): boolean => {
     const p = pipeline.current()
-    if (p.closed) return
+    if (p.closed) return false
     if (mode !== 'fast') p.enableModels(mode === 'precise')
     const first = !p.photos.length
     if (!p.add(files)) setToast(t('drop.noImages'))
     // The start page is long on a phone: show the overview from the top once the first photos are in.
     else if (first) window.scrollTo({ top: 0 })
+    return true
   }
 
   /** "More photos" in the menu: photos picked one by one also go into their copy, so "Pick up where you left off" has them. */
