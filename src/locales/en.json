@@ -153,6 +153,8 @@
     "open": "Open {{name}}",
     "pinIn": "kept in",
     "pinOut": "kept out",
+    "removed": "Removed from the album.",
+    "undo": "Undo",
     "causes": "Reasons",
     "allCauses": "All",
     "flagged": "with flaws",

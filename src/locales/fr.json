@@ -155,6 +155,8 @@
     "open": "Ouvrir {{name}}",
     "pinIn": "gardée",
     "pinOut": "exclue",
+    "removed": "Retirée de l’album.",
+    "undo": "Annuler",
     "causes": "Raisons",
     "allCauses": "Toutes",
     "flagged": "avec défauts",
