@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useWide } from './media'
+import { isTouch, useWide } from './media'
 import { useTranslation } from 'react-i18next'
 import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
@@ -58,6 +58,21 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
     else void root.current?.requestFullscreen().catch(() => setImmersive(true))
   }
+  // On phones and tablets a tap also hides the system bars, where the browser can. On computers F and the button do.
+  const tapPhoto = () => {
+    if (immersive) {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => setImmersive(false))
+      else setImmersive(false)
+    } else if (canFullscreen && isTouch()) toggleFullscreen()
+    else setImmersive(true)
+  }
+  // The bars of the system and of an installed app take the viewer's colour, black when the photo is alone.
+  useEffect(() => {
+    const metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')]
+    const before = metas.map((m) => m.content)
+    for (const m of metas) m.content = immersive ? '#000000' : '#12111a'
+    return () => metas.forEach((m, i) => { m.content = before[i] })
+  }, [immersive])
   // Paging direction and speed, for loading ahead.
   const pace = useRef({ index, at: 0, dir: 1 as 1 | -1, fast: false })
   useEffect(() => {
@@ -98,11 +113,13 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
 
   return (
     <div ref={root} className={immersive ? 'viewer immersive' : 'viewer'} role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
+      {/* Alone on black, the space beside the photo shows the photo itself, blurred and dark, instead of black bars. */}
+      {immersive && p.thumbUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(p.thumbUrl)})` }} />}
       {url && (
         <ZoomImage
-          key={p.id} src={url} placeholder={p.thumbUrl} onSwipe={(d) => (d < 0 ? prev() : next())}
+          key={p.id} src={url} placeholder={p.thumbUrl} ratio={p.width / p.height || 1.5} onSwipe={(d) => (d < 0 ? prev() : next())}
           // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
-          onTap={(onPhoto) => (immersive ? setImmersive(false) : onPhoto ? setImmersive(true) : onClose())}
+          onTap={(onPhoto) => (immersive || onPhoto ? tapPhoto() : onClose())}
         />
       )}
       <div className="side">

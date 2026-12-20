@@ -5,6 +5,8 @@ interface Props {
   src: string
   /** Small copy shown until the full photo has loaded. */
   placeholder?: string
+  /** Width / height of the photo, so the photo element has the photo's own shape (for its rounded corners). */
+  ratio: number
   /** Swipe at scale 1: -1 for the previous photo, 1 for the next. */
   onSwipe(dir: -1 | 1): void
   /** Single tap, once it is clear that no second tap follows. `onPhoto` is false for a tap beside the unzoomed photo. */
@@ -18,8 +20,10 @@ const DOUBLE_TAP = 300
  * The full-size photo with zoom: pinch or mouse wheel, double tap or double click, and drag to move a zoomed photo.
  * At scale 1, a horizontal swipe changes the photo. Mount it with a `key` per photo so each photo starts unzoomed.
  */
-export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
+export function ZoomImage({ src, placeholder, ratio, onSwipe, onTap }: Props) {
   const [loaded, setLoaded] = useState(false)
+  // The decoded size wins over the stored one, should they differ.
+  const [shape, setShape] = useState(ratio)
   const frame = useRef<HTMLElement>(null)
   const img = useRef<HTMLImageElement>(null)
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 })
@@ -67,10 +71,12 @@ export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
   return (
     <figure
       ref={frame}
+      style={{ '--ar': shape } as React.CSSProperties}
       className={[view.s > 1 && 'zoomed', moving && 'moving'].filter(Boolean).join(' ')}
       onPointerDown={(e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return
-        if (!pointers.current.size) onPhoto.current = e.target === img.current && onVisiblePhoto(img.current, e.clientX, e.clientY)
+        // The photo element has the photo's shape: a press beside it is on the empty bars (a tap there closes).
+        if (!pointers.current.size) onPhoto.current = e.target instanceof HTMLImageElement
         // A second press is a double tap or a gesture, not a single tap.
         cancelTap()
         frame.current!.setPointerCapture(e.pointerId)
@@ -122,19 +128,14 @@ export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
     >
       {!loaded && placeholder && <img className="placeholder" src={placeholder} alt="" draggable={false} />}
       <img
-        ref={img} src={src} alt="" draggable={false} onLoad={() => setLoaded(true)}
+        ref={img} src={src} alt="" draggable={false} onLoad={(e) => {
+          const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+          if (w && h) setShape(w / h)
+          setLoaded(true)
+        }}
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
       />
     </figure>
   )
 }
 
-/** Whether a point is on the drawn photo, not on the empty bars that "contain" leaves beside or above it. */
-function onVisiblePhoto(el: HTMLImageElement, x: number, y: number): boolean {
-  if (!el.naturalWidth || !el.offsetWidth) return true
-  const b = el.getBoundingClientRect()
-  // The box includes the zoom transform; the photo fills it in one direction and is centred in the other.
-  const r = Math.min(el.offsetWidth / el.naturalWidth, el.offsetHeight / el.naturalHeight) * (b.width / el.offsetWidth)
-  const w = el.naturalWidth * r, h = el.naturalHeight * r
-  return Math.abs(x - (b.left + b.width / 2)) <= w / 2 && Math.abs(y - (b.top + b.height / 2)) <= h / 2
-}
