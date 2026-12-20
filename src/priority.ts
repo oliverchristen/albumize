@@ -1,11 +1,28 @@
 // The photos the user looks at come before the analysis. While the viewer loads its photos, the analysis starts no
 // new photos and no new AI batch: these use every core and the GPU, which made the viewer's photos load slowly.
+// While the viewer is open, the analysis also goes slower (see `viewing`): on phones the AI models run as
+// WebAssembly on the main thread, and a batch that has started cannot be stopped.
 
 /** Longest time one load holds the analysis back, should a photo never finish decoding. */
 export const HOLD_MAX_MS = 15000
 
 let holds = 0
+let open = 0
 const listeners = new Set<() => void>()
+const release = () => { for (const fn of [...listeners]) fn() }
+
+/** True while the viewer is open: the analysis uses one worker and AI batches of one photo. */
+export const viewing = () => open > 0
+
+/** Marks the viewer as open; returns the function that marks it closed again. */
+export function startViewing(): () => void {
+  open++
+  let done = false
+  return () => { if (done) return; done = true; if (!--open) release() }
+}
+
+/** Resolves once the analysis may go on (at once when nothing holds it). */
+export const whenFree = () => held() ? new Promise<void>((r) => { const off = onRelease(() => { if (!held()) { off(); r() } }) }) : Promise.resolve()
 
 /** True while the viewer loads photos: the analysis waits. */
 export const held = () => holds > 0
@@ -19,7 +36,7 @@ export async function first<T>(work: Promise<T>): Promise<T | undefined> {
   } finally {
     clearTimeout(timer)
     // A new load that starts in the same moment takes over without a gap, so the analysis does not start in between.
-    queueMicrotask(() => { if (!--holds) for (const fn of [...listeners]) fn() })
+    queueMicrotask(() => { if (!--holds) release() })
   }
 }
 

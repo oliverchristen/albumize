@@ -50,3 +50,32 @@ describe('priority', () => {
     expect(held()).toBe(false)
   })
 })
+
+describe('viewing', () => {
+  it('is on while a viewer is open and releases the analysis when the last closes', async () => {
+    const { startViewing, viewing } = await import('./priority')
+    const fn = vi.fn()
+    const off = onRelease(fn)
+    const a = startViewing(), b = startViewing()
+    expect(viewing()).toBe(true)
+    a(); a()
+    expect(viewing()).toBe(true)
+    expect(fn).not.toHaveBeenCalled()
+    b()
+    expect(viewing()).toBe(false)
+    expect(fn).toHaveBeenCalledTimes(1)
+    off()
+  })
+
+  it('whenFree waits for the end of a load', async () => {
+    const { whenFree } = await import('./priority')
+    let done!: () => void
+    const p = first(new Promise<void>((r) => { done = r }))
+    let free = false
+    void whenFree().then(() => { free = true })
+    await tick()
+    expect(free).toBe(false)
+    done(); await p; await tick()
+    expect(free).toBe(true)
+  })
+})
