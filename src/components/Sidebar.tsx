@@ -13,6 +13,7 @@ import type { View } from './Results'
 import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 import { progress } from './progress'
+import { stepTarget } from '../stepTarget'
 
 interface Props {
   pipeline: Pipeline
@@ -175,10 +176,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
       <div className="box form album">
         <label htmlFor="target">{t('settings.target')}</label>
         <div className="stepper">
-          <button type="button" aria-label="−" disabled={target <= 1} onClick={() => set({ target: Math.max(1, target - 5) })}>−</button>
+          <button type="button" aria-label="−" disabled={target <= 1} onClick={() => set({ target: stepTarget(target, -1, maxTarget) })}>−</button>
           <input id="target" type="number" min={1} max={maxTarget} inputMode="numeric" value={target}
             onChange={(e) => set({ target: Math.min(maxTarget, Math.max(1, Number(e.target.value) || 1)) })} />
-          <button type="button" aria-label="+" disabled={target >= maxTarget} onClick={() => set({ target: Math.min(maxTarget, target + 5) })}>+</button>
+          <button type="button" aria-label="+" disabled={target >= maxTarget} onClick={() => set({ target: stepTarget(target, 1, maxTarget) })}>+</button>
         </div>
       </div>
 
