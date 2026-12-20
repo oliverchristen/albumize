@@ -50,7 +50,7 @@
       "Tes photos ne quittent jamais ton appareil. Albumize n’envoie rien, même pas pour l’IA.",
       "Les modèles d’IA tournent dans ton navigateur. Ils sont téléchargés une fois, puis utilisés en local.",
       "Pas de compte, pas de cookies, pas de suivi, pas de publicité.",
-      "Le code source est ouvert (AGPL). Chacun peut vérifier ce que fait Albumize."
+      "Le code source est ouvert (AGPL). Tout le monde peut vérifier ce que fait Albumize."
     ],
     "privacyLink": "Politique de confidentialité",
     "trustOffline": "Aussi hors ligne"
@@ -135,7 +135,7 @@
     "folderFailed": "La copie dans le dossier a échoué.",
     "folderPartial": "{{done}} photos sur {{all}} enregistrées dans le dossier « {{name}} ». Certaines photos n’ont pas pu être lues, par exemple « {{first}} ».",
     "zipDone": "ZIP créé.",
-    "zipFailed": "Le ZIP n'a pas pu être créé. Avec beaucoup de photos, copiez-les plutôt dans un dossier ou partagez-les.",
+    "zipFailed": "Le ZIP n’a pas pu être créé. Avec beaucoup de photos, copie-les plutôt dans un dossier ou partage-les.",
     "noFolderApi": "Ce navigateur ne peut pas écrire directement dans un dossier. Prends le ZIP.",
     "title": "Exporter",
     "share": "Partager (vers une app de livre photo, Google Photos …)",
@@ -275,7 +275,7 @@
           },
           {
             "q": "Comment supprimer les données enregistrées ?",
-            "a": "Sur la page d’accueil, sous « Reprendre là où tu t’es arrêté », avec « Supprimer les données enregistrées ». Cela supprime les analyses, les aperçus, les copies et tes modifications. Tes photos restent. Les données des photos que tu n’as pas ouvertes depuis un an sont supprimées automatiquement."
+            "a": "Sur la page d’accueil, sous « Reprendre là où tu en étais », avec « Supprimer les données enregistrées ». Cela supprime les analyses, les aperçus, les copies et tes modifications. Tes photos restent. Les données des photos que tu n’as pas ouvertes depuis un an sont supprimées automatiquement."
           }
         ]
       },
@@ -334,7 +334,7 @@
         "items": [
           {
             "q": "Puis-je continuer plus tard ?",
-            "a": "Oui. Albumize garde les analyses et tes modifications dans le navigateur.\n\n- **Dossiers :** sous « Reprendre là où tu t’es arrêté », un toucher les rouvre.\n- **Photos choisies une par une, Drive, OneDrive :** ici, le navigateur oublie l’accès. Albumize garde donc une copie dans le navigateur. Si elle est grande, Albumize demande d’abord.\n\nTu peux aussi arrêter l’analyse avec « Pause » et la poursuivre avec « Reprendre ». Si Albumize est ouvert dans deux onglets, un seul travaille. L’autre demande s’il doit prendre le relais."
+            "a": "Oui. Albumize garde les analyses et tes modifications dans le navigateur.\n\n- **Dossiers :** sous « Reprendre là où tu en étais », un toucher les rouvre.\n- **Photos choisies une par une, Drive, OneDrive :** ici, le navigateur oublie l’accès. Albumize garde donc une copie dans le navigateur. Si elle est grande, Albumize demande d’abord.\n\nTu peux aussi arrêter l’analyse avec « Pause » et la poursuivre avec « Reprendre ». Si Albumize est ouvert dans deux onglets, un seul travaille. L’autre demande s’il doit prendre le relais."
           },
           {
             "q": "Puis-je installer Albumize comme app ?",
@@ -396,7 +396,7 @@
     "smile": "pas de sourire"
   },
   "resume": {
-    "title": "Reprendre là où tu t’es arrêté",
+    "title": "Reprendre là où tu en étais",
     "text": "La dernière fois ({{date}}) : {{count}} photos, {{chosen}} modifiées à la main. Les photos analysées apparaissent tout de suite, tes modifications restent.",
     "forget": "Supprimer les données enregistrées",
     "forgotten": "Données enregistrées supprimées",
@@ -460,7 +460,7 @@
     "text": "Albumize choisit parmi beaucoup de photos les meilleures pour un album. Gratuit, sans compte, les photos restent sur l’appareil.",
     "copied": "Lien vers Albumize copié.",
     "failed": "Le partage n’a pas fonctionné.",
-    "prompt": "Albumize t’a aidé ? Parles-en autour de toi."
+    "prompt": "Albumize t’a été utile ? Parles-en autour de toi."
   },
   "install": {
     "title": "Albumize comme app",

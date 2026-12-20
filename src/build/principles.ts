@@ -61,7 +61,7 @@ const TEXT: Record<Lang, PageText> = {
       { h: 'Qui est derrière', body: ['Je suis Oliver Christen. Je développe les outils pendant mon temps libre, avec l’aide de l’IA. Je n’ai aucun intérêt financier.'] },
       { h: 'Gratuits, aussi à l’avenir', body: [
         'Les outils sont gratuits, et je ne veux pas les rendre payants à l’avenir. Ils doivent être un service à la société. Les personnes qui ont peu d’argent doivent aussi pouvoir utiliser de bons outils.',
-        'Peut-être que je permettrai plus tard des dons volontaires, mais seulement si les outils se montrent utiles. Personne ne doit se sentir poussé.',
+        'Peut-être que je permettrai plus tard des dons volontaires, mais seulement si les outils se montrent utiles. Personne ne doit ressentir de pression.',
       ] },
       { h: 'Gagner du temps, pas en perdre', body: ['Les outils doivent résoudre des problèmes concrets et rendre les choses plus simples. Ils doivent te faire gagner du temps, pas t’en faire perdre, et ne pas rendre dépendant.'] },
       { h: 'Pas de publicité, pas de suivi', body: [
@@ -81,7 +81,7 @@ const TEXT: Record<Lang, PageText> = {
       { h: 'Chi c’è dietro', body: ['Sono Oliver Christen. Sviluppo gli strumenti nel mio tempo libero, con l’aiuto dell’IA. Non ho interessi finanziari.'] },
       { h: 'Gratuiti, anche in futuro', body: [
         'Gli strumenti sono gratuiti e non voglio renderli a pagamento in futuro. Devono essere un servizio alla società. Anche chi ha pochi soldi deve poter usare buoni strumenti.',
-        'Forse più avanti renderò possibili donazioni volontarie, ma solo se gli strumenti si dimostrano utili. Nessuno deve sentirsi spinto.',
+        'Forse più avanti renderò possibili donazioni volontarie, ma solo se gli strumenti si dimostrano utili. Nessuno deve sentire pressioni.',
       ] },
       { h: 'Risparmiare tempo, non sprecarlo', body: ['Gli strumenti devono risolvere problemi concreti e rendere le cose più semplici. Devono farti risparmiare tempo, non fartelo perdere, e non devono creare dipendenza.'] },
       { h: 'Niente pubblicità, niente tracciamento', body: [
@@ -101,7 +101,7 @@ const TEXT: Record<Lang, PageText> = {
       { h: 'Quién está detrás', body: ['Soy Oliver Christen. Desarrollo las herramientas en mi tiempo libre, con ayuda de la IA. No tengo intereses económicos.'] },
       { h: 'Gratis, también en el futuro', body: [
         'Las herramientas son gratuitas y no quiero que sean de pago en el futuro. Quieren ser un servicio a la sociedad. También las personas con poco dinero deben poder usar buenas herramientas.',
-        'Quizá más adelante haga posibles donaciones voluntarias, pero solo si las herramientas resultan útiles. Nadie debe sentirse presionado.',
+        'Quizá más adelante haga posibles donaciones voluntarias, pero solo si las herramientas resultan útiles. Nadie debe sentir ninguna presión.',
       ] },
       { h: 'Ahorrar tiempo, no perderlo', body: ['Las herramientas deben resolver problemas concretos y hacer las cosas más fáciles. Deben ahorrarte tiempo, no hacértelo perder, y no deben crear adicción.'] },
       { h: 'Sin publicidad, sin seguimiento', body: [
