@@ -10,7 +10,7 @@ export { POLICY_PATH }
 export const POLICY_URL = Object.fromEntries(LANG_CODES.map((l) => [l, SITE_URL + POLICY_PATH[l]])) as Record<Lang, string>
 
 const CONTACT = { name: 'Oliver Christen', email: 'albumize.ch@gmail.com' }
-const UPDATED: Record<Lang, string> = { de: '19. Dezember 2026', en: '19 December 2026', fr: '19 décembre 2026', it: '19 dicembre 2026', es: '19 de diciembre de 2026' }
+const UPDATED: Record<Lang, string> = { de: '20. Dezember 2026', en: '20 December 2026', fr: '20 décembre 2026', it: '20 dicembre 2026', es: '20 de diciembre de 2026' }
 
 interface Section { h: string; body: string[] }
 
@@ -38,7 +38,7 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
         'Diese Daten erreichen uns nie. Daten von Fotos, die du ein Jahr nicht verwendest, löscht Albumize selbst. Du kannst alles jederzeit auf der Startseite mit „Gespeicherte Daten löschen“ oder in den Einstellungen deines Browsers löschen.',
       ] },
       { h: 'Keine Cookies, kein Tracking', body: ['Albumize setzt keine Cookies und verwendet keine Statistik-, Werbe- oder Tracking-Dienste.'] },
-      { h: 'Links', body: ['Links zu GitHub (Quellcode) und zu anderen Seiten öffnen fremde Angebote. Dort gelten deren Datenschutzerklärungen.'] },
+      { h: 'Links', body: ['Links zu GitHub (Quellcode) und zu anderen Seiten öffnen fremde Angebote. Dort gelten deren Datenschutzerklärungen.', 'Die Ansicht eines Fotos zeigt bei Fotos mit GPS-Position einen Link zu Google Maps. Erst wenn du ihn anklickst, erhält Google die Position dieses Fotos. [Datenschutz bei Google](https://policies.google.com/privacy?hl=de)'] },
       { h: 'Deine Rechte', body: [
         `Du kannst Auskunft, Berichtigung, Löschung und Einschränkung verlangen und der Bearbeitung widersprechen. Da wir selbst keine Personendaten speichern, betrifft das vor allem die Daten bei Cloudflare und Hugging Face. Schreib an [${CONTACT.email}](mailto:${CONTACT.email}).`,
         'Du kannst dich auch bei einer Aufsichtsbehörde beschweren, in der Schweiz beim [Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB)](https://www.edoeb.admin.ch/de), in der EU bei der Behörde deines Wohnsitzes.',
@@ -66,7 +66,7 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
         'This data never reaches us. Albumize deletes the data of photos you have not used for a year. You can delete everything at any time on the start page with “Delete saved data” or in your browser settings.',
       ] },
       { h: 'No cookies, no tracking', body: ['Albumize sets no cookies and uses no analytics, advertising or tracking services.'] },
-      { h: 'Links', body: ['Links to GitHub (source code) and other sites open third-party services. Their privacy policies apply there.'] },
+      { h: 'Links', body: ['Links to GitHub (source code) and other sites open third-party services. Their privacy policies apply there.', 'For a photo with a GPS position, the photo view shows a link to Google Maps. Only when you click it does Google receive the position of this photo. [Google privacy policy](https://policies.google.com/privacy?hl=en)'] },
       { h: 'Your rights', body: [
         `You can request access, correction, deletion and restriction, and object to processing. As we store no personal data ourselves, this mainly concerns the data at Cloudflare and Hugging Face. Write to [${CONTACT.email}](mailto:${CONTACT.email}).`,
         'You can also complain to a supervisory authority: in Switzerland the [Federal Data Protection and Information Commissioner (FDPIC)](https://www.edoeb.admin.ch/en), in the EU the authority where you live.',
@@ -94,7 +94,7 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
         'Ces données ne nous parviennent jamais. Albumize supprime lui-même les données des photos que tu n’as pas utilisées depuis un an. Tu peux tout supprimer à tout moment sur la page d’accueil avec « Supprimer les données enregistrées » ou dans les réglages de ton navigateur.',
       ] },
       { h: 'Pas de cookies, pas de suivi', body: ['Albumize ne pose aucun cookie et n’utilise aucun service de statistiques, de publicité ou de suivi.'] },
-      { h: 'Liens', body: ['Les liens vers GitHub (code source) et d’autres sites ouvrent des services de tiers. Leurs politiques de confidentialité s’y appliquent.'] },
+      { h: 'Liens', body: ['Les liens vers GitHub (code source) et d’autres sites ouvrent des services de tiers. Leurs politiques de confidentialité s’y appliquent.', 'Pour une photo avec une position GPS, la vue de la photo montre un lien vers Google Maps. Google ne reçoit la position de cette photo que si tu cliques sur ce lien. [Confidentialité chez Google](https://policies.google.com/privacy?hl=fr)'] },
       { h: 'Tes droits', body: [
         `Tu peux demander l’accès, la rectification, l’effacement et la limitation, et t’opposer au traitement. Comme nous ne stockons nous-mêmes aucune donnée personnelle, cela concerne surtout les données chez Cloudflare et Hugging Face. Écris à [${CONTACT.email}](mailto:${CONTACT.email}).`,
         'Tu peux aussi déposer une plainte auprès d’une autorité de contrôle : en Suisse auprès du [Préposé fédéral à la protection des données et à la transparence (PFPDT)](https://www.edoeb.admin.ch/fr), dans l’UE auprès de l’autorité de ton lieu de résidence.',
@@ -122,7 +122,7 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
         'Questi dati non ci raggiungono mai. Albumize elimina da solo i dati delle foto che non usi da un anno. Puoi eliminare tutto in qualsiasi momento sulla pagina iniziale con «Elimina i dati salvati» o nelle impostazioni del browser.',
       ] },
       { h: 'Niente cookie, niente tracciamento', body: ['Albumize non imposta cookie e non usa servizi di statistica, pubblicità o tracciamento.'] },
-      { h: 'Link', body: ['I link a GitHub (codice sorgente) e ad altri siti aprono servizi di terzi. Lì valgono le loro informative sulla privacy.'] },
+      { h: 'Link', body: ['I link a GitHub (codice sorgente) e ad altri siti aprono servizi di terzi. Lì valgono le loro informative sulla privacy.', 'Per una foto con posizione GPS, la vista della foto mostra un link a Google Maps. Google riceve la posizione di questa foto solo se clicchi sul link. [Privacy presso Google](https://policies.google.com/privacy?hl=it)'] },
       { h: 'I tuoi diritti', body: [
         `Puoi chiedere accesso, rettifica, cancellazione e limitazione, e opporti al trattamento. Poiché noi non salviamo dati personali, questo riguarda soprattutto i dati presso Cloudflare e Hugging Face. Scrivi a [${CONTACT.email}](mailto:${CONTACT.email}).`,
         'Puoi anche presentare un reclamo a un’autorità di controllo: in Svizzera all’[Incaricato federale della protezione dei dati e della trasparenza (IFPDT)](https://www.edoeb.admin.ch/it), nell’UE all’autorità del tuo luogo di residenza.',
@@ -150,7 +150,7 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
         'Estos datos nunca nos llegan. Albumize borra por sí mismo los datos de las fotos que no usas desde hace un año. Puedes borrarlo todo en cualquier momento en la página de inicio con «Borrar datos guardados» o en los ajustes de tu navegador.',
       ] },
       { h: 'Sin cookies, sin seguimiento', body: ['Albumize no usa cookies ni servicios de estadísticas, publicidad o seguimiento.'] },
-      { h: 'Enlaces', body: ['Los enlaces a GitHub (código fuente) y a otros sitios abren servicios de terceros. Allí se aplican sus políticas de privacidad.'] },
+      { h: 'Enlaces', body: ['Los enlaces a GitHub (código fuente) y a otros sitios abren servicios de terceros. Allí se aplican sus políticas de privacidad.', 'Para una foto con posición GPS, la vista de la foto muestra un enlace a Google Maps. Google solo recibe la posición de esta foto si haces clic en el enlace. [Privacidad en Google](https://policies.google.com/privacy?hl=es)'] },
       { h: 'Tus derechos', body: [
         `Puedes solicitar el acceso, la rectificación, la supresión y la limitación, y oponerte al tratamiento. Como nosotros no guardamos datos personales, esto afecta sobre todo a los datos en Cloudflare y Hugging Face. Escribe a [${CONTACT.email}](mailto:${CONTACT.email}).`,
         'También puedes reclamar ante una autoridad de control: en Suiza ante el [Comisionado Federal de Protección de Datos y Transparencia (FDPIC)](https://www.edoeb.admin.ch/en), en la UE ante la autoridad de tu lugar de residencia.',

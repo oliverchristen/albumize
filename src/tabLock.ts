@@ -4,7 +4,8 @@
  * on the same folder can take over.
  */
 const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('albumize-tabs') : null
-type Locks = { request(name: string, opts: { ifAvailable?: boolean }, cb: (lock: unknown) => Promise<void>): Promise<void> }
+type Opts = { ifAvailable?: boolean; steal?: boolean }
+type Locks = { request(name: string, opts: Opts, cb: (lock: unknown) => Promise<void>): Promise<void> }
 const locks = (): Locks | undefined => (typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: Locks }).locks : undefined)
 
 let held: { key: string; release: () => void } | null = null
@@ -19,13 +20,17 @@ channel?.addEventListener('message', (e: MessageEvent<{ take?: string }>) => {
 /** Called when another tab takes over the work from this one. */
 export function onTabLost(fn: () => void) { lostHandler = fn }
 
-const hold = (key: string, opts: { ifAvailable?: boolean }) => new Promise<boolean>((resolve) => {
+const hold = (key: string, opts: Opts) => new Promise<boolean>((resolve) => {
   const l = locks()
   if (!l) { resolve(true); return }
-  void l.request('albumize-work:' + key, opts, (lock) => {
+  let mine: typeof held = null
+  l.request('albumize-work:' + key, opts, (lock) => {
     if (!lock) { resolve(false); return Promise.resolve() }
     resolve(true)
-    return new Promise<void>((done) => { held = { key, release: done } })
+    return new Promise<void>((done) => { mine = held = { key, release: done } })
+  }).catch(() => {
+    // Another tab took the lock (steal), e.g. while this one was frozen and missed the message.
+    if (held && held === mine) { held = null; lostHandler?.() }
   })
 })
 
@@ -36,10 +41,15 @@ export function claimTab(key: string): Promise<boolean> {
   return hold(key, { ifAvailable: true })
 }
 
-/** Asks the other tab to stop and waits until this tab holds the folder. */
+/**
+ * Asks the other tab to stop and takes the folder at once: a tab that is busy or frozen would answer late, so the
+ * lock is taken from it (it learns so when it runs again).
+ */
 export function takeOverTab(key: string): Promise<boolean> {
+  if (held?.key === key) return Promise.resolve(true)
   channel?.postMessage({ take: key })
-  return hold(key, {})
+  releaseTab()
+  return hold(key, { steal: true })
 }
 
 export function releaseTab() { held?.release(); held = null }

@@ -121,6 +121,7 @@
     "zipping": "Creazione dello ZIP … {{pct}} %",
     "folderDone": "{{count}} foto salvate nella cartella «{{name}}».",
     "folderFailed": "La copia nella cartella non è riuscita.",
+    "folderPartial": "{{done}} foto su {{all}} salvate nella cartella «{{name}}». Alcune foto non si sono potute leggere, per esempio «{{first}}».",
     "zipDone": "ZIP creato.",
     "zipFailed": "Non è stato possibile creare lo ZIP. Con moltissime foto, copiale in una cartella o condividile.",
     "noFolderApi": "Questo browser non può scrivere direttamente in una cartella. Usa lo ZIP.",

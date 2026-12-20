@@ -72,7 +72,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     try {
       const made = await copyToFolder(list, ordered, album, (n) => setBusy(t('export.copying', { done: n, all: list.length })))
       if (made) setExported(true)
-      if (made) onToast(t('export.folderDone', { count: list.length, name: made }))
+      if (made) {
+        onToast(made.missing.length
+          ? t('export.folderPartial', { done: list.length - made.missing.length, all: list.length, name: made.name, first: made.missing[0] })
+          : t('export.folderDone', { count: list.length, name: made.name }))
+      }
     } catch (e) {
       console.warn(e)
       onToast(t('export.folderFailed'))
@@ -119,10 +123,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
 
 
   const folderName = source || t('stats.singleFiles', { count: photos.length })
-  // The tab title tells several Albumize tabs apart, with the progress while it runs.
+  // The tab title tells several Albumize tabs apart, with the progress while it runs. Set again after a change of
+  // language, as the effect below resets it then.
   useEffect(() => {
     document.title = `${running ? `${pct} % · ` : ''}${folderName} – Albumize`
-  }, [running, pct, folderName])
+  }, [running, pct, folderName, t])
   useEffect(() => () => { document.title = t('seo.title') }, [t])
 
   return (

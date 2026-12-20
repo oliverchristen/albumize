@@ -21,8 +21,9 @@ export function exportNames(photos: Photo[], ordered: boolean): string[] {
 interface DirHandle {
   name: string
   keys(): AsyncIterable<string>
+  removeEntry(name: string): Promise<void>
   getDirectoryHandle(name: string, opts: { create: boolean }): Promise<DirHandle>
-  getFileHandle(name: string, opts: { create: boolean }): Promise<{ createWritable(): Promise<{ write(d: Blob): Promise<void>; close(): Promise<void> }> }>
+  getFileHandle(name: string, opts: { create: boolean }): Promise<{ createWritable(): Promise<{ write(d: Blob): Promise<void>; close(): Promise<void>; abort?(): Promise<void> }> }>
 }
 type PickerWindow = Window & { showDirectoryPicker?: (opts?: { mode?: 'readwrite'; id?: string; startIn?: string }) => Promise<DirHandle> }
 
@@ -60,9 +61,11 @@ export async function newFolder<D extends { keys(): AsyncIterable<string> }>(par
  * Copies the photos, unchanged, into a new folder `album` inside a folder the user picks (File System Access API,
  * Chrome and Edge). Galleries on phones show such a folder as an album.
  * A folder of that name with files in it stays as it is; the photos go to `album (2)` (see `newFolder`).
- * Returns the name of the folder, or null when the user cancelled.
+ * A photo that cannot be read (deleted, only in the cloud, no access) is left out and the others are copied; it is
+ * named in `missing`. If not one photo could be written, the first error is thrown.
+ * Returns the folder's name and the names of the photos left out, or null when the user cancelled.
  */
-export async function copyToFolder(photos: Photo[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<string | null> {
+export async function copyToFolder(photos: Photo[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<{ name: string; missing: string[] } | null> {
   const picker = (window as PickerWindow).showDirectoryPicker
   if (!picker) return null
   let dir: DirHandle
@@ -74,14 +77,28 @@ export async function copyToFolder(photos: Photo[], ordered: boolean, album: str
     throw e
   }
   const names = exportNames(photos, ordered)
+  const missing: string[] = []
+  let first: unknown
   for (let i = 0; i < photos.length; i++) {
-    const fh = await dir.getFileHandle(names[i], { create: true })
-    const w = await fh.createWritable()
-    await w.write(photos[i].file)
-    await w.close()
+    try {
+      const w = await (await dir.getFileHandle(names[i], { create: true })).createWritable()
+      try {
+        await w.write(photos[i].file)
+        await w.close()
+      } catch (e) {
+        await w.abort?.().catch(() => {})
+        throw e
+      }
+    } catch (e) {
+      console.warn('Could not copy', photos[i].name, e)
+      first ??= e
+      missing.push(photos[i].name)
+      await dir.removeEntry(names[i]).catch(() => {}) // no empty file in the album
+    }
     onProgress(i + 1)
   }
-  return dir.name
+  if (photos.length && missing.length === photos.length) throw first
+  return { name: dir.name, missing }
 }
 
 /** Packs the photos, unchanged (no compression), into a ZIP and downloads it. */

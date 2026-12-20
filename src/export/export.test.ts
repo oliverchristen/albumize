@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { photo } from '../test/factories'
-import { exportNames, newFolder, safeName, sharePacketSize } from './export'
+import { copyToFolder, exportNames, newFolder, safeName, sharePacketSize } from './export'
 
 describe('exportNames', () => {
   it('numbers the files in album order', () => {
@@ -76,5 +76,42 @@ describe('newFolder', () => {
     expect((await newFolder(parent({}), 'Ferien')).name).toBe('Ferien')
     expect((await newFolder(parent({ Ferien: [] }), 'Ferien')).name).toBe('Ferien')
     expect((await newFolder(parent({ Ferien: ['001_a.jpg'], 'Ferien (2)': 'file' }), 'Ferien')).name).toBe('Ferien (3)')
+  })
+})
+
+describe('copyToFolder', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+  /** An album folder that keeps what is written; writing `bad` fails like a file that cannot be read. */
+  const setup = (bad: Blob | null) => {
+    const written = new Map<string, Blob>()
+    const album = {
+      name: 'Ferien', async *keys() { yield* written.keys() },
+      async removeEntry(n: string) { written.delete(n) },
+      async getDirectoryHandle(): Promise<never> { throw new Error('unused') },
+      async getFileHandle(n: string) {
+        written.set(n, new Blob())
+        return { async createWritable() {
+          return { async write(d: Blob) { if (d === bad) throw new DOMException('gone', 'NotFoundError'); written.set(n, d) }, async close() {}, async abort() {} }
+        } }
+      },
+    }
+    const parent = { async getDirectoryHandle() { return album } }
+    vi.stubGlobal('window', { showDirectoryPicker: async () => parent })
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    return written
+  }
+
+  it('copies the other photos when one cannot be read, and leaves no empty file', async () => {
+    const list = [photo({ id: 1 }), photo({ id: 2 }), photo({ id: 3 })]
+    const written = setup(list[1].file)
+    const done = await copyToFolder(list, true, 'Ferien', () => {})
+    expect(done).toEqual({ name: 'Ferien', missing: ['IMG_2.jpg'] })
+    expect([...written.keys()]).toEqual(['001_IMG_1.jpg', '003_IMG_3.jpg'])
+  })
+
+  it('fails when not one photo could be copied', async () => {
+    const list = [photo({ id: 1 })]
+    setup(list[0].file)
+    await expect(copyToFolder(list, false, 'Ferien', () => {})).rejects.toThrow('gone')
   })
 })

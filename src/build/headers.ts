@@ -1,4 +1,5 @@
 /** Security headers for Cloudflare Pages (dist/_headers). */
+import { LANG_CODES, PAGE_PATH } from '../languages.ts'
 
 /** Hugging Face serves the CLIP model; its large files come from its CDN (hf.co, Xet storage). */
 const MODEL_SOURCES = ['https://huggingface.co', 'https://*.huggingface.co', 'https://*.hf.co']
@@ -35,7 +36,7 @@ export function headersFile(): string {
     '  Cache-Control: no-cache',
     '/index.html',
     '  Cache-Control: no-cache',
-    ...['en', 'fr', 'it', 'es'].flatMap((l) => [`/${l}/*`, '  Cache-Control: no-cache']),
+    ...LANG_CODES.filter((l) => PAGE_PATH[l]).flatMap((l) => [`/${PAGE_PATH[l]}*`, '  Cache-Control: no-cache']),
     // The browser must see a new service worker at once.
     '/sw.js',
     '  Cache-Control: no-cache',
