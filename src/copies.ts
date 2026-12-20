@@ -80,6 +80,34 @@ export async function readCopies(dir: DirEntry, onBatch: (files: File[]) => void
   })))
 }
 
+/**
+ * Deletes copies that are in no folder list and were last written over an hour ago: a copy cut off (storage full, tab
+ * closed while copying) never gets listed and would stay hidden in browser storage. A copy another tab is writing
+ * just now is newer and stays.
+ */
+export async function pruneOrphanCopies(listed: string[], now = Date.now()): Promise<number> {
+  if (!copiesSupported()) return 0
+  let deleted = 0
+  try {
+    const r = await root()
+    const names: string[] = []
+    for await (const n of r.keys()) if (!listed.includes(n)) names.push(n)
+    for (const n of names) {
+      try {
+        const dir = await r.getDirectoryHandle(n)
+        let newest = 0
+        for await (const k of dir.keys()) newest = Math.max(newest, (await (await dir.getFileHandle(k)).getFile()).lastModified)
+        if (newest < now - 3600_000) { await r.removeEntry(n, { recursive: true }); deleted++ }
+      } catch (e) {
+        console.warn('Could not check the copy', n, e)
+      }
+    }
+  } catch (e) {
+    console.warn('Could not check the copies', e)
+  }
+  return deleted
+}
+
 /** Deletes copies whose folder is no longer listed (or all, with an empty list). */
 export async function pruneCopies(keep: string[]): Promise<void> {
   if (!copiesSupported()) return

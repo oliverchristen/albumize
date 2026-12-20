@@ -213,6 +213,16 @@ export async function loadFolders(): Promise<Folder[]> {
   }
 }
 
+/** Names of the copies in the folder list; null when the list cannot be read (then nothing may be deleted). */
+export async function listedCopies(): Promise<string[] | null> {
+  try {
+    const list = await result((await open()).transaction('session').objectStore('session').get('folders') as IDBRequest<Folder[] | undefined>)
+    return (list ?? []).filter((f) => f.copy).map((f) => f.name)
+  } catch {
+    return null
+  }
+}
+
 /** Takes a folder off the list; a copy in browser storage is deleted with it. Analyses stay (they are shared). */
 export async function forgetFolder(folder: Folder): Promise<Folder[]> {
   const list = (await loadFolders()).filter((f) => f.opened !== folder.opened)

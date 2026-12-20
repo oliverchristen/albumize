@@ -19,7 +19,8 @@ import { Modal } from './components/Modal'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import type { Photo } from './analysis/types'
-import { clearAll, loadSession, prune, saveChoices, type Session } from './store'
+import { clearAll, listedCopies, loadSession, prune, saveChoices, type Session } from './store'
+import { pruneOrphanCopies } from './copies'
 
 export type SortOrder = 'time' | 'score' | 'name'
 
@@ -127,6 +128,7 @@ export default function App() {
 
   useEffect(() => {
     void prune()
+    void listedCopies().then((names) => names && pruneOrphanCopies(names))
     void loadSession().then((saved) => {
       if (!saved) return
       setSession(saved)
