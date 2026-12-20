@@ -15,6 +15,7 @@ import { select, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { ShareApp } from './components/ShareApp'
+import { install, useInstallMenuKind } from './install'
 import { scrollToId, stickyHeader } from './stickyHeader'
 import { Modal } from './components/Modal'
 import { Answer } from './components/Faq'
@@ -43,6 +44,9 @@ export default function App() {
   const [sort, setSort] = useStored<SortOrder>('sort', 'time', (v): v is SortOrder => ['time', 'score', 'name'].includes(v as string))
   const [cause, setCause] = useState('')
   const menu = useRef<HTMLDetailsElement>(null)
+  const installKind = useInstallMenuKind()
+  // Browsers without an install dialog: the menu entry tells how.
+  const [installHelp, setInstallHelp] = useState(false)
   const header = useRef<HTMLElement>(null)
   useEffect(() => (header.current ? stickyHeader(header.current) : undefined), [])
   const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
@@ -300,6 +304,13 @@ export default function App() {
                 <input type="file" accept="image/*" multiple onChange={(e) => { addFiles(e.target.files ?? []); e.target.value = ''; menu.current?.removeAttribute('open') }} />
               </label>
               <ShareApp onToast={(m) => { menu.current?.removeAttribute('open'); setToast(m) }} className="menu-item narrow-only" />
+              {installKind !== 'none' && (
+                <button type="button" className="menu-item" onClick={() => {
+                  menu.current?.removeAttribute('open')
+                  if (installKind === 'prompt') void install()
+                  else setInstallHelp(true)
+                }}>{t('install.button')}</button>
+              )}
               {mode !== 'precise' && <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); upgrade() }}>{t('stats.upgrade')}</button>}
               <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); restart() }}>{t('app.restart')}</button>
             </div>
@@ -366,6 +377,12 @@ export default function App() {
         <Modal title={models.q} onCancel={() => setModels(null)}>
           <div className="modal-scroll"><Answer text={models.a} /></div>
           <div className="confirm"><button type="button" onClick={() => setModels(null)}>{t('viewer.close')}</button></div>
+        </Modal>
+      )}
+      {installHelp && installKind !== 'none' && (
+        <Modal title={t('install.title')} onCancel={() => setInstallHelp(false)}>
+          <p>{t(`install.${installKind}`)}</p>
+          <div className="confirm"><button type="button" onClick={() => setInstallHelp(false)}>{t('viewer.close')}</button></div>
         </Modal>
       )}
       {tabNote && otherTab && (
