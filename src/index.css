@@ -77,6 +77,9 @@ main { max-width: 1600px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px) 48px
 footer { max-width: 1600px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 32px; font-size: 13px; color: var(--mute); display: grid; gap: 10px; justify-items: start; }
 footer p { margin: 0; }
 footer a { color: inherit; }
+/* Each link stays whole; a row breaks only between links. */
+footer .links a, footer .links .share-app { white-space: nowrap; }
+footer .more-tools ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap: 2px; }
 
 /* Start page */
 .hero {
@@ -363,6 +366,9 @@ html:has(.viewer.immersive) { background: #000; }
 .modal-body > b { font-size: 18px; }
 .modal .confirm { justify-content: flex-end; margin-top: 6px; }
 .modal .confirm button { min-height: 44px; }
+.modal-scroll { max-height: 60vh; overflow-y: auto; color: var(--mute); }
+.modal-scroll .answer p { margin: 0 0 10px; }
+.modal-scroll ul { margin: 0 0 10px; padding-left: 1.2em; }
 .faq-search { width: 100%; min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; margin-bottom: 8px; box-shadow: var(--shadow); }
 .faq-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .faq h3 { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin: 22px 0 10px; }

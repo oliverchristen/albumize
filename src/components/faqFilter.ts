@@ -1,6 +1,6 @@
 import { plain } from './faqText.ts'
 
-export interface Group { title: string; items: { q: string; a: string }[] }
+export interface Group { title: string; items: { id?: string; q: string; a: string }[] }
 
 /** Lower case without accents, so "ahnlich" finds "ähnlich". */
 export const fold = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '')

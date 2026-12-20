@@ -217,14 +217,15 @@
     "similar_other": "{{count}} ähnliche Fotos, ✓ = im Album:"
   },
   "footer": {
-    "licence": "Open Source (AGPL-3.0).",
-    "models": "Modelle: CLIP ViT-B/32 (OpenAI, MIT), LAION Aesthetics Predictor V1 (MIT), DINOv2 small (Meta, Apache-2.0), MediaPipe Face Landmarker (Apache-2.0).",
+    "licence": "Open Source (AGPL-3.0)",
+    "models": "KI-Modelle",
     "source": "Quellcode",
     "privacy": "Datenschutz",
     "principles": "Grundsätze",
     "moreTools": "Weitere Tools von mir:",
-    "lesenest": "Bücher finden, sammeln und gemütlich lesen",
-    "artgrader": "KI-Vorschlag für die Beurteilung im Bildnerischen Gestalten",
+    "colon": ": ",
+    "lesenest": "Bücher finden und lesen",
+    "artgrader": "Bilder im Unterricht beurteilen",
     "bug": "Fehler melden"
   },
   "illo": {
@@ -250,6 +251,7 @@
             "a": "Ja, nach dem ersten Besuch. Albumize speichert sich selbst im Browser. Die KI-Modelle lädt es im WLAN und am Computer schon auf der Startseite, sonst beim ersten Gebrauch. Danach startet und arbeitet es auch ohne Internet, zum Beispiel im Flugmodus.\n\n- **Genauigkeit:** Wähle die Genauigkeit einmal mit Internet, damit die Modelle geladen werden.\n- **Updates:** Eine neue Version kommt beim nächsten Besuch mit Internet.\n- **Fotos aus der Cloud:** Fotos, die nur in OneDrive, Google Drive oder Google Fotos liegen, sind offline nicht lesbar. Speichere den Ordner vorher auf dem Gerät, bei OneDrive mit „Immer auf diesem Gerät behalten“.\n- **iPhone:** Installiere Albumize als App. Sonst kann Safari die gespeicherten Daten nach 7 Tagen ohne Besuch löschen."
           },
           {
+            "id": "models",
             "q": "Woher kommen die KI-Modelle?",
             "a": "Alle Modelle sind offen und frei nutzbar, auch kommerziell.\n\n- **CLIP** (ähnliche Fotos): OpenAI, 2021 mit einer Forschungsarbeit veröffentlicht, MIT-Lizenz. Gelernt an rund 400 Millionen Bild-Text-Paaren aus dem Internet. Joshua Lochner (Hugging Face) hat es für den Browser umgewandelt.\n- **DINOv2** (Serien, nur im Modus „Genau“): Meta, Apache 2.0. Erkennt Serien und Fast-Duplikate genauer als CLIP, weil es auf den Bildaufbau achtet.\n- **LAION Aesthetics Predictor** (Attraktivität): LAION, ein gemeinnütziger Verein aus Deutschland, MIT-Lizenz. Gelernt aus Bewertungen von Menschen.\n- **MediaPipe Face Landmarker** (Augen, Lächeln): Google, Apache 2.0. Misst Augen und Mund, erkennt aber nicht, wer eine Person ist.\n- **ONNX Runtime** (Rechen-Engine): Microsoft, MIT-Lizenz.\n\n**Herkunft:** CLIP lädt Albumize einmalig von Hugging Face. Alles andere liefert Albumize selbst aus. Danach liegt alles im Cache des Browsers. Hugging Face sieht nur deine IP-Adresse und welche Datei geladen wird, nie ein Foto.\n\n**Schutz vor ausgetauschten Dateien:** Albumize lädt CLIP in einer fest gewählten Version. Jede Datei, auch die Engine, wird mit einer SHA-256-Prüfsumme aus dem Quellcode verglichen. Stimmt sie nicht, verwendet Albumize die Datei nicht.\n\n**Grenzen:** Der Geschmack der Modelle kommt aus Internetdaten und ist eher westlich geprägt. Gesichter werden je nach Licht, Alter oder Hautfarbe unterschiedlich gut erkannt. Darum kannst du jede Wahl ändern.\n\nDer Modus „Schnell“ verwendet keine KI-Modelle."
           },

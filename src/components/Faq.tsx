@@ -18,7 +18,7 @@ export function Faq() {
           <h3>{g.title}</h3>
           {g.items.map((i) => (
             // While searching, the hits open so the answer is visible at once.
-            <details key={i.q + (searching ? ' open' : '')} open={searching}>
+            <details key={i.q + (searching ? ' open' : '')} id={i.id && `faq-${i.id}`} open={searching}>
               <summary>{i.q}</summary>
               <Answer text={i.a} />
             </details>

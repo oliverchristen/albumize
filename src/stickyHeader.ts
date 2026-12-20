@@ -22,14 +22,15 @@ let setHidden: ((hidden: boolean) => void) | undefined
 
 /**
  * Scrolls to a part of the page. On phones the header goes away first when the part is further down, so the part
- * ends up at the top of the window and not one header lower.
+ * ends up at the top of the window and not one header lower. When the part is further up, the header comes back
+ * first, so the part ends up below it and not under it.
  */
 export function scrollToId(id: string) {
   const target = document.getElementById(id)
   if (!target) return
   // Where the page will stop: the end of the page can keep the part lower in the window.
   const end = Math.min(scrollY + target.getBoundingClientRect().top, document.documentElement.scrollHeight - innerHeight)
-  if (matchMedia(NARROW).matches && end > scrollY) setHidden?.(true)
+  if (matchMedia(NARROW).matches && end !== scrollY) setHidden?.(end > scrollY)
   target.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 

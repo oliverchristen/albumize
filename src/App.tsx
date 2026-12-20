@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, type MouseEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LESENEST_URL, artgraderUrl } from './otherApps'
 import { DropZone } from './components/DropZone'
@@ -17,6 +17,8 @@ import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { ShareApp } from './components/ShareApp'
 import { scrollToId, stickyHeader } from './stickyHeader'
 import { Modal } from './components/Modal'
+import { Answer } from './components/Faq'
+import type { Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import type { Photo } from './analysis/types'
@@ -98,6 +100,19 @@ export default function App() {
   // Another tab working on the photos: 'busy' when this tab starts while it runs, 'lost' when it takes over.
   const [otherTab, setOtherTab] = useState<'' | 'busy' | 'lost'>('')
   const [tabNote, setTabNote] = useState(false)
+  // The footer's link to the FAQ answer on the AI models: on the start page it opens the answer there, elsewhere in a dialog.
+  const [models, setModels] = useState<{ q: string; a: string } | null>(null)
+  const showModels = (e: MouseEvent) => {
+    e.preventDefault()
+    const entry = document.getElementById('faq-models') as HTMLDetailsElement | null
+    if (entry) {
+      entry.open = true
+      scrollToId('faq-models')
+      return
+    }
+    const item = (t('faq.groups', { returnObjects: true }) as Group[]).flatMap((g) => g.items).find((i) => i.id === 'models')
+    if (item) setModels(item)
+  }
   const hasPhotos = pipeline.photos.length > 0
   // The folder this tab works on; files chosen one by one count as their own set.
   const workKey = source ? 'folder:' + source : 'files:' + (pipeline.photos[0]?.key ?? '')
@@ -318,8 +333,16 @@ export default function App() {
           )}
       </main>
       <footer>
-        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a> · <a href={policyUrl()}>{t('footer.privacy')}</a> · <a href={principlesUrl()}>{t('footer.principles')}</a> · <a href={BUG_URL}>{t('footer.bug')}</a> · <ShareApp onToast={setToast} /></p>
-        <p>{t('footer.moreTools')} <a href={LESENEST_URL}>Lesenest</a> ({t('footer.lesenest')}) · <a href={artgraderUrl(i18n.language)}>ArtGrader</a> ({t('footer.artgrader')})</p>
+        <p>{t('footer.licence')} · <a href="#faq-models" onClick={showModels}>{t('footer.models')}</a></p>
+        <p className="links"><a href={principlesUrl()}>{t('footer.principles')}</a> · <a href={policyUrl()}>{t('footer.privacy')}</a> · <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a></p>
+        <p className="links"><a href={BUG_URL}>{t('footer.bug')}</a> · <ShareApp onToast={setToast} /></p>
+        <div className="more-tools">
+          <p>{t('footer.moreTools')}</p>
+          <ul>
+            <li><a href={LESENEST_URL}>Lesenest</a>{t('footer.colon')}{t('footer.lesenest')}</li>
+            <li><a href={artgraderUrl(i18n.language)}>ArtGrader</a>{t('footer.colon')}{t('footer.artgrader')}</li>
+          </ul>
+        </div>
       </footer>
       {started && (
         <BottomBar
@@ -339,6 +362,12 @@ export default function App() {
           ? <><span>{t('views.removed')}</span><button type="button" onClick={undoRemove}>{t('views.undo')}</button></>
           : toast}
       </div>
+      {models && (
+        <Modal title={models.q} onCancel={() => setModels(null)}>
+          <div className="modal-scroll"><Answer text={models.a} /></div>
+          <div className="confirm"><button type="button" onClick={() => setModels(null)}>{t('viewer.close')}</button></div>
+        </Modal>
+      )}
       {tabNote && otherTab && (
         <Modal title={otherTab === 'busy' ? t('tab.busyTitle') : t('tab.lostTitle')} onCancel={() => setTabNote(false)}>
           <p>{otherTab === 'busy' ? t('tab.busy') : t('tab.lost')}</p>
