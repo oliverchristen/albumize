@@ -77,7 +77,11 @@ export default function App() {
       if (history.state?.viewer === true) history.back()
     }
   }, [viewerOpen])
-  const [toast, setToast] = useState('')
+  const [toast, setToastText] = useState('')
+  // A photo just taken out of the album with its tick, with the choice it had before, for the undo note.
+  const [undo, setUndo] = useState<{ key: string, before?: Override } | null>(null)
+  // A new note replaces the undo note.
+  const setToast = (m: string) => { setUndo(null); setToastText(m) }
 
   useEffect(() => saveSettings(settings), [settings])
   // While photos are open, the side bar sets the tab title (with the progress).
@@ -128,9 +132,14 @@ export default function App() {
   }, [pipeline, mode])
   useEffect(() => {
     if (!toast) return
-    const h = setTimeout(() => setToast(''), 3500)
+    const h = setTimeout(() => setToastText(''), 3500)
     return () => clearTimeout(h)
   }, [toast])
+  useEffect(() => {
+    if (!undo) return
+    const h = setTimeout(() => setUndo(null), 5000)
+    return () => clearTimeout(h)
+  }, [undo])
 
   useEffect(() => {
     void prune()
@@ -213,6 +222,20 @@ export default function App() {
     next.set(p.key, result.selected.has(p.id) ? 'out' : 'in')
     setChoices(next)
   }
+  /** The tick on a photo in the grid: taking a photo out shows a short note to undo it. */
+  const tick = (p: Photo) => {
+    const inAlbum = result.selected.has(p.id)
+    toggle(p)
+    if (inAlbum) { setToastText(''); setUndo({ key: p.key, before: choices.get(p.key) }) } else setUndo(null)
+  }
+  const undoRemove = () => {
+    if (!undo) return
+    const next = new Map(choices)
+    if (undo.before) next.set(undo.key, undo.before)
+    else next.delete(undo.key)
+    setChoices(next)
+    setUndo(null)
+  }
   const automatic = (p: Photo) => {
     const next = new Map(choices)
     next.delete(p.key)
@@ -268,7 +291,7 @@ export default function App() {
               />
               <Results
                 photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={setView}
-                sort={sort} onSort={setSort} onOpen={(list, index) => setViewer({ list, index })} onToggle={toggle}
+                sort={sort} onSort={setSort} onOpen={(list, index) => setViewer({ list, index })} onToggle={tick}
                 onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }}
                 cause={cause} onCause={setCause}
               />
@@ -292,7 +315,11 @@ export default function App() {
           onToggle={toggle} onAutomatic={automatic} onOpen={(list, index) => setViewer({ list, index })}
         />
       )}
-      <div className="toast" role="status" hidden={!toast}>{toast}</div>
+      <div className={undo ? 'toast undo' : 'toast'} role="status" hidden={!toast && !undo}>
+        {undo
+          ? <><span>{t('views.removed')}</span><button type="button" onClick={undoRemove}>{t('views.undo')}</button></>
+          : toast}
+      </div>
       {tabNote && otherTab && (
         <Modal title={otherTab === 'busy' ? t('tab.busyTitle') : t('tab.lostTitle')} onCancel={() => setTabNote(false)}>
           <p>{otherTab === 'busy' ? t('tab.busy') : t('tab.lost')}</p>

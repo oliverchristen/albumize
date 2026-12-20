@@ -155,6 +155,8 @@
     "open": "Apri {{name}}",
     "pinIn": "sempre dentro",
     "pinOut": "sempre fuori",
+    "removed": "Tolta dall’album.",
+    "undo": "Annulla",
     "causes": "Motivi",
     "allCauses": "Tutti",
     "flagged": "con difetti",

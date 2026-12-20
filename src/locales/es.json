@@ -155,6 +155,8 @@
     "open": "Abrir {{name}}",
     "pinIn": "siempre dentro",
     "pinOut": "siempre fuera",
+    "removed": "Quitada del álbum.",
+    "undo": "Deshacer",
     "causes": "Motivos",
     "allCauses": "Todos",
     "flagged": "con defectos",
