@@ -101,21 +101,42 @@ export async function copyToFolder(photos: Photo[], ordered: boolean, album: str
   return { name: dir.name, missing }
 }
 
-/** Packs the photos, unchanged (no compression), into a ZIP and downloads it. */
+/**
+ * Largest ZIP part. JSZip writes no ZIP64, so a ZIP over 4 GB is broken, and the browser holds each ZIP in memory
+ * until it is saved: larger albums come as several ZIPs.
+ */
+export const ZIP_PART = 2 * 1024 ** 3
+
+/** Splits the photos, in their order, into parts of at most `limit` bytes (a larger photo is a part of its own). */
+export function zipParts(sizes: number[], limit = ZIP_PART): number[][] {
+  const parts: number[][] = []
+  let size = Infinity
+  sizes.forEach((s, i) => {
+    if (size + s > limit) { parts.push([]); size = 0 }
+    parts[parts.length - 1].push(i)
+    size += s
+  })
+  return parts
+}
+
+/** Packs the photos, unchanged (no compression), into a ZIP and downloads it; large albums as numbered ZIPs. */
 export async function downloadZip(photos: Photo[], ordered: boolean, album: string, onProgress: (pct: number) => void): Promise<void> {
   const { default: JSZip } = await import('jszip')
-  const zip = new JSZip()
   const names = exportNames(photos, ordered)
-  photos.forEach((p, i) => zip.file(names[i], p.file, { binary: true }))
-  const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true }, (m) => onProgress(m.percent))
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${safeName(album)}.zip`
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  const parts = zipParts(photos.map((p) => p.file.size))
+  for (const [k, part] of parts.entries()) {
+    const zip = new JSZip()
+    for (const i of part) zip.file(names[i], photos[i].file, { binary: true })
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true }, (m) => onProgress((k + m.percent / 100) / parts.length * 100))
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = parts.length > 1 ? `${safeName(album)}-${k + 1}.zip` : `${safeName(album)}.zip`
+    document.body.append(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
 }
 
 /** Chromium (Android, Windows, ChromeOS) shares at most 10 files at a time (and 50 MB per file). */

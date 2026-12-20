@@ -70,7 +70,7 @@ export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
       className={[view.s > 1 && 'zoomed', moving && 'moving'].filter(Boolean).join(' ')}
       onPointerDown={(e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return
-        if (!pointers.current.size) onPhoto.current = e.target === img.current
+        if (!pointers.current.size) onPhoto.current = e.target === img.current && onVisiblePhoto(img.current, e.clientX, e.clientY)
         // A second press is a double tap or a gesture, not a single tap.
         cancelTap()
         frame.current!.setPointerCapture(e.pointerId)
@@ -127,4 +127,14 @@ export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
       />
     </figure>
   )
+}
+
+/** Whether a point is on the drawn photo, not on the empty bars that "contain" leaves beside or above it. */
+function onVisiblePhoto(el: HTMLImageElement, x: number, y: number): boolean {
+  if (!el.naturalWidth || !el.offsetWidth) return true
+  const b = el.getBoundingClientRect()
+  // The box includes the zoom transform; the photo fills it in one direction and is centred in the other.
+  const r = Math.min(el.offsetWidth / el.naturalWidth, el.offsetHeight / el.naturalHeight) * (b.width / el.offsetWidth)
+  const w = el.naturalWidth * r, h = el.naturalHeight * r
+  return Math.abs(x - (b.left + b.width / 2)) <= w / 2 && Math.abs(y - (b.top + b.height / 2)) <= h / 2
 }

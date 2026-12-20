@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { photo } from '../test/factories'
-import { copyToFolder, exportNames, newFolder, safeName, sharePacketSize } from './export'
+import { copyToFolder, exportNames, newFolder, safeName, sharePacketSize, zipParts } from './export'
 
 describe('exportNames', () => {
   it('numbers the files in album order', () => {
@@ -113,5 +113,17 @@ describe('copyToFolder', () => {
     const list = [photo({ id: 1 })]
     setup(list[0].file)
     await expect(copyToFolder(list, false, 'Ferien', () => {})).rejects.toThrow('gone')
+  })
+})
+
+describe('zipParts', () => {
+  it('keeps a small album in one ZIP', () => {
+    expect(zipParts([5, 5, 5], 100)).toEqual([[0, 1, 2]])
+  })
+  it('splits in order at the limit, and gives a larger photo its own part', () => {
+    expect(zipParts([40, 40, 30, 150, 10], 100)).toEqual([[0, 1], [2], [3], [4]])
+  })
+  it('has no part for no photos', () => {
+    expect(zipParts([], 100)).toEqual([])
   })
 })
