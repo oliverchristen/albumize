@@ -5,7 +5,7 @@ import { hintSeen, type HintId } from '../hints'
 export function Hint({ id, text, className }: { id: HintId; text: string; className?: string }) {
   const { t } = useTranslation()
   return (
-    <div className={className ? 'hint ' + className : 'hint'} role="status">
+    <div className={className ? 'tip ' + className : 'tip'} role="status">
       <span>{text}</span>
       <button type="button" aria-label={t('hint.close')} title={t('hint.close')} onClick={() => hintSeen(id)}>✕</button>
     </div>

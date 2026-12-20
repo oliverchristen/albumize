@@ -397,11 +397,11 @@ button.share-app.round svg { width: 20px; height: 20px; }
 }
 .install button.link { justify-self: start; min-height: 0; height: auto; padding: 0; background: none; color: var(--mute); font-weight: 600; text-decoration: underline; box-shadow: none; }
 /* First-use hints: they float, so nothing on the page moves when they come or go. */
-.hint { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 6px 6px 6px 16px; background: var(--lilac); color: var(--ink); border-radius: 16px; box-shadow: var(--shadow); font-size: 14px; line-height: 1.4; }
-.hint button { flex: none; width: 40px; min-height: 40px; padding: 0; background: transparent; color: inherit; font-size: 15px; }
-.viewer .hint.on-photo { position: absolute; bottom: 24px; left: calc((100% - 340px) / 2); max-width: min(480px, calc(100% - 340px - 32px)); background: rgb(29 27 41 / 0.9); color: #ece9f6; box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); }
-.viewer .hint.on-photo button { background: transparent; }
+.tip { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 6px 6px 6px 16px; background: var(--lilac); color: var(--ink); border-radius: 16px; box-shadow: var(--shadow); font-size: 14px; line-height: 1.4; }
+.tip button { flex: none; width: 40px; min-height: 40px; padding: 0; background: transparent; color: inherit; font-size: 15px; }
+.viewer .tip.on-photo { position: absolute; bottom: 24px; left: calc((100% - 340px) / 2); max-width: min(480px, calc(100% - 340px - 32px)); background: rgb(29 27 41 / 0.9); color: #ece9f6; box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); }
+.viewer .tip.on-photo button { background: transparent; }
 @media (max-width: 900px) {
-  .hint { bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .viewer .hint.on-photo { left: 50%; bottom: calc(44dvh + 16px); max-width: calc(100% - 32px); }
+  .tip { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .viewer .tip.on-photo { left: 50%; bottom: calc(44dvh + 16px); max-width: calc(100% - 32px); }
 }
