@@ -3,11 +3,11 @@ import { copiesSupported, isImageFile, readCopies, saveCopies, spaceFor, type Sp
 import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
-import { canPickFolder, pickFolder, readDrop, readFolder, reopenFolder, type DirEntry, type OnBatch } from './drop'
+import { canPickFolder, mayRead, pickFolder, readDrop, readFolder, type DirEntry, type OnBatch } from './drop'
 import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch, touchSystem } from './media'
 import { policyUrl } from '../i18n'
-import { forgetFolder, loadFolders, onFoldersChanged, rememberFolder, type Folder, type Session } from '../store'
+import { forgetFolder, loadFolderKeys, loadFolders, onFoldersChanged, photoKey, rememberFolder, type Folder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 import { takeShared } from '../share'
 
@@ -19,6 +19,8 @@ interface Props {
    * `total`: the number of photos in the folder, once it is known.
    */
   onFiles(files: File[], total?: number): boolean
+  /** Shows the photos with these keys from storage, before their folder is read again ("Pick up where you left off"). */
+  onSaved(keys: string[]): Promise<unknown>
   /** A folder is being read: more photos will come. */
   onReading?(reading: boolean): void
   mode: Mode
@@ -44,7 +46,7 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, onSource, onOrigin }: Props) {
+export function DropZone({ onFiles, onSaved, onReading, mode, onMode, session, onForget, onSource, onOrigin }: Props) {
   const { t, i18n } = useTranslation()
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
@@ -74,7 +76,7 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
     const name = t('copies.name', { date: new Date().toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) }).replace(/[\\/:*?"<>|]/g, '.')
     // Runs on after the start page is gone. The folder is listed when copying starts, so it is there also when the user
     // goes back to the start page before all copies are written.
-    void saveCopies(images, name, (dir) => { onOrigin({ dir, copy: true }); return rememberFolder(dir, images.length, true) }).catch((e) => console.warn('Could not keep a copy', e))
+    void saveCopies(images, name, (dir) => { onOrigin({ dir, copy: true }); return rememberFolder(dir, images.length, true, false, images.map(photoKey)) }).catch((e) => console.warn('Could not keep a copy', e))
   }
   const size = (b: number) => b >= 1e9 ? `${(b / 1e9).toLocaleString(i18n.language, { maximumFractionDigits: 1 })} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`
   const dirInput = useRef<HTMLInputElement>(null)
@@ -134,15 +136,22 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
    */
   const readAndList = async (dir: () => DirEntry | undefined, copy: boolean, go: (onBatch: OnBatch) => Promise<number | null>) => {
     let first = true
+    // The photo keys, so the next "Pick up where you left off" can show the photos before the folder is read.
+    const keys: string[] = []
+    let stopped = false
     const n = await read(() => go((batch, total) => {
       const d = dir()
       // The count found so far must not lower the count from an earlier visit.
       if (d && first) void rememberFolder(d, batch.length, copy, true)
       first = false
-      return onFiles(batch, total)
+      for (const f of batch) if (isImageFile(f)) keys.push(photoKey(f))
+      const more = onFiles(batch, total)
+      if (more === false) stopped = true
+      return more
     }))
     const d = dir()
-    if (d && n) void rememberFolder(d, n, copy).then(setFolders)
+    // Reading stopped early: the keys found so far are not the whole folder, so the ones saved before stay.
+    if (d && n) void rememberFolder(d, n, copy, false, stopped ? undefined : keys).then(setFolders)
     return n
   }
   const chooseFolder = async () => {
@@ -155,11 +164,20 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
     onOrigin({ dir, copy: false })
     await readAndList(() => dir, false, (onBatch) => readFolder(dir, onBatch))
   }
-  /** Opens a folder from an earlier visit again; the browser asks for permission once more. */
+  /**
+   * Opens a folder from an earlier visit again; the browser asks for permission once more. The photos known from the
+   * last visit show from storage at once; reading the folder again, which takes minutes on Android, only finds their
+   * files and new photos.
+   */
   const reopen = async (f: Folder) => {
     onSource(f.name)
     onOrigin({ dir: f.handle, copy: !!f.copy })
-    const n = await readAndList(() => f.handle, !!f.copy, (onBatch) => (f.copy ? readCopies(f.handle, onBatch) : reopenFolder(f.handle, onBatch)))
+    const n = await readAndList(() => f.handle, !!f.copy, async (onBatch) => {
+      if (!await mayRead(f.handle)) return null
+      const keys = await loadFolderKeys(f)
+      if (keys.length) await onSaved(keys)
+      return f.copy ? readCopies(f.handle, onBatch) : readFolder(f.handle, onBatch)
+    })
     if (n === null) setReading(t('resume.denied'))
   }
   /** Without a remembered folder: the same picker as last time. */

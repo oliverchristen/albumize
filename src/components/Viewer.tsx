@@ -32,13 +32,15 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const p = list[index]
   // The screen copy shows; the original only once the user zooms in.
   const [shown, setShown] = useState<{ file: File; url: string } | null>(null)
+  // A photo shown from storage has no file until the folder is read: its thumbnail shows until then.
+  const file = p?.file
   useEffect(() => {
-    if (!p) return
+    if (!file) return
     let live = true
-    void screenImageUrl(p.file).then((url) => { if (live) setShown({ file: p.file, url }) })
+    void screenImageUrl(file).then((url) => { if (live) setShown({ file, url }) })
     return () => { live = false }
-  }, [p])
-  const url = p && shown?.file === p.file ? shown.url : ''
+  }, [file])
+  const url = file && shown?.file === file ? shown.url : ''
   const closeRef = useRef<HTMLButtonElement>(null)
   const wide = useWide()
   // Open or closed as last time; at first open on wide screens.
@@ -134,7 +136,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
       {immersive && p.thumbUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(p.thumbUrl)})` }} />}
       {p && (
         <ZoomImage
-          key={p.id} src={url} full={fullImageUrl(p.file)} placeholder={p.thumbUrl} ratio={p.width / p.height || 1.5} onSwipe={(d) => (d < 0 ? prev() : next())}
+          key={p.id} src={url} full={file && fullImageUrl(file)} placeholder={p.thumbUrl} ratio={p.width / p.height || 1.5} onSwipe={(d) => (d < 0 ? prev() : next())}
           // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
           onTap={(onPhoto) => (immersive || onPhoto ? tapPhoto() : onClose())}
         />
@@ -161,7 +163,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
           )}
         </div>
         <div>
-          <div className="file" title={p.file.name}>{p.file.name}</div>
+          <div className="file" title={file?.name ?? p.name}>{file?.name ?? p.name}</div>
           <div className="small">{p.width} × {p.height} px · {when}</div>
         </div>
         <div>{inAlbum ? t('viewer.inAlbum') : t('viewer.notInAlbum')}{why && `: ${why}`}</div>

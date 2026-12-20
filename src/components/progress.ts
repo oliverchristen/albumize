@@ -31,6 +31,7 @@ export function progress(p: Pipeline, t: TFunction): Progress {
     : left !== null ? t(known ? 'stats.left' : 'stats.leftReading', { minutes })
     : p.modelsLoading() ? t('stats.waitModels')
     : known ? t('stats.leftUnknown') : t('stats.reading')
-  const reading = p.reading && known && p.photos.length < all ? t('stats.opening', { read: p.photos.length, all }) : ''
+  const opened = p.opened
+  const reading = p.reading && known && opened < all ? t('stats.opening', { read: opened, all }) : ''
   return { running, done, all, pct, line, status, reading }
 }

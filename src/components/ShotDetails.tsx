@@ -26,10 +26,10 @@ export function ShotDetails({ photo }: { photo: Photo }) {
   const [open, setOpen] = useStored('shotDetails', false)
   const [read, setRead] = useState<{ file: File; info: ShotInfo | null } | null>(null)
   // undefined while the details of this photo are still being read
-  const info = photo.shot !== undefined ? photo.shot : read?.file === file ? read.info : undefined
+  const info = photo.shot !== undefined ? photo.shot : file && read?.file === file ? read.info : undefined
   const cached = photo.shot !== undefined
   useEffect(() => {
-    if (!open || cached) return
+    if (!open || cached || !file) return
     let live = true
     void file.slice(0, 262144).arrayBuffer()
       .then((b) => exifInfo(b), () => null)

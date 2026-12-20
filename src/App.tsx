@@ -22,7 +22,7 @@ import { Answer } from './components/Faq'
 import type { Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
-import type { Photo } from './analysis/types'
+import { hasFile, type Photo } from './analysis/types'
 import { clearAll, listedCopies, loadSession, prune, rememberFolder, saveChoices, type Session } from './store'
 import { addCopies, pruneOrphanCopies } from './copies'
 import { reopenFolder } from './components/drop'
@@ -213,12 +213,21 @@ export default function App() {
     return true
   }
 
+  /** "Pick up where you left off": the photos of the folder from storage, at once, while the folder is read again. */
+  const showSaved = async (keys: string[]) => {
+    const p = pipeline.current()
+    if (p.closed) return
+    if (mode !== 'fast') p.enableModels(mode === 'precise')
+    const first = !p.photos.length
+    if (await p.restoreSaved(keys) && first) window.scrollTo({ top: 0 })
+  }
+
   /** "More photos" in the menu: photos picked one by one also go into their copy, so "Pick up where you left off" has them. */
   const addMore = (files: File[]) => {
     addFiles(files)
     if (origin?.copy) {
       const dir = origin.dir
-      void addCopies(dir, files).then((n) => rememberFolder(dir, n, true)).catch((e) => console.warn('Could not add to the copy', e))
+      void addCopies(dir, files).then((n) => rememberFolder(dir, n, true, false, pipeline.current().photos.map((p) => p.key))).catch((e) => console.warn('Could not add to the copy', e))
     }
   }
 
@@ -230,7 +239,7 @@ export default function App() {
     try {
       const n = await reopenFolder(origin.dir, (batch) => { const q = p.current(); if (!q.closed) added += q.add(batch) })
       if (n === null) { setToast(t('resume.denied')); return }
-      void rememberFolder(origin.dir, n)
+      void rememberFolder(origin.dir, n, origin.copy, false, p.current().photos.map((x) => x.key))
       setToast(t('app.rescanned', { count: added }))
     } catch (e) {
       setToast(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
@@ -280,10 +289,12 @@ export default function App() {
 
   /** Analyses the same photos again with "Precise"; photos already analysed that way are taken from storage. */
   const upgrade = () => {
-    const files = pipeline.photos.map((p) => p.file)
     const next = new Pipeline()
     next.enableModels(true)
-    next.add(files)
+    next.add(pipeline.photos.filter(hasFile).map((p) => p.file))
+    // Photos still waiting for their file (the folder is being read): from storage, or analysed once their file comes.
+    const waiting = pipeline.photos.filter((p) => !p.file).map((p) => p.key)
+    if (waiting.length) void next.restoreSaved(waiting)
     pipeline.handOver(next)
     setPipeline(next)
     setMode('precise')
@@ -358,7 +369,7 @@ export default function App() {
       <main className={started ? "working" : undefined}>
         {!started
           ? <DropZone
-            onFiles={addFiles} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s) => { setSource(s); setOrigin(null) }} onOrigin={setOrigin}
+            onFiles={addFiles} onSaved={showSaved} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s) => { setSource(s); setOrigin(null) }} onOrigin={setOrigin}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />
           : (

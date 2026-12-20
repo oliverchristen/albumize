@@ -41,7 +41,11 @@ export type PhotoStatus = 'wait' | 'run' | 'ok' | 'err'
 
 export interface Photo {
   id: number
-  file: File
+  /**
+   * The photo file. Missing for a photo shown from storage when "Pick up where you left off" opens a folder: the
+   * overview shows at once, and the file comes once the folder has been read (see `Pipeline.restoreSaved`).
+   */
+  file?: File
   /** Identifies the file across visits (see `photoKey`). */
   key: string
   /** Path inside the chosen folder, or the file name. */
@@ -65,3 +69,8 @@ export interface Photo {
   /** Capture details (EXIF), read during the analysis; null when the photo has none, undefined when not read yet. */
   shot?: ShotInfo | null
 }
+
+/** A photo whose file is there (see `Photo.file`). */
+export type OpenPhoto = Photo & { file: File }
+export const hasFile = (p: Photo): p is OpenPhoto => p.file !== undefined
+

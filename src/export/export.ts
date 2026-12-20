@@ -1,7 +1,7 @@
-import type { Photo } from '../analysis/types'
+import type { OpenPhoto } from '../analysis/types'
 
 /** File names for the album, optionally prefixed with their order (001_…) so photo book software keeps the sequence. */
-export function exportNames(photos: Photo[], ordered: boolean): string[] {
+export function exportNames(photos: OpenPhoto[], ordered: boolean): string[] {
   const pad = Math.max(3, String(photos.length).length)
   const seen = new Set<string>()
   return photos.map((p, i) => {
@@ -65,7 +65,7 @@ export async function newFolder<D extends { keys(): AsyncIterable<string> }>(par
  * named in `missing`. If not one photo could be written, the first error is thrown.
  * Returns the folder's name and the names of the photos left out, or null when the user cancelled.
  */
-export async function copyToFolder(photos: Photo[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<{ name: string; missing: string[] } | null> {
+export async function copyToFolder(photos: OpenPhoto[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<{ name: string; missing: string[] } | null> {
   const picker = (window as PickerWindow).showDirectoryPicker
   if (!picker) return null
   let dir: DirHandle
@@ -120,7 +120,7 @@ export function zipParts(sizes: number[], limit = ZIP_PART): number[][] {
 }
 
 /** Packs the photos, unchanged (no compression), into a ZIP and downloads it; large albums as numbered ZIPs. */
-export async function downloadZip(photos: Photo[], ordered: boolean, album: string, onProgress: (pct: number) => void): Promise<void> {
+export async function downloadZip(photos: OpenPhoto[], ordered: boolean, album: string, onProgress: (pct: number) => void): Promise<void> {
   const { default: JSZip } = await import('jszip')
   const names = exportNames(photos, ordered)
   const parts = zipParts(photos.map((p) => p.file.size))
@@ -168,7 +168,7 @@ export function canShareFiles(): boolean {
  * Hands one packet of photos, unchanged, to the system share sheet, e.g. to a photo book app or a Google Photos album.
  * Returns false when the user closed the share sheet.
  */
-export async function sharePacket(photos: Photo[], ordered: boolean, from: number, size = SHARE_PACKET): Promise<boolean> {
+export async function sharePacket(photos: OpenPhoto[], ordered: boolean, from: number, size = SHARE_PACKET): Promise<boolean> {
   const names = exportNames(photos, ordered)
   const files = photos.slice(from, from + size)
     .map((p, i) => new File([p.file], names[from + i], { type: p.file.type || 'image/jpeg', lastModified: p.file.lastModified }))

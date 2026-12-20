@@ -14,6 +14,7 @@ import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 import { progress } from './progress'
 import { stepTarget } from '../stepTarget'
+import { hasFile, type OpenPhoto } from '../analysis/types'
 
 interface Props {
   pipeline: Pipeline
@@ -54,7 +55,13 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const maxTarget = Math.max(1, photos.length)
   const target = Math.min(settings.target, maxTarget)
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch })
-  const chosen = () => sortPhotos(photos.filter((p) => result.selected.has(p.id)), sort, result)
+  /** The album's photos to export; null while some still wait for their file (the folder is still being read). */
+  const chosen = (): OpenPhoto[] | null => {
+    const list = sortPhotos(photos.filter((p) => result.selected.has(p.id)), sort, result)
+    if (list.every(hasFile)) return list
+    onToast(t('export.waitFiles'))
+    return null
+  }
   const simLevels = t('settings.similarityLevels', { returnObjects: true }) as string[]
   const blurLevels = t('settings.blurLevels', { returnObjects: true }) as string[]
 
@@ -69,6 +76,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const toFolder = async () => {
     if (!canWriteFolder()) { onToast(t('export.noFolderApi')); return }
     const list = chosen()
+    if (!list) return
     try {
       const made = await copyToFolder(list, ordered, album, (n) => setBusy(t('export.copying', { done: n, all: list.length })))
       if (made) setExported(true)
@@ -85,6 +93,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   }
   const toZip = async () => {
     const list = chosen()
+    if (!list) return
     try {
       await downloadZip(list, ordered, album, (p) => setBusy(t('export.zipping', { pct: Math.round(p) })))
       setExported(true)
@@ -105,8 +114,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const packet = sharePacketSize()
   const toShare = async () => {
     const start = allShared ? 0 : from
+    const list = chosen()
+    if (!list) return
     try {
-      if (await sharePacket(chosen(), ordered, start, packet)) {
+      if (await sharePacket(list, ordered, start, packet)) {
         const next = start + packet
         setShared({ sig, from: next })
         if (next >= total) setExported(true)

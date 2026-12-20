@@ -142,6 +142,7 @@
     "zipDone": "ZIP created.",
     "zipFailed": "The ZIP could not be made. With very many photos, copy them into a folder or share them instead.",
     "noFolderApi": "This browser cannot write to a folder directly. Use the ZIP.",
+    "waitFiles": "The folder is still being read. Wait until all photos are open, then export.",
     "title": "Export",
     "share": "Share (to a photo book app, Google Photos …)",
     "sharePart": "Share: photos {{first}}–{{last}} of {{all}}",

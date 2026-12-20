@@ -1,9 +1,9 @@
-import type { Photo } from './analysis/types'
+import { hasFile, type Photo } from './analysis/types'
 import type { WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip } from './ml/clip'
 import type { Faces } from './ml/faces'
 import { held, onRelease, viewing } from './priority'
-import { loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type Saved } from './store'
+import { keyName, loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type Saved } from './store'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
 export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; error?: string }
@@ -32,6 +32,12 @@ const stopAfter = <T,>(ms: number, work: Promise<T>) => Promise.race([
   work,
   new Promise<never>((_, reject) => setTimeout(() => reject(new Timeout(`no answer after ${ms / 1000} s`)), ms)),
 ])
+
+/** The fields of a photo that come from storage. */
+const fromSaved = (s: Saved) => ({
+  width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics, emb: s.emb, dino: s.dino,
+  aes: s.aes, faces: s.faces, shot: s.shot, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok' as const,
+})
 
 export function isImage(f: File): boolean {
   return !f.name.startsWith('.') && (f.type.startsWith('image/') || IMAGE_NAME.test(f.name))
@@ -135,24 +141,39 @@ export class Pipeline {
     this.pump()
   }
 
+  /**
+   * Takes new photos; returns how many were taken. A photo shown from storage (see `restoreSaved`) gets its file here.
+   */
   add(files: Iterable<File>): number {
-    const known = new Set(this.photos.map((p) => p.key))
+    const known = new Map(this.photos.map((p) => [p.key, p]))
     const fresh: Photo[] = []
+    let found = 0
     for (const file of files) {
       const key = photoKey(file)
-      if (!isImage(file) || known.has(key)) continue
-      known.add(key)
+      if (!isImage(file)) continue
+      const have = known.get(key)
+      if (have) {
+        if (!have.file) { have.file = file; found++ }
+        continue
+      }
       const photo: Photo = {
         id: this.nextId++, file, key, name: file.webkitRelativePath || file.name, status: 'wait',
         width: 0, height: 0, time: file.lastModified, hasExifTime: false,
       }
+      known.set(key, photo)
       this.photos.push(photo)
       fresh.push(photo)
     }
     // Only the first photos show at once (the page switches to them). A folder comes in batches of 24: drawing all
     // photos again for each one kept the main thread busy, and on phones the AI models run there.
     if (fresh.length) { void this.restore(fresh); this.notify(this.photos.length === fresh.length) }
-    return fresh.length
+    else if (found) this.notify()
+    return fresh.length + found
+  }
+
+  /** The AI results the chosen accuracy needs. */
+  private get wanted() {
+    return { clip: this.ml.clip !== 'off', faces: this.ml.faces === 'loading' || this.ml.faces === 'ready' }
   }
 
   /** Takes results saved on an earlier visit; only the other photos go to the analysis. */
@@ -160,20 +181,45 @@ export class Pipeline {
     const saved = await loadPhotos(fresh.map((p) => p.key))
     // Closed meanwhile (start page, restart): nothing more to show, and no thumbnail URL that no one frees.
     if (this.disposed) return
-    const want = { clip: this.ml.clip !== 'off', faces: this.ml.faces === 'loading' || this.ml.faces === 'ready' }
+    const want = this.wanted
     fresh.forEach((photo, i) => {
       const s = saved[i]
       if (!this.photos.includes(photo)) return
       if (!s || needsAnalysis(s, want)) { this.queue.push(photo); return }
-      Object.assign(photo, {
-        width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics,
-        emb: s.emb, dino: s.dino, aes: s.aes, faces: s.faces, shot: s.shot, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
-      })
+      Object.assign(photo, fromSaved(s))
       this.restored++
     })
     this.pump()
     this.notify()
   }
+
+  /**
+   * "Pick up where you left off": shows the photos of a folder from storage at once, before the folder is read again,
+   * as opening thousands of files takes minutes on Android. Each photo gets its file later through `add`; photos
+   * still without one when reading ends are no longer in the folder and go (see `setReading`). Photos that must be
+   * analysed again wait for their file. Returns the number of photos shown.
+   */
+  async restoreSaved(keys: string[]): Promise<number> {
+    const saved = await loadPhotos(keys)
+    if (this.disposed) return 0
+    const want = this.wanted
+    const known = new Set(this.photos.map((p) => p.key))
+    const shown: Photo[] = []
+    keys.forEach((key, i) => {
+      const s = saved[i]
+      if (!s || known.has(key) || needsAnalysis(s, want)) return
+      known.add(key)
+      shown.push({ id: this.nextId++, key, name: keyName(key), ...fromSaved(s) })
+    })
+    if (!shown.length) return 0
+    this.photos.push(...shown)
+    this.restored += shown.length
+    this.notify(true)
+    return shown.length
+  }
+
+  /** Photos whose file is there; the others show from storage while the folder is being read. */
+  get opened() { return this.photos.filter(hasFile).length }
 
   /** Saves a finished photo for later visits; writes are grouped, once a second. */
   private finish(photo: Photo, ml: boolean) {
@@ -194,8 +240,17 @@ export class Pipeline {
   setReading(reading: boolean) {
     if (this.reading === reading) return
     this.reading = reading
-    if (!reading) this.expected = 0
+    if (!reading) { this.expected = 0; this.dropMissing() }
     this.notify(true)
+  }
+
+  /** Takes out photos shown from storage that got no file: they are no longer in the folder. */
+  private dropMissing() {
+    const gone = this.photos.filter((p) => !p.file)
+    if (!gone.length) return
+    for (const p of gone) if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl)
+    this.photos = this.photos.filter(hasFile)
+    this.restored -= gone.length
   }
 
   setExpected(n: number) {
@@ -276,7 +331,7 @@ export class Pipeline {
       slot.photo = photo
       slot.started = performance.now()
       this.watch(slot)
-      const msg: WorkerRequest = { id: photo.id, file: photo.file }
+      const msg: WorkerRequest = { id: photo.id, file: photo.file! }
       slot.w.postMessage(msg)
     }
   }
