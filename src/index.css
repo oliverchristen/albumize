@@ -342,3 +342,4 @@ button.share-app.round svg { width: 20px; height: 20px; }
   header.top.started .share-app.round { display: none; }
   .menu-list .narrow-only { display: flex; }
 }
+.install button.link { justify-self: start; min-height: 0; height: auto; padding: 0; background: none; color: var(--mute); font-weight: 600; text-decoration: underline; box-shadow: none; }

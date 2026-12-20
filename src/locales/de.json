@@ -437,5 +437,15 @@
     "copied": "Link zu Albumize kopiert.",
     "failed": "Teilen hat nicht geklappt.",
     "prompt": "Hat dir Albumize geholfen? Erzähl es weiter."
+  },
+  "install": {
+    "title": "Albumize als App",
+    "prompt": "Installiere Albumize als App. Dann startet es mit eigenem Symbol und Fenster, und der Browser löscht deine Analysen seltener.",
+    "button": "App installieren",
+    "ios": "Installiere Albumize als App: In Safari „Teilen“ → „Zum Home-Bildschirm“. Dann startet es mit eigenem Symbol, und Safari löscht deine Analysen nicht nach 7 Tagen.",
+    "mac-safari": "Installiere Albumize als App: „Ablage“ → „Zum Dock hinzufügen“. Dann startet es mit eigenem Symbol, und Safari löscht deine Analysen nicht nach 7 Tagen.",
+    "firefox": "Öffne Albumize in Chrome oder Edge. Dort kannst du es als App installieren und ganze Ordner wählen.",
+    "android-other": "Öffne Albumize in Chrome und tippe im Menü ⋮ auf „App installieren“.",
+    "dismiss": "Nicht mehr zeigen"
   }
 }
