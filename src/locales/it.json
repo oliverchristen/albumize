@@ -234,7 +234,7 @@
           },
           {
             "q": "Albumize funziona offline?",
-            "a": "Sì, dopo la prima visita. Albumize si salva nel browser. Con il Wi-Fi carica i modelli di IA già sulla pagina iniziale, altrimenti al primo uso. Dopo si avvia e funziona anche senza internet, per esempio in modalità aereo.\n\n- **Precisione:** scegli la precisione una volta con internet, così i modelli vengono caricati.\n- **Aggiornamenti:** una nuova versione arriva alla prossima visita con internet.\n- **Foto nel cloud:** le foto che sono solo in OneDrive, Google Drive o Google Foto non sono leggibili offline. Salva prima la cartella sul dispositivo, in OneDrive con «Mantieni sempre su questo dispositivo».\n- **iPhone:** installa Albumize come app. Altrimenti Safari può eliminare i dati salvati dopo 7 giorni senza visite."
+            "a": "Sì, dopo la prima visita. Albumize si salva nel browser. Con il Wi-Fi e sul computer carica i modelli di IA già sulla pagina iniziale, altrimenti al primo uso. Dopo si avvia e funziona anche senza internet, per esempio in modalità aereo.\n\n- **Precisione:** scegli la precisione una volta con internet, così i modelli vengono caricati.\n- **Aggiornamenti:** una nuova versione arriva alla prossima visita con internet.\n- **Foto nel cloud:** le foto che sono solo in OneDrive, Google Drive o Google Foto non sono leggibili offline. Salva prima la cartella sul dispositivo, in OneDrive con «Mantieni sempre su questo dispositivo».\n- **iPhone:** installa Albumize come app. Altrimenti Safari può eliminare i dati salvati dopo 7 giorni senza visite."
           },
           {
             "q": "Da dove vengono i modelli di IA?",

@@ -50,7 +50,7 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
   /** Starts the analysis; keeps a copy for "Pick up where you left off" if the user agrees. */
   const pickFiles = async (files: File[]) => {
     const images = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(f.name))
-    if (!images.length || !copiesSupported()) { setLoading(false); onFiles(files); return }
+    if (!images.length || !copiesSupported()) { setLoading(false); onSource(''); onFiles(files); return }
     const space = await spaceFor(images)
     if (space.warn) { setLoading(false); setAsk({ files, space }) }
     else start(files, true)
@@ -214,7 +214,14 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
             {!touch && !folderPicker && (
               <label className="button primary">
                 {t('drop.folder')}
-                <input ref={dirInput} type="file" multiple {...{ webkitdirectory: '' }} onClick={waitForPicker} onChange={(e) => { setLoading(false); onFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+                <input ref={dirInput} type="file" multiple {...{ webkitdirectory: '' }} onClick={waitForPicker} onChange={(e) => {
+                  setLoading(false)
+                  const files = [...(e.target.files ?? [])]
+                  // The folder's name is the first part of each file's path inside it.
+                  onSource(files[0]?.webkitRelativePath.split('/')[0] ?? '')
+                  onFiles(files)
+                  e.target.value = ''
+                }} />
               </label>
             )}
             <label className={'button' + (touch && !folderPicker ? ' primary' : ' light')}>

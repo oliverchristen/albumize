@@ -234,7 +234,7 @@
           },
           {
             "q": "¿Funciona Albumize sin conexión?",
-            "a": "Sí, después de la primera visita. Albumize se guarda en el navegador. Con wifi carga los modelos de IA ya en la página de inicio, si no, en el primer uso. Después arranca y funciona sin internet, por ejemplo en modo avión.\n\n- **Precisión:** elige la precisión una vez con internet, para que se carguen los modelos.\n- **Actualizaciones:** una versión nueva llega en la siguiente visita con internet.\n- **Fotos en la nube:** las fotos que solo están en OneDrive, Google Drive o Google Fotos no se pueden leer sin conexión. Guarda antes la carpeta en el dispositivo, en OneDrive con «Mantener siempre en este dispositivo».\n- **iPhone:** instala Albumize como app. Si no, Safari puede borrar los datos guardados tras 7 días sin visitas."
+            "a": "Sí, después de la primera visita. Albumize se guarda en el navegador. Con wifi y en un ordenador carga los modelos de IA ya en la página de inicio, si no, en el primer uso. Después arranca y funciona sin internet, por ejemplo en modo avión.\n\n- **Precisión:** elige la precisión una vez con internet, para que se carguen los modelos.\n- **Actualizaciones:** una versión nueva llega en la siguiente visita con internet.\n- **Fotos en la nube:** las fotos que solo están en OneDrive, Google Drive o Google Fotos no se pueden leer sin conexión. Guarda antes la carpeta en el dispositivo, en OneDrive con «Mantener siempre en este dispositivo».\n- **iPhone:** instala Albumize como app. Si no, Safari puede borrar los datos guardados tras 7 días sin visitas."
           },
           {
             "q": "¿De dónde vienen los modelos de IA?",

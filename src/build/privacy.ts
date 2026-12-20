@@ -30,7 +30,7 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
         'Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Cloudflare ist unter dem EU-U.S. und dem Swiss-U.S. Data Privacy Framework zertifiziert. [Datenschutz bei Cloudflare](https://www.cloudflare.com/de-de/privacypolicy/)',
       ] },
       { h: 'KI-Modell: Hugging Face', body: [
-        'In den Modi „Ausgewogen“ und „Genau“ lädt dein Browser einmalig die Bildmodelle CLIP und DINOv2 von Hugging Face (Hugging Face, Inc., USA). Im WLAN geschieht das schon auf der Startseite, damit die Modelle bereit sind, wenn du Fotos wählst. Hugging Face sieht dabei deine IP-Adresse und welche Datei geladen wird, nie ein Foto. Im Modus „Schnell“ findet kein Abruf statt.',
+        'In den Modi „Ausgewogen“ und „Genau“ lädt dein Browser einmalig die Bildmodelle CLIP und DINOv2 von Hugging Face (Hugging Face, Inc., USA). Im WLAN und am Computer geschieht das schon auf der Startseite, damit die Modelle bereit sind, wenn du Fotos wählst. Hugging Face sieht dabei deine IP-Adresse und welche Datei geladen wird, nie ein Foto. Im Modus „Schnell“ findet kein Abruf statt.',
         'Rechtsgrundlage ist unser berechtigtes Interesse, die Funktionen der App bereitzustellen (Art. 6 Abs. 1 lit. f DSGVO). [Datenschutz bei Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Speicher in deinem Browser', body: [
@@ -58,7 +58,7 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
         'The legal basis is our legitimate interest in running the site securely (Art. 6(1)(f) GDPR). Cloudflare is certified under the EU-U.S. and Swiss-U.S. Data Privacy Framework. [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/)',
       ] },
       { h: 'AI model: Hugging Face', body: [
-        'In “Balanced” and “Precise” mode your browser loads the image models CLIP and DINOv2 once from Hugging Face (Hugging Face, Inc., USA). Over Wi-Fi this already happens on the start page, so the models are ready when you choose photos. Hugging Face sees your IP address and which file is loaded, never a photo. “Fast” mode makes no such request.',
+        'In “Balanced” and “Precise” mode your browser loads the image models CLIP and DINOv2 once from Hugging Face (Hugging Face, Inc., USA). Over Wi-Fi and on a computer this already happens on the start page, so the models are ready when you choose photos. Hugging Face sees your IP address and which file is loaded, never a photo. “Fast” mode makes no such request.',
         'The legal basis is our legitimate interest in providing the app’s features (Art. 6(1)(f) GDPR). [Hugging Face privacy policy](https://huggingface.co/privacy)',
       ] },
       { h: 'Storage in your browser', body: [
@@ -86,7 +86,7 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
         'La base légale est notre intérêt légitime à un fonctionnement sûr (art. 6, par. 1, let. f RGPD). Cloudflare est certifiée selon le EU-U.S. et le Swiss-U.S. Data Privacy Framework. [Confidentialité chez Cloudflare](https://www.cloudflare.com/fr-fr/privacypolicy/)',
       ] },
       { h: 'Modèle d’IA : Hugging Face', body: [
-        'En mode « Équilibré » et « Précis », ton navigateur charge une seule fois les modèles d’image CLIP et DINOv2 depuis Hugging Face (Hugging Face, Inc., États-Unis). En Wi-Fi, cela se fait déjà sur la page d’accueil, pour que les modèles soient prêts quand tu choisis tes photos. Hugging Face voit alors ton adresse IP et quel fichier est chargé, jamais une photo. Le mode « Rapide » ne fait aucune requête de ce type.',
+        'En mode « Équilibré » et « Précis », ton navigateur charge une seule fois les modèles d’image CLIP et DINOv2 depuis Hugging Face (Hugging Face, Inc., États-Unis). En Wi-Fi et sur un ordinateur, cela se fait déjà sur la page d’accueil, pour que les modèles soient prêts quand tu choisis tes photos. Hugging Face voit alors ton adresse IP et quel fichier est chargé, jamais une photo. Le mode « Rapide » ne fait aucune requête de ce type.',
         'La base légale est notre intérêt légitime à fournir les fonctions de l’application (art. 6, par. 1, let. f RGPD). [Confidentialité chez Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Stockage dans ton navigateur', body: [
@@ -114,7 +114,7 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
         'La base giuridica è il nostro legittimo interesse a un funzionamento sicuro (art. 6, par. 1, lett. f GDPR). Cloudflare è certificata secondo l’EU-U.S. e lo Swiss-U.S. Data Privacy Framework. [Privacy presso Cloudflare](https://www.cloudflare.com/it-it/privacypolicy/)',
       ] },
       { h: 'Modello di IA: Hugging Face', body: [
-        'Nelle modalità «Bilanciata» e «Precisa» il tuo browser carica una sola volta i modelli di immagine CLIP e DINOv2 da Hugging Face (Hugging Face, Inc., USA). Con il Wi-Fi questo avviene già sulla pagina iniziale, così i modelli sono pronti quando scegli le foto. Hugging Face vede il tuo indirizzo IP e quale file viene caricato, mai una foto. La modalità «Veloce» non fa questa richiesta.',
+        'Nelle modalità «Bilanciata» e «Precisa» il tuo browser carica una sola volta i modelli di immagine CLIP e DINOv2 da Hugging Face (Hugging Face, Inc., USA). Con il Wi-Fi e sul computer questo avviene già sulla pagina iniziale, così i modelli sono pronti quando scegli le foto. Hugging Face vede il tuo indirizzo IP e quale file viene caricato, mai una foto. La modalità «Veloce» non fa questa richiesta.',
         'La base giuridica è il nostro legittimo interesse a offrire le funzioni dell’app (art. 6, par. 1, lett. f GDPR). [Privacy presso Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Memoria nel tuo browser', body: [
@@ -142,7 +142,7 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
         'La base jurídica es nuestro interés legítimo en un funcionamiento seguro (art. 6.1.f RGPD). Cloudflare está certificada según el EU-U.S. y el Swiss-U.S. Data Privacy Framework. [Privacidad en Cloudflare](https://www.cloudflare.com/es-es/privacypolicy/)',
       ] },
       { h: 'Modelo de IA: Hugging Face', body: [
-        'En los modos «Equilibrado» y «Preciso», tu navegador carga una sola vez los modelos de imagen CLIP y DINOv2 desde Hugging Face (Hugging Face, Inc., EE. UU.). Con wifi, esto ocurre ya en la página de inicio, para que los modelos estén listos cuando elijas las fotos. Hugging Face ve tu dirección IP y qué archivo se carga, nunca una foto. El modo «Rápido» no hace esta petición.',
+        'En los modos «Equilibrado» y «Preciso», tu navegador carga una sola vez los modelos de imagen CLIP y DINOv2 desde Hugging Face (Hugging Face, Inc., EE. UU.). Con wifi y en un ordenador, esto ocurre ya en la página de inicio, para que los modelos estén listos cuando elijas las fotos. Hugging Face ve tu dirección IP y qué archivo se carga, nunca una foto. El modo «Rápido» no hace esta petición.',
         'La base jurídica es nuestro interés legítimo en ofrecer las funciones de la aplicación (art. 6.1.f RGPD). [Privacidad en Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Almacenamiento en tu navegador', body: [
