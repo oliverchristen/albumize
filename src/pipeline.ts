@@ -52,6 +52,21 @@ export class Pipeline {
   /** Last time the page became visible: a hidden or frozen page says nothing about a worker that hangs. */
   private shownAt = 0
   private disposed = false
+  /** The pipeline that took over the photos ("Precise" chosen later); a folder still being read goes on there. */
+  private successor?: Pipeline
+  /** Closed by `dispose`: back to the start page, restart, or taken over by `successor`. */
+  get closed() { return this.disposed }
+  /** This pipeline, or the one that took over from it. */
+  current(): Pipeline {
+    return this.successor ? this.successor.current() : this
+  }
+
+  /** Hands the photos to `next` and closes this pipeline; photos of a folder still being read go on there. */
+  handOver(next: Pipeline) {
+    next.setReading(this.reading)
+    this.successor = next
+    this.dispose()
+  }
   private onVisible = () => { if (document.visibilityState === 'visible') this.shownAt = performance.now() }
   private queue: Photo[] = []
   private pending: { photo: Photo; bitmap: ImageBitmap }[] = []
@@ -150,7 +165,7 @@ export class Pipeline {
     const thumb = this.thumbs.get(photo.id)
     this.thumbs.delete(photo.id)
     if (!thumb) return
-    this.toSave.push([photo.key, toSaved(photo, thumb, ml)])
+    this.toSave.push([photo.key, toSaved(photo, thumb, ml, this.ml.faces !== 'off')])
     if (!this.saveTimer) {
       this.saveTimer = window.setTimeout(() => {
         this.saveTimer = 0

@@ -234,7 +234,7 @@
           },
           {
             "q": "Does Albumize work offline?",
-            "a": "Yes, after the first visit. Albumize stores itself in the browser. It loads the AI models over Wi-Fi already on the start page, otherwise on first use. After that it starts and works without internet, for example in flight mode.\n\n- **Accuracy:** choose the accuracy once while online, so the models are loaded.\n- **Updates:** a new version arrives with the next visit while online.\n- **Photos in the cloud:** photos that are only in OneDrive, Google Drive or Google Photos cannot be read offline. Save the folder on the device first, in OneDrive with “Always keep on this device”.\n- **iPhone:** install Albumize as an app. Otherwise Safari can delete the stored data after 7 days without a visit."
+            "a": "Yes, after the first visit. Albumize stores itself in the browser. It loads the AI models over Wi-Fi and on a computer already on the start page, otherwise on first use. After that it starts and works without internet, for example in flight mode.\n\n- **Accuracy:** choose the accuracy once while online, so the models are loaded.\n- **Updates:** a new version arrives with the next visit while online.\n- **Photos in the cloud:** photos that are only in OneDrive, Google Drive or Google Photos cannot be read offline. Save the folder on the device first, in OneDrive with “Always keep on this device”.\n- **iPhone:** install Albumize as an app. Otherwise Safari can delete the stored data after 7 days without a visit."
           },
           {
             "q": "Where do the AI models come from?",

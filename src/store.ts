@@ -23,6 +23,8 @@ export interface Saved {
   ml: boolean
   /** Last time the AI models were tried but gave no embedding (ms), e.g. offline; tried again a day later. */
   mlTried?: number
+  /** Last time "Precise" was tried but gave no faces or no DINOv2 features (ms); tried again a day later. */
+  preciseTried?: number
   /** Last time this photo was analysed or chosen again (ms); data unused for `KEEP_DAYS` is deleted. */
   used?: number
 }
@@ -117,11 +119,13 @@ export async function savePhotos(items: [string, Saved][]): Promise<void> {
   }
 }
 
-export function toSaved(p: Photo, thumb: Blob, ml: boolean): Saved {
+/** `precise`: the face model and DINOv2 were wanted for this photo. */
+export function toSaved(p: Photo, thumb: Blob, ml: boolean, precise = false): Saved {
   const now = Date.now()
   return {
     width: p.width, height: p.height, time: p.time, hasExifTime: p.hasExifTime, metrics: p.metrics!, thumb, emb: p.emb, dino: p.dino,
     aes: p.aes, faces: p.faces, shot: p.shot, ml, used: now, ...(ml && !p.emb ? { mlTried: now } : {}),
+    ...(precise && (!p.faces || (p.emb && !p.dino)) ? { preciseTried: now } : {}),
   }
 }
 
@@ -129,12 +133,12 @@ export function toSaved(p: Photo, thumb: Blob, ml: boolean): Saved {
  * True when a saved photo must be analysed again: no result, an older measure, or AI results missing for the chosen
  * accuracy. A photo the AI models missed (e.g. offline, or the models failed to load) is tried again after a day, so a
  * passing failure does not cost it the AI for good, and a device where the models never work does not analyse
- * everything again on each visit.
+ * everything again on each visit. The same holds for the face model and DINOv2 of "Precise".
  */
 export function needsAnalysis(s: Saved | undefined, want: { clip: boolean; faces: boolean }, now = Date.now()): boolean {
   if (!s || s.metrics.v !== METRICS_VERSION) return true
   if (want.clip && (!s.ml || (!s.emb && (s.mlTried ?? 0) < now - DAY))) return true
-  return want.faces && (!s.faces || (!!s.emb && !s.dino))
+  return want.faces && (!s.faces || (!!s.emb && !s.dino)) && (s.preciseTried ?? 0) < now - DAY
 }
 
 export async function loadSession(): Promise<Session | undefined> {
@@ -210,6 +214,16 @@ export async function loadFolders(): Promise<Folder[]> {
     return (list ?? []).sort((a, b) => b.opened - a.opened)
   } catch {
     return []
+  }
+}
+
+/** Names of the copies in the folder list; null when the list cannot be read (then nothing may be deleted). */
+export async function listedCopies(): Promise<string[] | null> {
+  try {
+    const list = await result((await open()).transaction('session').objectStore('session').get('folders') as IDBRequest<Folder[] | undefined>)
+    return (list ?? []).filter((f) => f.copy).map((f) => f.name)
+  } catch {
+    return null
   }
 }
 

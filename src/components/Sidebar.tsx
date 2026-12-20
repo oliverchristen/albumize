@@ -97,7 +97,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
       setBusy('')
     }
   }
-  const sig = [...result.selected].sort((a, b) => a - b).join(',') + (ordered ? '+' : '-')
+  // The order of the packets follows the sort order: a new order starts the sharing again.
+  const sig = [...result.selected].sort((a, b) => a - b).join(',') + (ordered ? '+' : '-') + sort
   const from = shared.sig === sig ? shared.from : 0
   const total = result.selected.size
   const allShared = from >= total

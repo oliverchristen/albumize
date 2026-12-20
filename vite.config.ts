@@ -145,7 +145,7 @@ function onnxEngine(): Plugin {
  */
 function offline(): Plugin {
   let outDir = 'dist'
-  const skip = /^(ort|mediapipe|models)\/|^(_headers|_redirects|sitemap\.xml|robots\.txt|llms\.txt|og-image\.png|google.*|sw\.js|404\.html)$/
+  const skip = /^(ort|mediapipe|models)\/|^(_headers|_redirects|sitemap\.xml|robots\.txt|llms\.txt|og-image\.png|google.*|sw\.js)$/
   const walk = (dir: string, prefix = ''): string[] => readdirSync(dir).flatMap((n) => {
     const p = join(dir, n)
     return statSync(p).isDirectory() ? walk(p, prefix + n + '/') : [prefix + n]

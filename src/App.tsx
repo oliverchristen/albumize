@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LESENEST_URL, artgraderUrl } from './otherApps'
 import { DropZone } from './components/DropZone'
@@ -19,7 +19,8 @@ import { Modal } from './components/Modal'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import type { Photo } from './analysis/types'
-import { clearAll, loadSession, prune, saveChoices, type Session } from './store'
+import { clearAll, listedCopies, loadSession, prune, saveChoices, type Session } from './store'
+import { pruneOrphanCopies } from './copies'
 
 export type SortOrder = 'time' | 'score' | 'name'
 
@@ -43,12 +44,33 @@ export default function App() {
   // The open viewer is a history entry (#photo), so the back button of the browser or phone closes it instead of
   // leaving the page. Paging through photos does not add entries.
   const viewerOpen = viewer !== null
+  // Keyboard focus stays inside the open viewer and goes back to the photo it was opened from. The photo is taken
+  // before the viewer's own effect moves the focus into it.
+  const opener = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    if (viewerOpen) opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  }, [viewerOpen])
   useEffect(() => {
     if (!viewerOpen) { releaseFullImages(); return }
     if (history.state?.viewer !== true) history.pushState({ viewer: true }, '', '#photo')
     const back = () => setViewer(null)
     window.addEventListener('popstate', back)
+    const trap = (e: KeyboardEvent) => {
+      const box = document.querySelector<HTMLElement>('.viewer')
+      if (e.key !== 'Tab' || !box) return
+      const all = [...box.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], summary, input, select, [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => el.offsetParent !== null || el === document.activeElement)
+      if (!all.length) return
+      const first = all[0], last = all[all.length - 1]
+      const inside = box.contains(document.activeElement)
+      if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus() }
+    }
+    document.addEventListener('keydown', trap)
     return () => {
+      document.removeEventListener('keydown', trap)
+      const photo = opener.current
+      if (photo?.isConnected) photo.focus({ preventScroll: true })
       window.removeEventListener('popstate', back)
       // Closed by a button: take our entry off again.
       if (history.state?.viewer === true) history.back()
@@ -111,6 +133,7 @@ export default function App() {
 
   useEffect(() => {
     void prune()
+    void listedCopies().then((names) => names && pruneOrphanCopies(names))
     void loadSession().then((saved) => {
       if (!saved) return
       setSession(saved)
@@ -134,10 +157,17 @@ export default function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` marks changes inside the pipeline
   const result = useMemo(() => select(pipeline.photos, settings, overrides), [pipeline, version, settings, overrides])
 
+  /**
+   * Takes new photos. A folder is read in batches and keeps calling the function of the render where reading began:
+   * its pipeline may have been taken over ("Precise"), then the batch goes to the new one, or closed (back to the start
+   * page), then reading has no more use.
+   */
   const addFiles = (files: Iterable<File>) => {
-    if (mode !== 'fast') pipeline.enableModels(mode === 'precise')
-    const first = !pipeline.photos.length
-    if (!pipeline.add(files)) setToast(t('drop.noImages'))
+    const p = pipeline.current()
+    if (p.closed) return
+    if (mode !== 'fast') p.enableModels(mode === 'precise')
+    const first = !p.photos.length
+    if (!p.add(files)) setToast(t('drop.noImages'))
     // The start page is long on a phone: show the overview from the top once the first photos are in.
     else if (first) window.scrollTo({ top: 0 })
   }
@@ -147,6 +177,7 @@ export default function App() {
     if (!pipeline.photos.length) return
     const count = pipeline.photos.length
     pipeline.dispose()
+    releaseTab()
     setPipeline(new Pipeline())
     setViewer(null)
     void saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count).then(setSession)
@@ -155,6 +186,7 @@ export default function App() {
 
   const restart = () => {
     pipeline.dispose()
+    releaseTab()
     setPipeline(new Pipeline())
     setChoices(new Map())
     // Forget only this tab's choices: another tab may work on another folder.
@@ -166,10 +198,10 @@ export default function App() {
   /** Analyses the same photos again with "Precise"; photos already analysed that way are taken from storage. */
   const upgrade = () => {
     const files = pipeline.photos.map((p) => p.file)
-    pipeline.dispose()
     const next = new Pipeline()
     next.enableModels(true)
     next.add(files)
+    pipeline.handOver(next)
     setPipeline(next)
     setMode('precise')
     setViewer(null)
@@ -219,7 +251,7 @@ export default function App() {
       <main className={started ? "working" : undefined}>
         {!started
           ? <DropZone
-            onFiles={addFiles} onReading={(r) => pipeline.setReading(r)} mode={mode} onMode={setMode} onSource={setSource}
+            onFiles={addFiles} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={setSource}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />
           : (
