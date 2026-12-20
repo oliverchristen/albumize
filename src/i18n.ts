@@ -1,6 +1,6 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { isLang, LANG_CODES, LANGUAGES, PAGE_PATH, pathLanguage, POLICY_PATH, type Lang } from './languages'
+import { isLang, LANG_CODES, LANGUAGES, PAGE_PATH, pathLanguage, POLICY_PATH, PRINCIPLES_PATH, type Lang } from './languages'
 import de from './locales/de.json'
 import en from './locales/en.json'
 import es from './locales/es.json'
@@ -43,6 +43,8 @@ const current = (): Lang => (isLang(i18n.resolvedLanguage) ? i18n.resolvedLangua
 export const pageUrl = (lng: Lang = current()) => new URL(PAGE_PATH[lng], ROOT).href
 /** The privacy policy's address in the current language. */
 export const policyUrl = (lng: Lang = current()) => new URL(POLICY_PATH[lng], ROOT).href
+/** The principles page's address in the current language. */
+export const principlesUrl = (lng: Lang = current()) => new URL(PRINCIPLES_PATH[lng], ROOT).href
 
 /** Switches the language and remembers the choice; without one, the browser setting decides on each visit. */
 export function chooseLanguage(lng: Lang) {

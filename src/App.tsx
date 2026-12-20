@@ -8,7 +8,7 @@ import { Results, type View } from './components/Results'
 import { Sidebar } from './components/Sidebar'
 import { Viewer } from './components/Viewer'
 import { releaseFullImages } from './components/fullImages'
-import { chooseLanguage, policyUrl, UI_LANGUAGES } from './i18n'
+import { chooseLanguage, policyUrl, principlesUrl, UI_LANGUAGES } from './i18n'
 import { isLang } from './languages'
 import { Pipeline } from './pipeline'
 import { select, type Override, type Settings } from './selection/select'
@@ -318,7 +318,7 @@ export default function App() {
           )}
       </main>
       <footer>
-        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a> · <a href={policyUrl()}>{t('footer.privacy')}</a> · <a href={BUG_URL}>{t('footer.bug')}</a> · <ShareApp onToast={setToast} /></p>
+        <p>{t('footer.licence')} {t('footer.models')} <a href="https://github.com/oliverchristen/albumize">{t('footer.source')}</a> · <a href={policyUrl()}>{t('footer.privacy')}</a> · <a href={principlesUrl()}>{t('footer.principles')}</a> · <a href={BUG_URL}>{t('footer.bug')}</a> · <ShareApp onToast={setToast} /></p>
         <p>{t('footer.moreTools')} <a href={LESENEST_URL}>Lesenest</a> ({t('footer.lesenest')}) · <a href={artgraderUrl(i18n.language)}>ArtGrader</a> ({t('footer.artgrader')})</p>
       </footer>
       {started && (

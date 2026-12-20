@@ -1,5 +1,5 @@
 import { blocks, LINK, plain } from '../components/faqText.ts'
-import { LANG_CODES, LANGUAGES, PAGE_PATH, POLICY_PATH, type Lang } from '../languages.ts'
+import { LANG_CODES, LANGUAGES, PAGE_PATH, POLICY_PATH, PRINCIPLES_PATH, type Lang } from '../languages.ts'
 import { LESENEST_URL, artgraderUrl } from '../otherApps.ts'
 
 /**
@@ -17,6 +17,7 @@ export const PAGE_URL = Object.fromEntries(LANG_CODES.map((l) => [l, SITE_URL + 
 const OG_LOCALE: Record<Lang, string> = { de: 'de_CH', en: 'en_GB', fr: 'fr_CH', it: 'it_CH', es: 'es_ES' }
 /** hreflang links to every language of a page; the root (German, which picks the browser's language) is the default. */
 const POLICY_URL = Object.fromEntries(LANG_CODES.map((l) => [l, SITE_URL + POLICY_PATH[l]])) as Record<Lang, string>
+const PRINCIPLES_URL = Object.fromEntries(LANG_CODES.map((l) => [l, SITE_URL + PRINCIPLES_PATH[l]])) as Record<Lang, string>
 const alternates = (url: Record<Lang, string>, tag: 'link' | 'xhtml:link') =>
   [...LANG_CODES.map((l) => `<${tag} rel="alternate" hreflang="${l}" href="${url[l]}" />`), `<${tag} rel="alternate" hreflang="x-default" href="${url.de}" />`]
 
@@ -150,7 +151,7 @@ export function llmsTxt(de: Texts, en: Texts): string {
 export function sitemap(lastmod: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[PAGE_URL, POLICY_URL].flatMap((url) => LANG_CODES.map((l) => `  <url>
+${[PAGE_URL, POLICY_URL, PRINCIPLES_URL].flatMap((url) => LANG_CODES.map((l) => `  <url>
     <loc>${url[l]}</loc>
     <lastmod>${lastmod}</lastmod>
     ${alternates(url, 'xhtml:link').join('\n    ')}

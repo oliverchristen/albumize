@@ -9,6 +9,7 @@ import { headersFile } from './src/build/headers.ts'
 import { isTransformersWeb, patchInferenceQueue } from './src/build/inferenceQueue.ts'
 import { serviceWorker } from './src/build/sw.ts'
 import { POLICY_PATH, policyPage } from './src/build/privacy.ts'
+import { PRINCIPLES_PATH, principlesPage } from './src/build/principles.ts'
 import { headTags, llmsTxt, robotsTxt, sitemap, staticContent, structuredData, type Lang } from './src/build/seo.ts'
 import { LANG_CODES, PAGE_PATH } from './src/languages.ts'
 
@@ -80,6 +81,7 @@ function seo(): Plugin {
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(today) })
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt })
       for (const lang of LANG_CODES) this.emitFile({ type: 'asset', fileName: `${POLICY_PATH[lang]}index.html`, source: policyPage(lang) })
+      for (const lang of LANG_CODES) this.emitFile({ type: 'asset', fileName: `${PRINCIPLES_PATH[lang]}index.html`, source: principlesPage(lang) })
       // en/index.html, fr/index.html …: the same app; <base> makes its relative links point to the root.
       const index = bundle['index.html']
       if (index?.type !== 'asset') return

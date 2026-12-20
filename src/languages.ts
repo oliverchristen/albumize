@@ -18,6 +18,8 @@ export const isLang = (s: unknown): s is Lang => LANG_CODES.includes(s as Lang)
 export const PAGE_PATH: Record<Lang, string> = { de: '', en: 'en/', fr: 'fr/', it: 'it/', es: 'es/' }
 /** The privacy policy, relative to the site root. */
 export const POLICY_PATH: Record<Lang, string> = { de: 'datenschutz/', en: 'en/privacy/', fr: 'fr/confidentialite/', it: 'it/privacy/', es: 'es/privacidad/' }
+/** The principles page, relative to the site root. */
+export const PRINCIPLES_PATH: Record<Lang, string> = { de: 'grundsaetze/', en: 'en/principles/', fr: 'fr/principes/', it: 'it/principi/', es: 'es/principios/' }
 /** Locale for dates and numbers. */
 export const LOCALE: Record<Lang, string> = { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES' }
 
