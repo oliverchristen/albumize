@@ -7,7 +7,7 @@ import { canPickFolder, pickFolder, readDrop, readFolder, reopenFolder, type Dir
 import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch, touchSystem } from './media'
 import { policyUrl } from '../i18n'
-import { forgetFolder, loadFolders, rememberFolder, type Folder, type Session } from '../store'
+import { forgetFolder, loadFolders, onFoldersChanged, rememberFolder, type Folder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 import { takeShared } from '../share'
 
@@ -64,13 +64,20 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
     if (!copy) return
     const images = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(f.name))
     const name = t('copies.name', { date: new Date().toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) }).replace(/[\\/:*?"<>|]/g, '.')
-    // Runs on after the start page is gone; the folder appears in the list once all copies are written.
-    void saveCopies(images, name).then((dir) => rememberFolder(dir, images.length, true)).catch((e) => console.warn('Could not keep a copy', e))
+    // Runs on after the start page is gone. The folder is listed when copying starts, so it is there also when the user
+    // goes back to the start page before all copies are written.
+    void saveCopies(images, name, (dir) => rememberFolder(dir, images.length, true)).catch((e) => console.warn('Could not keep a copy', e))
   }
   const size = (b: number) => b >= 1e9 ? `${(b / 1e9).toLocaleString(i18n.language, { maximumFractionDigits: 1 })} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`
   const dirInput = useRef<HTMLInputElement>(null)
   const filesRef = useRef<HTMLInputElement>(null)
-  useEffect(() => { if (folderPicker || copiesSupported()) void loadFolders().then(setFolders) }, [folderPicker])
+  // Also when the list changes while the start page shows, e.g. a copy started from the overview gets listed.
+  useEffect(() => {
+    if (!folderPicker && !copiesSupported()) return
+    const load = () => void loadFolders().then(setFolders)
+    load()
+    return onFoldersChanged(load)
+  }, [folderPicker])
 
   const [loading, setLoading] = useState(false)
   // Photos shared from a gallery app start at once, as if picked one by one.

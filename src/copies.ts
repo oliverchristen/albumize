@@ -45,26 +45,34 @@ export async function spaceFor(files: File[]): Promise<Space> {
   return { need, free, warn: need > WARN_BYTES || (free !== undefined && need > free * 0.5) }
 }
 
-/** Writes the files into a new folder `name`; returns its handle (storable in IndexedDB, readable without asking). */
-export async function saveCopies(files: File[], name: string): Promise<DirEntry> {
+/**
+ * Writes the files into a new folder `name`; returns its handle (storable in IndexedDB, readable without asking).
+ * The list of names is written first and `onStart` gets the folder then, so it can be listed at once: copying
+ * thousands of photos takes minutes, and the user may go back to the start page before it ends.
+ */
+export async function saveCopies(files: File[], name: string, onStart?: (dir: DirEntry) => unknown): Promise<DirEntry> {
   void navigator.storage.persist?.().catch(() => false)
   const r = await root()
   // Two picks with the same name (the same minute) get folders of their own.
   const dir = await newFolder(r, name)
   const manifest: Record<string, { name: string; lastModified: number }> = {}
   const used = new Set<string>()
-  for (const f of files) {
+  const plan = files.map((f) => {
     let copy = f.name, k = 2
     while (used.has(copy.toLowerCase())) { const dot = f.name.lastIndexOf('.'); copy = dot > 0 ? `${f.name.slice(0, dot)}_${k++}${f.name.slice(dot)}` : `${f.name}_${k++}` }
     used.add(copy.toLowerCase())
+    manifest[copy] = { name: f.name, lastModified: f.lastModified }
+    return [copy, f] as const
+  })
+  const m = await (await dir.getFileHandle(MANIFEST, { create: true })).createWritable()
+  await m.write(JSON.stringify(manifest))
+  await m.close()
+  await onStart?.(dir)
+  for (const [copy, f] of plan) {
     const w = await (await dir.getFileHandle(copy, { create: true })).createWritable()
     await w.write(f)
     await w.close()
-    manifest[copy] = { name: f.name, lastModified: f.lastModified }
   }
-  const w = await (await dir.getFileHandle(MANIFEST, { create: true })).createWritable()
-  await w.write(JSON.stringify(manifest))
-  await w.close()
   return dir
 }
 
