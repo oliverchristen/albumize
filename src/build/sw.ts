@@ -35,12 +35,12 @@ self.addEventListener('install', (e) => {
 })
 
 // The app files of the previous version stay one version longer: a tab still open with it loads its worker and
-// lazy parts from there after this version took over. Older versions go.
+// lazy parts from there after this version took over. Older versions go. Photos just shared to the app stay.
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
     .then((keys) => {
       const shells = keys.filter((k) => k.startsWith('albumize-shell-') && k !== SHELL)
-      const keep = new Set([SHELL, RUNTIME, shells[shells.length - 1]])
+      const keep = new Set([SHELL, RUNTIME, SHARE, shells[shells.length - 1]])
       return Promise.all(keys.filter((k) => k.startsWith('albumize-') && !keep.has(k)).map((k) => caches.delete(k)))
     })
     .then(() => self.clients.claim()))

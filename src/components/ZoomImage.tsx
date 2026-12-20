@@ -55,12 +55,6 @@ export function ZoomImage({ src, placeholder, ratio, onSwipe, onTap }: Props) {
     const f = frame.current!.getBoundingClientRect()
     return { x: x - f.left - f.width / 2, y: y - f.top - f.height / 2 }
   }
-  /** Inside the frame's padding. */
-  const inside = (x: number, y: number) => {
-    const el = frame.current!, f = el.getBoundingClientRect(), cs = getComputedStyle(el)
-    return x >= f.left + parseFloat(cs.paddingLeft) && x <= f.right - parseFloat(cs.paddingRight)
-      && y >= f.top + parseFloat(cs.paddingTop) && y <= f.bottom - parseFloat(cs.paddingBottom)
-  }
   const zoomTo = (s: number, x: number, y: number, from = view) => {
     if (!img.current) return
     const { img: i, box } = sizes()
@@ -81,8 +75,8 @@ export function ZoomImage({ src, placeholder, ratio, onSwipe, onTap }: Props) {
       className={[view.s > 1 && 'zoomed', moving && 'moving'].filter(Boolean).join(' ')}
       onPointerDown={(e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return
-        // The space around the photo up to the frame's padding counts as photo, as before the photo had its own shape.
-        if (!pointers.current.size) onPhoto.current = e.target !== frame.current || inside(e.clientX, e.clientY)
+        // The photo element has the photo's shape: a press beside it is on the empty bars (a tap there closes).
+        if (!pointers.current.size) onPhoto.current = e.target instanceof HTMLImageElement
         // A second press is a double tap or a gesture, not a single tap.
         cancelTap()
         frame.current!.setPointerCapture(e.pointerId)
@@ -144,3 +138,4 @@ export function ZoomImage({ src, placeholder, ratio, onSwipe, onTap }: Props) {
     </figure>
   )
 }
+

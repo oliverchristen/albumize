@@ -60,7 +60,8 @@ export default function App() {
       if (e.key !== 'Tab' || !box) return
       const all = [...box.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], summary, input, select, [tabindex]:not([tabindex="-1"])')]
         .filter((el) => el.offsetParent !== null || el === document.activeElement)
-      if (!all.length) return
+      // In full screen nothing in the viewer can take the focus: keep it on the viewer, not on the page behind.
+      if (!all.length) { e.preventDefault(); box.tabIndex = -1; box.focus(); return }
       const first = all[0], last = all[all.length - 1]
       const inside = box.contains(document.activeElement)
       if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus() }

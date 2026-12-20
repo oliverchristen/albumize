@@ -45,12 +45,15 @@ export function loadClip(onProgress?: Progress, opts: { dino?: boolean } = {}): 
     e.models.catch(() => { if (loading === e) loading = null })
     loading = e
   }
-  if (onProgress) { loading.listeners.add(onProgress); if (loading.last) onProgress(...loading.last) }
+  const { listeners } = loading
+  if (onProgress) { listeners.add(onProgress); if (loading.last) onProgress(...loading.last) }
   const dino = !!opts.dino
   return loading.models
     // Without DINOv2, CLIP still groups similar photos: a failed DINOv2 costs only the finer grouping.
     .then(async (m) => { if (dino) await m.addDino().catch((e) => console.warn('DINOv2 failed to load', e)); return m })
-    .then((m) => ({ run: (bitmaps) => m.run(bitmaps, dino) }))
+    .then((m) => ({ run: (bitmaps: ImageBitmap[]) => m.run(bitmaps, dino) }))
+    // Once loaded, the caller needs no more progress; a kept listener would keep a closed analysis in memory.
+    .finally(() => { if (onProgress) listeners.delete(onProgress) })
 }
 
 async function createModels(onProgress: Progress): Promise<Models> {

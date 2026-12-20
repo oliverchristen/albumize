@@ -4,7 +4,7 @@ import type { ShotInfo } from './analysis/exif'
 import { METRICS_VERSION, type FaceInfo, type Metrics, type Photo } from './analysis/types'
 import type { Override } from './selection/select'
 import type { DirEntry } from './components/drop'
-import { pruneCopies } from './copies'
+import { deleteCopies, pruneCopies } from './copies'
 
 export interface Saved {
   width: number
@@ -188,7 +188,7 @@ export async function clearAll(): Promise<void> {
     const tx = (await open()).transaction(['photos', 'session'], 'readwrite')
     tx.objectStore('photos').clear(); tx.objectStore('session').clear()
     await done(tx)
-    await pruneCopies([])
+    await pruneCopies()
   } catch (e) {
     console.warn('Could not delete saved data', e)
   }
@@ -234,7 +234,7 @@ export async function forgetFolder(folder: Folder): Promise<Folder[]> {
     const tx = (await open()).transaction('session', 'readwrite')
     tx.objectStore('session').put(list, 'folders')
     await done(tx)
-    if (folder.copy) await pruneCopies(list.filter((f) => f.copy).map((f) => f.name))
+    if (folder.copy) await deleteCopies([folder.name])
   } catch (e) {
     console.warn('Could not forget the folder', e)
   }
@@ -256,7 +256,7 @@ export async function rememberFolder(handle: DirEntry, count: number, copy = fal
     const tx = (await open()).transaction('session', 'readwrite')
     tx.objectStore('session').put(keep, 'folders')
     await done(tx)
-    if (list.length > keep.length) await pruneCopies(keep.filter((f) => f.copy).map((f) => f.name))
+    await deleteCopies(list.slice(keep.length).filter((f) => f.copy).map((f) => f.name))
     return keep
   } catch (e) {
     console.warn('Could not remember the folder', e)
