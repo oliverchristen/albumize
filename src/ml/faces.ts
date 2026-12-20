@@ -18,9 +18,10 @@ export function loadFaces(): Promise<Faces> {
 async function createFaces(): Promise<Faces> {
   const { FilesetResolver, FaceLandmarker } = await import('@mediapipe/tasks-vision')
   const base = new URL('./', document.baseURI).href
-  const fileset = await FilesetResolver.forVisionTasks(base + 'mediapipe')
+  // Versioned addresses: the service worker keeps these files, and an update must not get an old copy.
+  const fileset = await FilesetResolver.forVisionTasks(`${base}mediapipe/${__MEDIAPIPE__.version}`)
   const create = (delegate: 'GPU' | 'CPU') => FaceLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: base + 'models/face_landmarker.task', delegate },
+    baseOptions: { modelAssetPath: `${base}models/face_landmarker.task?v=${__MEDIAPIPE__.faceModel}`, delegate },
     runningMode: 'IMAGE',
     numFaces: 12,
     outputFaceBlendshapes: true,

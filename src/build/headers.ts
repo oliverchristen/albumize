@@ -40,8 +40,10 @@ export function headersFile(): string {
     // The browser must see a new service worker at once.
     '/sw.js',
     '  Cache-Control: no-cache',
-    // The engine's path carries its version, so it never changes.
+    // The engines' paths carry their versions, so they never change.
     '/ort/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/mediapipe/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '',
   ].join('\n')
