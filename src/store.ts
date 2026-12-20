@@ -1,7 +1,7 @@
 import type { ShotInfo } from './analysis/exif'
 // Keeps analysis results and the user's choices in the browser (IndexedDB), so work can go on later:
 // choosing the same photos again restores them at once. Nothing leaves the device.
-import type { FaceInfo, Metrics, Photo } from './analysis/types'
+import { METRICS_VERSION, type FaceInfo, type Metrics, type Photo } from './analysis/types'
 import type { Override } from './selection/select'
 import type { DirEntry } from './components/drop'
 import { pruneCopies } from './copies'
@@ -21,6 +21,8 @@ export interface Saved {
   shot?: ShotInfo | null
   /** The AI models ran on this photo (or tried to). */
   ml: boolean
+  /** Last time the AI models were tried but gave no embedding (ms), e.g. offline; tried again a day later. */
+  mlTried?: number
   /** Last time this photo was analysed or chosen again (ms); data unused for `KEEP_DAYS` is deleted. */
   used?: number
 }
@@ -102,7 +104,23 @@ export async function savePhotos(items: [string, Saved][]): Promise<void> {
 }
 
 export function toSaved(p: Photo, thumb: Blob, ml: boolean): Saved {
-  return { width: p.width, height: p.height, time: p.time, hasExifTime: p.hasExifTime, metrics: p.metrics!, thumb, emb: p.emb, dino: p.dino, aes: p.aes, faces: p.faces, shot: p.shot, ml, used: Date.now() }
+  const now = Date.now()
+  return {
+    width: p.width, height: p.height, time: p.time, hasExifTime: p.hasExifTime, metrics: p.metrics!, thumb, emb: p.emb, dino: p.dino,
+    aes: p.aes, faces: p.faces, shot: p.shot, ml, used: now, ...(ml && !p.emb ? { mlTried: now } : {}),
+  }
+}
+
+/**
+ * True when a saved photo must be analysed again: no result, an older measure, or AI results missing for the chosen
+ * accuracy. A photo the AI models missed (e.g. offline, or the models failed to load) is tried again after a day, so a
+ * passing failure does not cost it the AI for good, and a device where the models never work does not analyse
+ * everything again on each visit.
+ */
+export function needsAnalysis(s: Saved | undefined, want: { clip: boolean; faces: boolean }, now = Date.now()): boolean {
+  if (!s || s.metrics.v !== METRICS_VERSION) return true
+  if (want.clip && (!s.ml || (!s.emb && (s.mlTried ?? 0) < now - DAY))) return true
+  return want.faces && (!s.faces || (!!s.emb && !s.dino))
 }
 
 export async function loadSession(): Promise<Session | undefined> {

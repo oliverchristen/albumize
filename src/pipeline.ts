@@ -1,8 +1,8 @@
-import { METRICS_VERSION, type Photo } from './analysis/types'
+import type { Photo } from './analysis/types'
 import type { WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip } from './ml/clip'
 import type { Faces } from './ml/faces'
-import { loadPhotos, photoKey, savePhotos, toSaved, type Saved } from './store'
+import { loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type Saved } from './store'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
 export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; error?: string }
@@ -114,12 +114,11 @@ export class Pipeline {
   /** Takes results saved on an earlier visit; only the other photos go to the analysis. */
   private async restore(fresh: Photo[]) {
     const saved = await loadPhotos(fresh.map((p) => p.key))
-    const wantClip = this.ml.clip !== 'off'
-    const wantFaces = this.ml.faces === 'loading' || this.ml.faces === 'ready'
+    const want = { clip: this.ml.clip !== 'off', faces: this.ml.faces === 'loading' || this.ml.faces === 'ready' }
     fresh.forEach((photo, i) => {
       const s = saved[i]
       if (!this.photos.includes(photo)) return
-      if (!s || s.metrics.v !== METRICS_VERSION || (wantClip && !s.ml) || (wantFaces && !s.faces) || (wantFaces && s.emb && !s.dino)) { this.queue.push(photo); return }
+      if (!s || needsAnalysis(s, want)) { this.queue.push(photo); return }
       Object.assign(photo, {
         width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics,
         emb: s.emb, dino: s.dino, aes: s.aes, faces: s.faces, shot: s.shot, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok',
@@ -199,7 +198,7 @@ export class Pipeline {
     this.thumbs.set(photo.id, r.thumb)
     if (this.ml.clip === 'off' || (!this.modelsLoading() && !this.clip && !this.faces)) {
       r.bitmap.close()
-      // Models that failed to load count as tried: a later visit would fail the same way.
+      // Models that failed to load count as tried; a later visit tries again after a day (see needsAnalysis).
       this.finish(photo, this.ml.clip !== 'off')
     } else {
       this.pending.push({ photo, bitmap: r.bitmap })
@@ -238,6 +237,7 @@ export class Pipeline {
         for (const { photo, bitmap } of batch) {
           bitmap.close()
           // Saved as done with the models unless CLIP missed it for a passing reason; then a later visit tries again.
+          // After a failure of the model itself, a visit a day later tries again (see needsAnalysis).
           this.finish(photo, photo.emb !== undefined || this.ml.clip === 'failed')
         }
         this.notify()
