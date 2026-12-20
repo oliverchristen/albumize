@@ -13,6 +13,8 @@
     "folder": "Choose folder",
     "files": "Choose single photos",
     "formats": "JPEG, PNG and WebP. HEIC (iPhone) only in Safari. Works best in Chrome or Edge on a computer.",
+    "formatsAndroid": "JPEG, PNG and WebP.",
+    "formatsIos": "JPEG, PNG, WebP and HEIC.",
     "qualityTitle": "Image quality",
     "quality": "Sharpness of the subject, exposure, contrast, resolution. Closed eyes are detected.",
     "similarTitle": "No similar photos",
@@ -26,8 +28,18 @@
     "lead": "Sharp, well exposed, eyes open and no duplicates. Your photos stay on your device; everything runs in the browser.",
     "reading": "Reading the folder … {{count}} photos found",
     "readFailed": "The folder could not be read: {{error}}",
-    "cloud": "From Drive, OneDrive …",
-    "cloudHint": "Opens the Android file picker. Pick Drive or OneDrive in its ☰ menu (the app must be installed). Long-press the first photo, then “Select all”. Android downloads the photos first, which can take a while for many photos.",
+    "cloud": "From the cloud",
+    "cloudHow": "How to get photos from Drive or OneDrive",
+    "cloudStepsAndroid": [
+      "Tap “From the cloud”. Pick Drive or OneDrive in the ☰ menu. The app must be installed.",
+      "Long-press the first photo, then tap “Select all”.",
+      "Android downloads the photos first. For many photos this takes a while."
+    ],
+    "cloudStepsIos": [
+      "Tap “From the cloud”, then “Choose File”.",
+      "Under “Browse”, pick iCloud Drive, Drive or OneDrive. The app must be installed.",
+      "Tap “Select” at the top, tap the photos, then tap “Open”."
+    ],
     "opening": "Reading folder …",
     "folderHint": "Chrome does not allow whole drives, your user folder or “Downloads”. Pick a subfolder or drag the folder here.",
     "trustUpload": "No uploads",

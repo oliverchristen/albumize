@@ -13,6 +13,8 @@
     "folder": "Elegir carpeta",
     "files": "Elegir fotos sueltas",
     "formats": "JPEG, PNG y WebP. HEIC (iPhone) solo en Safari. Funciona mejor en Chrome o Edge en un ordenador.",
+    "formatsAndroid": "JPEG, PNG y WebP.",
+    "formatsIos": "JPEG, PNG, WebP y HEIC.",
     "qualityTitle": "Calidad de imagen",
     "quality": "Nitidez del motivo, exposición, contraste, resolución. Detecta ojos cerrados.",
     "similarTitle": "Sin fotos parecidas",
@@ -26,8 +28,18 @@
     "lead": "Nítidas, bien expuestas, ojos abiertos y sin duplicados. Tus fotos se quedan en tu dispositivo, todo funciona en el navegador.",
     "reading": "Leyendo la carpeta … {{count}} fotos encontradas",
     "readFailed": "No se ha podido leer la carpeta: {{error}}",
-    "cloud": "Desde Drive, OneDrive …",
-    "cloudHint": "Abre el selector de archivos de Android. En su menú ☰ elige Drive u OneDrive (la app debe estar instalada). Mantén pulsada la primera foto y luego «Seleccionar todo». Android descarga primero las fotos, lo que puede tardar si son muchas.",
+    "cloud": "Desde la nube",
+    "cloudHow": "Cómo traer fotos de Drive u OneDrive",
+    "cloudStepsAndroid": [
+      "Toca «Desde la nube». En el menú ☰ elige Drive u OneDrive. La app debe estar instalada.",
+      "Mantén pulsada la primera foto y luego toca «Seleccionar todo».",
+      "Android descarga primero las fotos. Si son muchas, tarda un poco."
+    ],
+    "cloudStepsIos": [
+      "Toca «Desde la nube» y luego la opción de archivos.",
+      "En «Explorar», elige iCloud Drive, Drive u OneDrive. La app debe estar instalada.",
+      "Toca «Seleccionar» arriba, toca las fotos y luego «Abrir»."
+    ],
     "opening": "Leyendo la carpeta …",
     "folderHint": "Chrome no permite unidades enteras, tu carpeta de usuario ni «Descargas». Elige una subcarpeta o arrastra la carpeta aquí.",
     "trustUpload": "Sin subidas",

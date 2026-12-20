@@ -13,6 +13,8 @@
     "folder": "Choisir un dossier",
     "files": "Choisir des photos",
     "formats": "JPEG, PNG et WebP. HEIC (iPhone) seulement dans Safari. Idéal dans Chrome ou Edge sur ordinateur.",
+    "formatsAndroid": "JPEG, PNG et WebP.",
+    "formatsIos": "JPEG, PNG, WebP et HEIC.",
     "qualityTitle": "Qualité d’image",
     "quality": "Netteté du sujet, exposition, contraste, résolution. Les yeux fermés sont détectés.",
     "similarTitle": "Pas de photos similaires",
@@ -26,8 +28,18 @@
     "lead": "Nettes, bien exposées, yeux ouverts et sans doublons. Tes photos restent sur ton appareil, tout se passe dans le navigateur.",
     "reading": "Lecture du dossier … {{count}} photos trouvées",
     "readFailed": "Le dossier n’a pas pu être lu : {{error}}",
-    "cloud": "Depuis Drive, OneDrive …",
-    "cloudHint": "Ouvre le sélecteur de fichiers d’Android. Dans son menu ☰, choisis Drive ou OneDrive (l’app doit être installée). Appuie longuement sur la première photo, puis « Tout sélectionner ». Android télécharge d’abord les photos, ce qui peut prendre du temps s’il y en a beaucoup.",
+    "cloud": "Depuis le cloud",
+    "cloudHow": "Comment prendre des photos dans Drive ou OneDrive",
+    "cloudStepsAndroid": [
+      "Touche « Depuis le cloud ». Dans le menu ☰, choisis Drive ou OneDrive. L’app doit être installée.",
+      "Appuie longuement sur la première photo, puis touche « Tout sélectionner ».",
+      "Android télécharge d’abord les photos. S’il y en a beaucoup, cela prend un moment."
+    ],
+    "cloudStepsIos": [
+      "Touche « Depuis le cloud », puis l’option des fichiers.",
+      "Sous « Parcourir », choisis iCloud Drive, Drive ou OneDrive. L’app doit être installée.",
+      "Touche « Sélectionner » en haut, touche les photos, puis « Ouvrir »."
+    ],
     "opening": "Lecture du dossier …",
     "folderHint": "Chrome n’accepte pas les disques entiers, ton dossier utilisateur ni « Téléchargements ». Choisis un sous-dossier ou glisse le dossier ici.",
     "trustUpload": "Aucun envoi",
