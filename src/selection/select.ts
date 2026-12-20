@@ -129,8 +129,35 @@ export function similar(a: Photo, b: Photo, level: number): boolean {
     return c >= limit || (close && c >= limit - 0.05)
   }
   const ma = a.metrics!, mb = b.metrics!
-  const hd = hamming(ma.hash, mb.hash), cd = colorDistance(ma.col, mb.col)
-  return (hd <= HASH[level] && cd < 40) || (close && hd <= HASH[level] + 10 && cd < 30)
+  const hd = hashDistance(ma.hash, mb.hash)
+  // The colour grid only for hashes close enough: most pairs fail on the hash, and this runs for many pairs.
+  if (hd <= HASH[level] && colorDistance(ma.col, mb.col) < 40) return true
+  return close && hd <= HASH[level] + 10 && colorDistance(ma.col, mb.col) < 30
+}
+
+/** dHash as two 32-bit words, made once per photo: comparing them is far faster than comparing 64 values. */
+const packed = new WeakMap<number[], Uint32Array>()
+function pack(hash: number[]): Uint32Array {
+  let w = packed.get(hash)
+  if (!w) {
+    w = new Uint32Array(Math.ceil(hash.length / 32))
+    hash.forEach((bit, i) => { if (bit) w![i >> 5] |= 1 << (i & 31) })
+    packed.set(hash, w)
+  }
+  return w
+}
+const bits = (x: number) => {
+  x -= (x >>> 1) & 0x55555555
+  x = (x & 0x33333333) + ((x >>> 2) & 0x33333333)
+  return (Math.imul((x + (x >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24)
+}
+/** Number of different bits of two dHashes; the same as `hamming`. */
+export function hashDistance(a: number[], b: number[]): number {
+  if (a.length !== b.length) return hamming(a, b)
+  const x = pack(a), y = pack(b)
+  let d = 0
+  for (let i = 0; i < x.length; i++) d += bits(x[i] ^ y[i])
+  return d
 }
 
 /** Sharpness on a fixed log scale (measured on the 1024 px copy): sharp enough counts fully, more detail adds nothing. */
@@ -196,10 +223,32 @@ export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 're
 export function group(photos: Photo[], level: number, score: (p: Photo) => number): Photo[][] {
   indexEmbeddings(photos)
   const groups: Photo[][] = []
+  // Groups by the time of their leader, in stretches of MAX_APART: a photo with a capture time can only resemble the
+  // leaders of its own and the two next stretches (or leaders without a time). Without this, thousands of photos
+  // compare with thousands of leaders each time the rating updates. Each list holds group numbers in rising order.
+  const stretch = (p: Photo) => Math.floor(p.time / MAX_APART)
+  const timed = new Map<number, number[]>()
+  const untimed: number[] = []
+  const firstMatch = (list: number[] | undefined, p: Photo) => {
+    if (list) for (const i of list) if (similar(groups[i][0], p, level)) return i
+    return Infinity
+  }
   for (const p of [...photos].sort((a, b) => score(b) - score(a))) {
-    const g = groups.find((x) => similar(x[0], p, level))
-    if (g) g.push(p)
-    else groups.push([p])
+    let found = -1
+    if (p.hasExifTime) {
+      const k = stretch(p)
+      const i = Math.min(firstMatch(timed.get(k - 1), p), firstMatch(timed.get(k), p), firstMatch(timed.get(k + 1), p), firstMatch(untimed, p))
+      if (i !== Infinity) found = i
+    } else {
+      found = groups.findIndex((x) => similar(x[0], p, level))
+    }
+    if (found >= 0) { groups[found].push(p); continue }
+    const n = groups.push([p]) - 1
+    if (p.hasExifTime) {
+      const list = timed.get(stretch(p))
+      if (list) list.push(n)
+      else timed.set(stretch(p), [n])
+    } else untimed.push(n)
   }
   return groups
 }
