@@ -43,11 +43,14 @@ if (typeof window !== 'undefined') {
   addEventListener('appinstalled', () => { deferred = null; installed = true; notify() })
 }
 
-function current(): InstallKind {
-  if (dismissed || installed) return 'none'
+/** What the browser allows; the menu offers it also after the field was hidden. */
+function possible(): InstallKind {
+  if (installed) return 'none'
   const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
   return installKind(navigator.userAgent, { prompt: deferred !== null, standalone, touch: navigator.maxTouchPoints > 1 })
 }
+
+const current = (): InstallKind => (dismissed ? 'none' : possible())
 
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
 
@@ -69,6 +72,12 @@ export async function install() {
   else notify()
 }
 
+/** The offer for the field after an analysis: none once the user hid it. */
 export function useInstallKind(): InstallKind {
   return useSyncExternalStore(subscribe, current, () => 'none')
+}
+
+/** The offer for the menu entry: stays while the browser allows it, also after the field was hidden. */
+export function useInstallMenuKind(): InstallKind {
+  return useSyncExternalStore(subscribe, possible, () => 'none')
 }
