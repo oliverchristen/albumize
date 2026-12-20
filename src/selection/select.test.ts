@@ -70,6 +70,24 @@ describe('select', () => {
     expect(select(list, s({ target: 20, eyes: false }), none).selected.has(2)).toBe(true)
   })
 
+  it('lowers unflattering expressions without sorting them out', () => {
+    const list = Array.from({ length: 4 }, (_, i) => photo({ id: i + 1 }))
+    const plain = { faces: 2, closed: 0, half: 0, talking: 0, away: 0, smile: 0.5 }
+    list[0].faces = plain
+    list[1].faces = { ...plain, half: 1 }
+    list[2].faces = { ...plain, talking: 1 }
+    list[3].faces = { ...plain, away: 2 }
+    const r = select(list, s({ target: 4 }), none)
+    const q = (id: number) => r.ratings.get(id)!.quality
+    for (const id of [2, 3, 4]) {
+      expect(q(id)).toBeLessThan(q(1))
+      expect(r.ratings.get(id)!.flags).toEqual([])
+      expect(r.selected.has(id)).toBe(true)
+    }
+    expect(r.ratings.get(3)!.parts.expression).toBe(0.75)
+    expect(r.ratings.get(2)!.parts.eyesOpen).toBe(0.75)
+  })
+
   it('respects the target and manual choices', () => {
     const list = Array.from({ length: 10 }, (_, i) => photo({ id: i + 1, m: { sharp: 30 * 1.3 ** i } }))
     const r = select(list, s({ target: 3 }), none)
