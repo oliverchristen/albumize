@@ -28,8 +28,6 @@
     "readFailed": "No se ha podido leer la carpeta: {{error}}",
     "cloud": "Desde Drive, OneDrive …",
     "cloudHint": "Abre el selector de archivos de Android. En su menú ☰ elige Drive u OneDrive (la app debe estar instalada). Mantén pulsada la primera foto y luego «Seleccionar todo». Android descarga primero las fotos, lo que puede tardar si son muchas.",
-    "placeShared": "Consejo para el lugar: el selector de fotos de Android lo quita. Comparte las fotos desde tu app de galería con Albumize («Compartir» → Albumize).",
-    "placeInstall": "Consejo para el lugar: el selector de fotos de Android lo quita. Instala Albumize como app (menú ⋮ de Chrome → «Instalar aplicación»). Luego podrás compartir fotos desde tu app de galería con Albumize, y el lugar se conserva.",
     "opening": "Leyendo la carpeta …",
     "folderHint": "Chrome no permite unidades enteras, tu carpeta de usuario ni «Descargas». Elige una subcarpeta o arrastra la carpeta aquí.",
     "trustUpload": "Sin subidas",
@@ -359,7 +357,7 @@
           },
           {
             "q": "¿Por qué falta el lugar de la foto?",
-            "a": "Albumize muestra el lugar si está en el archivo. Si falta, hay dos motivos frecuentes:\n\n- **Android:** El selector de fotos de Android quita el lugar antes de que el navegador reciba las fotos. Solución: instala Albumize como app (menú ⋮ de Chrome → «Instalar aplicación»). Luego, en tu app de galería, selecciona las fotos → «Compartir» → Albumize. Así el lugar suele conservarse. La Galería de Samsung puede preguntar al compartir si quitarlo. En un ordenador siempre aparece.\n- **Cámara:** guardar el lugar está desactivado, por ejemplo «Etiquetas de ubicación» en la cámara de Samsung."
+            "a": "Albumize muestra el lugar si está en el archivo. Si falta, hay dos motivos frecuentes:\n\n- **Android:** Android quita el lugar antes de que el navegador reciba las fotos. También al compartir desde la galería y en el selector de archivos. Un sitio web no puede evitarlo. En un ordenador el lugar aparece.\n- **Cámara:** guardar el lugar está desactivado, por ejemplo «Etiquetas de ubicación» en la cámara de Samsung."
           }
         ]
       }
@@ -441,7 +439,7 @@
     "place": "Lugar",
     "map": "Ver en Google Maps",
     "mapNote": "El lugar solo se envía a Google al hacer clic.",
-    "noPlaceAndroid": "Sin lugar: el selector de fotos de Android lo elimina. Comparte las fotos desde tu app de galería con Albumize (instalada como app); así el lugar suele conservarse.",
+    "noPlaceAndroid": "Sin lugar: Android lo quita antes de que el navegador reciba la foto. En un ordenador aparece.",
     "none": "La foto no tiene datos de captura."
   },
   "shareApp": {

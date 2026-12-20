@@ -1,7 +1,7 @@
 /**
  * Photos shared to Albumize from another app (Web Share Target, installed app on Android). The service worker
  * (src/build/sw.ts) receives them, keeps them in Cache Storage and opens `./?shared`; the start page takes them from
- * there. The Android photo picker removes the GPS position from photos, a gallery app that shares them does not.
+ * there. Android removes the GPS position from shared photos too (Chrome lacks ACCESS_MEDIA_LOCATION).
  */
 export const SHARE_CACHE = 'albumize-share'
 export const SHARE_PARAM = 'shared'

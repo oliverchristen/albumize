@@ -28,8 +28,6 @@
     "readFailed": "Le dossier n’a pas pu être lu : {{error}}",
     "cloud": "Depuis Drive, OneDrive …",
     "cloudHint": "Ouvre le sélecteur de fichiers d’Android. Dans son menu ☰, choisis Drive ou OneDrive (l’app doit être installée). Appuie longuement sur la première photo, puis « Tout sélectionner ». Android télécharge d’abord les photos, ce qui peut prendre du temps s’il y en a beaucoup.",
-    "placeShared": "Astuce pour le lieu : le sélecteur de photos d’Android le retire. Partage plutôt les photos depuis ton app Galerie vers Albumize (« Partager » → Albumize).",
-    "placeInstall": "Astuce pour le lieu : le sélecteur de photos d’Android le retire. Installe Albumize comme app (menu ⋮ de Chrome → « Installer l’application »). Tu pourras alors partager des photos depuis ton app Galerie vers Albumize, et le lieu est conservé.",
     "opening": "Lecture du dossier …",
     "folderHint": "Chrome n’accepte pas les disques entiers, ton dossier utilisateur ni « Téléchargements ». Choisis un sous-dossier ou glisse le dossier ici.",
     "trustUpload": "Aucun envoi",
@@ -359,7 +357,7 @@
           },
           {
             "q": "Pourquoi le lieu de prise de vue manque-t-il ?",
-            "a": "Albumize affiche le lieu s’il figure dans le fichier. S’il manque, il y a deux raisons fréquentes :\n\n- **Android :** Le sélecteur de photos d’Android retire le lieu avant que le navigateur reçoive les photos. Solution : installe Albumize comme app (menu ⋮ de Chrome → « Installer l’application »). Puis, dans ton app Galerie, sélectionne les photos → « Partager » → Albumize. Le lieu est alors en général conservé. La Galerie Samsung peut demander au partage s’il faut le retirer. Sur ordinateur, il apparaît toujours.\n- **Appareil photo :** l’enregistrement du lieu est désactivé, par exemple « Balises de localisation » dans l’appareil photo Samsung."
+            "a": "Albumize affiche le lieu s’il figure dans le fichier. S’il manque, il y a deux raisons fréquentes :\n\n- **Android :** Android retire le lieu avant que le navigateur reçoive les photos. C’est aussi le cas au partage depuis la Galerie et dans le sélecteur de fichiers. Un site web ne peut pas l’éviter. Sur ordinateur, le lieu apparaît.\n- **Appareil photo :** l’enregistrement du lieu est désactivé, par exemple « Balises de localisation » dans l’appareil photo Samsung."
           }
         ]
       }
@@ -441,7 +439,7 @@
     "place": "Lieu",
     "map": "Afficher dans Google Maps",
     "mapNote": "Le lieu n’est envoyé à Google qu’au clic.",
-    "noPlaceAndroid": "Pas de lieu : le sélecteur de photos d’Android le supprime. Partage plutôt les photos depuis ton app Galerie vers Albumize (installée comme app) : le lieu est alors en général conservé.",
+    "noPlaceAndroid": "Pas de lieu : Android le retire avant que le navigateur reçoive la photo. Sur ordinateur, il apparaît.",
     "none": "Aucune donnée de prise de vue dans la photo."
   },
   "shareApp": {

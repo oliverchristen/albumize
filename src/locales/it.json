@@ -28,8 +28,6 @@
     "readFailed": "Non è stato possibile leggere la cartella: {{error}}",
     "cloud": "Da Drive, OneDrive …",
     "cloudHint": "Apre la selezione file di Android. Nel suo menu ☰ scegli Drive o OneDrive (l’app deve essere installata). Tieni premuta la prima foto, poi «Seleziona tutto». Android scarica prima le foto, con molte foto può volerci un po’.",
-    "placeShared": "Consiglio per il luogo: la selezione foto di Android lo rimuove. Condividi invece le foto dalla tua app Galleria con Albumize («Condividi» → Albumize).",
-    "placeInstall": "Consiglio per il luogo: la selezione foto di Android lo rimuove. Installa Albumize come app (menu ⋮ di Chrome → «Installa app»). Poi potrai condividere le foto dalla tua app Galleria con Albumize, e il luogo resta.",
     "opening": "Lettura della cartella …",
     "folderHint": "Chrome non consente interi dischi, la cartella utente né «Download». Scegli una sottocartella o trascina qui la cartella.",
     "trustUpload": "Nessun caricamento",
@@ -359,7 +357,7 @@
           },
           {
             "q": "Perché manca il luogo dello scatto?",
-            "a": "Albumize mostra il luogo se è nel file. Se manca, ci sono due motivi frequenti:\n\n- **Android:** La selezione foto di Android rimuove il luogo prima che il browser riceva le foto. Soluzione: installa Albumize come app (menu ⋮ di Chrome → «Installa app»). Poi nell’app Galleria seleziona le foto → «Condividi» → Albumize. Così il luogo di solito resta. La Galleria Samsung può chiedere durante la condivisione se rimuoverlo. Su computer compare sempre.\n- **Fotocamera:** il salvataggio del luogo è disattivato, per esempio «Tag di posizione» nella fotocamera Samsung."
+            "a": "Albumize mostra il luogo se è nel file. Se manca, ci sono due motivi frequenti:\n\n- **Android:** Android rimuove il luogo prima che il browser riceva le foto. Vale anche condividendo dalla Galleria e nella selezione file. Un sito web non può evitarlo. Su computer il luogo compare.\n- **Fotocamera:** il salvataggio del luogo è disattivato, per esempio «Tag di posizione» nella fotocamera Samsung."
           }
         ]
       }
@@ -441,7 +439,7 @@
     "place": "Luogo",
     "map": "Mostra in Google Maps",
     "mapNote": "Solo il clic invia il luogo a Google.",
-    "noPlaceAndroid": "Nessun luogo: la selezione foto di Android lo rimuove. Condividi invece le foto dalla tua app Galleria con Albumize (installata come app): così il luogo di solito resta.",
+    "noPlaceAndroid": "Nessun luogo: Android lo rimuove prima che il browser riceva la foto. Su computer compare.",
     "none": "Nessun dato di scatto nella foto."
   },
   "shareApp": {
