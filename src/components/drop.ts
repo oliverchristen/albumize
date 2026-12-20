@@ -64,7 +64,7 @@ const FIRST_BATCH = 4
  * Returns the number of photos, or null if cancelled. Only files with an image extension are opened, and hidden
  * folders (such as Android's .thumbnails) are skipped.
  */
-export async function pickFolder(onBatch: (files: File[]) => void, onPicked?: (dir: DirEntry) => void): Promise<number | null> {
+export async function pickFolder(onBatch: OnBatch, onPicked?: (dir: DirEntry) => void): Promise<number | null> {
   let dir: DirEntry
   try {
     dir = await (window as DirPickerWindow).showDirectoryPicker!({ mode: 'read', id: 'albumize-import' })
@@ -80,7 +80,7 @@ export async function pickFolder(onBatch: (files: File[]) => void, onPicked?: (d
  * Opens a folder picked on an earlier visit again. The browser asks once more for permission to read it.
  * Returns the number of photos, or null if the user refused.
  */
-export async function reopenFolder(dir: DirEntry, onBatch: (files: File[]) => void): Promise<number | null> {
+export async function reopenFolder(dir: DirEntry, onBatch: OnBatch): Promise<number | null> {
   // Handles without permission methods (e.g. browser-private storage) are always readable.
   if (dir.queryPermission && dir.requestPermission) {
     let state = await dir.queryPermission({ mode: 'read' })
@@ -90,13 +90,24 @@ export async function reopenFolder(dir: DirEntry, onBatch: (files: File[]) => vo
   return readFolder(dir, onBatch)
 }
 
-/** Hands on the photos in a folder and its subfolders in batches, as they are found. */
-export async function readFolder(dir: DirEntry, onBatch: (files: File[]) => void): Promise<number> {
+/**
+ * Takes a batch of photos; `false` stops reading them (e.g. the user went back to the start page). The rest of the
+ * folder is then only counted by name, which is fast, so the count stays right.
+ */
+export type OnBatch = (files: File[]) => unknown
+
+/** Hands on the photos in a folder and its subfolders in batches, as they are found. Returns the number of photos. */
+export async function readFolder(dir: DirEntry, onBatch: OnBatch): Promise<number> {
   let count = 0
   let batch: File[] = []
   const running = new Set<Promise<void>>()
   let sent = false
-  const flush = () => { if (batch.length) { onBatch(batch); batch = []; sent = true } }
+  let stop = false
+  const flush = () => {
+    if (!batch.length || stop) return
+    if (onBatch(batch) === false) stop = true
+    batch = []; sent = true
+  }
   const open = (entry: DirEntry) => {
     const job = entry.getFile!().then((f) => {
       batch.push(f)
@@ -117,6 +128,7 @@ export async function readFolder(dir: DirEntry, onBatch: (files: File[]) => void
         try { await walk(e) } catch (err) { console.warn('Could not read', e.name, err) }
       }
       else if (IMAGE_NAME.test(e.name)) {
+        if (stop) { count++; continue }
         void open(e)
         if (running.size >= PARALLEL) await Promise.race(running)
       }

@@ -248,14 +248,18 @@ export function onFoldersChanged(f: () => void): () => void {
   return () => folderEvents.removeEventListener('change', f)
 }
 
-/** Adds the folder to the list, or updates it if it is there already. Keeps the 30 newest. */
-export async function rememberFolder(handle: DirEntry, count: number, copy = false): Promise<Folder[]> {
+/**
+ * Adds the folder to the list, or updates it if it is there already. Keeps the 30 newest. With `atLeast`, a count
+ * found so far (the folder is still being read, or reading stopped) does not lower the count from an earlier visit.
+ */
+export async function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false): Promise<Folder[]> {
   try {
     const list = await loadFolders()
     let i = -1
     for (let k = 0; k < list.length && i < 0; k++) {
       if (await (list[k].handle as SameEntry).isSameEntry?.(handle)) i = k
     }
+    if (atLeast && i >= 0) count = Math.max(count, list[i].count)
     const entry: Folder = { name: handle.name, handle, count, opened: Date.now(), ...(copy ? { copy } : {}) }
     if (i >= 0) list.splice(i, 1)
     list.unshift(entry)

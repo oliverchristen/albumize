@@ -27,6 +27,16 @@ describe('pickFolder', () => {
     expect(sizes.reduce((a, b) => a + b, 0)).toBe(60)
   })
 
+  it('stops reading when a batch is no longer wanted', async () => {
+    const files = Array.from({ length: 500 }, (_, i) => file(`IMG_${i}.jpg`))
+    vi.stubGlobal('window', { showDirectoryPicker: async () => dir('Camera', files) })
+    const sizes: number[] = []
+    const n = await pickFolder((b) => { sizes.push(b.length); return false })
+    expect(sizes).toHaveLength(1)
+    expect(n).toBe(500)
+    expect(files.filter((f) => f.getFile.mock.calls.length).length).toBeLessThan(100)
+  })
+
   it('skips files and subfolders that cannot be read', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const broken = { kind: 'file' as const, name: 'gone.jpg', getFile: async () => { throw new DOMException('gone', 'NotFoundError') } }
