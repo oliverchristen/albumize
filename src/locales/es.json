@@ -244,7 +244,7 @@
           },
           {
             "q": "¿De dónde vienen los modelos de IA?",
-            "a": "Todos los modelos son abiertos y de uso libre, también comercial.\n\n- **CLIP** (fotos parecidas): OpenAI, publicado en 2021 con un artículo de investigación, licencia MIT. Entrenado con unos 400 millones de pares de imagen y texto de internet. Joshua Lochner (Hugging Face) lo convirtió para el navegador.\n- **DINOv2** (series, solo en modo «Preciso»): Meta, Apache 2.0. Detecta series y casi duplicados con más fiabilidad que CLIP, porque se fija en la estructura de la imagen.\n- **LAION Aesthetics Predictor** (atractivo): LAION, una asociación alemana sin ánimo de lucro, licencia MIT. Entrenado con valoraciones de personas.\n- **MediaPipe Face Landmarker** (ojos, sonrisas): Google, Apache 2.0. Mide ojos y boca, pero no reconoce quién es una persona.\n- **ONNX Runtime** (motor de cálculo): Microsoft, licencia MIT.\n\n**Origen:** Albumize carga CLIP una sola vez desde Hugging Face y sirve todo lo demás por sí mismo. Después, todo queda en la caché del navegador. Hugging Face solo ve tu dirección IP y qué archivo se carga, nunca una foto.\n\n**Protección contra archivos cambiados:** Albumize carga una versión fija de CLIP. Cada archivo, también el motor, se compara con una suma de control SHA-256 del código fuente. Si no coincide, Albumize no usa el archivo.\n\n**Límites:** el gusto de los modelos viene de datos de internet y es más bien occidental. Las caras se detectan mejor o peor según la luz, la edad o el color de piel. Por eso puedes cambiar cada elección.\n\nEn modo «Rápido», Albumize no carga ningún modelo."
+            "a": "Todos los modelos son abiertos y de uso libre, también comercial.\n\n- **CLIP** (fotos parecidas): OpenAI, publicado en 2021 con un artículo de investigación, licencia MIT. Entrenado con unos 400 millones de pares de imagen y texto de internet. Joshua Lochner (Hugging Face) lo convirtió para el navegador.\n- **DINOv2** (series, solo en modo «Preciso»): Meta, Apache 2.0. Detecta series y casi duplicados con más fiabilidad que CLIP, porque se fija en la estructura de la imagen.\n- **LAION Aesthetics Predictor** (atractivo): LAION, una asociación alemana sin ánimo de lucro, licencia MIT. Entrenado con valoraciones de personas.\n- **MediaPipe Face Landmarker** (ojos, sonrisas): Google, Apache 2.0. Mide ojos y boca, pero no reconoce quién es una persona.\n- **ONNX Runtime** (motor de cálculo): Microsoft, licencia MIT.\n\n**Origen:** Albumize carga CLIP una sola vez desde Hugging Face y sirve todo lo demás por sí mismo. Después, todo queda en la caché del navegador. Hugging Face solo ve tu dirección IP y qué archivo se carga, nunca una foto.\n\n**Protección contra archivos cambiados:** Albumize carga una versión fija de CLIP. Cada archivo, también el motor, se compara con una suma de control SHA-256 del código fuente. Si no coincide, Albumize no usa el archivo.\n\n**Límites:** el gusto de los modelos viene de datos de internet y es más bien occidental. Las caras se detectan mejor o peor según la luz, la edad o el color de piel. Por eso puedes cambiar cada elección.\n\nEl modo «Rápido» no usa ningún modelo de IA."
           },
           {
             "q": "¿Puede alguien acceder a mis fotos a través de Albumize?",
@@ -347,7 +347,7 @@
           },
           {
             "q": "¿Qué precisión debo elegir?",
-            "a": "- **Rápido:** para una primera vista o un dispositivo antiguo. Sin descarga, pero solo encuentra fotos parecidas si son casi iguales.\n- **Equilibrado:** para la mayoría de los casos. IA para fotos parecidas y estética.\n- **Preciso:** para fotos de personas. Detecta además ojos cerrados y sonrisas, y encuentra mejor las series.\n\nPuedes cambiar más tarde con «Analizar con más precisión». Albumize mide entonces solo lo que falta."
+            "a": "- **Rápido:** para una primera vista o un dispositivo antiguo. Sin modelos de IA, pero solo encuentra fotos parecidas si son casi iguales.\n- **Equilibrado:** para la mayoría de los casos. IA para fotos parecidas y estética.\n- **Preciso:** para fotos de personas. Detecta además ojos cerrados y sonrisas, y encuentra mejor las series.\n\nPuedes cambiar más tarde con «Analizar con más precisión». Albumize mide entonces solo lo que falta."
           },
           {
             "q": "¿Cuántas fotos puede procesar Albumize y cuánto tarda?",
@@ -405,7 +405,7 @@
     "fast": "Rápido",
     "balanced": "Equilibrado",
     "precise": "Preciso",
-    "fastHint": "Solo medidas sencillas: nitidez, exposición, colores. Fotos parecidas solo si son casi iguales. Mucho más rápido, sin descarga.",
+    "fastHint": "Solo medidas sencillas: nitidez, exposición, colores. Fotos parecidas solo si son casi iguales. Mucho más rápido, sin modelos de IA.",
     "balancedHint": "IA para fotos parecidas y estética (CLIP, LAION), sin detección de ojos cerrados. Algo más rápido que «Preciso». Descarga única de unos 120 MB.",
     "preciseHint": "Todo: IA para fotos parecidas y estética, además de ojos cerrados y sonrisas. El más lento. Descarga única de unos 155 MB."
   },
