@@ -1,7 +1,7 @@
 import { useEffect, type MouseEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LESENEST_URL, artgraderUrl } from './otherApps'
-import { DropZone } from './components/DropZone'
+import { DropZone, type Origin } from './components/DropZone'
 import { IconChevron, IconMenu, Logo } from './components/Icons'
 import { BottomBar, Steps } from './components/Steps'
 import { Results, type View } from './components/Results'
@@ -23,8 +23,9 @@ import type { Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import type { Photo } from './analysis/types'
-import { clearAll, listedCopies, loadSession, prune, saveChoices, type Session } from './store'
-import { pruneOrphanCopies } from './copies'
+import { clearAll, listedCopies, loadSession, prune, rememberFolder, saveChoices, type Session } from './store'
+import { addCopies, pruneOrphanCopies } from './copies'
+import { reopenFolder } from './components/drop'
 
 export type SortOrder = 'time' | 'score' | 'name'
 
@@ -39,6 +40,7 @@ export default function App() {
   // Manual choices by photo key, so they survive a reload and apply again when the same photos are chosen.
   const [choices, setChoices] = useState(() => new Map<string, Override>())
   const [source, setSource] = useState('')
+  const [origin, setOrigin] = useState<Origin | null>(null)
   const [session, setSession] = useState<Session | undefined>()
   const [view, setView] = useStored<View>('view', 'selected', (v): v is View => ['selected', 'groups', 'rest', 'all'].includes(v as string))
   const [sort, setSort] = useStored<SortOrder>('sort', 'time', (v): v is SortOrder => ['time', 'score', 'name'].includes(v as string))
@@ -204,6 +206,30 @@ export default function App() {
     else if (first) window.scrollTo({ top: 0 })
   }
 
+  /** "More photos" in the menu: photos picked one by one also go into their copy, so "Pick up where you left off" has them. */
+  const addMore = (files: File[]) => {
+    addFiles(files)
+    if (origin?.copy) {
+      const dir = origin.dir
+      void addCopies(dir, files).then((n) => rememberFolder(dir, n, true)).catch((e) => console.warn('Could not add to the copy', e))
+    }
+  }
+
+  /** "Read folder again" in the menu: takes in photos put into the folder since; photos analysed before come from storage. */
+  const rescan = async () => {
+    if (!origin) return
+    const p = pipeline.current()
+    let added = 0
+    try {
+      const n = await reopenFolder(origin.dir, (batch) => { const q = p.current(); if (!q.closed) added += q.add(batch) })
+      if (n === null) { setToast(t('resume.denied')); return }
+      void rememberFolder(origin.dir, n)
+      setToast(t('app.rescanned', { count: added }))
+    } catch (e) {
+      setToast(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
+    }
+  }
+
   /** Back to the start page; choices and analyses stay saved, so the folder list can open the photos again. */
   const home = () => {
     if (!pipeline.photos.length) return
@@ -299,10 +325,14 @@ export default function App() {
           <details className="menu" ref={menu}>
             <summary aria-label={t('app.menu')}><IconMenu /></summary>
             <div className="menu-list">
-              <label className="menu-item">
-                {t('app.more')}
-                <input type="file" accept="image/*" multiple onChange={(e) => { addFiles(e.target.files ?? []); e.target.value = ''; menu.current?.removeAttribute('open') }} />
-              </label>
+              {origin && !origin.copy
+                ? <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); void rescan() }}>{t('app.rescan')}</button>
+                : (
+                  <label className="menu-item">
+                    {t('app.more')}
+                    <input type="file" accept="image/*" multiple onChange={(e) => { addMore([...(e.target.files ?? [])]); e.target.value = ''; menu.current?.removeAttribute('open') }} />
+                  </label>
+                )}
               <ShareApp onToast={(m) => { menu.current?.removeAttribute('open'); setToast(m) }} className="menu-item narrow-only" />
               {installKind !== 'none' && (
                 <button type="button" className="menu-item" onClick={() => {
@@ -320,7 +350,7 @@ export default function App() {
       <main className={started ? "working" : undefined}>
         {!started
           ? <DropZone
-            onFiles={addFiles} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={setSource}
+            onFiles={addFiles} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s) => { setSource(s); setOrigin(null) }} onOrigin={setOrigin}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />
           : (

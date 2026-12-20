@@ -5,6 +5,11 @@
     "privacy": "Tes photos restent sur ton appareil. Tout se passe dans le navigateur.",
     "language": "Langue",
     "more": "Plus de photos",
+    "rescan": "Relire le dossier",
+    "rescanned_zero": "Aucune nouvelle photo dans le dossier.",
+    "rescanned_one": "{{count}} nouvelle photo ajoutée.",
+    "rescanned_many": "{{count}} nouvelles photos ajoutées.",
+    "rescanned_other": "{{count}} nouvelles photos ajoutées.",
     "restart": "Recommencer",
     "menu": "Menu"
   },

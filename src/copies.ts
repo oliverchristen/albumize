@@ -55,33 +55,78 @@ export async function saveCopies(files: File[], name: string, onStart?: (dir: Di
   const r = await root()
   // Two picks with the same name (the same minute) get folders of their own.
   const dir = await newFolder(r, name)
-  const manifest: Record<string, { name: string; lastModified: number }> = {}
-  const used = new Set<string>()
-  const plan = files.map((f) => {
+  const manifest: Manifest = {}
+  const plan = planCopies(files, manifest)
+  await writeManifest(dir, manifest)
+  await onStart?.(dir)
+  await writeFiles(dir, plan)
+  return dir
+}
+
+type Manifest = Record<string, { name: string; lastModified: number }>
+
+/** Gives each file a free name in the copy and adds it to the manifest. */
+export function planCopies(files: File[], manifest: Manifest): (readonly [string, File])[] {
+  const used = new Set(Object.keys(manifest).map((n) => n.toLowerCase()))
+  return files.map((f) => {
     let copy = f.name, k = 2
     while (used.has(copy.toLowerCase())) { const dot = f.name.lastIndexOf('.'); copy = dot > 0 ? `${f.name.slice(0, dot)}_${k++}${f.name.slice(dot)}` : `${f.name}_${k++}` }
     used.add(copy.toLowerCase())
     manifest[copy] = { name: f.name, lastModified: f.lastModified }
     return [copy, f] as const
   })
+}
+
+async function readManifest(dir: DirEntry): Promise<Manifest> {
+  try {
+    return JSON.parse(await (await (await (dir as Dir).getFileHandle(MANIFEST)).getFile()).text())
+  } catch {
+    return {}
+  }
+}
+
+async function writeManifest(dir: Dir, manifest: Manifest) {
   const m = await (await dir.getFileHandle(MANIFEST, { create: true })).createWritable()
   await m.write(JSON.stringify(manifest))
   await m.close()
-  await onStart?.(dir)
+}
+
+async function writeFiles(dir: Dir, plan: (readonly [string, File])[]) {
   for (const [copy, f] of plan) {
     const w = await (await dir.getFileHandle(copy, { create: true })).createWritable()
     await w.write(f)
     await w.close()
   }
-  return dir
 }
+
+let adding = Promise.resolve(0)
+/**
+ * Adds photos to an existing copy ("More photos" in the menu), so "Pick up where you left off" opens them too.
+ * Photos already in it are skipped. Calls run one after the other, as each rewrites the manifest. Returns the number
+ * of photos in the copy.
+ */
+export function addCopies(dir: DirEntry, files: File[]): Promise<number> {
+  adding = adding.catch(() => 0).then(async () => {
+    const manifest = await readManifest(dir)
+    const have = new Set(Object.values(manifest).map((m) => `${m.name}|${m.lastModified}`))
+    const fresh = files.filter((f) => isImageFile(f) && !have.has(`${f.name}|${f.lastModified}`))
+    const plan = planCopies(fresh, manifest)
+    if (plan.length) {
+      // The manifest first, as in `saveCopies`: a name in it without its file does no harm.
+      await writeManifest(dir as Dir, manifest)
+      await writeFiles(dir as Dir, plan)
+    }
+    return Object.keys(manifest).length
+  })
+  return adding
+}
+
+export const isImageFile = (f: File) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(f.name)
 
 /** Reads a folder of copies; the files get back their original names and dates, so saved results match them. */
 export async function readCopies(dir: DirEntry, onBatch: (files: File[]) => void): Promise<number> {
-  let manifest: Record<string, { name: string; lastModified: number }> = {}
-  try {
-    manifest = JSON.parse(await (await (await (dir as Dir).getFileHandle(MANIFEST)).getFile()).text())
-  } catch { /* no manifest: the copies keep their own names */ }
+  // No manifest: the copies keep their own names.
+  const manifest = await readManifest(dir)
   return readFolder(dir, (files) => onBatch(files.map((f) => {
     const m = manifest[f.name]
     return m ? new File([f], m.name, { type: f.type, lastModified: m.lastModified }) : f
