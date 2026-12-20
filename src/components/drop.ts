@@ -93,20 +93,30 @@ export async function reopenFolder(dir: DirEntry, onBatch: OnBatch): Promise<num
 
 /**
  * Takes a batch of photos; `false` stops reading them (e.g. the user went back to the start page). The rest of the
- * folder is then only counted by name, which is fast, so the count stays right.
+ * folder is then only counted by name, which is fast, so the count stays right. `total`: the number of photos in the
+ * folder by name, given with every batch once the folder is listed; files that cannot be opened may lower it later.
  */
-export type OnBatch = (files: File[]) => unknown
+export type OnBatch = (files: File[], total?: number) => unknown
 
-/** Hands on the photos in a folder and its subfolders in batches, as they are found. Returns the number of photos. */
+/**
+ * Hands on the photos in a folder and its subfolders in batches, as they are found. Returns the number of photos.
+ * Listing the names is fast and opening the files is slow (above all on Android), so the folder is listed first, in
+ * parallel with opening: the number of photos is known long before they are all open.
+ */
 export async function readFolder(dir: DirEntry, onBatch: OnBatch): Promise<number> {
   let count = 0
   let batch: File[] = []
   const running = new Set<Promise<void>>()
   let sent = false
   let stop = false
+  const found: DirEntry[] = []
+  let listed = false
+  let complete = false
+  let failed = 0
+  let wake = () => {}
   const flush = () => {
     if (!batch.length || stop) return
-    if (onBatch(batch) === false) stop = true
+    if (onBatch(batch, complete ? found.length - failed : undefined) === false) stop = true
     batch = []; sent = true
   }
   const open = (entry: DirEntry) => {
@@ -116,29 +126,40 @@ export async function readFolder(dir: DirEntry, onBatch: OnBatch): Promise<numbe
       if (batch.length >= (sent ? BATCH : FIRST_BATCH)) flush()
     }, (e) => {
       // One file that cannot be read (deleted, only in the cloud, no access) must not stop the whole folder.
+      failed++
       console.warn('Could not read', entry.name, e)
     }).finally(() => running.delete(job))
     running.add(job)
     return job
   }
-  const walk = async (d: DirEntry) => {
+  const list = async (d: DirEntry) => {
     for await (const e of d.values!()) {
       if (e.name.startsWith('.')) continue
       if (e.kind === 'directory') {
         // The same for a subfolder that cannot be read; the chosen folder itself must be readable.
-        try { await walk(e) } catch (err) { console.warn('Could not read', e.name, err) }
+        try { await list(e) } catch (err) { console.warn('Could not read', e.name, err) }
       }
-      else if (IMAGE_NAME.test(e.name)) {
-        if (stop) { count++; continue }
-        // Opening files is slow on Android and slows down the photos the viewer loads: reading waits while it is open.
-        if (viewing() || held()) { await Promise.all(running); flush(); await whenIdle() }
-        void open(e)
-        if (running.size >= PARALLEL) await Promise.race(running)
-      }
+      else if (IMAGE_NAME.test(e.name)) { found.push(e); wake() }
     }
   }
-  await walk(dir)
+  const listing = list(dir).then(() => { complete = true }).finally(() => { listed = true; wake() })
+  // An error of the chosen folder itself is thrown below, once the photos found are open.
+  listing.catch(() => {})
+  let next = 0
+  while (!stop) {
+    if (next === found.length) {
+      if (listed) break
+      await new Promise<void>((r) => { wake = r })
+      continue
+    }
+    // Opening files is slow on Android and slows down the photos the viewer loads: reading waits while it is open.
+    if (viewing() || held()) { await Promise.all(running); flush(); await whenIdle() }
+    void open(found[next++])
+    if (running.size >= PARALLEL) await Promise.race(running)
+  }
+  await listing
   await Promise.all(running)
   flush()
-  return count
+  // Stopped: the photos not opened count by name.
+  return count + found.length - next
 }

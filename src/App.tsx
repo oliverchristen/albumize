@@ -197,9 +197,10 @@ export default function App() {
    * page), then reading has no more use.
    */
   /** Returns false when the photos are no longer wanted (back on the start page), so a folder stops being read. */
-  const addFiles = (files: Iterable<File>): boolean => {
+  const addFiles = (files: Iterable<File>, total?: number): boolean => {
     const p = pipeline.current()
     if (p.closed) return false
+    if (total !== undefined) p.setExpected(total)
     if (mode !== 'fast') p.enableModels(mode === 'precise')
     const first = !p.photos.length
     if (!p.add(files)) setToast(t('drop.noImages'))

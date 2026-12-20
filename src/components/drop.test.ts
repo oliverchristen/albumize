@@ -37,6 +37,20 @@ describe('pickFolder', () => {
     expect(files.filter((f) => f.getFile.mock.calls.length).length).toBeLessThan(100)
   })
 
+  it('tells the number of photos by name before all are open', async () => {
+    // Opening a file takes long, listing its name does not.
+    const slow = (name: string) => ({ kind: 'file' as const, name, getFile: () => new Promise<File>((r) => setTimeout(() => r(new File(['x'], name)), 1)) })
+    const root = dir('DCIM', [dir('Camera', Array.from({ length: 200 }, (_, i) => slow(`IMG_${i}.jpg`))), file('notes.txt')])
+    vi.stubGlobal('window', { showDirectoryPicker: async () => root })
+    const seen: { got: number; total?: number }[] = []
+    let got = 0
+    expect(await pickFolder((b, total) => { got += b.length; seen.push({ got, total }) })).toBe(200)
+    const known = seen.filter((s) => s.total !== undefined)
+    expect(known.length).toBeGreaterThan(0)
+    expect(known[0].got).toBeLessThan(200)
+    expect(known.every((s) => s.total === 200)).toBe(true)
+  })
+
   it('skips files and subfolders that cannot be read', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const broken = { kind: 'file' as const, name: 'gone.jpg', getFile: async () => { throw new DOMException('gone', 'NotFoundError') } }
