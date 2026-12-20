@@ -2,7 +2,9 @@
  * The service worker (dist/sw.js) that lets Albumize start and work without internet after the first visit.
  *
  * - Pages: network first, so an update shows at once when online; the stored copy when offline.
- * - App files: stored when the worker installs (their names carry a hash, so they never change).
+ * - App files: stored when the worker installs (their names carry a hash, so they never change). The previous
+ *   version's files stay one version longer, for a tab still open with it.
+ * - Offline, an unknown address gets the page "not found", not the start page (whose relative links would break).
  * - AI engine and face model (large, same origin): stored on first use, in a cache named after their versions
  *   (`runtime`), so an update removes the old copies. Their paths carry the version as well.
  * - The AI models from Hugging Face are stored by Transformers.js itself (Cache Storage), checked by SHA-256.
@@ -30,14 +32,35 @@ self.addEventListener('install', (e) => {
   }))).then(() => self.skipWaiting()))
 })
 
+// The app files of the previous version stay one version longer: a tab still open with it loads its worker and
+// lazy parts from there after this version took over. Older versions go.
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('albumize-shell-') && k !== SHELL) || (k.startsWith('albumize-runtime') && k !== RUNTIME)).map((k) => caches.delete(k))))
+    .then((keys) => {
+      const shells = keys.filter((k) => k.startsWith('albumize-shell-') && k !== SHELL)
+      const keep = new Set([SHELL, RUNTIME, shells[shells.length - 1]])
+      return Promise.all(keys.filter((k) => k.startsWith('albumize-') && !keep.has(k)).map((k) => caches.delete(k)))
+    })
     .then(() => self.clients.claim()))
 })
 
+/** This version's copy first: files without a hash in their name (images, manifest) are also in the previous one. */
+const find = async (req) => (await (await caches.open(SHELL)).match(req, { ignoreVary: true })) || caches.match(req, { ignoreVary: true })
+
 // "/", "/en/", "/datenschutz/" are stored as ".../index.html".
 const pageKey = (url) => (url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname)
+const SCOPE = new URL(self.registration.scope).pathname
+/** Offline: the stored page; "/en" as "/en/"; the start page only for the root; else the page "not found". */
+async function offlinePage(url) {
+  const shell = await caches.open(SHELL)
+  const hit = (await shell.match(pageKey(url), { ignoreVary: true })) || (await shell.match(url.pathname + '/index.html', { ignoreVary: true }))
+  if (hit) return hit
+  if (url.pathname === SCOPE) return (await shell.match('index.html', { ignoreVary: true })) || Response.error()
+  const missing = await shell.match('404.html', { ignoreVary: true })
+  return missing ? new Response(missing.body, { status: 404, headers: missing.headers }) : Response.error()
+}
+/** Large files that do not change at their address: AI engines and the face model. */
+const isRuntimeFile = (url) => /^(ort|mediapipe|models)[/]/.test(url.pathname.slice(SCOPE.length))
 
 self.addEventListener('fetch', (e) => {
   const req = e.request
@@ -48,12 +71,13 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(req, { cache: 'no-store' }).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(pageKey(url), copy)) }
       return res
-    }).catch(async () => (await caches.match(pageKey(url), { ignoreVary: true })) || (await caches.match('index.html', { ignoreVary: true })) || Response.error()))
+    }).catch(() => offlinePage(url)))
     return
   }
   if (req.headers.has('range')) return
-  e.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
-    if (res.type === 'basic' && fileOk(res)) { const copy = res.clone(); caches.open(RUNTIME).then((c) => c.put(req, copy)) }
+  e.respondWith(find(req).then((hit) => hit || fetch(req).then((res) => {
+    // App files are all stored at install; only the large files are stored here, on first use.
+    if (isRuntimeFile(url) && res.type === 'basic' && fileOk(res)) { const copy = res.clone(); caches.open(RUNTIME).then((c) => c.put(req, copy)) }
     return res
   })))
 })
