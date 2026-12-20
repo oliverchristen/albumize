@@ -36,7 +36,7 @@ describe('deleteCopies', () => {
   })
 })
 
-const file = (name: string, lastModified = 1) => new File(['x'], name, { type: 'image\/jpeg', lastModified })
+const file = (name: string, lastModified = 1) => new File(['x'], name, { type: 'image/jpeg', lastModified })
 
 describe('planCopies', () => {
   it('gives names already in the copy a number, also for photos added later', () => {
