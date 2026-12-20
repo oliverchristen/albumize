@@ -22,6 +22,9 @@ export function startViewing(): () => void {
 }
 
 /** Resolves once the analysis may go on (at once when nothing holds it). */
+/** Resolves once the viewer is closed and loads nothing (at once when it is). */
+export const whenIdle = () => held() || viewing() ? new Promise<void>((r) => { const off = onRelease(() => { if (!held() && !viewing()) { off(); r() } }) }) : Promise.resolve()
+
 export const whenFree = () => held() ? new Promise<void>((r) => { const off = onRelease(() => { if (!held()) { off(); r() } }) }) : Promise.resolve()
 
 /** True while the viewer loads photos: the analysis waits. */
