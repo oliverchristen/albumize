@@ -165,6 +165,11 @@ footer a { color: inherit; }
 .faq summary { font-weight: 700; padding: 4px 0; }
 .faq p { margin: 8px 0 4px; color: var(--mute); }
 main.static { max-width: 860px; margin: 0 auto; padding: 24px; font-family: system-ui, sans-serif; }
+/* The static content is for search engines and for browsers without JavaScript. While the app loads it stays hidden, so a
+   reload does not flash unstyled text. It shows after some seconds if the app did not start (index.html shows it at
+   once without JavaScript). */
+main.static { visibility: hidden; animation: static-show 0s 6s forwards; }
+@keyframes static-show { to { visibility: visible; } }
 
 /* Working view */
 .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; margin-top: 4px; }
