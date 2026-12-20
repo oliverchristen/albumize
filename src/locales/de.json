@@ -142,6 +142,7 @@
     "zipDone": "ZIP erstellt.",
     "zipFailed": "Das ZIP konnte nicht erstellt werden. Bei sehr vielen Fotos hilft das Kopieren in einen Ordner oder Teilen.",
     "noFolderApi": "Dieser Browser kann nicht direkt in einen Ordner schreiben. Nimm das ZIP.",
+    "waitFiles": "Der Ordner wird noch gelesen. Warte, bis alle Fotos geöffnet sind, dann exportiere.",
     "title": "Exportieren",
     "share": "Teilen (an Fotobuch-App, Google Fotos …)",
     "sharePart": "Teilen: Fotos {{first}}–{{last}} von {{all}}",

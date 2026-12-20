@@ -145,6 +145,7 @@
     "zipDone": "ZIP creado.",
     "zipFailed": "No se pudo crear el ZIP. Con muchas fotos, cópialas en una carpeta o compártelas.",
     "noFolderApi": "Este navegador no puede escribir directamente en una carpeta. Usa el ZIP.",
+    "waitFiles": "La carpeta todavía se está leyendo. Espera a que todas las fotos estén abiertas y luego exporta.",
     "title": "Exportar",
     "share": "Compartir (con una app de fotolibros, Google Fotos …)",
     "sharePart": "Compartir: fotos {{first}}–{{last}} de {{all}}",

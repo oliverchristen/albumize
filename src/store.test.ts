@@ -58,3 +58,34 @@ describe('store', () => {
     })
   })
 })
+
+describe('folder keys', () => {
+  it('keeps the photo keys of a folder apart from the list, until the folder is forgotten', async () => {
+    const { forgetFolder, loadFolderKeys, loadFolders, rememberFolder } = await import('./store')
+    // Handles come back from IndexedDB as plain objects: the browser's own handles keep their methods.
+    const proto = Object.prototype as { isSameEntry?: (o: { name: string }) => Promise<boolean> }
+    proto.isSameEntry = async function (this: { name: string }, o) { return o.name === this.name }
+    const dir = { kind: 'directory' as const, name: 'Ferien' }
+    try {
+      await rememberFolder(dir, 2, false, false, ['a|1|1', 'b|1|1'])
+      let [f] = await loadFolders()
+      expect(f.id).toBeTruthy()
+      expect(await loadFolderKeys(f)).toEqual(['a|1|1', 'b|1|1'])
+      // Without keys (reading stopped early) the keys saved before stay, and so does the id.
+      await rememberFolder(dir, 1, false, true)
+      const [again] = await loadFolders()
+      expect(again.id).toBe(f.id)
+      expect(await loadFolderKeys(again)).toEqual(['a|1|1', 'b|1|1'])
+      f = again
+      await forgetFolder(f)
+      expect(await loadFolderKeys(f)).toEqual([])
+    } finally {
+      delete proto.isSameEntry
+    }
+  })
+
+  it('takes the name of a photo from its key', async () => {
+    const { keyName } = await import('./store')
+    expect(keyName('IMG|1.jpg|300|17')).toBe('IMG|1.jpg')
+  })
+})

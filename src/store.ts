@@ -203,7 +203,28 @@ export interface Folder {
   opened: number
   /** A copy in browser storage of photos picked one by one (see copies.ts). */
   copy?: boolean
+  /** Stays the same across visits; names the folder's list of photos (see `loadFolderKeys`). Missing in older lists. */
+  id?: string
 }
+
+/** Where the photo keys of a folder are kept: apart from the folder list, which is read often and must stay small. */
+const keysOf = (id: string) => 'keys:' + id
+
+/**
+ * The photo keys found when the folder was last read in full, in the order found; empty when unknown. "Pick up where
+ * you left off" shows these photos from storage at once, before the folder is read again.
+ */
+export async function loadFolderKeys(folder: Folder): Promise<string[]> {
+  if (!folder.id) return []
+  try {
+    return (await result((await open()).transaction('session').objectStore('session').get(keysOf(folder.id)) as IDBRequest<string[] | undefined>)) ?? []
+  } catch {
+    return []
+  }
+}
+
+/** The name of a photo from its key (see `photoKey`). */
+export const keyName = (key: string) => key.slice(0, key.lastIndexOf('|', key.lastIndexOf('|') - 1))
 
 type SameEntry = DirEntry & { isSameEntry?(other: DirEntry): Promise<boolean> }
 
@@ -233,6 +254,7 @@ export async function forgetFolder(folder: Folder): Promise<Folder[]> {
   try {
     const tx = (await open()).transaction('session', 'readwrite')
     tx.objectStore('session').put(list, 'folders')
+    if (folder.id) tx.objectStore('session').delete(keysOf(folder.id))
     await done(tx)
     if (folder.copy) await deleteCopies([folder.name])
   } catch (e) {
@@ -251,8 +273,9 @@ export function onFoldersChanged(f: () => void): () => void {
 /**
  * Adds the folder to the list, or updates it if it is there already. Keeps the 30 newest. With `atLeast`, a count
  * found so far (the folder is still being read, or reading stopped) does not lower the count from an earlier visit.
+ * `keys`: the photo keys of the whole folder, once it was read in full; without them, the keys saved before stay.
  */
-export async function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false): Promise<Folder[]> {
+export async function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false, keys?: string[]): Promise<Folder[]> {
   try {
     const list = await loadFolders()
     let i = -1
@@ -260,12 +283,16 @@ export async function rememberFolder(handle: DirEntry, count: number, copy = fal
       if (await (list[k].handle as SameEntry).isSameEntry?.(handle)) i = k
     }
     if (atLeast && i >= 0) count = Math.max(count, list[i].count)
-    const entry: Folder = { name: handle.name, handle, count, opened: Date.now(), ...(copy ? { copy } : {}) }
+    const id = (i >= 0 ? list[i].id : undefined) ?? crypto.randomUUID()
+    const entry: Folder = { name: handle.name, handle, count, opened: Date.now(), id, ...(copy ? { copy } : {}) }
     if (i >= 0) list.splice(i, 1)
     list.unshift(entry)
     const keep = list.slice(0, 30)
     const tx = (await open()).transaction('session', 'readwrite')
-    tx.objectStore('session').put(keep, 'folders')
+    const store = tx.objectStore('session')
+    store.put(keep, 'folders')
+    if (keys) store.put(keys, keysOf(id))
+    for (const f of list.slice(keep.length)) if (f.id) store.delete(keysOf(f.id))
     await done(tx)
     folderEvents.dispatchEvent(new Event('change'))
     await deleteCopies(list.slice(keep.length).filter((f) => f.copy).map((f) => f.name))

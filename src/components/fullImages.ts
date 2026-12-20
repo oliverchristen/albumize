@@ -110,13 +110,14 @@ export function preload(list: Photo[], index: number, dir: 1 | -1, fast: boolean
     for (const i of order) {
       if (me !== round) return
       const q = list[i]
-      if (!q) continue
+      if (!q?.file) continue
       const url = await screenImageUrl(q.file)
       const e = entries.get(q.file)
       if (me !== round || !url || !e || e.gone) continue
       if (!e.img.src) { e.img.src = url; await e.img.decode().catch(() => {}) }
     }
     // The shown photo stays the most recent, so it is never released first.
-    if (list[index]) entry(list[index].file)
+    const shown = list[index]?.file
+    if (shown) entry(shown)
   })())
 }
