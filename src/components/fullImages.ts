@@ -1,6 +1,8 @@
-// The viewer's full-size photos: object URLs with decoded copies, loaded ahead of paging and released when it closes.
+// The viewer's photos: a screen-sized copy for viewing, the original for zooming. Loaded ahead of paging and released
+// when the viewer closes.
 import type { Photo } from '../analysis/types'
 import { first } from '../priority'
+import type { ScreenRequest, ScreenResponse } from './screenCopy.worker'
 
 /** Phones have less memory: they keep fewer decoded photos ready. */
 const SMALL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
@@ -8,34 +10,89 @@ const SMALL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)
 const AHEAD = SMALL ? 3 : 5, AHEAD_FAST = SMALL ? 6 : 12, BEHIND = 2
 const KEEP = AHEAD_FAST + BEHIND + 2
 
-/**
- * Object URLs of the last full-size photos, each with a decoded copy so the browser keeps the pixels ready.
- * The least recently used are released, so memory stays bounded.
- */
-const urls = new Map<File, { url: string; img: HTMLImageElement }>()
-function entry(file: File) {
-  let e = urls.get(file)
-  if (e) { urls.delete(file); urls.set(file, e); return e } // most recently used last
-  const url = URL.createObjectURL(file)
+/** The screen's sides in device pixels: the screen copy fills it, so full screen is sharp too. */
+function screenSides() {
+  const r = devicePixelRatio || 1
+  return { short: Math.ceil(Math.min(screen.width, screen.height) * r), long: Math.ceil(Math.max(screen.width, screen.height) * r) }
+}
+
+let worker: Worker | undefined
+let nextId = 0
+const waiting = new Map<number, (b: Blob | null) => void>()
+/** A screen-sized JPEG of the photo, or null when the photo is small enough or the copy fails. */
+function screenBlob(file: File): Promise<Blob | null> {
+  if (typeof OffscreenCanvas === 'undefined') return Promise.resolve(null)
+  try {
+    if (!worker) {
+      worker = new Worker(new URL('./screenCopy.worker.ts', import.meta.url), { type: 'module' })
+      worker.onmessage = (e: MessageEvent<ScreenResponse>) => { waiting.get(e.data.id)?.(e.data.blob); waiting.delete(e.data.id) }
+      worker.onerror = () => { for (const r of waiting.values()) r(null); waiting.clear(); worker?.terminate(); worker = undefined }
+    }
+    const id = nextId++
+    const msg: ScreenRequest = { id, file, ...screenSides() }
+    return new Promise((r) => { waiting.set(id, r); worker!.postMessage(msg) })
+  } catch {
+    return Promise.resolve(null)
+  }
+}
+
+interface Entry {
+  /** Object URL of the original, made when first needed. */
+  url?: string
+  /** Object URL of the screen copy (or of the original when no copy is needed). */
+  screen?: Promise<string>
+  small?: string
+  /** Decoded copy, so the browser keeps the pixels ready. */
+  img: HTMLImageElement
+  gone?: boolean
+}
+
+/** The last photos; the least recently used are released, so memory stays bounded. */
+const entries = new Map<File, Entry>()
+function free(e: Entry) {
+  e.gone = true
+  e.img.src = ''
+  if (e.url) URL.revokeObjectURL(e.url)
+  if (e.small) URL.revokeObjectURL(e.small)
+}
+function entry(file: File): Entry {
+  let e = entries.get(file)
+  if (e) { entries.delete(file); entries.set(file, e); return e } // most recently used last
   const img = new Image()
   img.decoding = 'async'
-  e = { url, img }
-  urls.set(file, e)
-  while (urls.size > KEEP) {
-    const [oldFile, old] = urls.entries().next().value!
-    old.img.src = ''
-    URL.revokeObjectURL(old.url)
-    urls.delete(oldFile)
+  e = { img }
+  entries.set(file, e)
+  while (entries.size > KEEP) {
+    const [oldFile, old] = entries.entries().next().value!
+    free(old)
+    entries.delete(oldFile)
   }
   return e
 }
-export const fullImageUrl = (file: File) => entry(file).url
 
-/** Lets go of the full-size photos once the viewer is closed, so their memory comes free. */
+/** URL of the original photo, for zooming. */
+export function fullImageUrl(file: File): string {
+  const e = entry(file)
+  return (e.url ??= URL.createObjectURL(file))
+}
+
+/** URL of the screen-sized copy, for viewing. */
+export function screenImageUrl(file: File): Promise<string> {
+  const e = entry(file)
+  e.screen ??= screenBlob(file).then((b) => {
+    if (!b) return fullImageUrl(file)
+    const url = URL.createObjectURL(b)
+    if (e.gone) { URL.revokeObjectURL(url); return '' }
+    return (e.small = url)
+  })
+  return e.screen
+}
+
+/** Lets go of the photos once the viewer is closed, so their memory comes free. */
 export function releaseFullImages() {
   round++ // stops a preload that still runs
-  for (const e of urls.values()) { e.img.src = ''; URL.revokeObjectURL(e.url) }
-  urls.clear()
+  for (const e of entries.values()) free(e)
+  entries.clear()
 }
 
 /** Each new preload round cancels the previous one, so only the photos around the shown one load. */
@@ -54,8 +111,10 @@ export function preload(list: Photo[], index: number, dir: 1 | -1, fast: boolean
       if (me !== round) return
       const q = list[i]
       if (!q) continue
-      const e = entry(q.file)
-      if (!e.img.src) { e.img.src = e.url; await e.img.decode().catch(() => {}) }
+      const url = await screenImageUrl(q.file)
+      const e = entries.get(q.file)
+      if (me !== round || !url || !e || e.gone) continue
+      if (!e.img.src) { e.img.src = url; await e.img.decode().catch(() => {}) }
     }
     // The shown photo stays the most recent, so it is never released first.
     if (list[index]) entry(list[index].file)

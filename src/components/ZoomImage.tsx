@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { clampView, TAP_ZOOM, zoomAt, type View } from './zoom'
 
 interface Props {
+  /** The photo at screen size; empty while it is made. */
   src: string
+  /** The original photo: shown once the user zooms in, so the zoomed photo is sharp. */
+  full?: string
   /** Small copy shown until the full photo has loaded. */
   placeholder?: string
   /** Width / height of the photo, so the photo element has the photo's own shape (for its rounded corners). */
@@ -20,13 +23,17 @@ const DOUBLE_TAP = 300
  * The full-size photo with zoom: pinch or mouse wheel, double tap or double click, and drag to move a zoomed photo.
  * At scale 1, a horizontal swipe changes the photo. Mount it with a `key` per photo so each photo starts unzoomed.
  */
-export function ZoomImage({ src, placeholder, ratio, onSwipe, onTap }: Props) {
+export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Props) {
   const [loaded, setLoaded] = useState(false)
   // The decoded size wins over the stored one, should they differ.
   const [shape, setShape] = useState(ratio)
   const frame = useRef<HTMLElement>(null)
   const img = useRef<HTMLImageElement>(null)
-  const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 })
+  const [view, setViewState] = useState<View>({ s: 1, x: 0, y: 0 })
+  // Once zoomed in, the original stays: the screen copy shows until it has loaded.
+  const [zoomed, setZoomed] = useState(false)
+  const setView = (v: View) => { if (v.s > 1) setZoomed(true); setViewState(v) }
+  const shownSrc = zoomed && full ? full : src
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const gesture = useRef<{ start: View; dist: number; mid: { x: number; y: number }; x0: number; y0: number; moved: boolean } | null>(null)
   const lastTap = useRef(0)
@@ -127,14 +134,14 @@ export function ZoomImage({ src, placeholder, ratio, onSwipe, onTap }: Props) {
       onWheel={(e) => zoomTo(view.s * Math.exp(-e.deltaY / 300), e.clientX, e.clientY)}
     >
       {!loaded && placeholder && <img className="placeholder" src={placeholder} alt="" draggable={false} />}
-      <img
-        ref={img} src={src} alt="" draggable={false} onLoad={(e) => {
+      {shownSrc && <img
+        ref={img} src={shownSrc} alt="" draggable={false} onLoad={(e) => {
           const { naturalWidth: w, naturalHeight: h } = e.currentTarget
           if (w && h) setShape(w / h)
           setLoaded(true)
         }}
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
-      />
+      />}
     </figure>
   )
 }

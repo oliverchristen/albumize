@@ -8,7 +8,7 @@ import { ZoomImage } from './ZoomImage'
 import { ShotDetails } from './ShotDetails'
 import { useStored } from '../settings'
 import { isLang, LOCALE } from '../languages'
-import { fullImageUrl, preload } from './fullImages'
+import { fullImageUrl, preload, screenImageUrl } from './fullImages'
 import { startViewing } from '../priority'
 import { IconArrowLeft, IconArrowRight, IconFullscreen, IconFullscreenEnd } from './Icons'
 
@@ -28,7 +28,15 @@ interface Props {
 export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic, onOpen }: Props) {
   const { t, i18n } = useTranslation()
   const p = list[index]
-  const url = p ? fullImageUrl(p.file) : ''
+  // The screen copy shows; the original only once the user zooms in.
+  const [shown, setShown] = useState<{ file: File; url: string } | null>(null)
+  useEffect(() => {
+    if (!p) return
+    let live = true
+    void screenImageUrl(p.file).then((url) => { if (live) setShown({ file: p.file, url }) })
+    return () => { live = false }
+  }, [p])
+  const url = p && shown?.file === p.file ? shown.url : ''
   const closeRef = useRef<HTMLButtonElement>(null)
   const wide = useWide()
   // Open or closed as last time; at first open on wide screens.
@@ -117,9 +125,9 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     <div ref={root} className={immersive ? 'viewer immersive' : 'viewer'} role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
       {/* Alone on black, the space beside the photo shows the photo itself, blurred and dark, instead of black bars. */}
       {immersive && p.thumbUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(p.thumbUrl)})` }} />}
-      {url && (
+      {p && (
         <ZoomImage
-          key={p.id} src={url} placeholder={p.thumbUrl} ratio={p.width / p.height || 1.5} onSwipe={(d) => (d < 0 ? prev() : next())}
+          key={p.id} src={url} full={fullImageUrl(p.file)} placeholder={p.thumbUrl} ratio={p.width / p.height || 1.5} onSwipe={(d) => (d < 0 ? prev() : next())}
           // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
           onTap={(onPhoto) => (immersive || onPhoto ? tapPhoto() : onClose())}
         />
