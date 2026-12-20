@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { copiesSupported, readCopies, saveCopies, spaceFor, type Space } from '../copies'
+import { copiesSupported, isImageFile, readCopies, saveCopies, spaceFor, type Space } from '../copies'
 import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
@@ -10,6 +10,8 @@ import { policyUrl } from '../i18n'
 import { forgetFolder, loadFolders, onFoldersChanged, rememberFolder, type Folder, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 import { takeShared } from '../share'
+
+export interface Origin { dir: DirEntry; copy: boolean }
 
 interface Props {
   onFiles(files: File[]): void
@@ -22,6 +24,8 @@ interface Props {
   onForget(): void
   /** Name of the folder the photos come from, for the album name. */
   onSource(name: string): void
+  /** The folder the photos come from, when it can be read again: a picked folder, or the copy of photos picked one by one. */
+  onOrigin(origin: Origin): void
 }
 
 /** Three prints on a table: the app's idea in one picture. */
@@ -36,7 +40,7 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, onSource }: Props) {
+export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, onSource, onOrigin }: Props) {
   const { t, i18n } = useTranslation()
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
@@ -51,7 +55,7 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
   const [ask, setAsk] = useState<{ files: File[]; space: Space } | null>(null)
   /** Starts the analysis; keeps a copy for "Pick up where you left off" if the user agrees. */
   const pickFiles = async (files: File[]) => {
-    const images = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(f.name))
+    const images = files.filter(isImageFile)
     if (!images.length || !copiesSupported()) { setLoading(false); onSource(''); onFiles(files); return }
     const space = await spaceFor(images)
     if (space.warn) { setLoading(false); setAsk({ files, space }) }
@@ -62,11 +66,11 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
     onSource('')
     onFiles(files)
     if (!copy) return
-    const images = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(f.name))
+    const images = files.filter(isImageFile)
     const name = t('copies.name', { date: new Date().toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) }).replace(/[\\/:*?"<>|]/g, '.')
     // Runs on after the start page is gone. The folder is listed when copying starts, so it is there also when the user
     // goes back to the start page before all copies are written.
-    void saveCopies(images, name, (dir) => rememberFolder(dir, images.length, true)).catch((e) => console.warn('Could not keep a copy', e))
+    void saveCopies(images, name, (dir) => { onOrigin({ dir, copy: true }); return rememberFolder(dir, images.length, true) }).catch((e) => console.warn('Could not keep a copy', e))
   }
   const size = (b: number) => b >= 1e9 ? `${(b / 1e9).toLocaleString(i18n.language, { maximumFractionDigits: 1 })} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`
   const dirInput = useRef<HTMLInputElement>(null)
@@ -123,17 +127,19 @@ export function DropZone({ onFiles, onReading, mode, onMode, session, onForget, 
   const remember = (dir: DirEntry, n: number | null) => { if (n) void rememberFolder(dir, n).then(setFolders) }
   const chooseFolder = async () => {
     let dir: DirEntry | undefined
-    const n = await read(() => pickFolder((batch) => onFiles(batch), (d) => { dir = d; onSource(d.name) }))
+    const n = await read(() => pickFolder((batch) => onFiles(batch), (d) => { dir = d; onSource(d.name); onOrigin({ dir: d, copy: false }) }))
     if (dir) remember(dir, n)
   }
   /** A folder dropped on the page (Chrome and Edge): read and listed like a picked folder, without a copy. */
   const openDropped = async (dir: DirEntry) => {
     onSource(dir.name)
+    onOrigin({ dir, copy: false })
     remember(dir, await read(() => readFolder(dir, (batch) => onFiles(batch))))
   }
   /** Opens a folder from an earlier visit again; the browser asks for permission once more. */
   const reopen = async (f: Folder) => {
     onSource(f.name)
+    onOrigin({ dir: f.handle, copy: !!f.copy })
     const n = await read(() => (f.copy ? readCopies(f.handle, (batch) => onFiles(batch)) : reopenFolder(f.handle, (batch) => onFiles(batch))))
     if (n === null) setReading(t('resume.denied'))
     else if (n) void rememberFolder(f.handle, n, f.copy).then(setFolders)

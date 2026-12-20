@@ -5,6 +5,11 @@
     "privacy": "Tus fotos se quedan en tu dispositivo. Todo funciona en el navegador.",
     "language": "Idioma",
     "more": "Más fotos",
+    "rescan": "Volver a leer la carpeta",
+    "rescanned_zero": "No hay fotos nuevas en la carpeta.",
+    "rescanned_one": "1 foto nueva añadida.",
+    "rescanned_many": "{{count}} fotos nuevas añadidas.",
+    "rescanned_other": "{{count}} fotos nuevas añadidas.",
     "restart": "Empezar de nuevo",
     "menu": "Menú"
   },

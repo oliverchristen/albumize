@@ -5,6 +5,10 @@
     "privacy": "Deine Fotos bleiben auf deinem Gerät. Alles läuft im Browser.",
     "language": "Sprache",
     "more": "Weitere Fotos",
+    "rescan": "Ordner neu einlesen",
+    "rescanned_zero": "Keine neuen Fotos im Ordner.",
+    "rescanned_one": "1 neues Foto hinzugefügt.",
+    "rescanned_other": "{{count}} neue Fotos hinzugefügt.",
     "restart": "Neu beginnen",
     "menu": "Menü"
   },
