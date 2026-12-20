@@ -100,7 +100,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     <div ref={root} className={immersive ? 'viewer immersive' : 'viewer'} role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
       {url && (
         <ZoomImage
-          key={p.id} src={url} placeholder={p.thumbUrl} onSwipe={(d) => (d < 0 ? prev() : next())}
+          key={p.id} src={url} placeholder={p.thumbUrl} ratio={p.width / p.height || 1.5} onSwipe={(d) => (d < 0 ? prev() : next())}
           // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
           onTap={(onPhoto) => (immersive ? setImmersive(false) : onPhoto ? setImmersive(true) : onClose())}
         />
