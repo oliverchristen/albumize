@@ -72,6 +72,7 @@
     "upgrade": "Genauer analysieren (Genau)",
     "rest": "Nicht gewählt",
     "leftUnknown": "Restzeit wird berechnet …",
+    "leftReading": "Noch mindestens {{minutes}} Min., der Ordner wird noch gelesen.",
     "pause": "Pausieren",
     "resume": "Fortsetzen",
     "paused": "Pausiert. Fortsetzen startet die Analyse wieder.",

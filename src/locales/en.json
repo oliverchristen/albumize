@@ -72,6 +72,7 @@
     "upgrade": "Analyse more precisely (Precise)",
     "rest": "Not chosen",
     "leftUnknown": "Working out the time left …",
+    "leftReading": "At least {{minutes}} min left, still reading the folder.",
     "pause": "Pause",
     "resume": "Resume",
     "paused": "Paused. Resume starts the analysis again.",
