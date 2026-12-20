@@ -28,6 +28,8 @@
     "readFailed": "Der Ordner konnte nicht gelesen werden: {{error}}",
     "cloud": "Aus Drive, OneDrive …",
     "cloudHint": "Öffnet die Android-Dateiauswahl. Dort im Menü ☰ Drive oder OneDrive wählen (die App muss installiert sein). Erstes Foto lange drücken, dann „Alle auswählen“. Android lädt die Fotos zuerst herunter, das kann bei vielen Fotos dauern.",
+    "placeShared": "Tipp für den Aufnahmeort: Die Fotoauswahl von Android entfernt ihn. Teile die Fotos stattdessen aus deiner Galerie-App an Albumize („Teilen“ → Albumize).",
+    "placeInstall": "Tipp für den Aufnahmeort: Die Fotoauswahl von Android entfernt ihn. Installiere Albumize als App (Chrome-Menü ⋮ → „App installieren“). Dann kannst du Fotos aus deiner Galerie-App an Albumize teilen, und der Ort bleibt erhalten.",
     "opening": "Ordner wird gelesen …",
     "folderHint": "Ganze Laufwerke, den Benutzerordner und „Downloads“ lässt Chrome nicht zu. Wähle einen Unterordner oder ziehe den Ordner hierher.",
     "trustUpload": "Keine Uploads",
@@ -349,7 +351,7 @@
           },
           {
             "q": "Warum fehlt der Aufnahmeort?",
-            "a": "Albumize zeigt den Ort, wenn er in der Datei steht. Es gibt zwei häufige Gründe, wenn er fehlt:\n\n- **Android:** Android entfernt den Ort aus Fotos, die ein Browser öffnet. Am Computer erscheint er.\n- **Kamera:** Das Speichern des Orts ist ausgeschaltet, zum Beispiel „Standort-Tags“ in der Samsung-Kamera."
+            "a": "Albumize zeigt den Ort, wenn er in der Datei steht. Es gibt zwei häufige Gründe, wenn er fehlt:\n\n- **Android:** Die Fotoauswahl von Android entfernt den Ort, bevor der Browser die Fotos bekommt. Abhilfe: Installiere Albumize als App (Chrome-Menü ⋮ → „App installieren“). Dann in der Galerie-App Fotos auswählen → „Teilen“ → Albumize. So bleibt der Ort meist erhalten. Die Samsung Galerie fragt beim Teilen eventuell, ob sie den Ort entfernen soll. Am Computer erscheint er immer.\n- **Kamera:** Das Speichern des Orts ist ausgeschaltet, zum Beispiel „Standort-Tags“ in der Samsung-Kamera."
           }
         ]
       }

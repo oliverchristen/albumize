@@ -28,6 +28,8 @@
     "readFailed": "The folder could not be read: {{error}}",
     "cloud": "From Drive, OneDrive …",
     "cloudHint": "Opens the Android file picker. Pick Drive or OneDrive in its ☰ menu (the app must be installed). Long-press the first photo, then “Select all”. Android downloads the photos first, which can take a while for many photos.",
+    "placeShared": "Tip for the location: the Android photo picker removes it. Share the photos from your gallery app to Albumize instead (“Share” → Albumize).",
+    "placeInstall": "Tip for the location: the Android photo picker removes it. Install Albumize as an app (Chrome menu ⋮ → “Install app”). Then you can share photos from your gallery app to Albumize, and the location stays.",
     "opening": "Reading folder …",
     "folderHint": "Chrome does not allow whole drives, your user folder or “Downloads”. Pick a subfolder or drag the folder here.",
     "trustUpload": "No uploads",
@@ -349,7 +351,7 @@
           },
           {
             "q": "Why is the location missing?",
-            "a": "Albumize shows the location when the file contains it. If it is missing, there are two common reasons:\n\n- **Android:** Android removes the location from photos that a browser opens. On a computer it shows.\n- **Camera:** saving the location is off, for example “Location tags” in the Samsung camera."
+            "a": "Albumize shows the location when the file contains it. If it is missing, there are two common reasons:\n\n- **Android:** The Android photo picker removes the location before the browser gets the photos. Fix: install Albumize as an app (Chrome menu ⋮ → “Install app”). Then in your gallery app select photos → “Share” → Albumize. The location then usually stays. Samsung Gallery may ask whether to remove it when sharing. On a computer it always shows.\n- **Camera:** saving the location is off, for example “Location tags” in the Samsung camera."
           }
         ]
       }
