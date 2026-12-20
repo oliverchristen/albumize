@@ -352,7 +352,9 @@ html:has(.viewer.immersive) { background: #000; }
 .stats b, .row.small, .bb-status { font-variant-numeric: tabular-nums; }
 .share-app { display: inline-flex; align-items: center; gap: 6px; }
 .share-app svg { width: 1em; height: 1em; }
-button.share-app.link { background: none; border: 0; padding: 0; min-height: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+/* Looks like the text links around it: no icon, no lift on hover. */
+button.share-app.link { display: inline; background: none; border: 0; padding: 0; min-height: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; box-shadow: none; }
+button.share-app.link:hover { transform: none; }
 .share-prompt { margin-top: 12px; }
 button.share-app.round { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--card); color: inherit; box-shadow: var(--shadow); }
 button.share-app.round svg { width: 20px; height: 20px; }
