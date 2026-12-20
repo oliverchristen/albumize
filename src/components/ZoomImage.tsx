@@ -26,6 +26,9 @@ export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const gesture = useRef<{ start: View; dist: number; mid: { x: number; y: number }; x0: number; y0: number; moved: boolean } | null>(null)
   const lastTap = useRef(0)
+  // A separate GPU layer only while fingers move: a layer keeps its first raster and scales it, which on Android
+  // blurs the zoomed photo and shows thin lines between its tiles. At rest the browser draws it sharp at its scale.
+  const [moving, setMoving] = useState(false)
   // A single tap waits until no second tap can follow, so a double tap only zooms.
   const pendingTap = useRef<ReturnType<typeof setTimeout>>(undefined)
   const tapRef = useRef(onTap)
@@ -64,7 +67,7 @@ export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
   return (
     <figure
       ref={frame}
-      className={view.s > 1 ? 'zoomed' : ''}
+      className={[view.s > 1 && 'zoomed', moving && 'moving'].filter(Boolean).join(' ')}
       onPointerDown={(e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return
         if (!pointers.current.size) onPhoto.current = e.target === img.current
@@ -72,6 +75,7 @@ export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
         cancelTap()
         frame.current!.setPointerCapture(e.pointerId)
         pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        setMoving(true)
         begin(view)
       }}
       onPointerMove={(e) => {
@@ -95,6 +99,7 @@ export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
         pointers.current.delete(e.pointerId)
         if (pointers.current.size) { begin(view); return }
         gesture.current = null
+        setMoving(false)
         if (!g || g.dist) return
         const dx = e.clientX - g.x0
         if (!g.moved) {
@@ -112,7 +117,7 @@ export function ZoomImage({ src, placeholder, onSwipe, onTap }: Props) {
           onSwipe(dx > 0 ? -1 : 1)
         }
       }}
-      onPointerCancel={(e) => { pointers.current.delete(e.pointerId); gesture.current = null }}
+      onPointerCancel={(e) => { pointers.current.delete(e.pointerId); gesture.current = null; if (!pointers.current.size) setMoving(false) }}
       onWheel={(e) => zoomTo(view.s * Math.exp(-e.deltaY / 300), e.clientX, e.clientY)}
     >
       {!loaded && placeholder && <img className="placeholder" src={placeholder} alt="" draggable={false} />}
