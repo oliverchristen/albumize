@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { headersFile } from './src/build/headers.ts'
+import { isTransformersWeb, patchInferenceQueue } from './src/build/inferenceQueue.ts'
 import { serviceWorker } from './src/build/sw.ts'
 import { POLICY_PATH, policyPage } from './src/build/privacy.ts'
 import { headTags, llmsTxt, robotsTxt, sitemap, staticContent, structuredData, type Lang } from './src/build/seo.ts'
@@ -139,6 +140,12 @@ function onnxEngine(): Plugin {
   }
 }
 
+/** Fixes the model-run queue of Transformers.js (see src/build/inferenceQueue.ts), in the build and in `npm run dev`. */
+const inferenceQueue = {
+  name: 'albumize-inference-queue',
+  transform(code: string, id: string) { return isTransformersWeb(id) ? { code: patchInferenceQueue(code), map: null } : null },
+}
+
 /**
  * Writes dist/sw.js once the build is on disk: it stores the app's own files for offline use. Large files (AI engine,
  * face model) and files only for search engines are left out; the worker stores the engine on first use.
@@ -166,7 +173,8 @@ function offline(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), { ...seo(), enforce: 'post' }, mediapipeAssets(), securityHeaders(), onnxEngine(), offline()],
+  plugins: [react(), { ...seo(), enforce: 'post' }, mediapipeAssets(), securityHeaders(), onnxEngine(), offline(), inferenceQueue],
+  optimizeDeps: { rolldownOptions: { plugins: [inferenceQueue] } },
   build: { chunkSizeWarningLimit: 700 },
   base: './',
   worker: { format: 'es' },

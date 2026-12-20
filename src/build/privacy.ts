@@ -21,10 +21,10 @@ const rich = (s: string) => esc(s).replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+|mai
 const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; back: string; updated: string }> = {
   de: {
     title: 'Datenschutzerklärung',
-    lead: 'Albumize ist eine kostenlose Web-App ohne Konto und ohne Server, der Fotos annimmt. Deine Fotos verlassen dein Gerät nie. Diese Erklärung gilt nach dem Schweizer Datenschutzgesetz (DSG) und der EU-Datenschutz-Grundverordnung (DSGVO).',
+    lead: 'Albumize ist eine kostenlose Web-App ohne Konto und ohne Server, der Fotos annimmt. Deine Fotos bleiben auf deinem Gerät, mit einer seltenen Ausnahme beim Teilen (siehe unten). Diese Erklärung gilt nach dem Schweizer Datenschutzgesetz (DSG) und der EU-Datenschutz-Grundverordnung (DSGVO).',
     sections: [
       { h: 'Verantwortlich', body: [`${CONTACT.name}, Schweiz. E-Mail: [${CONTACT.email}](mailto:${CONTACT.email})`] },
-      { h: 'Deine Fotos', body: ['Albumize liest und bewertet deine Fotos nur in deinem Browser. Es werden keine Fotos, Vorschaubilder oder Bewertungen an uns oder an Dritte gesendet. Der Browser gibt der Seite nur die Fotos und Ordner frei, die du selbst wählst.'] },
+      { h: 'Deine Fotos', body: ['Albumize liest und bewertet deine Fotos nur in deinem Browser. Es werden keine Fotos, Vorschaubilder oder Bewertungen an uns oder an Dritte gesendet. Der Browser gibt der Seite nur die Fotos und Ordner frei, die du selbst wählst.', 'Teilst du auf Android Fotos aus einer anderen App an die installierte Albumize-App, nimmt Albumize sie in deinem Browser an. Nur wenn du die Website-Daten von Albumize gelöscht hast, die App aber installiert bleibt, schickt der Browser die geteilten Fotos samt Aufnahmeort an Cloudflare. Albumize hat keinen Server, der sie annimmt, speichert oder auswertet. Öffne Albumize nach dem Löschen der Website-Daten einmal, bevor du wieder Fotos teilst.'] },
       { h: 'Hosting: Cloudflare', body: [
         'Die Seite wird von Cloudflare Pages ausgeliefert (Cloudflare, Inc., USA). Beim Aufruf verarbeitet Cloudflare technisch nötige Daten, vor allem deine IP-Adresse, die aufgerufene Adresse, Zeitpunkt und Browser-Kennung, um die Seite auszuliefern und vor Angriffen zu schützen. Wir werten diese Daten nicht aus.',
         'Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Cloudflare ist unter dem EU-U.S. und dem Swiss-U.S. Data Privacy Framework zertifiziert. [Datenschutz bei Cloudflare](https://www.cloudflare.com/de-de/privacypolicy/)',
@@ -49,10 +49,10 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
   },
   en: {
     title: 'Privacy policy',
-    lead: 'Albumize is a free web app without an account and without a server that takes photos. Your photos never leave your device. This policy follows the Swiss Federal Act on Data Protection (FADP) and the EU General Data Protection Regulation (GDPR).',
+    lead: 'Albumize is a free web app without an account and without a server that takes photos. Your photos stay on your device, with one rare exception when sharing (see below). This policy follows the Swiss Federal Act on Data Protection (FADP) and the EU General Data Protection Regulation (GDPR).',
     sections: [
       { h: 'Controller', body: [`${CONTACT.name}, Switzerland. Email: [${CONTACT.email}](mailto:${CONTACT.email})`] },
-      { h: 'Your photos', body: ['Albumize reads and rates your photos only in your browser. No photos, previews or ratings are sent to us or to third parties. The browser gives the page only the photos and folders you pick yourself.'] },
+      { h: 'Your photos', body: ['Albumize reads and rates your photos only in your browser. No photos, previews or ratings are sent to us or to third parties. The browser gives the page only the photos and folders you pick yourself.', 'If you share photos on Android from another app to the installed Albumize app, Albumize takes them in your browser. Only if you have deleted the site data of Albumize while the app stays installed does the browser send the shared photos, with their location, to Cloudflare. Albumize has no server that takes, stores or analyses them. After deleting the site data, open Albumize once before you share photos again.'] },
       { h: 'Hosting: Cloudflare', body: [
         'The site is served by Cloudflare Pages (Cloudflare, Inc., USA). When you visit, Cloudflare processes technically necessary data, mainly your IP address, the address visited, time and browser identifier, to deliver the site and protect it from attacks. We do not analyse this data.',
         'The legal basis is our legitimate interest in running the site securely (Art. 6(1)(f) GDPR). Cloudflare is certified under the EU-U.S. and Swiss-U.S. Data Privacy Framework. [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/)',
@@ -77,10 +77,10 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
   },
   fr: {
     title: 'Politique de confidentialité',
-    lead: 'Albumize est une application web gratuite, sans compte et sans serveur qui reçoit des photos. Tes photos ne quittent jamais ton appareil. Cette politique suit la loi fédérale suisse sur la protection des données (LPD) et le règlement général de l’UE sur la protection des données (RGPD).',
+    lead: 'Albumize est une application web gratuite, sans compte et sans serveur qui reçoit des photos. Tes photos restent sur ton appareil, avec une rare exception lors du partage (voir plus bas). Cette politique suit la loi fédérale suisse sur la protection des données (LPD) et le règlement général de l’UE sur la protection des données (RGPD).',
     sections: [
       { h: 'Responsable', body: [`${CONTACT.name}, Suisse. E-mail : [${CONTACT.email}](mailto:${CONTACT.email})`] },
-      { h: 'Tes photos', body: ['Albumize lit et évalue tes photos uniquement dans ton navigateur. Aucune photo, aucun aperçu et aucune évaluation ne sont envoyés à nous ou à des tiers. Le navigateur ne donne à la page que les photos et dossiers que tu choisis toi-même.'] },
+      { h: 'Tes photos', body: ['Albumize lit et évalue tes photos uniquement dans ton navigateur. Aucune photo, aucun aperçu et aucune évaluation ne sont envoyés à nous ou à des tiers. Le navigateur ne donne à la page que les photos et dossiers que tu choisis toi-même.', 'Si tu partages sur Android des photos d’une autre app vers l’app Albumize installée, Albumize les reçoit dans ton navigateur. Seulement si tu as supprimé les données du site d’Albumize alors que l’app reste installée, le navigateur envoie les photos partagées, avec leur lieu de prise de vue, à Cloudflare. Albumize n’a pas de serveur qui les reçoit, les enregistre ou les analyse. Après avoir supprimé les données du site, ouvre Albumize une fois avant de partager à nouveau des photos.'] },
       { h: 'Hébergement : Cloudflare', body: [
         'Le site est servi par Cloudflare Pages (Cloudflare, Inc., États-Unis). Lors d’une visite, Cloudflare traite les données techniquement nécessaires, surtout ton adresse IP, l’adresse consultée, l’heure et l’identifiant du navigateur, pour livrer le site et le protéger contre les attaques. Nous n’analysons pas ces données.',
         'La base légale est notre intérêt légitime à un fonctionnement sûr (art. 6, par. 1, let. f RGPD). Cloudflare est certifiée selon le EU-U.S. et le Swiss-U.S. Data Privacy Framework. [Confidentialité chez Cloudflare](https://www.cloudflare.com/fr-fr/privacypolicy/)',
@@ -105,10 +105,10 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
   },
   it: {
     title: 'Informativa sulla privacy',
-    lead: 'Albumize è un’app web gratuita, senza account e senza un server che riceve foto. Le tue foto non lasciano mai il tuo dispositivo. Questa informativa segue la legge federale svizzera sulla protezione dei dati (LPD) e il regolamento generale UE sulla protezione dei dati (GDPR).',
+    lead: 'Albumize è un’app web gratuita, senza account e senza un server che riceve foto. Le tue foto restano sul tuo dispositivo, con una rara eccezione quando le condividi (vedi sotto). Questa informativa segue la legge federale svizzera sulla protezione dei dati (LPD) e il regolamento generale UE sulla protezione dei dati (GDPR).',
     sections: [
       { h: 'Titolare', body: [`${CONTACT.name}, Svizzera. E-mail: [${CONTACT.email}](mailto:${CONTACT.email})`] },
-      { h: 'Le tue foto', body: ['Albumize legge e valuta le tue foto solo nel tuo browser. Nessuna foto, anteprima o valutazione viene inviata a noi o a terzi. Il browser dà alla pagina solo le foto e le cartelle che scegli tu.'] },
+      { h: 'Le tue foto', body: ['Albumize legge e valuta le tue foto solo nel tuo browser. Nessuna foto, anteprima o valutazione viene inviata a noi o a terzi. Il browser dà alla pagina solo le foto e le cartelle che scegli tu.', 'Se su Android condividi foto da un’altra app con l’app Albumize installata, Albumize le riceve nel tuo browser. Solo se hai cancellato i dati del sito di Albumize mentre l’app resta installata, il browser invia le foto condivise, con il luogo dello scatto, a Cloudflare. Albumize non ha un server che le riceve, le salva o le analizza. Dopo aver cancellato i dati del sito, apri Albumize una volta prima di condividere di nuovo delle foto.'] },
       { h: 'Hosting: Cloudflare', body: [
         'Il sito è fornito da Cloudflare Pages (Cloudflare, Inc., USA). Durante la visita, Cloudflare tratta i dati tecnicamente necessari, soprattutto il tuo indirizzo IP, l’indirizzo visitato, l’ora e l’identificativo del browser, per fornire il sito e proteggerlo dagli attacchi. Non analizziamo questi dati.',
         'La base giuridica è il nostro legittimo interesse a un funzionamento sicuro (art. 6, par. 1, lett. f GDPR). Cloudflare è certificata secondo l’EU-U.S. e lo Swiss-U.S. Data Privacy Framework. [Privacy presso Cloudflare](https://www.cloudflare.com/it-it/privacypolicy/)',
@@ -133,10 +133,10 @@ const TEXT: Record<Lang, { title: string; lead: string; sections: Section[]; bac
   },
   es: {
     title: 'Política de privacidad',
-    lead: 'Albumize es una aplicación web gratuita, sin cuenta y sin un servidor que reciba fotos. Tus fotos nunca salen de tu dispositivo. Esta política sigue la Ley Federal suiza de Protección de Datos (LPD) y el Reglamento General de Protección de Datos de la UE (RGPD).',
+    lead: 'Albumize es una aplicación web gratuita, sin cuenta y sin un servidor que reciba fotos. Tus fotos se quedan en tu dispositivo, con una rara excepción al compartir (ver abajo). Esta política sigue la Ley Federal suiza de Protección de Datos (LPD) y el Reglamento General de Protección de Datos de la UE (RGPD).',
     sections: [
       { h: 'Responsable', body: [`${CONTACT.name}, Suiza. Correo: [${CONTACT.email}](mailto:${CONTACT.email})`] },
-      { h: 'Tus fotos', body: ['Albumize lee y valora tus fotos solo en tu navegador. No se envían fotos, miniaturas ni valoraciones a nosotros ni a terceros. El navegador solo da a la página las fotos y carpetas que tú eliges.'] },
+      { h: 'Tus fotos', body: ['Albumize lee y valora tus fotos solo en tu navegador. No se envían fotos, miniaturas ni valoraciones a nosotros ni a terceros. El navegador solo da a la página las fotos y carpetas que tú eliges.', 'Si en Android compartes fotos de otra app con la app Albumize instalada, Albumize las recibe en tu navegador. Solo si has borrado los datos del sitio de Albumize y la app sigue instalada, el navegador envía las fotos compartidas, con su ubicación, a Cloudflare. Albumize no tiene un servidor que las reciba, guarde o analice. Después de borrar los datos del sitio, abre Albumize una vez antes de volver a compartir fotos.'] },
       { h: 'Alojamiento: Cloudflare', body: [
         'El sitio lo sirve Cloudflare Pages (Cloudflare, Inc., EE. UU.). Al visitarlo, Cloudflare trata datos técnicamente necesarios, sobre todo tu dirección IP, la dirección visitada, la hora y el identificador del navegador, para entregar el sitio y protegerlo de ataques. No analizamos estos datos.',
         'La base jurídica es nuestro interés legítimo en un funcionamiento seguro (art. 6.1.f RGPD). Cloudflare está certificada según el EU-U.S. y el Swiss-U.S. Data Privacy Framework. [Privacidad en Cloudflare](https://www.cloudflare.com/es-es/privacypolicy/)',

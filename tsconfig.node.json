@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "src/build/headers.ts", "src/build/seo.ts"]
+  "include": ["vite.config.ts", "src/build/headers.ts", "src/build/inferenceQueue.ts", "src/build/seo.ts"]
 }

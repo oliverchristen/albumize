@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { pruneOrphanCopies } from './copies'
+import { deleteCopies, pruneOrphanCopies } from './copies'
 
 /** Browser-private storage with a folder `copies` that holds `folders`: name → time its files were written. */
 function fakeStorage(folders: Record<string, number[]>) {
@@ -24,5 +24,14 @@ describe('pruneOrphanCopies', () => {
     const folders = fakeStorage({ listed: [now - 100 * hour], cut: [now - 2 * hour, now - 3 * hour], writing: [now - 2 * hour, now - 60_000], empty: [] })
     expect(await pruneOrphanCopies(['listed'], now)).toBe(2)
     expect(Object.keys(folders).sort()).toEqual(['listed', 'writing'])
+  })
+})
+
+describe('deleteCopies', () => {
+  it('deletes only the named copies, not one being written', async () => {
+    const now = Date.now()
+    const folders = fakeStorage({ old: [now], writing: [now], kept: [now] })
+    await deleteCopies(['old', 'gone'])
+    expect(Object.keys(folders).sort()).toEqual(['kept', 'writing'])
   })
 })

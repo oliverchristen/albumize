@@ -108,14 +108,28 @@ export async function pruneOrphanCopies(listed: string[], now = Date.now()): Pro
   return deleted
 }
 
-/** Deletes copies whose folder is no longer listed (or all, with an empty list). */
-export async function pruneCopies(keep: string[]): Promise<void> {
+/** Deletes all copies. */
+export async function pruneCopies(): Promise<void> {
   if (!copiesSupported()) return
   try {
     const r = await root()
     const names: string[] = []
     for await (const n of r.keys()) names.push(n)
-    for (const n of names) if (!keep.includes(n)) await r.removeEntry(n, { recursive: true })
+    for (const n of names) await r.removeEntry(n, { recursive: true })
+  } catch (e) {
+    console.warn('Could not delete copies', e)
+  }
+}
+
+/**
+ * Deletes the named copies only. A copy that is still being written is not in the folder list yet, so deleting
+ * "all that are not listed" here would take it away.
+ */
+export async function deleteCopies(names: string[]): Promise<void> {
+  if (!copiesSupported() || !names.length) return
+  try {
+    const r = await root()
+    for (const n of names) await r.removeEntry(n, { recursive: true }).catch((e: unknown) => console.warn('Could not delete the copy', n, e))
   } catch (e) {
     console.warn('Could not delete copies', e)
   }
