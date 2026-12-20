@@ -255,6 +255,9 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .viewer.immersive { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); background: #000; }
 .viewer.immersive .side { display: none; }
 .viewer.immersive figure { padding: 0; }
+/* Under the system bars of an installed app, the viewer's colour instead of the page's. */
+html:has(.viewer) { background: #12111a; }
+html:has(.viewer.immersive) { background: #000; }
 .viewer .act { display: flex; gap: 8px; }
 .viewer .act .primary { flex: 1; }
 .viewer .act .auto { flex: 0 0 48px; padding: 0; font-size: 20px; }
