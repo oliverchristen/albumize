@@ -79,9 +79,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     const now = performance.now(), last = pace.current
     if (index !== last.index) pace.current = { index, at: now, dir: index > last.index ? 1 : -1, fast: now - last.at < 700 }
     const { dir, fast } = pace.current
-    // After the shown photo had a moment to load, so the neighbours do not slow it down.
-    const h = setTimeout(() => void preload(list, index, dir, fast), fast ? 0 : 120)
-    return () => clearTimeout(h)
+    // The shown photo loads first, then its neighbours; the analysis waits meanwhile.
+    void preload(list, index, dir, fast)
   }, [list, index])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
