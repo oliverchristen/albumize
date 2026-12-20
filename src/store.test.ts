@@ -44,6 +44,12 @@ describe('store', () => {
     it('tries again for data saved before the date of the try was kept', () => {
       expect(needsAnalysis(done({ ml: true }), clip, now)).toBe(true)
     })
+    it('tries the face model and DINOv2 again a day after they missed a photo', () => {
+      const precise = { clip: true, faces: true }
+      expect(needsAnalysis(done({ ml: true, emb, preciseTried: now - 3600_000 }), precise, now)).toBe(false)
+      expect(needsAnalysis(done({ ml: true, emb, preciseTried: now - 2 * DAY }), precise, now)).toBe(true)
+      expect(needsAnalysis(done({ ml: true, emb, faces: { faces: 1, closed: 0, smile: 0.5 }, dino: emb }), precise, now)).toBe(false)
+    })
     it('does not need the models in the fast mode', () => {
       expect(needsAnalysis(done({ ml: false }), { clip: false, faces: false }, now)).toBe(false)
     })

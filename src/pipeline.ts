@@ -165,7 +165,7 @@ export class Pipeline {
     const thumb = this.thumbs.get(photo.id)
     this.thumbs.delete(photo.id)
     if (!thumb) return
-    this.toSave.push([photo.key, toSaved(photo, thumb, ml)])
+    this.toSave.push([photo.key, toSaved(photo, thumb, ml, this.ml.faces !== 'off')])
     if (!this.saveTimer) {
       this.saveTimer = window.setTimeout(() => {
         this.saveTimer = 0
