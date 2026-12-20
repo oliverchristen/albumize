@@ -175,6 +175,8 @@ function offline(): Plugin {
 }
 
 export default defineConfig({
+  // Shown in the footer, so a test on a phone can tell which version runs.
+  define: { __VERSION__: JSON.stringify((process.env.GITHUB_SHA ?? 'dev').slice(0, 7)) },
   plugins: [react(), { ...seo(), enforce: 'post' }, mediapipeAssets(), securityHeaders(), onnxEngine(), offline(), inferenceQueue],
   optimizeDeps: { rolldownOptions: { plugins: [inferenceQueue] } },
   build: { chunkSizeWarningLimit: 700 },

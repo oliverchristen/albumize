@@ -2,7 +2,7 @@ import type { Photo } from './analysis/types'
 import type { WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip } from './ml/clip'
 import type { Faces } from './ml/faces'
-import { held, onRelease } from './priority'
+import { held, onRelease, viewing } from './priority'
 import { loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type Saved } from './store'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
@@ -13,6 +13,8 @@ const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i
 const MAX_PENDING = 24
 /** Photos the AI models take in one pass; batches run faster than single photos. */
 const ML_BATCH = 8
+/** While the viewer is open: one photo per pass, so a pass that cannot be stopped is short (phones run it on the main thread). */
+const ML_BATCH_VIEWING = 1
 
 /**
  * Longest time a worker may take for one photo while the page is visible. A worker that crashes (e.g. out of memory)
@@ -242,8 +244,11 @@ export class Pipeline {
     const max = matchMedia('(pointer: coarse)').matches ? 2 : memory < 8 ? 4 : 8
     const n = Math.max(1, Math.min(max, Math.floor(cores / 2), cores - 1))
     while (this.workers.length < n) this.workers.push(this.spawn())
+    // While the viewer is open, one worker only: the cores go to the photo the user looks at.
+    let free = viewing() ? 1 - this.workers.filter((s) => s.busy).length : n
     for (const slot of this.workers) {
       if (slot.busy || !this.queue.length) continue
+      if (free-- <= 0) break
       if (this.pending.length >= MAX_PENDING) break
       const photo = this.queue.shift()!
       photo.status = 'run'
@@ -281,7 +286,7 @@ export class Pipeline {
     this.mlRunning = true
     try {
       while (this.pending.length && !this.paused && !this.disposed && !held()) {
-        const batch = this.pending.splice(0, ML_BATCH)
+        const batch = this.pending.splice(0, viewing() ? ML_BATCH_VIEWING : ML_BATCH)
         this.pump()
         let hidden = document.visibilityState === 'hidden'
         const onHide = () => { hidden = true }

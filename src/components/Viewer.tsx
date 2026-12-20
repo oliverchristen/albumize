@@ -9,6 +9,7 @@ import { ShotDetails } from './ShotDetails'
 import { useStored } from '../settings'
 import { isLang, LOCALE } from '../languages'
 import { fullImageUrl, preload } from './fullImages'
+import { startViewing } from '../priority'
 import { IconArrowLeft, IconArrowRight, IconFullscreen, IconFullscreenEnd } from './Icons'
 
 interface Props {
@@ -33,6 +34,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   // Open or closed as last time; at first open on wide screens.
   const [rating, setRating] = useStored<boolean | null>('ratingDetails', null, (v): v is boolean | null => v === null || typeof v === 'boolean')
   useEffect(() => { closeRef.current?.focus() }, [])
+  // The analysis goes slower while the viewer is open.
+  useEffect(() => startViewing(), [])
   const root = useRef<HTMLDivElement>(null)
   // Only the photo, on black. On all devices; the browser's full screen comes on top where it exists (not on the iPhone).
   const [immersive, setImmersive] = useState(false)
