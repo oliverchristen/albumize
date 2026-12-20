@@ -74,3 +74,21 @@ describe('reopenFolder', () => {
     expect(await reopenFolder(folder('prompt', 'denied'), () => {})).toBeNull()
   })
 })
+
+describe('readFolder while the viewer is open', () => {
+  it('stops opening files and goes on when the viewer closes', async () => {
+    const { readFolder } = await import('./drop')
+    const { startViewing } = await import('../priority')
+    let opened = 0
+    const file = (name: string) => ({ kind: 'file', name, getFile: async () => { opened++; return new File(['x'], name) } })
+    const dir = { kind: 'directory', name: 'd', values: async function* () { for (let i = 0; i < 40; i++) yield file(`p${i}.jpg`) } }
+    const close = startViewing()
+    const batches: number[] = []
+    const done = readFolder(dir as never, (b) => { batches.push(b.length) })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(opened).toBe(0)
+    close()
+    expect(await done).toBe(40)
+    expect(opened).toBe(40)
+  })
+})
