@@ -10,6 +10,7 @@ import { policyUrl } from '../i18n'
 import { forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 import { claimShared, takeShared } from '../share'
+import { lastOpened } from './lastOpened'
 
 export interface Origin { dir: DirEntry; copy: boolean }
 
@@ -227,7 +228,8 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
           {(!!session?.count || folders.length > 0) && (
             <div className="resume">
               <b>{t('resume.title')}</b>
-              {!!session?.count && (
+              {/* With the folder list, each entry tells enough; the summary is for picking the same photos again. */}
+              {!!session?.count && !folders.length && (
                 <span>{t('resume.text', { count: session.count, chosen: session.overrides.length, date: new Date(session.savedAt).toLocaleDateString(i18n.language) })}</span>
               )}
               {folders.length > 0
@@ -237,7 +239,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
                       <li key={f.opened}>
                         <button type="button" onClick={() => void reopen(f)}>
                           <b>{f.name}</b>
-                          <span>{t('resume.folder', { count: f.count, date: new Date(f.opened).toLocaleDateString(i18n.language) })}</span>
+                          <span>{lastOpened(f.opened, i18n.language) ? t('resume.folder', { count: f.count, when: lastOpened(f.opened, i18n.language) }) : t('resume.folderToday', { count: f.count })}</span>
                         </button>
                         <button type="button" className="remove" aria-label={t('resume.remove', { name: f.name })} title={t('resume.remove', { name: f.name })} onClick={() => setRemove(f)}>
                           <IconTrash />
