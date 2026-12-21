@@ -26,6 +26,15 @@ threshold is the highest similarity between two different photos, so neither mod
 DINOv2 judges image structure, CLIP judges content. CLIP stays for aesthetics, because the LAION head needs it.
 Thresholds per similarity level: `DINO` in `src/selection/select.ts`.
 
+## GPU or CPU
+
+CLIP and DINOv2 use WebGPU (q4f16) where the GPU has 16-bit floats, on phones too; otherwise WebAssembly (q8).
+Some phone GPUs stall, crash the tab or return wrong values. So each model first runs a test batch: two synthetic
+images, four times each (`src/ml/gpuCheck.ts`). The answers must come within 30 s, be finite, be the same for the same
+image and differ between the two images. A model that fails, or whose tab closes during the test, uses WebAssembly on
+that device until the browser version changes. Plausible but wrong values pass the test. The face model stays on the
+CPU on phones.
+
 ## Documents and screenshots
 
 CLIP compares each photo's embedding with 46 short texts: 21 for documents and screenshots ("a photo of a receipt",
