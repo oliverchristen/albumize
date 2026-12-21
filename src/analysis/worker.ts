@@ -60,9 +60,10 @@ scope.onmessage = async (e) => {
     const t2 = performance.now()
     const thumb = await downscale(a, a.width, a.height, 360).convertToBlob({ type: 'image/jpeg', quality: 0.82 })
     const steps: Steps = { read: t0 - tr, decode: t1 - t0, measure: t2 - t1, thumb: performance.now() - t2 }
-    const time = exifTime(head)
+    // HEIC can keep its EXIF block after the first 256 KB: so from the whole file.
+    const time = exifTime(whole)
     let shot: ShotInfo | null = null
-    try { shot = exifInfo(head) } catch { /* details are optional */ }
+    try { shot = exifInfo(whole) } catch { /* details are optional */ }
     const bitmap = a.transferToImageBitmap()
     const msg: WorkerResponse = { id, ok: true, width, height, time, shot, thumb, bitmap, metrics, steps }
     scope.postMessage(msg, [bitmap])
