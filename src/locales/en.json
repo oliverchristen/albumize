@@ -99,14 +99,14 @@
     "failed": "The AI models could not load. Simple measures apply.",
     "clip": "CLIP and LAION aesthetics",
     "faces": "faces",
-    "copy": "Copy error message",
+    "copy": "Copy error",
     "copied": "Error message copied.",
     "reason": "Reason: {{error}}",
     "device": {
       "gpu": "Runs on the graphics card.",
       "mixed": "Runs partly on the graphics card, partly on the processor.",
-      "cpu": "Runs on the processor: the graphics card failed the test.",
-      "nogpu": "Runs on the processor: the browser offers no suitable graphics card."
+      "cpu": "Runs on the processor: graphics card unsuitable.",
+      "nogpu": "Runs on the processor: no suitable graphics card in the browser."
     }
   },
   "settings": {

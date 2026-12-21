@@ -76,7 +76,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   } else if (ml.clip === 'ready' && ml.faces === 'ready') mlText = t('ml.ready')
   else if (ml.clip === 'ready' || ml.faces === 'ready') mlText = t('ml.partial', { which: ml.clip === 'ready' ? t('ml.clip') : t('ml.faces') })
   else if (ml.clip === 'failed') mlText = t('ml.failed')
-  if (ml.clip === 'ready' && ml.device) mlText += ' ' + t(`ml.device.${ml.device}`)
+  const mlOn = ml.clip !== 'off' || ml.faces !== 'off'
 
   const toFolder = async () => {
     if (!canWriteFolder()) { onToast(t('export.noFolderApi')); return }
@@ -163,13 +163,14 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <span className="pct">{pct}&nbsp;%</span>
         </div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
-        {reading && <p className="note">{reading}</p>}
-        {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}{offline && ` ${t('stats.errorsOffline')}`}</p>}
-        <p className="note">{mlText}</p>
-        {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
-        {ml.clip === 'ready' && ml.device === 'cpu' && ml.gpuProblem && (
-          <p className="note small gpu-problem">
-            <button type="button" className="link" onClick={() => navigator.clipboard?.writeText(ml.gpuProblem!).then(() => onToast(t('ml.copied')), () => {})}>{t('ml.copy')}</button>
+        {/* Lines that change text keep a fixed height (two lines each), so nothing below moves while the models load. */}
+        <p className="note two-lines">{mlText}</p>
+        {mlOn && (
+          <p className="note two-lines gpu-problem">
+            {ml.clip === 'ready' && ml.device ? t(`ml.device.${ml.device}`) : '\u00a0'}
+            {ml.clip === 'ready' && ml.device === 'cpu' && ml.gpuProblem && (
+              <>{' '}<button type="button" className="link" onClick={() => navigator.clipboard?.writeText(ml.gpuProblem!).then(() => onToast(t('ml.copied')), () => {})}>{t('ml.copy')}</button></>
+            )}
           </p>
         )}
         {onUpgrade && (
@@ -185,7 +186,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
             <p className="note status-line">{status}</p>
             <p className="note small pace">{t('stats.pace', { opened: rate(pace.opened), analysed: rate(pace.analysed) })}</p>
             {/* Always shown while models run, so the lines below do not jump when the first batch is done. */}
-            {(ml.clip === 'ready' || ml.faces === 'ready') && (
+            {mlOn && (
               <p className="note small pace">{t('stats.paceModels', { models: pace.models === undefined ? '\u2007\u2007\u2007–' : rate(pace.models) })}</p>
             )}
             <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
@@ -197,6 +198,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
             </div>
           </div>
         </div>
+        {/* Lines that come and go stand last, so they move nothing in the box. */}
+        {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
+        {reading && <p className="note">{reading}</p>}
+        {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}{offline && ` ${t('stats.errorsOffline')}`}</p>}
       </div>
 
       <div className="box form album">
