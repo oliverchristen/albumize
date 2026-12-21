@@ -45,6 +45,7 @@
       "Touche « Sélectionner » en haut, touche les photos, puis « Ouvrir »."
     ],
     "opening": "Lecture du dossier …",
+    "receiving": "Réception des photos …",
     "folderHint": "Chrome n’accepte pas les disques entiers, ton dossier utilisateur ni « Téléchargements ». Choisis un sous-dossier ou glisse le dossier ici.",
     "trustUpload": "Aucun envoi",
     "trustAccount": "Sans compte",
