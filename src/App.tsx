@@ -279,21 +279,10 @@ export default function App() {
     window.addEventListener('popstate', back)
     return () => {
       window.removeEventListener('popstate', back)
-      // Closed by the logo, step 1 or "Start again": take our entry off again.
+      // Closed by the logo or step 1: take our entry off again.
       if (history.state?.work === true) history.back()
     }
   }, [started])
-
-  const restart = () => {
-    pipeline.dispose()
-    releaseTab()
-    setPipeline(new Pipeline())
-    setChoices(new Map())
-    // Forget only this tab's choices: another tab may work on another folder.
-    void saveChoices(new Set(pipeline.photos.map((p) => p.key)), new Map(), 0)
-    setSession(undefined)
-    setViewer(null)
-  }
 
   /** Analyses the same photos again with "Precise"; photos already analysed that way are taken from storage. */
   const upgrade = () => {
@@ -360,7 +349,6 @@ export default function App() {
                     <input type="file" accept="image/*" multiple onChange={(e) => { addMore([...(e.target.files ?? [])]); e.target.value = ''; menu.current?.removeAttribute('open') }} />
                   </label>
                 )}
-              <ShareApp onToast={(m) => { menu.current?.removeAttribute('open'); setToast(m) }} className="menu-item narrow-only" />
               {installKind !== 'none' && (
                 <button type="button" className="menu-item" onClick={() => {
                   menu.current?.removeAttribute('open')
@@ -369,7 +357,7 @@ export default function App() {
                 }}>{t('install.button')}</button>
               )}
               {mode !== 'precise' && <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); upgrade() }}>{t('stats.upgrade')}</button>}
-              <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); restart() }}>{t('app.restart')}</button>
+              <ShareApp onToast={(m) => { menu.current?.removeAttribute('open'); setToast(m) }} className="menu-item narrow-only" />
             </div>
           </details>
         )}

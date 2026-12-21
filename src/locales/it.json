@@ -10,7 +10,6 @@
     "rescanned_one": "1 nuova foto aggiunta.",
     "rescanned_many": "{{count}} nuove foto aggiunte.",
     "rescanned_other": "{{count}} nuove foto aggiunte.",
-    "restart": "Ricomincia",
     "menu": "Menu"
   },
   "drop": {
