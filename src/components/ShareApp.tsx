@@ -3,7 +3,7 @@ import { IconShareApp } from './Icons'
 import { pageUrl } from '../i18n'
 
 /** Shares the link to Albumize (not any photo) with the system share sheet, or copies it. */
-export function ShareApp({ onToast, className = 'link', icon = false }: { onToast(text: string): void, className?: string, icon?: boolean }) {
+export function ShareApp({ onToast, className = 'link' }: { onToast(text: string): void, className?: string }) {
   const { t } = useTranslation()
   const share = async () => {
     const url = pageUrl()
@@ -20,11 +20,8 @@ export function ShareApp({ onToast, className = 'link', icon = false }: { onToas
     }
   }
   return (
-    <button
-      type="button" className={`share-app ${className}`} onClick={() => void share()}
-      aria-label={icon ? t('shareApp.button') : undefined} title={icon ? t('shareApp.button') : undefined}
-    >
-      {className === 'link' ? t('shareApp.button') : <><IconShareApp />{!icon && ` ${t('shareApp.button')}`}</>}
+    <button type="button" className={`share-app ${className}`} onClick={() => void share()}>
+      {className === 'link' ? t('shareApp.button') : <><IconShareApp /> {t('shareApp.button')}</>}
     </button>
   )
 }
