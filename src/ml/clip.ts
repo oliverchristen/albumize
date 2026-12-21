@@ -3,7 +3,7 @@
 // The model (about 90 MB) comes from Hugging Face once, at a fixed commit and checked by SHA-256 (see integrity.ts),
 // and stays in the browser's cache. The ONNX Runtime engine comes from this site (see engine.ts).
 import { setupEngine } from './engine'
-import { gpuAllowed, gpuProblem, implausible, lastPipelineError, markGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
+import { gpuAllowed, gpuProblem, implausible, lastPipelineError, markGpu, notGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
 import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, verifiedFetch } from './integrity'
 import laion from './laion_vit_b_32.json'
 
@@ -147,6 +147,8 @@ async function createModels(onProgress: Progress): Promise<Models> {
     } catch (e) {
       console.warn(`${name} on WebGPU failed, using WebAssembly`, e)
       const gpuError = lastPipelineError()
+      // A failed download: no verdict on the GPU, this visit only runs on the processor.
+      if (!gpuError && notGpu(e)) { markGpu(name, undefined); m?.dispose().catch(() => {}); return null }
       markGpu(name, 'bad', `${e instanceof Error ? e.message : e}${gpuError ? ` | GPU: ${gpuError}` : ''}`.slice(0, 1000))
       // Frees the GPU memory; a model left loaded slows the phone down.
       m?.dispose().catch(() => {})
