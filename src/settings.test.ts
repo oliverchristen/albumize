@@ -4,7 +4,7 @@ import { parseSettings } from './settings'
 
 describe('parseSettings', () => {
   it('keeps valid values', () => {
-    const s = { target: 80, weight: 30, similarity: 5, blur: 0, eyes: false, spread: false }
+    const s = { target: 80, weight: 30, similarity: 5, blur: 0, eyes: false, docs: false, spread: false }
     expect(parseSettings(s)).toEqual(s)
   })
   it('gives damaged, missing or out-of-range values their default or limit', () => {

@@ -3,7 +3,8 @@ import { hamming } from '../analysis/metrics'
 import { hash, photo } from '../test/factories'
 import { DEFAULT_SETTINGS, group, hashDistance, select, sharpness, type Override } from './select'
 
-const s = (over = {}) => ({ ...DEFAULT_SETTINGS, spread: false, ...over })
+// Synthetic embeddings can look like documents to CLIP's text vectors; that check has its own test.
+const s = (over = {}) => ({ ...DEFAULT_SETTINGS, spread: false, docs: false, ...over })
 const none = new Map<number, Override>()
 const unitVec = (i: number, j = i, mix = 0) => {
   const v = new Float32Array(512)
@@ -178,5 +179,18 @@ describe('grouping', () => {
     const d = photo({ id: 4, time: 0, hasExifTime: false, m: { hash: h } })
     const groups = group([a, b, c, d], 3, (p) => -p.id)
     expect(groups.map((g) => g.map((p) => p.id))).toEqual([[1, 2, 4], [3]])
+  })
+})
+
+describe('documents and screenshots', () => {
+  it('sorts out a screenshot with its reason, and keeps it when the setting is off', () => {
+    const a = photo({ id: 1, emb: unitVec(0) })
+    const b = photo({ id: 2, emb: unitVec(9) })
+    b.name = 'Screenshot_20240101-120000.png'
+    const on = select([a, b], s({ target: 2, docs: true }), none)
+    expect(on.selected.has(2)).toBe(false)
+    expect(on.ratings.get(2)!.reason).toEqual({ kind: 'flags', flags: ['screenshot'] })
+    expect(select([a, b], s({ target: 2, docs: false }), none).selected.has(2)).toBe(true)
+    expect(select([a, b], s({ target: 2, docs: true }), new Map([[2, 'in' as Override]])).selected.has(2)).toBe(true)
   })
 })

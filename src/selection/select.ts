@@ -1,5 +1,6 @@
 import { colorDistance, cosine, hamming } from '../analysis/metrics'
 import type { Photo } from '../analysis/types'
+import { contentKind } from '../ml/content'
 
 export interface Settings {
   /** Number of photos in the album. */
@@ -12,15 +13,17 @@ export interface Settings {
   blur: number
   /** Sort out photos where someone has both eyes closed. */
   eyes: boolean
+  /** Sort out documents and screenshots (receipts, notes, whiteboards …). */
+  docs: boolean
   /** Spread the album over the whole event in time. */
   spread: boolean
 }
 
-export const DEFAULT_SETTINGS: Settings = { target: 60, weight: 50, similarity: 3, blur: 2, eyes: true, spread: true }
+export const DEFAULT_SETTINGS: Settings = { target: 60, weight: 50, similarity: 3, blur: 2, eyes: true, docs: true, spread: true }
 
 export type Override = 'in' | 'out'
 
-export type Flag = 'blurred' | 'dark' | 'bright' | 'overexposed' | 'lowRes' | 'eyesClosed'
+export type Flag = 'blurred' | 'dark' | 'bright' | 'overexposed' | 'lowRes' | 'eyesClosed' | 'document' | 'screenshot'
 
 export type Reason =
   | { kind: 'manualIn' }
@@ -211,6 +214,8 @@ export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 're
     if (m.hi > 0.25) flags.push('overexposed')
     if (mp < 0.8) flags.push('lowRes')
     if (s.eyes && f && f.closed > 0) flags.push('eyesClosed')
+    const kind = s.docs ? contentKind(p) : null
+    if (kind) flags.push(kind)
     const w = s.weight / 100
     out.set(p.id, { total: (1 - w) * quality + w * attractiveness, quality, attractiveness, flags, parts })
   }
