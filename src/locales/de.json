@@ -278,7 +278,7 @@
           {
             "id": "models",
             "q": "Woher kommen die KI-Modelle?",
-            "a": "Alle Modelle sind offen und frei nutzbar, auch kommerziell.\n\n- **CLIP** (ähnliche Fotos, Dokumente und Screenshots): OpenAI, 2021 mit einer Forschungsarbeit veröffentlicht, MIT-Lizenz. Gelernt an rund 400 Millionen Bild-Text-Paaren aus dem Internet. Joshua Lochner (Hugging Face) hat es für den Browser umgewandelt.\n- **DINOv2** (Serien, nur im Modus „Genau“): Meta, Apache 2.0. Erkennt Serien und Fast-Duplikate genauer als CLIP, weil es auf den Bildaufbau achtet.\n- **LAION Aesthetics Predictor** (Attraktivität): LAION, ein gemeinnütziger Verein aus Deutschland, MIT-Lizenz. Gelernt aus Bewertungen von Menschen.\n- **MediaPipe Face Landmarker** (Augen, Lächeln): Google, Apache 2.0. Misst Augen und Mund, erkennt aber nicht, wer eine Person ist.\n- **ONNX Runtime** (Rechen-Engine): Microsoft, MIT-Lizenz.\n\n**Herkunft:** CLIP lädt Albumize einmalig von Hugging Face. Alles andere liefert Albumize selbst aus. Danach liegt alles im Cache des Browsers. Hugging Face sieht nur deine IP-Adresse und welche Datei geladen wird, nie ein Foto.\n\n**Schutz vor ausgetauschten Dateien:** Albumize lädt CLIP in einer fest gewählten Version. Jede Datei, auch die Engine, wird mit einer SHA-256-Prüfsumme aus dem Quellcode verglichen. Stimmt sie nicht, verwendet Albumize die Datei nicht.\n\n**Grenzen:** Der Geschmack der Modelle kommt aus Internetdaten und ist eher westlich geprägt. Gesichter werden je nach Licht, Alter oder Hautfarbe unterschiedlich gut erkannt. Darum kannst du jede Wahl ändern.\n\nDer Modus „Schnell“ verwendet keine KI-Modelle."
+            "a": "Alle Modelle sind offen und frei nutzbar, auch kommerziell.\n\n- **CLIP** (ähnliche Fotos, Dokumente und Screenshots): OpenAI, 2021 mit einer Forschungsarbeit veröffentlicht, MIT-Lizenz. Gelernt an rund 400 Millionen Bild-Text-Paaren aus dem Internet. Joshua Lochner (Hugging Face) hat es für den Browser umgewandelt.\n- **DINOv2** (Serien, nur im Modus „Genau“): Meta, Apache 2.0. Erkennt Serien und Fast-Duplikate genauer als CLIP, weil es auf den Bildaufbau achtet.\n- **LAION Aesthetics Predictor** (Attraktivität): LAION, ein gemeinnütziger Verein aus Deutschland, MIT-Lizenz. Gelernt aus Bewertungen von Menschen.\n- **MediaPipe Face Landmarker** (Augen, Lächeln, Mund, Blick): Google, Apache 2.0. Misst Augen und Mund, erkennt aber nicht, wer eine Person ist.\n- **ONNX Runtime** (Rechen-Engine): Microsoft, MIT-Lizenz.\n\n**Herkunft:** CLIP und DINOv2 lädt Albumize einmalig von Hugging Face. Alles andere liefert Albumize selbst aus. Danach liegt alles im Cache des Browsers. Hugging Face sieht nur deine IP-Adresse und welche Datei geladen wird, nie ein Foto.\n\n**Schutz vor ausgetauschten Dateien:** Albumize lädt CLIP und DINOv2 in einer fest gewählten Version. Jede Datei, auch die Engine, wird mit einer SHA-256-Prüfsumme aus dem Quellcode verglichen. Stimmt sie nicht, verwendet Albumize die Datei nicht.\n\n**Grenzen:** Der Geschmack der Modelle kommt aus Internetdaten und ist eher westlich geprägt. Gesichter werden je nach Licht, Alter oder Hautfarbe unterschiedlich gut erkannt. Darum kannst du jede Wahl ändern.\n\nDer Modus „Schnell“ verwendet keine KI-Modelle."
           },
           {
             "q": "Kann jemand über Albumize auf meine Fotos zugreifen?",
@@ -315,7 +315,11 @@
           },
           {
             "q": "Wie wird die Attraktivität eines Fotos bewertet?",
-            "a": "Mit dem offenen LAION Aesthetics Predictor, dazu Lächeln, Farbigkeit und Bildaufbau. Fotos mit geschlossenen Augen erkennt das Gesichtsmodell MediaPipe."
+            "a": "Mit dem offenen LAION Aesthetics Predictor, dazu Lächeln, Farbigkeit und Bildaufbau. Im Modus „Genau“ misst das Gesichtsmodell MediaPipe zusätzlich die Gesichter:\n\n- **Geschlossene Augen:** Das Foto kommt nicht ins Album.\n- **Halb geschlossene Augen, offener Mund, abgewandter Blick:** Das Foto bekommt weniger Punkte. Ist es das beste seiner Gruppe, kommt es trotzdem ins Album."
+          },
+          {
+            "q": "Warum sortiert Albumize Dokumente und Screenshots aus?",
+            "a": "Fotos von Quittungen, Tafeln, Plakaten und Screenshots gehören selten ins Album. Das KI-Modell CLIP erkennt sie, Screenshots auch am Dateinamen. In der Ansicht steht dann „Dokument“ oder „Screenshot“.\n\n- **Ausschalten:** Unter „Mehr Einstellungen“ → „Dokumente und Screenshots aussortieren“.\n- **Einzelnes Foto:** Öffne es und wähle „Ins Album aufnehmen“.\n- **Modus „Schnell“:** Ohne KI erkennt Albumize nur Screenshots am Dateinamen."
           },
           {
             "q": "Warum ist ein Foto nicht im Album?",
@@ -333,6 +337,10 @@
           {
             "q": "Funktioniert Albumize mit Fotobüchern?",
             "a": "Ja. Albumize kopiert die gewählten Originale in einen neuen Ordner oder in eine ZIP-Datei. Die Dateinamen bekommen auf Wunsch eine Nummer (001_…), damit Fotobuch-Programme die Reihenfolge behalten."
+          },
+          {
+            "q": "Wie ändere ich den Namen des Albums?",
+            "a": "Albumize schlägt einen Namen aus den Aufnahmedaten vor, zum Beispiel „12.–19. Juli 2026“. Tippe auf den Namen oben in der Seitenleiste oder unter „Name des Albums“ beim Export und gib einen neuen ein. Der Name wird zum Namen des Album-Ordners und der ZIP-Datei."
           },
           {
             "q": "Wie exportiere ich das Album auf Android?",
@@ -357,11 +365,15 @@
         "items": [
           {
             "q": "Kann ich später weitermachen?",
-            "a": "Ja. Albumize speichert Analysen und deine Änderungen im Browser.\n\n- **Ordner:** Unter „Weitermachen“ öffnest du ihn mit einem Tippen wieder.\n- **Einzeln gewählte Fotos, Drive, OneDrive:** Hier vergisst der Browser den Zugriff. Darum legt Albumize eine Kopie im Browser an. Ist sie gross, fragt Albumize zuerst.\n\nDu kannst die Analyse auch mit „Pausieren“ anhalten und mit „Fortsetzen“ weiterführen. Ist Albumize in zwei Tabs offen, arbeitet nur einer. Der andere fragt, ob er übernehmen soll."
+            "a": "Ja. Albumize speichert die Analyse jedes Fotos und deine Änderungen im Browser.\n\n- **Ordner:** Unter „Weitermachen“ öffnest du ihn mit einem Tippen wieder. Albumize analysiert nur neue Fotos.\n- **Einzeln gewählte oder geteilte Fotos, Drive, OneDrive:** Hier vergisst der Browser den Zugriff. Darum legt Albumize eine Kopie im Browser an. Ist sie gross, fragt Albumize zuerst.\n- **Ordner aus der Liste entfernen:** Die Analysen bleiben gespeichert. Wählst du den Ordner wieder, geht es sofort weiter.\n\nIst Albumize in zwei Tabs offen, arbeitet nur einer. Der andere fragt, ob er übernehmen soll."
           },
           {
             "q": "Kann ich Albumize als App installieren?",
             "a": "Ja, auf allen Systemen. Dann startet Albumize wie eine App, mit eigenem Symbol und Fenster.\n\n- **Android:** In Chrome im Menü ⋮ auf „App installieren“ tippen. Edge legt nur eine Verknüpfung mit dem Edge-Symbol an.\n- **iPhone und iPad:** In Safari „Teilen“ → „Zum Home-Bildschirm“, „Als Web-App öffnen“ eingeschaltet lassen.\n- **Mac:** In Safari „Ablage“ → „Zum Dock hinzufügen“. In Chrome das Installieren-Symbol rechts in der Adresszeile.\n- **Windows:** In Chrome oder Edge das Installieren-Symbol rechts in der Adresszeile.\n\n**Sicherer für deine Daten:** Safari löscht die Daten einer Webseite nach 7 Tagen ohne Besuch, bei einer installierten App nicht. Auch andere Browser leeren den Speicher einer installierten App seltener."
+          },
+          {
+            "q": "Kann ich Fotos aus einer anderen App an Albumize teilen?",
+            "a": "Ja, auf Android, wenn Albumize als App installiert ist. Wähle in der Galerie oder in Google Fotos die Fotos, tippe auf „Teilen“ und wähle Albumize. Die Analyse startet sofort.\n\n- **iPhone und iPad:** iOS erlaubt das für Web-Apps nicht. Wähle die Fotos in Albumize mit „Fotos wählen“.\n- **Aufnahmeort:** Android entfernt ihn auch beim Teilen."
           },
           {
             "q": "Chrome meldet: „Ordner kann nicht geöffnet werden, da er Systemdateien enthält“. Was tun?",
@@ -381,11 +393,11 @@
           },
           {
             "q": "Welche Genauigkeit soll ich wählen?",
-            "a": "- **Schnell:** für einen ersten Überblick oder ein altes Gerät. Ohne KI-Modelle, aber ähnliche Fotos findet es nur bei fast gleichem Bild.\n- **Ausgewogen:** für die meisten Fälle. KI für ähnliche Fotos und Ästhetik.\n- **Genau:** für Fotos mit Menschen. Erkennt zusätzlich geschlossene Augen und Lächeln und findet Serien am besten.\n\nDu kannst später mit „Genauer analysieren“ wechseln. Albumize misst dann nur das Fehlende neu."
+            "a": "- **Schnell:** für einen ersten Überblick oder ein altes Gerät. Ohne KI-Modelle, aber ähnliche Fotos findet es nur bei fast gleichem Bild.\n- **Ausgewogen:** für die meisten Fälle. KI für ähnliche Fotos und Ästhetik.\n- **Genau:** für Fotos mit Menschen. Erkennt zusätzlich geschlossene und halb geschlossene Augen, Lächeln, einen offenen Mund und einen abgewandten Blick und findet Serien am besten.\n\nDu kannst später mit „Genauer analysieren“ wechseln. Albumize misst dann nur das Fehlende neu."
           },
           {
             "q": "Wie viele Fotos schafft Albumize, und wie lange dauert es?",
-            "a": "Albumize schafft auch mehr als 20 000 Fotos. Es lädt die Fotos nach und nach und hält nur wenige gleichzeitig im Speicher.\n\n- **Computer mit Grafikkarte:** etwa 10 bis 20 Fotos pro Sekunde, also 1000 Fotos in 1 bis 2 Minuten.\n- **Handy:** deutlich langsamer.\n- **Fotos im Netz** (OneDrive, NAS): Das Netz bremst. Speichere den Ordner vorher auf dem Gerät.\n\nDu kannst jederzeit pausieren oder die Seite schliessen und später weitermachen."
+            "a": "Albumize schafft auch mehr als 20 000 Fotos. Es lädt die Fotos nach und nach und hält nur wenige gleichzeitig im Speicher.\n\n- **Computer mit Grafikkarte:** etwa 10 bis 20 Fotos pro Sekunde, also 1000 Fotos in 1 bis 2 Minuten.\n- **Handy:** langsamer. Auch hier rechnet die KI auf der Grafikkarte, wenn ein Test gelingt. Sonst rechnet sie auf dem Prozessor, und das ist deutlich langsamer.\n- **Fotos im Netz** (OneDrive, NAS): Das Netz bremst. Speichere den Ordner vorher auf dem Gerät.\n\nDie Seitenleiste zeigt, wo die KI rechnet und wie lange es noch dauert. Du kannst die Seite jederzeit schliessen und später weitermachen."
           },
           {
             "q": "Werden RAW-Dateien unterstützt?",

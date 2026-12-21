@@ -283,7 +283,7 @@
           {
             "id": "models",
             "q": "Da dove vengono i modelli di IA?",
-            "a": "Tutti i modelli sono aperti e liberi da usare, anche a scopo commerciale.\n\n- **CLIP** (foto simili, documenti e screenshot): OpenAI, pubblicato nel 2021 con un articolo di ricerca, licenza MIT. Addestrato su circa 400 milioni di coppie immagine-testo da internet. Joshua Lochner (Hugging Face) l’ha convertito per il browser.\n- **DINOv2** (serie, solo in modalità «Precisa»): Meta, Apache 2.0. Riconosce serie e quasi-duplicati in modo più affidabile di CLIP, perché guarda la struttura dell’immagine.\n- **LAION Aesthetics Predictor** (attrattiva): LAION, un’associazione tedesca senza scopo di lucro, licenza MIT. Addestrato su valutazioni di persone.\n- **MediaPipe Face Landmarker** (occhi, sorrisi): Google, Apache 2.0. Misura occhi e bocca, ma non riconosce chi è una persona.\n- **ONNX Runtime** (motore di calcolo): Microsoft, licenza MIT.\n\n**Provenienza:** Albumize carica CLIP una sola volta da Hugging Face e fornisce tutto il resto da sé. Dopo, tutto resta nella cache del browser. Hugging Face vede solo il tuo indirizzo IP e quale file viene caricato, mai una foto.\n\n**Protezione contro file sostituiti:** Albumize carica una versione fissa di CLIP. Ogni file, anche il motore, viene confrontato con un checksum SHA-256 presente nel codice sorgente. Se non corrisponde, Albumize non usa il file.\n\n**Limiti:** il gusto dei modelli viene da dati di internet ed è piuttosto occidentale. I volti vengono riconosciuti più o meno bene a seconda di luce, età o colore della pelle. Per questo puoi cambiare ogni scelta.\n\nLa modalità «Veloce» non usa modelli di IA."
+            "a": "Tutti i modelli sono aperti e liberi da usare, anche a scopo commerciale.\n\n- **CLIP** (foto simili, documenti e screenshot): OpenAI, pubblicato nel 2021 con un articolo di ricerca, licenza MIT. Addestrato su circa 400 milioni di coppie immagine-testo da internet. Joshua Lochner (Hugging Face) l’ha convertito per il browser.\n- **DINOv2** (serie, solo in modalità «Precisa»): Meta, Apache 2.0. Riconosce serie e quasi-duplicati in modo più affidabile di CLIP, perché guarda la struttura dell’immagine.\n- **LAION Aesthetics Predictor** (attrattiva): LAION, un’associazione tedesca senza scopo di lucro, licenza MIT. Addestrato su valutazioni di persone.\n- **MediaPipe Face Landmarker** (occhi, sorrisi, bocca, sguardo): Google, Apache 2.0. Misura occhi e bocca, ma non riconosce chi è una persona.\n- **ONNX Runtime** (motore di calcolo): Microsoft, licenza MIT.\n\n**Provenienza:** Albumize carica CLIP e DINOv2 una sola volta da Hugging Face e fornisce tutto il resto da sé. Dopo, tutto resta nella cache del browser. Hugging Face vede solo il tuo indirizzo IP e quale file viene caricato, mai una foto.\n\n**Protezione contro file sostituiti:** Albumize carica versioni fisse di CLIP e DINOv2. Ogni file, anche il motore, viene confrontato con un checksum SHA-256 presente nel codice sorgente. Se non corrisponde, Albumize non usa il file.\n\n**Limiti:** il gusto dei modelli viene da dati di internet ed è piuttosto occidentale. I volti vengono riconosciuti più o meno bene a seconda di luce, età o colore della pelle. Per questo puoi cambiare ogni scelta.\n\nLa modalità «Veloce» non usa modelli di IA."
           },
           {
             "q": "Qualcuno può accedere alle mie foto tramite Albumize?",
@@ -320,7 +320,11 @@
           },
           {
             "q": "Come viene valutata l’attrattiva di una foto?",
-            "a": "Con il LAION Aesthetics Predictor aperto, più sorrisi, colori e composizione. Il modello dei volti MediaPipe riconosce gli occhi chiusi."
+            "a": "Con il LAION Aesthetics Predictor aperto, più sorrisi, colori e composizione. In modalità «Precisa», il modello dei volti MediaPipe misura anche i volti:\n\n- **Occhi chiusi:** la foto non entra nell’album.\n- **Occhi socchiusi, bocca aperta, sguardo altrove:** la foto riceve meno punti. Se resta la migliore del suo gruppo, entra comunque nell’album."
+          },
+          {
+            "q": "Perché Albumize scarta documenti e screenshot?",
+            "a": "Foto di scontrini, lavagne, cartelloni e screenshot raramente vanno in un album. Il modello di IA CLIP li riconosce, gli screenshot anche dal nome del file. La vista della foto indica allora «documento» o «screenshot».\n\n- **Disattivare:** sotto «Altre impostazioni» → «Scartare documenti e screenshot».\n- **Una sola foto:** aprila e scegli «Aggiungi all’album».\n- **Modalità «Veloce»:** senza IA, Albumize riconosce solo gli screenshot dal nome del file."
           },
           {
             "q": "Perché una foto non è nell’album?",
@@ -338,6 +342,10 @@
           {
             "q": "Albumize funziona con i fotolibri?",
             "a": "Sì. Albumize copia gli originali scelti in una nuova cartella o in un file ZIP. Se vuoi, i nomi dei file ricevono un numero (001_…), così i programmi per fotolibri mantengono l’ordine."
+          },
+          {
+            "q": "Come cambio il nome dell’album?",
+            "a": "Albumize propone un nome dalle date di scatto, per esempio «12–19 luglio 2026». Tocca il nome in alto nella barra laterale, o sotto «Nome dell’album» nell’esportazione, e scrivine uno nuovo. Il nome diventa quello della cartella dell’album e del file ZIP."
           },
           {
             "q": "Come esporto l’album su Android?",
@@ -362,11 +370,15 @@
         "items": [
           {
             "q": "Posso continuare più tardi?",
-            "a": "Sì. Albumize conserva le analisi e le tue modifiche nel browser.\n\n- **Cartelle:** sotto «Riprendi da dove avevi lasciato» le riapri con un tocco.\n- **Foto scelte una per una, Drive, OneDrive:** qui il browser dimentica l’accesso. Per questo Albumize conserva una copia nel browser. Se è grande, Albumize chiede prima.\n\nPuoi anche fermare l’analisi con «Pausa» e continuarla con «Riprendi». Se Albumize è aperto in due schede, ne lavora solo una. L’altra chiede se deve subentrare."
+            "a": "Sì. Albumize conserva l’analisi di ogni foto e le tue modifiche nel browser.\n\n- **Cartelle:** sotto «Riprendi da dove avevi lasciato» le riapri con un tocco. Albumize analizza solo le foto nuove.\n- **Foto scelte una per una o condivise, Drive, OneDrive:** qui il browser dimentica l’accesso. Per questo Albumize conserva una copia nel browser. Se è grande, Albumize chiede prima.\n- **Togliere una cartella dalla lista:** le analisi restano salvate. Se scegli di nuovo la cartella, si continua subito.\n\nSe Albumize è aperto in due schede, ne lavora solo una. L’altra chiede se deve subentrare."
           },
           {
             "q": "Posso installare Albumize come app?",
             "a": "Sì, su tutti i sistemi. Albumize si avvia allora come un’app, con icona e finestra proprie.\n\n- **Android:** in Chrome, menu ⋮ → «Installa app». Edge crea solo un collegamento con l’icona di Edge.\n- **iPhone e iPad:** in Safari «Condividi» → «Aggiungi alla schermata Home», lasciando attivo «Apri come app web».\n- **Mac:** in Safari «Archivio» → «Aggiungi al Dock». In Chrome l’icona di installazione a destra nella barra degli indirizzi.\n- **Windows:** in Chrome o Edge l’icona di installazione a destra nella barra degli indirizzi.\n\n**Più sicuro per i tuoi dati:** Safari elimina i dati di un sito dopo 7 giorni senza visite, ma non quelli di un’app installata. Anche gli altri browser svuotano più di rado la memoria di un’app installata."
+          },
+          {
+            "q": "Posso condividere foto con Albumize da un’altra app?",
+            "a": "Sì, su Android, se Albumize è installato come app. Scegli le foto nella galleria o in Google Foto, tocca «Condividi» e scegli Albumize. L’analisi parte subito.\n\n- **iPhone e iPad:** iOS non lo permette alle app web. Scegli le foto in Albumize con «Scegli foto».\n- **Luogo:** Android lo rimuove anche quando condividi."
           },
           {
             "q": "Chrome dice: «Impossibile aprire questa cartella perché contiene file di sistema». Cosa faccio?",
@@ -386,11 +398,11 @@
           },
           {
             "q": "Quale precisione devo scegliere?",
-            "a": "- **Veloce:** per una prima panoramica o un dispositivo vecchio. Senza modelli di IA, ma trova foto simili solo se sono quasi uguali.\n- **Bilanciata:** per la maggior parte dei casi. IA per foto simili ed estetica.\n- **Precisa:** per foto di persone. Riconosce anche occhi chiusi e sorrisi, e trova meglio le serie.\n\nPuoi cambiare più tardi con «Analizza in modo più preciso». Albumize misura allora solo ciò che manca."
+            "a": "- **Veloce:** per una prima panoramica o un dispositivo vecchio. Senza modelli di IA, ma trova foto simili solo se sono quasi uguali.\n- **Bilanciata:** per la maggior parte dei casi. IA per foto simili ed estetica.\n- **Precisa:** per foto di persone. Riconosce anche occhi chiusi e socchiusi, sorrisi, bocca aperta e sguardo altrove, e trova meglio le serie.\n\nPuoi cambiare più tardi con «Analizza in modo più preciso». Albumize misura allora solo ciò che manca."
           },
           {
             "q": "Quante foto gestisce Albumize, e quanto ci vuole?",
-            "a": "Albumize gestisce anche più di 20 000 foto. Carica le foto poco alla volta e ne tiene in memoria solo poche alla volta.\n\n- **Computer con scheda grafica:** circa 10–20 foto al secondo, quindi 1000 foto in 1–2 minuti.\n- **Telefono:** molto più lento.\n- **Foto in rete** (OneDrive, NAS): la rete rallenta. Salva prima la cartella sul dispositivo.\n\nPuoi mettere in pausa in qualsiasi momento, o chiudere la pagina e continuare più tardi."
+            "a": "Albumize gestisce anche più di 20 000 foto. Carica le foto poco alla volta e ne tiene in memoria solo poche alla volta.\n\n- **Computer con scheda grafica:** circa 10–20 foto al secondo, quindi 1000 foto in 1–2 minuti.\n- **Telefono:** più lento. Anche qui l’IA calcola sulla scheda grafica se un test riesce. Altrimenti calcola sul processore, che è molto più lento.\n- **Foto in rete** (OneDrive, NAS): la rete rallenta. Salva prima la cartella sul dispositivo.\n\nLa barra laterale mostra dove calcola l’IA e quanto manca. Puoi chiudere la pagina in qualsiasi momento e continuare più tardi."
           },
           {
             "q": "I file RAW sono supportati?",

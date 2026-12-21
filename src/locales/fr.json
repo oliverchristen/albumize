@@ -283,7 +283,7 @@
           {
             "id": "models",
             "q": "D’où viennent les modèles d’IA ?",
-            "a": "Tous les modèles sont ouverts et libres d’utilisation, aussi commerciale.\n\n- **CLIP** (photos similaires, documents et captures d’écran) : OpenAI, publié en 2021 avec un article de recherche, licence MIT. Entraîné sur environ 400 millions de paires image-texte d’Internet. Joshua Lochner (Hugging Face) l’a converti pour le navigateur.\n- **DINOv2** (séries, seulement en mode « Précis ») : Meta, Apache 2.0. Reconnaît les séries et les quasi-doublons plus sûrement que CLIP, car il regarde la structure de l’image.\n- **LAION Aesthetics Predictor** (attrait) : LAION, une association allemande à but non lucratif, licence MIT. Entraîné sur des notes données par des personnes.\n- **MediaPipe Face Landmarker** (yeux, sourires) : Google, Apache 2.0. Mesure les yeux et la bouche, mais ne reconnaît pas qui est une personne.\n- **ONNX Runtime** (moteur de calcul) : Microsoft, licence MIT.\n\n**Provenance :** Albumize charge CLIP une seule fois depuis Hugging Face et fournit tout le reste lui-même. Ensuite, tout reste dans le cache du navigateur. Hugging Face voit seulement ton adresse IP et quel fichier est chargé, jamais une photo.\n\n**Protection contre les fichiers remplacés :** Albumize charge une version fixe de CLIP. Chaque fichier, le moteur aussi, est comparé à une somme de contrôle SHA-256 du code source. Si elle ne correspond pas, Albumize n’utilise pas le fichier.\n\n**Limites :** le goût des modèles vient de données d’Internet et a plutôt une empreinte occidentale. Les visages sont plus ou moins bien détectés selon la lumière, l’âge ou la couleur de peau. C’est pourquoi tu peux changer chaque choix.\n\nLe mode « Rapide » n’utilise aucun modèle d’IA."
+            "a": "Tous les modèles sont ouverts et libres d’utilisation, aussi commerciale.\n\n- **CLIP** (photos similaires, documents et captures d’écran) : OpenAI, publié en 2021 avec un article de recherche, licence MIT. Entraîné sur environ 400 millions de paires image-texte d’Internet. Joshua Lochner (Hugging Face) l’a converti pour le navigateur.\n- **DINOv2** (séries, seulement en mode « Précis ») : Meta, Apache 2.0. Reconnaît les séries et les quasi-doublons plus sûrement que CLIP, car il regarde la structure de l’image.\n- **LAION Aesthetics Predictor** (attrait) : LAION, une association allemande à but non lucratif, licence MIT. Entraîné sur des notes données par des personnes.\n- **MediaPipe Face Landmarker** (yeux, sourires, bouche, regard) : Google, Apache 2.0. Mesure les yeux et la bouche, mais ne reconnaît pas qui est une personne.\n- **ONNX Runtime** (moteur de calcul) : Microsoft, licence MIT.\n\n**Provenance :** Albumize charge CLIP et DINOv2 une seule fois depuis Hugging Face et fournit tout le reste lui-même. Ensuite, tout reste dans le cache du navigateur. Hugging Face voit seulement ton adresse IP et quel fichier est chargé, jamais une photo.\n\n**Protection contre les fichiers remplacés :** Albumize charge des versions fixes de CLIP et DINOv2. Chaque fichier, le moteur aussi, est comparé à une somme de contrôle SHA-256 du code source. Si elle ne correspond pas, Albumize n’utilise pas le fichier.\n\n**Limites :** le goût des modèles vient de données d’Internet et a plutôt une empreinte occidentale. Les visages sont plus ou moins bien détectés selon la lumière, l’âge ou la couleur de peau. C’est pourquoi tu peux changer chaque choix.\n\nLe mode « Rapide » n’utilise aucun modèle d’IA."
           },
           {
             "q": "Quelqu’un peut-il accéder à mes photos via Albumize ?",
@@ -320,7 +320,11 @@
           },
           {
             "q": "Comment l’attrait d’une photo est-il évalué ?",
-            "a": "Avec le LAION Aesthetics Predictor ouvert, plus les sourires, les couleurs et la composition. Le modèle de visage MediaPipe détecte les yeux fermés."
+            "a": "Avec le LAION Aesthetics Predictor ouvert, plus les sourires, les couleurs et la composition. En mode « Précis », le modèle de visage MediaPipe mesure aussi les visages :\n\n- **Yeux fermés :** la photo ne va pas dans l’album.\n- **Yeux mi-clos, bouche ouverte, regard détourné :** la photo reçoit moins de points. Si elle reste la meilleure de son groupe, elle va quand même dans l’album."
+          },
+          {
+            "q": "Pourquoi Albumize écarte-t-il les documents et les captures d’écran ?",
+            "a": "Les photos de tickets, de tableaux, d’affiches et les captures d’écran ont rarement leur place dans un album. Le modèle d’IA CLIP les reconnaît, les captures d’écran aussi par leur nom de fichier. La vue de la photo indique alors « document » ou « capture d’écran ».\n\n- **Désactiver :** sous « Plus de réglages » → « Écarter les documents et les captures d’écran ».\n- **Une seule photo :** ouvre-la et choisis « Ajouter à l’album ».\n- **Mode « Rapide » :** sans IA, Albumize reconnaît seulement les captures d’écran par leur nom de fichier."
           },
           {
             "q": "Pourquoi une photo n’est-elle pas dans l’album ?",
@@ -338,6 +342,10 @@
           {
             "q": "Albumize fonctionne-t-il avec les livres photo ?",
             "a": "Oui. Albumize copie les originaux choisis dans un nouveau dossier ou un fichier ZIP. Si tu veux, les noms de fichiers reçoivent un numéro (001_…), pour que les logiciels de livre photo gardent l’ordre."
+          },
+          {
+            "q": "Comment changer le nom de l’album ?",
+            "a": "Albumize propose un nom à partir des dates de prise de vue, par exemple « 12–19 juillet 2026 ». Touche le nom en haut de la barre latérale, ou sous « Nom de l’album » dans l’export, et tape un nouveau nom. Ce nom devient celui du dossier de l’album et du fichier ZIP."
           },
           {
             "q": "Comment exporter l’album sur Android ?",
@@ -362,11 +370,15 @@
         "items": [
           {
             "q": "Puis-je continuer plus tard ?",
-            "a": "Oui. Albumize garde les analyses et tes modifications dans le navigateur.\n\n- **Dossiers :** sous « Reprendre là où tu en étais », un toucher les rouvre.\n- **Photos choisies une par une, Drive, OneDrive :** ici, le navigateur oublie l’accès. Albumize garde donc une copie dans le navigateur. Si elle est grande, Albumize demande d’abord.\n\nTu peux aussi arrêter l’analyse avec « Pause » et la poursuivre avec « Reprendre ». Si Albumize est ouvert dans deux onglets, un seul travaille. L’autre demande s’il doit prendre le relais."
+            "a": "Oui. Albumize garde l’analyse de chaque photo et tes modifications dans le navigateur.\n\n- **Dossiers :** sous « Reprendre là où tu en étais », un toucher les rouvre. Albumize analyse seulement les nouvelles photos.\n- **Photos choisies une par une ou partagées, Drive, OneDrive :** ici, le navigateur oublie l’accès. Albumize garde donc une copie dans le navigateur. Si elle est grande, Albumize demande d’abord.\n- **Retirer un dossier de la liste :** les analyses restent enregistrées. Si tu choisis à nouveau le dossier, cela continue tout de suite.\n\nSi Albumize est ouvert dans deux onglets, un seul travaille. L’autre demande s’il doit prendre le relais."
           },
           {
             "q": "Puis-je installer Albumize comme app ?",
             "a": "Oui, sur tous les systèmes. Albumize démarre alors comme une app, avec sa propre icône et sa propre fenêtre.\n\n- **Android :** dans Chrome, menu ⋮ → « Installer l’application ». Edge crée seulement un raccourci avec l’icône d’Edge.\n- **iPhone et iPad :** dans Safari, « Partager » → « Sur l’écran d’accueil », laisser « Ouvrir comme app web » activé.\n- **Mac :** dans Safari, « Fichier » → « Ajouter au Dock ». Dans Chrome, l’icône d’installation à droite de la barre d’adresse.\n- **Windows :** dans Chrome ou Edge, l’icône d’installation à droite de la barre d’adresse.\n\n**Plus sûr pour tes données :** Safari supprime les données d’un site après 7 jours sans visite, mais pas pour une app installée. Les autres navigateurs vident aussi moins souvent la mémoire d’une app installée."
+          },
+          {
+            "q": "Puis-je partager des photos vers Albumize depuis une autre app ?",
+            "a": "Oui, sur Android, quand Albumize est installé comme app. Choisis les photos dans la galerie ou dans Google Photos, touche « Partager » et choisis Albumize. L’analyse démarre tout de suite.\n\n- **iPhone et iPad :** iOS ne le permet pas pour les apps web. Choisis les photos dans Albumize avec « Choisir des photos ».\n- **Lieu :** Android le supprime aussi lors du partage."
           },
           {
             "q": "Chrome indique : « Impossible d’ouvrir ce dossier, car il contient des fichiers système ». Que faire ?",
@@ -386,11 +398,11 @@
           },
           {
             "q": "Quelle précision choisir ?",
-            "a": "- **Rapide :** pour un premier aperçu ou un vieil appareil. Sans modèles d’IA, mais il trouve les photos similaires seulement si elles sont presque identiques.\n- **Équilibré :** pour la plupart des cas. IA pour les photos similaires et l’esthétique.\n- **Précis :** pour les photos de personnes. Détecte en plus les yeux fermés et les sourires, et trouve le mieux les séries.\n\nTu peux changer plus tard avec « Analyser plus précisément ». Albumize mesure alors seulement ce qui manque."
+            "a": "- **Rapide :** pour un premier aperçu ou un vieil appareil. Sans modèles d’IA, mais il trouve les photos similaires seulement si elles sont presque identiques.\n- **Équilibré :** pour la plupart des cas. IA pour les photos similaires et l’esthétique.\n- **Précis :** pour les photos de personnes. Détecte en plus les yeux fermés et mi-clos, les sourires, une bouche ouverte et un regard détourné, et trouve le mieux les séries.\n\nTu peux changer plus tard avec « Analyser plus précisément ». Albumize mesure alors seulement ce qui manque."
           },
           {
             "q": "Combien de photos Albumize peut-il traiter, et combien de temps cela prend-il ?",
-            "a": "Albumize traite aussi plus de 20 000 photos. Il charge les photos petit à petit et n’en garde que quelques-unes en mémoire à la fois.\n\n- **Ordinateur avec carte graphique :** environ 10 à 20 photos par seconde, donc 1000 photos en 1 à 2 minutes.\n- **Téléphone :** nettement plus lent.\n- **Photos sur le réseau** (OneDrive, NAS) : le réseau ralentit. Enregistre d’abord le dossier sur l’appareil.\n\nTu peux faire une pause à tout moment, ou fermer la page et continuer plus tard."
+            "a": "Albumize traite aussi plus de 20 000 photos. Il charge les photos petit à petit et n’en garde que quelques-unes en mémoire à la fois.\n\n- **Ordinateur avec carte graphique :** environ 10 à 20 photos par seconde, donc 1000 photos en 1 à 2 minutes.\n- **Téléphone :** plus lent. Là aussi, l’IA calcule sur la carte graphique si un test réussit. Sinon, elle calcule sur le processeur, ce qui est nettement plus lent.\n- **Photos sur le réseau** (OneDrive, NAS) : le réseau ralentit. Enregistre d’abord le dossier sur l’appareil.\n\nLa barre latérale montre où l’IA calcule et combien de temps il reste. Tu peux fermer la page à tout moment et continuer plus tard."
           },
           {
             "q": "Les fichiers RAW sont-ils pris en charge ?",
