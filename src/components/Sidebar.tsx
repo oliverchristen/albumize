@@ -75,6 +75,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   let mlText = t('ml.off')
   if (ml.clip === 'loading' || ml.faces === 'loading') {
     mlText = ml.total ? t('ml.loadingBytes', { loaded: Math.round(ml.loaded / 1e6), total: Math.round(ml.total / 1e6) }) : t('ml.loading')
+  } else if (ml.clip === 'ready' && ml.device) {
+    // Where the models run and which ones, in one line: no second line with its own reserved space.
+    const where = t(`ml.on.${ml.device}`)
+    mlText = ml.faces === 'ready' ? t('ml.readyOn', { where }) : t('ml.partialOn', { where, which: t('ml.clip') })
   } else if (ml.clip === 'ready' && ml.faces === 'ready') mlText = t('ml.ready')
   else if (ml.clip === 'ready' || ml.faces === 'ready') mlText = t('ml.partial', { which: ml.clip === 'ready' ? t('ml.clip') : t('ml.faces') })
   else if (ml.clip === 'failed') mlText = t('ml.failed')
@@ -165,16 +169,13 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <span className="pct">{pct}&nbsp;%</span>
         </div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
-        {/* Lines that change text keep a fixed height (two lines each), so nothing below moves while the models load. */}
-        <p className="note two-lines">{mlText}</p>
-        {mlOn && (
-          <p className="note two-lines gpu-problem">
-            {ml.clip === 'ready' && ml.device ? t(`ml.device.${ml.device}`) : '\u00a0'}
-            {ml.clip === 'ready' && ml.device === 'cpu' && ml.gpuProblem && (
-              <>{' '}<button type="button" className="link" onClick={() => navigator.clipboard?.writeText(ml.gpuProblem!).then(() => onToast(t('ml.copied')), () => {})}>{t('ml.copy')}</button></>
-            )}
-          </p>
-        )}
+        {/* The line keeps a fixed height of two lines, so nothing below moves while the models load. */}
+        <p className="note two-lines ml-line">
+          {mlText}
+          {ml.clip === 'ready' && ml.device === 'cpu' && ml.gpuProblem && (
+            <>{' '}<button type="button" className="link" onClick={() => navigator.clipboard?.writeText(ml.gpuProblem!).then(() => onToast(t('ml.copied')), () => {})}>{t('ml.copy')}</button></>
+          )}
+        </p>
         {onUpgrade && (
           <button type="button" className="upgrade" onClick={onUpgrade}>{t('stats.upgrade')}</button>
         )}

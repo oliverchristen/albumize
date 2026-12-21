@@ -104,15 +104,17 @@
     "failed": "Non è stato possibile caricare i modelli di IA. Valgono misure semplici.",
     "clip": "CLIP ed estetica LAION",
     "faces": "volti",
-    "copy": "Copia errore",
+    "copy": "Copia errore GPU",
     "copied": "Messaggio di errore copiato.",
     "reason": "Motivo: {{error}}",
-    "device": {
-      "gpu": "Calcola sulla scheda grafica.",
-      "mixed": "Calcola in parte sulla scheda grafica, in parte sul processore.",
-      "cpu": "Calcola sul processore: scheda grafica non adatta.",
-      "nogpu": "Calcola sul processore: nessuna scheda grafica adatta."
-    }
+    "on": {
+      "gpu": "IA sulla scheda grafica",
+      "mixed": "IA in parte sulla scheda grafica",
+      "cpu": "IA sul processore",
+      "nogpu": "IA sul processore"
+    },
+    "readyOn": "{{where}}: CLIP, estetica LAION, volti.",
+    "partialOn": "{{where}}, solo in parte: {{which}}."
   },
   "settings": {
     "target": "Numero di foto nell’album",
