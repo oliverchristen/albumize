@@ -150,8 +150,8 @@ export function DropZone({ onFiles, onSaved, onReading, mode, onMode, session, o
       return more
     }))
     const d = dir()
-    // Reading stopped early: the keys found so far are not the whole folder, so the ones saved before stay.
-    if (d && n) void rememberFolder(d, n, copy, false, stopped ? undefined : keys).then(setFolders)
+    // Reading stopped early: the keys found so far are not the whole folder, so the ones saved before stay too.
+    if (d && n) void rememberFolder(d, n, copy, stopped, keys).then(setFolders)
     return n
   }
   const chooseFolder = async () => {

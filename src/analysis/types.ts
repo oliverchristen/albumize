@@ -63,7 +63,8 @@ export interface Photo {
   /** Capture time in ms (EXIF), or the file's modification time when there is none. */
   time: number
   hasExifTime: boolean
-  thumbUrl?: string
+  /** Small JPEG for the overview; see `thumbUrl` in thumbs.ts. */
+  thumb?: Blob
   metrics?: Metrics
   /** Normalised CLIP image embedding (512 values). */
   emb?: Float32Array

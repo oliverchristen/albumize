@@ -3,6 +3,7 @@ import type { WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip } from './ml/clip'
 import type { Faces } from './ml/faces'
 import { held, onRelease, viewing } from './priority'
+import { releaseThumb } from './thumbs'
 import { keyName, loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type Saved } from './store'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
@@ -33,10 +34,14 @@ const stopAfter = <T,>(ms: number, work: Promise<T>) => Promise.race([
   new Promise<never>((_, reject) => setTimeout(() => reject(new Timeout(`no answer after ${ms / 1000} s`)), ms)),
 ])
 
+/** Photos taken from storage in the first pass of `restoreSaved`, and in each pass after it. */
+const RESTORE_FIRST = 100
+const RESTORE_BATCH = 1000
+
 /** The fields of a photo that come from storage. */
 const fromSaved = (s: Saved) => ({
   width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics, emb: s.emb, dino: s.dino,
-  aes: s.aes, faces: s.faces, shot: s.shot, thumbUrl: URL.createObjectURL(s.thumb), status: 'ok' as const,
+  aes: s.aes, faces: s.faces, shot: s.shot, thumb: s.thumb, status: 'ok' as const,
 })
 
 export function isImage(f: File): boolean {
@@ -91,7 +96,6 @@ export class Pipeline {
   private faces?: Faces
   private nextId = 0
   private doneTimes: number[] = []
-  private thumbs = new Map<number, Blob>()
   private toSave: [string, Saved][] = []
   private saveTimer = 0
   /** Photos restored from an earlier visit, without analysing them again. */
@@ -199,23 +203,31 @@ export class Pipeline {
    * still without one when reading ends are no longer in the folder and go (see `setReading`). Photos that must be
    * analysed again wait for their file. Returns the number of photos shown.
    */
-  async restoreSaved(keys: string[]): Promise<number> {
-    const saved = await loadPhotos(keys)
-    if (this.disposed) return 0
-    const want = this.wanted
-    const known = new Set(this.photos.map((p) => p.key))
-    const shown: Photo[] = []
-    keys.forEach((key, i) => {
-      const s = saved[i]
-      if (!s || known.has(key) || needsAnalysis(s, want)) return
-      known.add(key)
-      shown.push({ id: this.nextId++, key, name: keyName(key), ...fromSaved(s) })
-    })
-    if (!shown.length) return 0
-    this.photos.push(...shown)
-    this.restored += shown.length
-    this.notify(true)
-    return shown.length
+  async restoreSaved(keys: string[], onFirst?: () => void): Promise<number> {
+    let count = 0
+    // The first photos come alone, so the overview shows at once; reading thousands from storage takes seconds on a phone.
+    for (let from = 0, size = RESTORE_FIRST; from < keys.length; from += size, size = RESTORE_BATCH) {
+      const part = keys.slice(from, from + size)
+      const saved = await loadPhotos(part)
+      if (this.disposed) return count
+      const want = this.wanted
+      const known = new Set(this.photos.map((p) => p.key))
+      const shown: Photo[] = []
+      part.forEach((key, i) => {
+        const s = saved[i]
+        if (!s || known.has(key) || needsAnalysis(s, want)) return
+        known.add(key)
+        shown.push({ id: this.nextId++, key, name: keyName(key), ...fromSaved(s) })
+      })
+      if (!shown.length) continue
+      const first = !count
+      this.photos.push(...shown)
+      this.restored += shown.length
+      count += shown.length
+      this.notify(first)
+      if (first) onFirst?.()
+    }
+    return count
   }
 
   /** Photos whose file is there; the others show from storage while the folder is being read. */
@@ -225,8 +237,7 @@ export class Pipeline {
   private finish(photo: Photo, ml: boolean) {
     photo.status = 'ok'
     this.doneTimes.push(performance.now())
-    const thumb = this.thumbs.get(photo.id)
-    this.thumbs.delete(photo.id)
+    const thumb = photo.thumb
     if (!thumb) return
     this.toSave.push([photo.key, toSaved(photo, thumb, ml, this.ml.faces !== 'off')])
     if (!this.saveTimer) {
@@ -248,7 +259,7 @@ export class Pipeline {
   private dropMissing() {
     const gone = this.photos.filter((p) => !p.file)
     if (!gone.length) return
-    for (const p of gone) if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl)
+    for (const p of gone) releaseThumb(p)
     this.photos = this.photos.filter(hasFile)
     this.restored -= gone.length
   }
@@ -343,8 +354,7 @@ export class Pipeline {
     photo.width = r.width; photo.height = r.height; photo.metrics = r.metrics
     if (r.time) { photo.time = r.time; photo.hasExifTime = true }
     photo.shot = r.shot
-    photo.thumbUrl = URL.createObjectURL(r.thumb)
-    this.thumbs.set(photo.id, r.thumb)
+    photo.thumb = r.thumb
     if (this.ml.clip === 'off' || (!this.modelsLoading() && !this.clip && !this.faces)) {
       r.bitmap.close()
       // Models that failed to load count as tried; a later visit tries again after a day (see needsAnalysis).
@@ -424,7 +434,7 @@ export class Pipeline {
     clearTimeout(this.saveTimer)
     void savePhotos(this.toSave.splice(0))
     for (const s of this.workers) { clearTimeout(s.timer); s.w.terminate() }
-    for (const p of this.photos) if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl)
+    for (const p of this.photos) releaseThumb(p)
     for (const x of this.pending.splice(0)) x.bitmap.close()
   }
 }

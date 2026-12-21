@@ -274,7 +274,9 @@ export function onFoldersChanged(f: () => void): () => void {
 /**
  * Adds the folder to the list, or updates it if it is there already. Keeps the 30 newest. With `atLeast`, a count
  * found so far (the folder is still being read, or reading stopped) does not lower the count from an earlier visit.
- * `keys`: the photo keys of the whole folder, once it was read in full; without them, the keys saved before stay.
+ * `keys`: the photo keys of the folder; without them, the keys saved before stay. With `atLeast`, they are only the
+ * photos read so far and are added to the keys saved before, so a folder left before it was read in full still shows
+ * at once the next time.
  */
 export async function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false, keys?: string[]): Promise<Folder[]> {
   try {
@@ -292,7 +294,13 @@ export async function rememberFolder(handle: DirEntry, count: number, copy = fal
     const tx = (await open()).transaction('session', 'readwrite')
     const store = tx.objectStore('session')
     store.put(keep, 'folders')
-    if (keys) store.put(keys, keysOf(id))
+    if (keys && atLeast) {
+      const req = store.get(keysOf(id)) as IDBRequest<string[] | undefined>
+      req.onsuccess = () => {
+        const have = new Set(keys)
+        store.put([...keys, ...(req.result ?? []).filter((k) => !have.has(k))], keysOf(id))
+      }
+    } else if (keys) store.put(keys, keysOf(id))
     for (const f of list.slice(keep.length)) if (f.id) store.delete(keysOf(f.id))
     await done(tx)
     folderEvents.dispatchEvent(new Event('change'))

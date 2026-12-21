@@ -78,6 +78,9 @@ describe('folder keys', () => {
       const [again] = await loadFolders()
       expect(again.id).toBe(f.id)
       expect(await loadFolderKeys(again)).toEqual(['a|1|1', 'b|1|1'])
+      // Keys of a folder read in part are added to the keys saved before.
+      await rememberFolder(dir, 1, false, true, ['c|1|1', 'a|1|1'])
+      expect(await loadFolderKeys(again)).toEqual(['c|1|1', 'a|1|1', 'b|1|1'])
       f = again
       await forgetFolder(f)
       expect(await loadFolderKeys(f)).toEqual([])
