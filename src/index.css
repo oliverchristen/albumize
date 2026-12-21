@@ -413,4 +413,4 @@ button.share-app.link:hover { transform: none; }
   .viewer .tip.on-photo { left: 50%; bottom: calc(44dvh + 16px); max-width: calc(100% - 32px); }
 }
 .ml-line { overflow-wrap: anywhere; user-select: text; }
-.ml-line button.link { min-height: 0; height: auto; padding: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; box-shadow: none; font-size: inherit; }
+.ml-line button.link, .status-line button.link { min-height: 0; height: auto; padding: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; box-shadow: none; font-size: inherit; }
