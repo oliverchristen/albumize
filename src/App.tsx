@@ -219,7 +219,7 @@ export default function App() {
     if (p.closed) return
     if (mode !== 'fast') p.enableModels(mode === 'precise')
     const first = !p.photos.length
-    if (await p.restoreSaved(keys) && first) window.scrollTo({ top: 0 })
+    await p.restoreSaved(keys, () => { if (first) window.scrollTo({ top: 0 }) })
   }
 
   /** "More photos" in the menu: photos picked one by one also go into their copy, so "Pick up where you left off" has them. */

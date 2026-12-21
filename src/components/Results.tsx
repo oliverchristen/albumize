@@ -5,6 +5,7 @@ import type { SortOrder } from '../App'
 import { IconCheck } from './Icons'
 import { reasonKeys, reasonText } from './reason'
 import { sortPhotos } from './sort'
+import { Thumb } from './Thumb'
 
 export type View = 'selected' | 'groups' | 'rest' | 'all'
 const VIEWS: View[] = ['selected', 'groups', 'rest', 'all']
@@ -46,7 +47,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     return (
       <div key={p.id} className={'photo' + (inAlbum ? ' in' : ' out')}>
         <button type="button" className="open" onClick={() => onOpen(list, i)} aria-label={t('views.open', { name: p.file?.name ?? p.name })}>
-          <img loading="lazy" src={p.thumbUrl} alt="" />
+          <Thumb photo={p} />
           <span className="score">{Math.round((r?.total ?? 0) * 100)}</span>
           {o && <span className="pin">{o === 'in' ? t('views.pinIn') : t('views.pinOut')}</span>}
           <span className="meta">{reasonText(t, r?.reason) || '\u00a0'}</span>

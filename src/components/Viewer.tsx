@@ -13,6 +13,7 @@ import { startViewing } from '../priority'
 import { Hint } from './Hint'
 import { hintSeen, hintShown, useHint } from '../hints'
 import { IconArrowLeft, IconArrowRight, IconFullscreen, IconFullscreenEnd } from './Icons'
+import { thumbUrl } from '../thumbs'
 
 interface Props {
   list: Photo[]
@@ -133,10 +134,10 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   return (
     <div ref={root} className={immersive ? 'viewer immersive' : 'viewer'} role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
       {/* Alone on black, the space beside the photo shows the photo itself, blurred and dark, instead of black bars. */}
-      {immersive && p.thumbUrl && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(p.thumbUrl)})` }} />}
+      {immersive && thumbUrl(p) && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(thumbUrl(p))})` }} />}
       {p && (
         <ZoomImage
-          key={p.id} src={url} full={file && fullImageUrl(file)} placeholder={p.thumbUrl} ratio={p.width / p.height || 1.5} onSwipe={(d) => (d < 0 ? prev() : next())}
+          key={p.id} src={url} full={file && fullImageUrl(file)} placeholder={thumbUrl(p)} ratio={p.width / p.height || 1.5} onSwipe={(d) => (d < 0 ? prev() : next())}
           // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
           onTap={(onPhoto) => (immersive || onPhoto ? tapPhoto() : onClose())}
         />
@@ -176,7 +177,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
                   key={g.id} type="button" aria-current={g.id === p.id || undefined}
                   aria-label={t('views.open', { name: g.name })} onClick={() => onOpen(group, i)}
                 >
-                  {g.thumbUrl && <img src={g.thumbUrl} alt="" />}
+                  {g.thumb && <img src={thumbUrl(g)} alt="" />}
                   {result.selected.has(g.id) && <span className="tick" aria-hidden="true">✓</span>}
                 </button>
               ))}

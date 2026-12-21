@@ -34,4 +34,15 @@ describe('Pipeline: picking up a folder from storage', () => {
     expect(p.photos.map((x) => x.name)).toEqual(['a.jpg'])
     p.dispose()
   })
+
+  it('shows the first photos before the rest are taken from storage', async () => {
+    const keys = Array.from({ length: 150 }, (_, i) => `x${i}.jpg|1|${i}`)
+    await savePhotos(keys.map((k) => [k, saved()]))
+    const p = new Pipeline()
+    let atFirst = -1
+    expect(await p.restoreSaved(keys, () => { atFirst = p.photos.length })).toBe(150)
+    expect(atFirst).toBe(100)
+    expect(p.photos.map((x) => x.key)).toEqual(keys)
+    p.dispose()
+  })
 })
