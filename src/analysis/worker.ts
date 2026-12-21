@@ -3,8 +3,10 @@ import { exifInfo, exifTime, jpegSize, type ShotInfo } from './exif'
 import { analyze } from './metrics'
 
 export interface WorkerRequest { id: number; file: File }
+/** Milliseconds per step, for the pace shown while working. */
+export interface Steps { decode: number; measure: number; thumb: number }
 export type WorkerResponse =
-  | { id: number; ok: true; width: number; height: number; time: number; shot: ShotInfo | null; thumb: Blob; bitmap: ImageBitmap; metrics: ReturnType<typeof analyze> }
+  | { id: number; ok: true; width: number; height: number; time: number; shot: ShotInfo | null; thumb: Blob; bitmap: ImageBitmap; metrics: ReturnType<typeof analyze>; steps: Steps }
   | { id: number; ok: false; error: string }
 
 /** Halves the image step by step (sharper than one big downscale), then scales to `target` on the long side. */
@@ -31,6 +33,7 @@ const scope = self as unknown as { postMessage(msg: WorkerResponse, transfer?: T
 scope.onmessage = async (e) => {
   const { id, file } = e.data
   try {
+    const t0 = performance.now()
     const head = await file.slice(0, 262144).arrayBuffer()
     const size = jpegSize(head)
     let a: OffscreenCanvas, width: number, height: number
@@ -47,14 +50,17 @@ scope.onmessage = async (e) => {
       a = downscale(bmp, width, height, 1024)
       bmp.close()
     }
+    const t1 = performance.now()
     const data = a.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, a.width, a.height).data
     const metrics = analyze(data, a.width, a.height)
+    const t2 = performance.now()
     const thumb = await downscale(a, a.width, a.height, 360).convertToBlob({ type: 'image/jpeg', quality: 0.82 })
+    const steps: Steps = { decode: t1 - t0, measure: t2 - t1, thumb: performance.now() - t2 }
     const time = exifTime(head)
     let shot: ShotInfo | null = null
     try { shot = exifInfo(head) } catch { /* details are optional */ }
     const bitmap = a.transferToImageBitmap()
-    const msg: WorkerResponse = { id, ok: true, width, height, time, shot, thumb, bitmap, metrics }
+    const msg: WorkerResponse = { id, ok: true, width, height, time, shot, thumb, bitmap, metrics, steps }
     scope.postMessage(msg, [bitmap])
   } catch (err) {
     const msg: WorkerResponse = { id, ok: false, error: err instanceof Error ? err.message : String(err) }
