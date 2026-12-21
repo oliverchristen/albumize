@@ -7,7 +7,7 @@ import { canPickFolder, mayRead, pickFolder, readDrop, readFolder, sourceOf, typ
 import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch, touchSystem } from './media'
 import { policyUrl } from '../i18n'
-import { forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
+import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 import { claimShared, takeShared } from '../share'
 import { lastOpened } from './lastOpened'
@@ -31,8 +31,8 @@ interface Props {
   /** Work saved on an earlier visit. */
   session?: Session
   onForget(): void
-  /** Name of the folder the photos come from, for the album name. */
-  onSource(name: string): void
+  /** Name of the folder the photos come from, and the album name the user gave it, for the album name. */
+  onSource(name: string, title?: string): void
   /** The folder the photos come from, when it can be read again: a picked folder, or the copy of photos picked one by one. */
   onOrigin(origin: Origin): void
 }
@@ -177,7 +177,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
    * place in the folder, are opened once more.
    */
   const reopen = async (f: Folder) => {
-    onSource(f.name)
+    onSource(f.name, f.title)
     onOrigin({ dir: f.handle, copy: !!f.copy })
     let saved: FolderFile[] = []
     let listed: Set<string> | undefined
@@ -238,10 +238,10 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
                     {folders.map((f) => (
                       <li key={f.opened}>
                         <button type="button" onClick={() => void reopen(f)}>
-                          <b>{f.name}</b>
+                          <b>{folderTitle(f)}</b>
                           <span>{lastOpened(f.opened, i18n.language) ? t('resume.folder', { count: f.count, when: lastOpened(f.opened, i18n.language) }) : t('resume.folderToday', { count: f.count })}</span>
                         </button>
-                        <button type="button" className="remove" aria-label={t('resume.remove', { name: f.name })} title={t('resume.remove', { name: f.name })} onClick={() => setRemove(f)}>
+                        <button type="button" className="remove" aria-label={t('resume.remove', { name: folderTitle(f) })} title={t('resume.remove', { name: folderTitle(f) })} onClick={() => setRemove(f)}>
                           <IconTrash />
                         </button>
                       </li>
@@ -251,7 +251,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
                 : <button type="button" className="resume-go" onClick={resume}>{t('resume.choose')}</button>}
               <button type="button" className="link" onClick={() => setConfirm(true)}>{t('resume.forget')}</button>
               {remove && (
-                <Modal title={t('resume.remove', { name: remove.name })} onCancel={() => setRemove(null)}>
+                <Modal title={t('resume.remove', { name: folderTitle(remove) })} onCancel={() => setRemove(null)}>
                   <span>{remove.copy ? t('resume.removeCopyAsk') : t('resume.removeAsk')}</span>
                   <div className="confirm">
                     <button type="button" className="danger" onClick={() => { const f = remove; setRemove(null); void forgetFolder(f).then(setFolders) }}>{t('resume.removeYes')}</button>

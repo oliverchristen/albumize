@@ -164,8 +164,7 @@
     "shareFailed": "Teilen hat nicht geklappt.",
     "shareHint": "Der Browser teilt höchstens {{n}} Fotos auf einmal. Tippe nach jedem Paket wieder auf „Teilen“ und wähle dieselbe App.",
     "name": "Name des Albums",
-    "nameFrom": "Album {{source}}",
-    "nameDefault": "Album",
+    "rename": "Zum Umbenennen tippen",
     "folderHint": "Wähle den Ordner „Pictures“ (Bilder). Darin entsteht der Ordner „{{name}}“. Samsung Galerie und Google Fotos zeigen ihn als Album."
   },
   "views": {

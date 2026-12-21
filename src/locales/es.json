@@ -167,8 +167,7 @@
     "shareFailed": "No se ha podido compartir.",
     "shareHint": "El navegador comparte como máximo {{n}} fotos a la vez. Tras cada paquete, toca otra vez «Compartir» y elige la misma app.",
     "name": "Nombre del álbum",
-    "nameFrom": "Álbum {{source}}",
-    "nameDefault": "Álbum",
+    "rename": "Toca para cambiar el nombre",
     "folderHint": "Elige la carpeta «Pictures» (Imágenes). Albumize crea en ella la carpeta «{{name}}». Samsung Galería y Google Fotos la muestran como álbum."
   },
   "views": {
