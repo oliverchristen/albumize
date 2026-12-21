@@ -1,7 +1,7 @@
 import { canOpen, type Photo } from './analysis/types'
 import { sourceOf } from './components/drop'
 import { openPhoto } from './photoFile'
-import type { WorkerRequest, WorkerResponse } from './analysis/worker'
+import type { Steps, WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip, Device } from './ml/clip'
 import type { Faces } from './ml/faces'
 import { held, onRelease, viewing } from './priority'
@@ -25,7 +25,8 @@ const ML_BATCH_VIEWING = 1
  */
 const WORKER_TIMEOUT = 90000
 
-interface Slot { w: Worker; busy: boolean; photo?: Photo; started?: number; timer?: number }
+/** started: photo taken on; posted: its file sent to the worker (after opening it). */
+interface Slot { w: Worker; busy: boolean; photo?: Photo; started?: number; posted?: number; timer?: number }
 
 /** Longest time one batch may take in the AI models before the analysis carries on without them. */
 const MODEL_TIMEOUT = 120000
@@ -107,7 +108,7 @@ export class Pipeline {
   /** Batches through the AI models: when done, how long they took (ms) and how many photos. */
   private modelRuns: { at: number; ms: number; n: number }[] = []
   /** Photos through the workers (opening the file, decoding, measuring): when done and how long it took (ms). */
-  private workerRuns: { at: number; ms: number }[] = []
+  private workerRuns: { at: number; ms: number; steps?: Steps & { open: number } }[] = []
   private toSave: [string, Saved][] = []
   private saveTimer = 0
   /** Photos restored from an earlier visit, without analysing them again. */
@@ -343,7 +344,10 @@ export class Pipeline {
     if (!this.workers.length) document.addEventListener('visibilitychange', this.onVisible)
     slot.w.onmessage = (e: MessageEvent<WorkerResponse>) => {
       const now = performance.now()
-      if (slot.started !== undefined) this.workerRuns.push({ at: now, ms: now - slot.started })
+      const r = e.data
+      if (slot.started !== undefined) {
+        this.workerRuns.push({ at: now, ms: now - slot.started, steps: r.ok && slot.posted !== undefined ? { ...r.steps, open: slot.posted - slot.started } : undefined })
+      }
       this.release(slot); this.done(e.data); this.pump()
     }
     slot.w.onerror = (e) => { e.preventDefault(); this.fail(slot, e.message || 'The analysis stopped') }
@@ -407,6 +411,7 @@ export class Pipeline {
       slot.busy = true
       slot.photo = photo
       slot.started = performance.now()
+      slot.posted = undefined
       this.watch(slot)
       // A photo shown from storage opens its file only now.
       const had = !!photo.file
@@ -415,6 +420,7 @@ export class Pipeline {
         if (slot.photo !== photo) return
         if (!file) { this.release(slot); this.failed(photo, 'The file cannot be read'); this.notify(); this.pump(); return }
         const msg: WorkerRequest = { id: photo.id, file }
+        slot.posted = performance.now()
         slot.w.postMessage(msg)
       })
     }
@@ -510,7 +516,7 @@ export class Pipeline {
    * second the AI models and the decoding workers would each manage alone (photos over the time they were busy). The
    * slower of the two sets the pace. Undefined without runs in the window.
    */
-  pace(now = performance.now()): { opened: number; analysed: number; models?: number; workers?: number } {
+  pace(now = performance.now()): { opened: number; analysed: number; models?: number; workers?: number; steps?: Steps & { open: number } } {
     const recent = (list: number[]) => {
       while (list.length && list[0] < now - PACE_WINDOW) list.shift()
       return list.length / (PACE_WINDOW / 1000)
@@ -522,7 +528,11 @@ export class Pipeline {
     while (this.workerRuns.length && this.workerRuns[0].at < now - PACE_WINDOW) this.workerRuns.shift()
     const wms = this.workerRuns.reduce((a, r) => a + r.ms, 0)
     const workers = wms > 0 ? this.workerRuns.length / (wms / 1000) * Math.max(1, this.workers.length) : undefined
-    return { opened: recent(this.openedAt), analysed: recent(this.analysedAt), models: ms > 0 ? n / (ms / 1000) : undefined, workers }
+    // Average time per step of one photo in a worker (opening the file, decoding, measuring, thumbnail).
+    const withSteps = this.workerRuns.flatMap((r) => (r.steps ? [r.steps] : []))
+    const avg = (k: keyof (Steps & { open: number })) => withSteps.reduce((a, x) => a + x[k], 0) / withSteps.length
+    const steps = withSteps.length ? { open: avg('open'), decode: avg('decode'), measure: avg('measure'), thumb: avg('thumb') } : undefined
+    return { opened: recent(this.openedAt), analysed: recent(this.analysedAt), models: ms > 0 ? n / (ms / 1000) : undefined, workers, steps }
   }
 
   get finished() { return !this.reading && this.photos.every((p) => p.status === 'ok' || p.status === 'err') }

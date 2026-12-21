@@ -76,6 +76,7 @@
     "opening": "Reading the folder: {{read}} of {{all}} photos open.",
     "pace": "Per second: {{analysed}} photos analysed.",
     "paceParts": "Alone possible: decoding {{workers}}, AI {{models}}.",
+    "paceSteps": "Per photo in ms: open {{open}}, decode {{decode}}, measure {{measure}}, thumbnail {{thumb}}.",
     "pause": "Pause",
     "resume": "Resume",
     "paused": "Paused. Resume starts the analysis again.",

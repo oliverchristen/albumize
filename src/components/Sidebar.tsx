@@ -67,6 +67,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
 
   const pace = pipeline.pace()
   // Always one decimal and tabular digits: only the digits change, the text after them stays in place.
+  const ms = (x: number) => Math.round(x).toLocaleString(i18n.language)
   const rate = (x: number) => x.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const ml = pipeline.ml
   let mlText = t('ml.off')
@@ -188,6 +189,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
             {mlOn && (
               <p className="note small pace">{t('stats.paceParts', { workers: pace.workers === undefined ? '–' : rate(pace.workers), models: pace.models === undefined ? '–' : rate(pace.models) })}</p>
             )}
+            {/* Time per photo and step in one worker: shows which step of decoding to make faster. */}
+            <p className="note small two-lines step-times">{t('stats.paceSteps', pace.steps
+              ? { open: ms(pace.steps.open), decode: ms(pace.steps.decode), measure: ms(pace.steps.measure), thumb: ms(pace.steps.thumb) }
+              : { open: '–', decode: '–', measure: '–', thumb: '–' })}</p>
             <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
           </div>
           <div className="finished" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
