@@ -36,6 +36,9 @@ const stopAfter = <T,>(ms: number, work: Promise<T>) => Promise.race([
   new Promise<never>((_, reject) => setTimeout(() => reject(new Timeout(`no answer after ${ms / 1000} s`)), ms)),
 ])
 
+/** The pace shown while working counts the last 10 seconds. */
+const PACE_WINDOW = 10_000
+
 /** Photos taken from storage in the first pass of `restoreSaved`, and in each pass after it. */
 const RESTORE_FIRST = 100
 const RESTORE_BATCH = 1000
@@ -98,6 +101,9 @@ export class Pipeline {
   private faces?: Faces
   private nextId = 0
   private doneTimes: number[] = []
+  /** When files were opened and photos analysed, for the pace shown while working (see `pace`). */
+  private openedAt: number[] = []
+  private analysedAt: number[] = []
   private toSave: [string, Saved][] = []
   private saveTimer = 0
   /** Photos restored from an earlier visit, without analysing them again. */
@@ -159,7 +165,7 @@ export class Pipeline {
       if (!isImage(file)) continue
       const have = known.get(key)
       if (have) {
-        if (!have.file) { have.file = file; have.source ??= sourceOf.get(file); found++ }
+        if (!have.file) { have.file = file; have.source ??= sourceOf.get(file); found++; this.openedAt.push(performance.now()) }
         continue
       }
       const photo: Photo = {
@@ -167,6 +173,7 @@ export class Pipeline {
         width: 0, height: 0, time: file.lastModified, hasExifTime: false,
       }
       known.set(key, photo)
+      this.openedAt.push(performance.now())
       this.photos.push(photo)
       fresh.push(photo)
     }
@@ -264,6 +271,7 @@ export class Pipeline {
   private finish(photo: Photo, ml: boolean) {
     photo.status = 'ok'
     this.doneTimes.push(performance.now())
+    this.analysedAt.push(performance.now())
     const thumb = photo.thumb
     if (!thumb) return
     this.toSave.push([photo.key, toSaved(photo, thumb, ml, this.ml.faces !== 'off')])
@@ -451,6 +459,15 @@ export class Pipeline {
     if (!left || after < 8) return null
     const perPhoto = (recent[recent.length - 1] - recent[0]) / after / 1000
     return Math.round(left * perPhoto)
+  }
+
+  /** Files opened and photos analysed per second, over the last `PACE_WINDOW` ms. */
+  pace(now = performance.now()): { opened: number; analysed: number } {
+    const recent = (list: number[]) => {
+      while (list.length && list[0] < now - PACE_WINDOW) list.shift()
+      return list.length / (PACE_WINDOW / 1000)
+    }
+    return { opened: recent(this.openedAt), analysed: recent(this.analysedAt) }
   }
 
   get finished() { return !this.reading && this.photos.every((p) => p.status === 'ok' || p.status === 'err') }

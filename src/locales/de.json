@@ -75,6 +75,7 @@
     "leftReading": "Noch mindestens {{minutes}} Min., der Ordner wird noch gelesen.",
     "waitModels": "Die Analyse beginnt, sobald die KI-Modelle geladen sind.",
     "opening": "Ordner wird gelesen: {{read}} von {{all}} Fotos geöffnet.",
+    "pace": "Pro Sekunde: {{opened}} Fotos geöffnet, {{analysed}} analysiert.",
     "pause": "Pausieren",
     "resume": "Fortsetzen",
     "paused": "Pausiert. Fortsetzen startet die Analyse wieder.",

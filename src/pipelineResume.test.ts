@@ -65,4 +65,16 @@ describe('Pipeline: picking up a folder from storage', () => {
     expect(p.photos[0].file).toBe(opened)
     p.dispose()
   })
+
+  it('counts the files opened per second over the last 10 seconds', async () => {
+    const file = new File(['pace'], 'pace.jpg', { lastModified: 9 })
+    await savePhotos([[photoKey(file), saved()]])
+    const p = new Pipeline()
+    await p.restoreSaved([{ key: photoKey(file) }])
+    expect(p.pace().opened).toBe(0)
+    p.add([file])
+    expect(p.pace()).toEqual({ opened: 0.1, analysed: 0 })
+    expect(p.pace(performance.now() + 11_000).opened).toBe(0)
+    p.dispose()
+  })
 })
