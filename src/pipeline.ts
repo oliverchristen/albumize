@@ -378,12 +378,14 @@ export class Pipeline {
 
   private pump() {
     if (this.paused || this.disposed || held()) return
-    // Phones get two workers: decoding several 12-megapixel photos at once can run out of memory there. Computers get
-    // one per two cores, up to 8: decoding is the slowest step (measured on 32 threads: 4 workers 15, 8 workers 22
-    // photos per second), and the AI models need about 30 ms per photo each on the GPU.
+    // Phones with 8 GB or more (the most the browser reports) get four workers, others two: decoding several
+    // 12-megapixel photos at once can run out of memory on small phones. Opening a file is slow on Android and a worker
+    // waits for it, so more workers also open more files at once. Computers get one per two cores, up to 8: decoding is
+    // the slowest step (measured on 32 threads: 4 workers 15, 8 workers 22 photos per second), and the AI models need
+    // about 30 ms per photo each on the GPU.
     const cores = navigator.hardwareConcurrency || 4
     const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
-    const max = matchMedia('(pointer: coarse)').matches ? 2 : memory < 8 ? 4 : 8
+    const max = matchMedia('(pointer: coarse)').matches ? (memory >= 8 ? 4 : 2) : memory < 8 ? 4 : 8
     const n = Math.max(1, Math.min(max, Math.floor(cores / 2), cores - 1))
     while (this.workers.length < n) this.workers.push(this.spawn())
     // While the viewer is open, one worker only: the cores go to the photo the user looks at.
