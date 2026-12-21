@@ -75,7 +75,7 @@ export class Pipeline {
   private disposed = false
   /** The pipeline that took over the photos ("Precise" chosen later); a folder still being read goes on there. */
   private successor?: Pipeline
-  /** Closed by `dispose`: back to the start page, restart, or taken over by `successor`. */
+  /** Closed by `dispose`: back to the start page or taken over by `successor`. */
   get closed() { return this.disposed }
   /** This pipeline, or the one that took over from it. */
   current(): Pipeline {
@@ -197,7 +197,7 @@ export class Pipeline {
   /** Takes results saved on an earlier visit; only the other photos go to the analysis. */
   private async restore(fresh: Photo[]) {
     const saved = await loadPhotos(fresh.map((p) => p.key))
-    // Closed meanwhile (start page, restart): nothing more to show, and no thumbnail URL that no one frees.
+    // Closed meanwhile (start page): nothing more to show, and no thumbnail URL that no one frees.
     if (this.disposed) return
     const want = this.wanted
     fresh.forEach((photo, i) => {
