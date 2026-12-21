@@ -30,6 +30,12 @@ export const DINO_FILES: Record<string, string> = {
   'onnx/model_fp16.onnx': '16845e153bbaf3fd1ef8a2154c454940f901f6fe8a80dd4c6c319eaecdb4d2ee',
 }
 
+/** Bytes of each model file (Hugging Face API), so the download shows its whole size from the start. */
+export const MODEL_SIZES: Record<'clip' | 'dino', Record<'q8' | 'q4f16' | 'fp16', number>> = {
+  clip: { q8: 89_117_001, q4f16: 53_267_374, fp16: 176_080_659 },
+  dino: { q8: 24_446_700, q4f16: 13_908_222, fp16: 44_420_939 },
+}
+
 /** Every model Albumize may load, at its fixed commit, with the SHA-256 of each file. */
 const MODELS: Record<string, { revision: string; files: Record<string, string> }> = {
   [CLIP_MODEL]: { revision: CLIP_REVISION, files: CLIP_FILES },

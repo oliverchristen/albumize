@@ -98,6 +98,7 @@
     "off": "Sans modèles d’IA : mesures simples pour la similarité et l’esthétique.",
     "loading": "Chargement des modèles d’IA …",
     "loadingBytes": "Chargement des modèles d’IA : {{loaded}} sur {{total}} Mo",
+    "loadingBytesCpu": "Carte graphique inadaptée, modèles pour le processeur : {{loaded}} sur {{total}} Mo",
     "ready": "IA active : CLIP, esthétique LAION, visages.",
     "partial": "IA partiellement active : {{which}}.",
     "failed": "Les modèles d’IA n’ont pas pu se charger. Des mesures simples s’appliquent.",

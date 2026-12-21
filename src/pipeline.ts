@@ -10,7 +10,7 @@ import { keyName, keyParts, loadPhotos, needsAnalysis, photoKey, savePhotos, toS
 import { workerCount } from './workerCount'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
-export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; error?: string; device?: Device; gpuProblem?: string }
+export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; cpu?: boolean; error?: string; device?: Device; gpuProblem?: string }
 
 const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i
 /** Decoded images waiting for the AI models; decoding pauses above this so memory stays bounded. */
@@ -157,7 +157,7 @@ export class Pipeline {
     if (this.ml.clip !== 'off') return
     this.ml = { ...this.ml, clip: 'loading', faces: faces ? 'loading' : 'off' }
     this.notify(true)
-    const load = () => import('./ml/clip').then((m) => m.loadClip((loaded, total) => { this.ml = { ...this.ml, loaded, total }; this.notify() }, { dino: faces }))
+    const load = () => import('./ml/clip').then((m) => m.loadClip((loaded, total, cpu) => { this.ml = { ...this.ml, loaded, total, cpu }; this.notify() }, { dino: faces }))
     // One retry: a dropped connection or a busy start must not cost the whole run its AI.
     load().catch((e) => { console.warn('CLIP failed to load, trying again', e); return new Promise((r) => setTimeout(r, 3000)).then(load) })
       .then((c) => { this.clip = c; this.ml = { ...this.ml, clip: 'ready', device: c.device(), gpuProblem: c.problem() } })

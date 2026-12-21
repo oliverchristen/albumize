@@ -4,7 +4,7 @@
 // and stays in the browser's cache. The ONNX Runtime engine comes from this site (see engine.ts).
 import { setupEngine } from './engine'
 import { gpuAllowed, gpuChoice, gpuProblem, implausible, lastPipelineError, markGpu, notGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
-import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, verifiedFetch } from './integrity'
+import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, MODEL_SIZES, verifiedFetch } from './integrity'
 import laion from './laion_vit_b_32.json'
 
 export { CLIP_MODEL }
@@ -31,15 +31,18 @@ async function hasFastGpu(): Promise<boolean> {
   }
 }
 
-type Progress = (loaded: number, total: number) => void
+/** Bytes loaded and in all; `cpu`: the GPU failed, so the models for the processor come in addition. */
+type Progress = (loaded: number, total: number, cpu: boolean) => void
 
 /** CLIP once per page, shared by every accuracy; DINOv2 is added to it when "Precise" needs it. */
 interface Models { run(bitmaps: ImageBitmap[], dino: boolean): Promise<ClipResult[]>; addDino(): Promise<void>; device(dino: boolean): Device }
 type Disposable = { dispose(): Promise<unknown> }
-interface Loading { models: Promise<Models>; listeners: Set<Progress>; last?: [number, number] }
+interface Loading { models: Promise<Models>; listeners: Set<Progress>; last?: [number, number, boolean] }
 let loading: Loading | null = null
 /** Why the GPU was not used in this visit, with the model that failed: the stored reason may be from an older visit. */
 let failedNow: string | undefined
+/** DINOv2 asked for by a caller: its file counts in the planned download. */
+let dinoWanted = false
 
 /**
  * Loads the models once: a second call, e.g. after the start page preloaded them, gets the same models and the
@@ -50,7 +53,7 @@ export function loadClip(onProgress?: Progress, opts: { dino?: boolean } = {}): 
   if (!loading) {
     const listeners = new Set<Progress>()
     const e: Loading = { listeners, models: null as never }
-    e.models = createModels((l, t) => { e.last = [l, t]; for (const f of listeners) f(l, t) })
+    e.models = createModels((l, t, cpu) => { e.last = [l, t, cpu]; for (const f of listeners) f(l, t, cpu) })
     // A failed load may be tried again.
     e.models.catch(() => { if (loading === e) loading = null })
     loading = e
@@ -58,6 +61,7 @@ export function loadClip(onProgress?: Progress, opts: { dino?: boolean } = {}): 
   const { listeners } = loading
   if (onProgress) { listeners.add(onProgress); if (loading.last) onProgress(...loading.last) }
   const dino = !!opts.dino
+  if (dino) dinoWanted = true
   return loading.models
     // Without DINOv2, CLIP still groups similar photos: a failed DINOv2 costs only the finer grouping.
     .then(async (m) => { if (dino) await m.addDino().catch((e) => console.warn('DINOv2 failed to load', e)); return m })
@@ -72,12 +76,30 @@ async function createModels(onProgress: Progress): Promise<Models> {
   t.env.fetch = verifiedFetch()
   await setupEngine(t.env.backends.onnx.wasm as never)
   const files = new Map<string, [number, number]>()
-  const progress = (p: { status: string; file?: string; loaded?: number; total?: number }) => {
+  // The model files planned for this visit, by their size: the total shows them before their download starts, so it
+  // does not jump when DINOv2 follows CLIP. It grows only when the GPU fails and the processor's models come too.
+  const planned = new Map<string, number>()
+  let cpu = false
+  let dinoPlanned = false
+  const report = () => {
+    let l = 0, s = 0
+    for (const [a, b] of files.values()) { l += a; s += b }
+    for (const [k, b] of planned) if (!files.has(k)) s += b
+    onProgress(l, s, cpu)
+  }
+  const fileOf = (model: 'clip' | 'dino', dtype: Dtype) => {
+    const suffix = dtype === 'q8' ? 'quantized' : dtype
+    return model === 'clip' ? `${CLIP_MODEL}/onnx/vision_model_${suffix}.onnx` : `${DINO_MODEL}/onnx/model_${suffix}.onnx`
+  }
+  const plan = (model: 'clip' | 'dino', dtype: Dtype, fallback = false) => {
+    if (fallback) cpu = true
+    planned.set(fileOf(model, dtype), MODEL_SIZES[model][dtype])
+    report()
+  }
+  const progress = (p: { status: string; name?: string; file?: string; loaded?: number; total?: number }) => {
     if (p.status === 'progress' && p.file && p.total) {
-      files.set(p.file, [p.loaded ?? 0, p.total])
-      let l = 0, s = 0
-      for (const [a, b] of files.values()) { l += a; s += b }
-      onProgress?.(l, s)
+      files.set(`${p.name}/${p.file}`, [p.loaded ?? 0, p.total])
+      report()
     }
   }
   const processor = await t.AutoProcessor.from_pretrained(CLIP_MODEL, { revision: CLIP_REVISION })
@@ -181,9 +203,16 @@ async function createModels(onProgress: Progress): Promise<Models> {
 
   // Phones too: the test catches the GPUs that stall or return wrong values.
   const fastGpu = await hasFastGpu()
+  {
+    const clipAs = gpuChoice('clip')
+    const dtypeOf = (as: GpuModel): Dtype => (fastGpu ? (as.endsWith('-fp16') ? 'fp16' : 'q4f16') : 'q8')
+    plan('clip', dtypeOf(clipAs))
+    if (dinoWanted) { dinoPlanned = true; plan('dino', dtypeOf(gpuChoice('dino', clipAs === 'clip-fp16'))) }
+  }
   const model = fastGpu
     ? await gpuModel('clip', (dtype) => load('webgpu', dtype), async (m, b) => (await embed(m, b)).map((r) => r.emb))
     : null
+  if (fastGpu && !model) { plan('clip', 'q8', true); if (dinoWanted) plan('dino', 'q8', true) }
   let ready = model ?? await load('wasm')
   let gpu = !!model
   let dinoGpu = false
@@ -196,7 +225,9 @@ async function createModels(onProgress: Progress): Promise<Models> {
     addDino() {
       dinoLoading ??= (async () => {
         dinoProcessor ??= await t.AutoProcessor.from_pretrained(DINO_MODEL, { revision: DINO_REVISION })
+        if (!dinoPlanned) { dinoPlanned = true; plan('dino', gpu ? (gpuChoice('dino', only16) === 'dino' ? 'q4f16' : 'fp16') : 'q8') }
         if (gpu) dino = await gpuModel('dino', (dtype) => loadDino('webgpu', dtype), dinoFeatures)
+        if (gpu && !dino) plan('dino', 'q8', true)
         dinoGpu = !!dino
         dino ??= await loadDino('wasm')
       })()

@@ -95,6 +95,7 @@
     "off": "Ohne KI-Modelle: einfache Messwerte für Ähnlichkeit und Ästhetik.",
     "loading": "KI-Modelle laden …",
     "loadingBytes": "KI-Modelle laden: {{loaded}} von {{total}} MB",
+    "loadingBytesCpu": "Grafikkarte ungeeignet, Modelle für den Prozessor laden: {{loaded}} von {{total}} MB",
     "ready": "KI aktiv: CLIP, LAION-Ästhetik, Gesichter.",
     "partial": "KI teilweise aktiv: {{which}}.",
     "failed": "KI-Modelle konnten nicht laden. Es gelten einfache Messwerte.",

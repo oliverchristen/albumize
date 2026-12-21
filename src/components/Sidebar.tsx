@@ -76,7 +76,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const ml = pipeline.ml
   let mlText = t('ml.off')
   if (ml.clip === 'loading' || ml.faces === 'loading') {
-    mlText = ml.total ? t('ml.loadingBytes', { loaded: Math.round(ml.loaded / 1e6), total: Math.round(ml.total / 1e6) }) : t('ml.loading')
+    mlText = ml.total ? t(ml.cpu ? 'ml.loadingBytesCpu' : 'ml.loadingBytes', { loaded: Math.round(ml.loaded / 1e6), total: Math.round(ml.total / 1e6) }) : t('ml.loading')
   } else if (ml.clip === 'ready' && ml.device) {
     // Where the models run and which ones, in one line: no second line with its own reserved space.
     const where = t(`ml.on.${ml.device}`)
@@ -89,7 +89,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const linkLike = (text: string) => <b className="link-like">{text}</b>
   const devices = ['gpu', 'mixed', 'cpu', 'nogpu'] as const
   const mlSizes: ReactNode[] = [
-    t('ml.off'), t('ml.loading'), t('ml.loadingBytes', { loaded: 888, total: 888 }), t('ml.ready'), t('ml.failed'),
+    t('ml.off'), t('ml.loading'), t('ml.loadingBytes', { loaded: 888, total: 888 }), t('ml.loadingBytesCpu', { loaded: 888, total: 888 }), t('ml.ready'), t('ml.failed'),
     t('ml.partial', { which: t('ml.clip') }), t('ml.partial', { which: t('ml.faces') }),
     ...devices.flatMap((d) => [t('ml.readyOn', { where: t(`ml.on.${d}`) }), t('ml.partialOn', { where: t(`ml.on.${d}`), which: t('ml.clip') })]),
     <>{t('ml.readyOn', { where: t('ml.on.cpu') })} {linkLike(t('ml.copy'))}</>,
