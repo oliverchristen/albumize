@@ -209,7 +209,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .live > * { grid-area: 1 / 1; }
 /* The texts while running change length (time left, waiting for the AI models, paused): two lines always, so the
    lines below do not jump. The pace stays on one line. */
-.live .status-line { min-height: calc(2 * 1.5em); line-height: 1.5; }
+.live .status-line, .live .finished > .note { min-height: calc(3 * 1.5em); line-height: 1.5; }
 .live .pace { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .live .pace + .pace { margin-top: 2px; }
 .pace-toggle { all: unset; cursor: pointer; }
