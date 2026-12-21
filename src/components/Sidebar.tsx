@@ -74,6 +74,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   } else if (ml.clip === 'ready' && ml.faces === 'ready') mlText = t('ml.ready')
   else if (ml.clip === 'ready' || ml.faces === 'ready') mlText = t('ml.partial', { which: ml.clip === 'ready' ? t('ml.clip') : t('ml.faces') })
   else if (ml.clip === 'failed') mlText = t('ml.failed')
+  if (ml.clip === 'ready' && ml.device) mlText += ' ' + t(`ml.device.${ml.device}`)
 
   const toFolder = async () => {
     if (!canWriteFolder()) { onToast(t('export.noFolderApi')); return }

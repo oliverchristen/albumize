@@ -11,7 +11,12 @@ export { CLIP_MODEL }
 
 /** dino: DINOv2 features (normalised, 384 values), only in the precise mode. */
 export interface ClipResult { emb: Float32Array; aes: number; dino?: Float32Array }
-export interface Clip { run(bitmaps: ImageBitmap[]): Promise<ClipResult[]> }
+/**
+ * Where the models run: all on the GPU, CLIP on the GPU and DINOv2 on the CPU, all on the CPU after a failed GPU test,
+ * or on the CPU because the browser offers no WebGPU with 16-bit floats.
+ */
+export type Device = 'gpu' | 'mixed' | 'cpu' | 'nogpu'
+export interface Clip { run(bitmaps: ImageBitmap[]): Promise<ClipResult[]>; device(): Device }
 
 type GpuNavigator = Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }
 
@@ -28,7 +33,7 @@ async function hasFastGpu(): Promise<boolean> {
 type Progress = (loaded: number, total: number) => void
 
 /** CLIP once per page, shared by every accuracy; DINOv2 is added to it when "Precise" needs it. */
-interface Models { run(bitmaps: ImageBitmap[], dino: boolean): Promise<ClipResult[]>; addDino(): Promise<void> }
+interface Models { run(bitmaps: ImageBitmap[], dino: boolean): Promise<ClipResult[]>; addDino(): Promise<void>; device(dino: boolean): Device }
 interface Loading { models: Promise<Models>; listeners: Set<Progress>; last?: [number, number] }
 let loading: Loading | null = null
 
@@ -52,7 +57,7 @@ export function loadClip(onProgress?: Progress, opts: { dino?: boolean } = {}): 
   return loading.models
     // Without DINOv2, CLIP still groups similar photos: a failed DINOv2 costs only the finer grouping.
     .then(async (m) => { if (dino) await m.addDino().catch((e) => console.warn('DINOv2 failed to load', e)); return m })
-    .then((m) => ({ run: (bitmaps: ImageBitmap[]) => m.run(bitmaps, dino) }))
+    .then((m) => ({ run: (bitmaps: ImageBitmap[]) => m.run(bitmaps, dino), device: () => m.device(dino) }))
     // Once loaded, the caller needs no more progress; a kept listener would keep a closed analysis in memory.
     .finally(() => { if (onProgress) listeners.delete(onProgress) })
 }
@@ -143,16 +148,24 @@ async function createModels(onProgress: Progress): Promise<Models> {
   }
 
   // Phones too: the test catches the GPUs that stall or return wrong values.
-  const model = await hasFastGpu()
+  const fastGpu = await hasFastGpu()
+  const model = fastGpu
     ? await onGpu('clip', () => load('webgpu'), async (m, b) => (await embed(m, b)).map((r) => r.emb))
     : null
   let ready = model ?? await load('wasm')
   let gpu = !!model
+  let dinoGpu = false
   return {
+    device(withDino) {
+      if (!fastGpu) return 'nogpu'
+      if (!gpu) return 'cpu'
+      return withDino && dino && !dinoGpu ? 'mixed' : 'gpu'
+    },
     addDino() {
       dinoLoading ??= (async () => {
         dinoProcessor ??= await t.AutoProcessor.from_pretrained(DINO_MODEL, { revision: DINO_REVISION })
         if (gpu) dino = await onGpu('dino', () => loadDino('webgpu'), dinoFeatures)
+        dinoGpu = !!dino
         dino ??= await loadDino('wasm')
       })()
       // A failed load may be tried again.
@@ -169,7 +182,7 @@ async function createModels(onProgress: Progress): Promise<Models> {
         markGpu('clip', 'bad')
         if (dino) markGpu('dino', 'bad')
         ready = await load('wasm')
-        if (dino) dino = await loadDino('wasm')
+        if (dino) { dino = await loadDino('wasm'); dinoGpu = false }
         return both(ready, bitmaps, withDino)
       }
     },

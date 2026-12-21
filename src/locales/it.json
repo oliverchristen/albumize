@@ -101,7 +101,13 @@
     "failed": "Non è stato possibile caricare i modelli di IA. Valgono misure semplici.",
     "clip": "CLIP ed estetica LAION",
     "faces": "volti",
-    "reason": "Motivo: {{error}}"
+    "reason": "Motivo: {{error}}",
+    "device": {
+      "gpu": "Calcola sulla scheda grafica.",
+      "mixed": "Calcola in parte sulla scheda grafica, in parte sul processore.",
+      "cpu": "Calcola sul processore: la scheda grafica non ha superato il test.",
+      "nogpu": "Calcola sul processore: il browser non offre una scheda grafica adatta."
+    }
   },
   "settings": {
     "target": "Numero di foto nell’album",
