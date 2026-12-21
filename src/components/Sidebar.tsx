@@ -181,15 +181,17 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         {onUpgrade && (
           <button type="button" className="upgrade" onClick={onUpgrade}>{t('stats.upgrade')}</button>
         )}
-        {/* While running: pause and time left. Afterwards: done and the way on. Both lie in the same place, so the
+        {/* While running: time left and pace. Afterwards: done and the way on. Both lie in the same place, so the
             box keeps its height and nothing below moves when the analysis ends. */}
         <div className="live">
           <div className="running" style={{ visibility: running ? 'visible' : 'hidden' }} aria-hidden={!running}>
-            <div className="row pause">
-              <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
-            </div>
-            {/* One place for the status and the hint to keep the page open: up to three lines in every language. */}
-            <p className="note status-line">{pipeline.paused ? status : `${status} ${wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}`}</p>
+            {/* One place for the status and the hint to keep the page open: up to three lines in every language. The
+                analysis pauses only when another tab works on the photos: the link takes the work back here. */}
+            <p className="note status-line">
+              {pipeline.paused
+                ? <>{status}{' '}<button type="button" className="link" onClick={() => onPause(false)}>{t('tab.here')}</button></>
+                : `${status} ${wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}`}
+            </p>
             <p className="note small pace">
               <button type="button" className="pace-toggle" aria-expanded={paceDetails} onClick={() => setPaceDetails(!paceDetails)}>
                 {t('stats.pace', { analysed: rate(pace.analysed) })} · <span className="more">{paceDetails ? t('stats.paceLess') : t('stats.paceMore')}</span>
