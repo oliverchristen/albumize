@@ -3,7 +3,7 @@
 // The model (about 90 MB) comes from Hugging Face once, at a fixed commit and checked by SHA-256 (see integrity.ts),
 // and stays in the browser's cache. The ONNX Runtime engine comes from this site (see engine.ts).
 import { setupEngine } from './engine'
-import { gpuAllowed, gpuChoice, gpuProblem, implausible, lastPipelineError, markGpu, notGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
+import { setGpuName, gpuAllowed, gpuChoice, gpuProblem, implausible, lastPipelineError, markGpu, notGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
 import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, MODEL_SIZES, verifiedFetch } from './integrity'
 import laion from './laion_vit_b_32.json'
 
@@ -19,15 +19,22 @@ export type Device = 'gpu' | 'mixed' | 'cpu' | 'nogpu'
 /** problem: why CLIP is not on the GPU after a failed test, for the side bar. */
 export interface Clip { run(bitmaps: ImageBitmap[]): Promise<ClipResult[]>; device(): Device; problem(): string | undefined }
 
-type GpuNavigator = Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }
+type GpuNavigator = Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string>; info?: { vendor?: string; architecture?: string } } | null> } }
 
-/** WebGPU with 16-bit floats (most phones and computers since 2024) runs CLIP many times faster than WebAssembly. */
-async function hasFastGpu(): Promise<boolean> {
+/**
+ * WebGPU with 16-bit floats (most phones and computers since 2024) runs CLIP many times faster than WebAssembly.
+ * `only16`: GPUs that break down on the 4-bit models get the 16-bit ones at once.
+ */
+async function probeGpu(): Promise<{ fast: boolean; only16: boolean }> {
   try {
     const adapter = await (navigator as GpuNavigator).gpu?.requestAdapter()
-    return !!adapter && adapter.features.has('shader-f16')
+    setGpuName([adapter?.info?.vendor, adapter?.info?.architecture].filter(Boolean).join(' '))
+    // Qualcomm Adreno (Oli's Galaxy S24 Ultra): the 4-bit shader (MatMulNBitsWideTile) loses the GPU. The failure is
+    // stored, but where the browser keeps no data between visits (a tab opened from another app), each visit would
+    // try again and run on the processor.
+    return { fast: !!adapter && adapter.features.has('shader-f16'), only16: /qualcomm/i.test(adapter?.info?.vendor ?? '') }
   } catch {
-    return false
+    return { fast: false, only16: false }
   }
 }
 
@@ -202,12 +209,14 @@ async function createModels(onProgress: Progress): Promise<Models> {
   }
 
   // Phones too: the test catches the GPUs that stall or return wrong values.
-  const fastGpu = await hasFastGpu()
+  const gpuInfo = await probeGpu()
+  const fastGpu = gpuInfo.fast
+  only16 = gpuInfo.only16
   {
-    const clipAs = gpuChoice('clip')
+    const clipAs = gpuChoice('clip', only16)
     const dtypeOf = (as: GpuModel): Dtype => (fastGpu ? (as.endsWith('-fp16') ? 'fp16' : 'q4f16') : 'q8')
     plan('clip', dtypeOf(clipAs))
-    if (dinoWanted) { dinoPlanned = true; plan('dino', dtypeOf(gpuChoice('dino', clipAs === 'clip-fp16'))) }
+    if (dinoWanted) { dinoPlanned = true; plan('dino', dtypeOf(gpuChoice('dino', only16 || clipAs === 'clip-fp16'))) }
   }
   const model = fastGpu
     ? await gpuModel('clip', (dtype) => load('webgpu', dtype), async (m, b) => (await embed(m, b)).map((r) => r.emb))
