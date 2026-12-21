@@ -95,6 +95,7 @@
     "off": "Without AI models: simple measures for similarity and aesthetics.",
     "loading": "Loading AI models …",
     "loadingBytes": "Loading AI models: {{loaded}} of {{total}} MB",
+    "loadingBytesCpu": "Graphics card unsuitable, loading models for the processor: {{loaded}} of {{total}} MB",
     "ready": "AI active: CLIP, LAION aesthetics, faces.",
     "partial": "AI partly active: {{which}}.",
     "failed": "The AI models could not load. Simple measures apply.",
