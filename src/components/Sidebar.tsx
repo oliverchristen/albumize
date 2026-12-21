@@ -14,7 +14,7 @@ import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 import { progress } from './progress'
 import { stepTarget } from '../stepTarget'
-import { hasFile, type OpenPhoto } from '../analysis/types'
+import { canOpen, type Photo } from '../analysis/types'
 
 interface Props {
   pipeline: Pipeline
@@ -56,9 +56,9 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const target = Math.min(settings.target, maxTarget)
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch })
   /** The album's photos to export; null while some still wait for their file (the folder is still being read). */
-  const chosen = (): OpenPhoto[] | null => {
+  const chosen = (): Photo[] | null => {
     const list = sortPhotos(photos.filter((p) => result.selected.has(p.id)), sort, result)
-    if (list.every(hasFile)) return list
+    if (list.every(canOpen)) return list
     onToast(t('export.waitFiles'))
     return null
   }

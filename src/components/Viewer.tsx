@@ -14,6 +14,7 @@ import { Hint } from './Hint'
 import { hintSeen, hintShown, useHint } from '../hints'
 import { IconArrowLeft, IconArrowRight, IconFullscreen, IconFullscreenEnd } from './Icons'
 import { thumbUrl } from '../thumbs'
+import { openPhoto } from '../photoFile'
 
 interface Props {
   list: Photo[]
@@ -33,14 +34,17 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const p = list[index]
   // The screen copy shows; the original only once the user zooms in.
   const [shown, setShown] = useState<{ file: File; url: string } | null>(null)
-  // A photo shown from storage has no file until the folder is read: its thumbnail shows until then.
-  const file = p?.file
+  // A photo shown from storage opens its file now; its thumbnail shows until then.
   useEffect(() => {
-    if (!file) return
+    if (!p) return
     let live = true
-    void screenImageUrl(file).then((url) => { if (live) setShown({ file, url }) })
+    void openPhoto(p).then(async (f) => {
+      const url = f && await screenImageUrl(f)
+      if (live && f && url) setShown({ file: f, url })
+    })
     return () => { live = false }
-  }, [file])
+  }, [p, p?.file])
+  const file = p?.file
   const url = file && shown?.file === file ? shown.url : ''
   const closeRef = useRef<HTMLButtonElement>(null)
   const wide = useWide()

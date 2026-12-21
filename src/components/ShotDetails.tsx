@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { exifInfo, type ShotInfo } from '../analysis/exif'
 import type { Photo } from '../analysis/types'
 import { useStored } from '../settings'
+import { openPhoto } from '../photoFile'
 
 /** The camera name, without the maker twice ("Canon Canon EOS R6"). */
 function camera(i: ShotInfo) {
@@ -21,21 +22,24 @@ const exposureText = (s: number) => (s >= 1 ? `${+s.toFixed(1)} s` : `1/${Math.r
  * only when clicked: nothing loads by itself.
  */
 export function ShotDetails({ photo }: { photo: Photo }) {
-  const file = photo.file
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useStored('shotDetails', false)
-  const [read, setRead] = useState<{ file: File; info: ShotInfo | null } | null>(null)
+  const [read, setRead] = useState<{ photo: Photo; info: ShotInfo | null } | null>(null)
   // undefined while the details of this photo are still being read
-  const info = photo.shot !== undefined ? photo.shot : file && read?.file === file ? read.info : undefined
+  const info = photo.shot !== undefined ? photo.shot : read?.photo === photo ? read.info : undefined
   const cached = photo.shot !== undefined
   useEffect(() => {
-    if (!open || cached || !file) return
+    if (!open || cached) return
     let live = true
-    void file.slice(0, 262144).arrayBuffer()
-      .then((b) => exifInfo(b), () => null)
-      .then((i) => { photo.shot = i; if (live) setRead({ file, info: i }) })
+    void openPhoto(photo).then((file) => {
+      // No file yet (the folder is still being read): the details wait for it.
+      if (!file) return
+      void file.slice(0, 262144).arrayBuffer()
+        .then((b) => exifInfo(b), () => null)
+        .then((i) => { photo.shot = i; if (live) setRead({ photo, info: i }) })
+    })
     return () => { live = false }
-  }, [photo, file, open, cached])
+  }, [photo, photo.file, open, cached])
 
   const n = (x: number, d = 1) => x.toLocaleString(i18n.language, { maximumFractionDigits: d })
   const rows: [string, string][] = []

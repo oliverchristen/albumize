@@ -1,5 +1,5 @@
 import type { DirEntry } from './components/drop'
-import { readFolder, type OnBatch } from './components/drop'
+import { readFolder, sourceOf, type OnBatch, type ReadOptions } from './components/drop'
 import { newFolder } from './export/export'
 import { whenIdle } from './priority'
 
@@ -127,13 +127,17 @@ export function addCopies(dir: DirEntry, files: File[]): Promise<number> {
 export const isImageFile = (f: File) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(f.name)
 
 /** Reads a folder of copies; the files get back their original names and dates, so saved results match them. */
-export async function readCopies(dir: DirEntry, onBatch: OnBatch): Promise<number> {
+export async function readCopies(dir: DirEntry, onBatch: OnBatch, opts?: ReadOptions): Promise<number> {
   // No manifest: the copies keep their own names.
   const manifest = await readManifest(dir)
   return readFolder(dir, (files, total) => onBatch(files.map((f) => {
     const m = manifest[f.name]
-    return m ? new File([f], m.name, { type: f.type, lastModified: m.lastModified }) : f
-  }), total))
+    if (!m) return f
+    const named = new File([f], m.name, { type: f.type, lastModified: m.lastModified })
+    const source = sourceOf.get(f)
+    if (source) sourceOf.set(named, source)
+    return named
+  }), total), opts)
 }
 
 /**

@@ -1,11 +1,20 @@
-import type { OpenPhoto } from '../analysis/types'
+import type { Photo } from '../analysis/types'
+import { openPhoto, openPhotos } from '../photoFile'
+import { keyName, keyParts } from '../store'
+
+/** Opens the files of photos shown from storage; throws when one cannot be read. */
+async function openAll(photos: Photo[]) {
+  const { missing } = await openPhotos(photos)
+  if (missing.length) throw new Error(`Cannot read ${missing.map((p) => p.name).join(', ')}`)
+}
 
 /** File names for the album, optionally prefixed with their order (001_…) so photo book software keeps the sequence. */
-export function exportNames(photos: OpenPhoto[], ordered: boolean): string[] {
+export function exportNames(photos: Photo[], ordered: boolean): string[] {
   const pad = Math.max(3, String(photos.length).length)
   const seen = new Set<string>()
   return photos.map((p, i) => {
-    let name = ordered ? `${String(i + 1).padStart(pad, '0')}_${p.file.name}` : p.file.name
+    const file = p.file?.name ?? keyName(p.key)
+    let name = ordered ? `${String(i + 1).padStart(pad, '0')}_${file}` : file
     if (seen.has(name.toLowerCase())) {
       const dot = name.lastIndexOf('.')
       const stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : ''
@@ -65,7 +74,7 @@ export async function newFolder<D extends { keys(): AsyncIterable<string> }>(par
  * named in `missing`. If not one photo could be written, the first error is thrown.
  * Returns the folder's name and the names of the photos left out, or null when the user cancelled.
  */
-export async function copyToFolder(photos: OpenPhoto[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<{ name: string; missing: string[] } | null> {
+export async function copyToFolder(photos: Photo[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<{ name: string; missing: string[] } | null> {
   const picker = (window as PickerWindow).showDirectoryPicker
   if (!picker) return null
   let dir: DirHandle
@@ -81,9 +90,12 @@ export async function copyToFolder(photos: OpenPhoto[], ordered: boolean, album:
   let first: unknown
   for (let i = 0; i < photos.length; i++) {
     try {
+      // A photo shown from storage opens its file only now.
+      const file = await openPhoto(photos[i])
+      if (!file) throw new Error('The file cannot be read')
       const w = await (await dir.getFileHandle(names[i], { create: true })).createWritable()
       try {
-        await w.write(photos[i].file)
+        await w.write(file)
         await w.close()
       } catch (e) {
         await w.abort?.().catch(() => {})
@@ -120,13 +132,14 @@ export function zipParts(sizes: number[], limit = ZIP_PART): number[][] {
 }
 
 /** Packs the photos, unchanged (no compression), into a ZIP and downloads it; large albums as numbered ZIPs. */
-export async function downloadZip(photos: OpenPhoto[], ordered: boolean, album: string, onProgress: (pct: number) => void): Promise<void> {
+export async function downloadZip(photos: Photo[], ordered: boolean, album: string, onProgress: (pct: number) => void): Promise<void> {
   const { default: JSZip } = await import('jszip')
   const names = exportNames(photos, ordered)
-  const parts = zipParts(photos.map((p) => p.file.size))
+  const parts = zipParts(photos.map((p) => p.file?.size ?? keyParts(p.key).size))
   for (const [k, part] of parts.entries()) {
     const zip = new JSZip()
-    for (const i of part) zip.file(names[i], photos[i].file, { binary: true })
+    await openAll(part.map((i) => photos[i]))
+    for (const i of part) zip.file(names[i], photos[i].file!, { binary: true })
     const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true }, (m) => onProgress((k + m.percent / 100) / parts.length * 100))
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -168,10 +181,11 @@ export function canShareFiles(): boolean {
  * Hands one packet of photos, unchanged, to the system share sheet, e.g. to a photo book app or a Google Photos album.
  * Returns false when the user closed the share sheet.
  */
-export async function sharePacket(photos: OpenPhoto[], ordered: boolean, from: number, size = SHARE_PACKET): Promise<boolean> {
+export async function sharePacket(photos: Photo[], ordered: boolean, from: number, size = SHARE_PACKET): Promise<boolean> {
   const names = exportNames(photos, ordered)
-  const files = photos.slice(from, from + size)
-    .map((p, i) => new File([p.file], names[from + i], { type: p.file.type || 'image/jpeg', lastModified: p.file.lastModified }))
+  const packet = photos.slice(from, from + size)
+  await openAll(packet)
+  const files = packet.map((p, i) => new File([p.file!], names[from + i], { type: p.file!.type || 'image/jpeg', lastModified: p.file!.lastModified }))
   try {
     await navigator.share({ files })
     return true

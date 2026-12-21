@@ -106,3 +106,20 @@ describe('readFolder while the viewer is open', () => {
     expect(opened).toBe(40)
   })
 })
+
+describe('readFolder with known photos', () => {
+  it('lists known photos without opening them, and tells where each opened file is', async () => {
+    const { readFolder, sourceOf } = await import('./drop')
+    const opened: string[] = []
+    const file = (name: string) => ({ kind: 'file' as const, name, getFile: async () => { opened.push(name); return new File(['x'], name) } })
+    const sub = { kind: 'directory' as const, name: 'sub', async *values() { yield file('b.jpg') } }
+    const dir = { kind: 'directory' as const, name: 'root', async *values() { yield file('a.jpg'); yield sub; yield file('c.jpg') } }
+    const got: File[] = []
+    let listed: string[] = []
+    const n = await readFolder(dir, (b) => got.push(...b), { known: new Set(['a.jpg']), onListed: (p) => { listed = p } })
+    expect(n).toBe(3)
+    expect(opened.sort()).toEqual(['b.jpg', 'c.jpg'])
+    expect(listed).toEqual(['a.jpg', 'sub/b.jpg', 'c.jpg'])
+    expect(got.map((f) => sourceOf.get(f)?.path).sort()).toEqual(['c.jpg', 'sub/b.jpg'])
+  })
+})

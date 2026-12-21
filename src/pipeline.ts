@@ -1,10 +1,12 @@
-import { hasFile, type Photo } from './analysis/types'
+import { canOpen, type Photo } from './analysis/types'
+import { sourceOf } from './components/drop'
+import { openPhoto } from './photoFile'
 import type { WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip } from './ml/clip'
 import type { Faces } from './ml/faces'
 import { held, onRelease, viewing } from './priority'
 import { releaseThumb } from './thumbs'
-import { keyName, loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type Saved } from './store'
+import { keyName, keyParts, loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type FolderFile, type Saved } from './store'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
 export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; error?: string }
@@ -157,11 +159,11 @@ export class Pipeline {
       if (!isImage(file)) continue
       const have = known.get(key)
       if (have) {
-        if (!have.file) { have.file = file; found++ }
+        if (!have.file) { have.file = file; have.source ??= sourceOf.get(file); found++ }
         continue
       }
       const photo: Photo = {
-        id: this.nextId++, file, key, name: file.webkitRelativePath || file.name, status: 'wait',
+        id: this.nextId++, file, source: sourceOf.get(file), key, name: file.webkitRelativePath || file.name, status: 'wait',
         width: 0, height: 0, time: file.lastModified, hasExifTime: false,
       }
       known.set(key, photo)
@@ -198,40 +200,65 @@ export class Pipeline {
   }
 
   /**
-   * "Pick up where you left off": shows the photos of a folder from storage at once, before the folder is read again,
-   * as opening thousands of files takes minutes on Android. Each photo gets its file later through `add`; photos
-   * still without one when reading ends are no longer in the folder and go (see `setReading`). Photos that must be
-   * analysed again wait for their file. Returns the number of photos shown.
+   * "Pick up where you left off": shows the photos of a folder from storage at once, as opening thousands of files
+   * takes minutes on Android. A photo with a source opens its file only when needed (see photoFile.ts); one without
+   * gets its file when the folder is read, through `add`, and goes if it has none when reading ends (see `setReading`).
+   * Photos that must be analysed again are analysed once their file is there. Photos taken before without a source get
+   * it here. Returns the number of photos taken.
    */
-  async restoreSaved(keys: string[], onFirst?: () => void): Promise<number> {
+  async restoreSaved(all: FolderFile[], onFirst?: () => void): Promise<number> {
+    const have = new Map(this.photos.map((p) => [p.key, p]))
+    for (const { key, source } of all) {
+      const p = have.get(key)
+      if (p && source) p.source ??= source
+    }
+    const files = all.filter((f) => !have.has(f.key))
     let count = 0
     // The first photos come alone, so the overview shows at once; reading thousands from storage takes seconds on a phone.
-    for (let from = 0, size = RESTORE_FIRST; from < keys.length; from += size, size = RESTORE_BATCH) {
-      const part = keys.slice(from, from + size)
-      const saved = await loadPhotos(part)
+    for (let from = 0, size = RESTORE_FIRST; from < files.length; from += size, size = RESTORE_BATCH) {
+      const part = files.slice(from, from + size)
+      const saved = await loadPhotos(part.map((f) => f.key))
       if (this.disposed) return count
       const want = this.wanted
       const known = new Set(this.photos.map((p) => p.key))
-      const shown: Photo[] = []
-      part.forEach((key, i) => {
+      const taken: Photo[] = []
+      part.forEach(({ key, source }, i) => {
         const s = saved[i]
-        if (!s || known.has(key) || needsAnalysis(s, want)) return
+        if (known.has(key)) return
+        const ready = s && !needsAnalysis(s, want)
+        if (!ready && !source) return
         known.add(key)
-        shown.push({ id: this.nextId++, key, name: keyName(key), ...fromSaved(s) })
+        const photo: Photo = ready
+          ? { id: this.nextId++, key, name: keyName(key), source, ...fromSaved(s) }
+          : { id: this.nextId++, key, name: keyName(key), source, status: 'wait', width: 0, height: 0, time: keyParts(key).lastModified, hasExifTime: false }
+        if (ready) this.restored++
+        else this.queue.push(photo)
+        taken.push(photo)
       })
-      if (!shown.length) continue
+      if (!taken.length) continue
       const first = !count
-      this.photos.push(...shown)
-      this.restored += shown.length
-      count += shown.length
+      this.photos.push(...taken)
+      count += taken.length
       this.notify(first)
       if (first) onFirst?.()
+      if (this.queue.length) this.pump()
     }
     return count
   }
 
-  /** Photos whose file is there; the others show from storage while the folder is being read. */
-  get opened() { return this.photos.filter(hasFile).length }
+  /** Photos whose file is there or can be opened; the others show from storage while the folder is being read. */
+  get ready() { return this.photos.filter(canOpen).length }
+
+  /** Takes out photos no longer in their folder. */
+  drop(keys: string[]) {
+    const gone = new Set(keys)
+    const out = this.photos.filter((p) => gone.has(p.key))
+    if (!out.length) return
+    for (const p of out) releaseThumb(p)
+    this.photos = this.photos.filter((p) => !gone.has(p.key))
+    this.queue = this.queue.filter((p) => !gone.has(p.key))
+    this.notify(true)
+  }
 
   /** Saves a finished photo for later visits; writes are grouped, once a second. */
   private finish(photo: Photo, ml: boolean) {
@@ -255,13 +282,9 @@ export class Pipeline {
     this.notify(true)
   }
 
-  /** Takes out photos shown from storage that got no file: they are no longer in the folder. */
+  /** Takes out photos shown from storage that got no file and cannot open one: they are no longer in the folder. */
   private dropMissing() {
-    const gone = this.photos.filter((p) => !p.file)
-    if (!gone.length) return
-    for (const p of gone) releaseThumb(p)
-    this.photos = this.photos.filter(hasFile)
-    this.restored -= gone.length
+    this.drop(this.photos.filter((p) => !canOpen(p)).map((p) => p.key))
   }
 
   setExpected(n: number) {
@@ -342,8 +365,13 @@ export class Pipeline {
       slot.photo = photo
       slot.started = performance.now()
       this.watch(slot)
-      const msg: WorkerRequest = { id: photo.id, file: photo.file! }
-      slot.w.postMessage(msg)
+      // A photo shown from storage opens its file only now.
+      void openPhoto(photo).then((file) => {
+        if (slot.photo !== photo) return
+        if (!file) { this.release(slot); photo.status = 'err'; photo.error = 'The file cannot be read'; this.notify(); this.pump(); return }
+        const msg: WorkerRequest = { id: photo.id, file }
+        slot.w.postMessage(msg)
+      })
     }
   }
 
