@@ -7,11 +7,22 @@ export const SHARE_CACHE = 'albumize-share'
 export const SHARE_PARAM = 'shared'
 
 let taken: Promise<File[]> | null = null
+let claimed = false
 
-/** The shared photos, once per page load (React may mount the start page twice). */
+/**
+ * The shared photos of this page load. Read once (React may mount the start page twice); the start page that starts
+ * them claims them with `claimShared`, so going back to the start page later does not start them again.
+ */
 export function takeShared(): Promise<File[]> {
   taken ??= read().catch(() => [])
-  return taken
+  return taken.then((files) => (claimed ? [] : files))
+}
+
+/** True the first time only: the caller starts the shared photos. */
+export function claimShared(): boolean {
+  if (claimed) return false
+  claimed = true
+  return true
 }
 
 async function read(): Promise<File[]> {

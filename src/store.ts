@@ -283,7 +283,7 @@ export async function listedCopies(): Promise<string[] | null> {
 
 /** Takes a folder off the list; a copy in browser storage is deleted with it. Analyses stay (they are shared). */
 export async function forgetFolder(folder: Folder): Promise<Folder[]> {
-  const list = (await loadFolders()).filter((f) => f.opened !== folder.opened)
+  const list = (await loadFolders()).filter((f) => (folder.id ? f.id !== folder.id : f.opened !== folder.opened))
   try {
     const tx = (await open()).transaction('session', 'readwrite')
     tx.objectStore('session').put(list, 'folders')
@@ -294,6 +294,26 @@ export async function forgetFolder(folder: Folder): Promise<Folder[]> {
     console.warn('Could not forget the folder', e)
   }
   return list
+}
+
+/**
+ * Removes copies that hold the same photos as a newer copy in the list (a bug started shared photos again each time
+ * the start page opened, with a new copy each time). Returns the number removed.
+ */
+export async function dedupeCopies(): Promise<number> {
+  const seen = new Set<string>()
+  let removed = 0
+  // Newest first: the newest of equal copies stays.
+  for (const f of (await loadFolders()).filter((x) => x.copy)) {
+    const keys = (await loadFolderFiles(f)).map((x) => x.key)
+    if (!keys.length) continue
+    const sig = [...keys].sort().join('\n')
+    if (!seen.has(sig)) { seen.add(sig); continue }
+    await forgetFolder(f)
+    removed++
+  }
+  if (removed) folderEvents.dispatchEvent(new Event('change'))
+  return removed
 }
 
 const folderEvents = new EventTarget()

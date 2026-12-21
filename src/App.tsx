@@ -23,7 +23,7 @@ import type { Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import { hasFile, hasResult, type Photo } from './analysis/types'
-import { clearAll, listedCopies, loadSession, prune, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
+import { clearAll, dedupeCopies, listedCopies, loadSession, prune, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
 import { addCopies, pruneOrphanCopies, readCopies } from './copies'
 import { mayRead, readFolder } from './components/drop'
 import { Hint } from './components/Hint'
@@ -174,7 +174,7 @@ export default function App() {
 
   useEffect(() => {
     void prune()
-    void listedCopies().then((names) => names && pruneOrphanCopies(names))
+    void dedupeCopies().then(() => listedCopies()).then((names) => names && pruneOrphanCopies(names))
     void loadSession().then((saved) => {
       if (!saved) return
       setSession(saved)
