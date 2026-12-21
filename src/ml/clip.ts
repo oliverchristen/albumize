@@ -59,7 +59,7 @@ export function loadClip(onProgress?: Progress, opts: { dino?: boolean } = {}): 
   return loading.models
     // Without DINOv2, CLIP still groups similar photos: a failed DINOv2 costs only the finer grouping.
     .then(async (m) => { if (dino) await m.addDino().catch((e) => console.warn('DINOv2 failed to load', e)); return m })
-    .then((m) => ({ run: (bitmaps: ImageBitmap[]) => m.run(bitmaps, dino), device: () => m.device(dino), problem: () => gpuProblem('clip') }))
+    .then((m) => ({ run: (bitmaps: ImageBitmap[]) => m.run(bitmaps, dino), device: () => m.device(dino), problem: () => gpuProblem('clip-fp16') ?? gpuProblem('clip') }))
     // Once loaded, the caller needs no more progress; a kept listener would keep a closed analysis in memory.
     .finally(() => { if (onProgress) listeners.delete(onProgress) })
 }
@@ -89,8 +89,9 @@ async function createModels(onProgress: Progress): Promise<Models> {
     g.drawImage(bmp, 0, 0, canvas.width, canvas.height)
     return t.RawImage.fromCanvas(canvas)
   }
-  const load = (device: 'webgpu' | 'wasm') => t.CLIPVisionModelWithProjection.from_pretrained(CLIP_MODEL, {
-    revision: CLIP_REVISION, device, dtype: device === 'webgpu' ? 'q4f16' : 'q8', progress_callback: progress as never,
+  type Dtype = 'q4f16' | 'fp16' | 'q8'
+  const load = (device: 'webgpu' | 'wasm', dtype: Dtype = device === 'webgpu' ? 'q4f16' : 'q8') => t.CLIPVisionModelWithProjection.from_pretrained(CLIP_MODEL, {
+    revision: CLIP_REVISION, device, dtype, progress_callback: progress as never,
   })
   const embed = async (model: Awaited<ReturnType<typeof load>>, bitmaps: ImageBitmap[]) => {
     const inputs = await processor(bitmaps.map(image))
@@ -101,8 +102,8 @@ async function createModels(onProgress: Progress): Promise<Models> {
   }
 
   // DINOv2 tells series and near-duplicates apart far better than CLIP (see docs/models.md); CLIP stays for aesthetics.
-  const loadDino = (device: 'webgpu' | 'wasm') => t.AutoModel.from_pretrained(DINO_MODEL, {
-    revision: DINO_REVISION, device, dtype: device === 'webgpu' ? 'q4f16' : 'q8', progress_callback: progress as never,
+  const loadDino = (device: 'webgpu' | 'wasm', dtype: Dtype = device === 'webgpu' ? 'q4f16' : 'q8') => t.AutoModel.from_pretrained(DINO_MODEL, {
+    revision: DINO_REVISION, device, dtype, progress_callback: progress as never,
   })
   let dinoProcessor: Awaited<ReturnType<typeof t.AutoProcessor.from_pretrained>> | null = null
   let dino: Awaited<ReturnType<typeof loadDino>> | null = null
@@ -155,10 +156,23 @@ async function createModels(onProgress: Progress): Promise<Models> {
     }
   }
 
+  /**
+   * The 4-bit model (small, fastest) first. Where it failed on an earlier visit, the plain 16-bit model (twice the
+   * download): on some phones the GPU driver breaks down on the 4-bit shader only. Not in the visit where the 4-bit
+   * model just failed: the GPU may be lost until the page loads again.
+   */
+  let only16 = false
+  const gpuModel = <M extends Disposable,>(name: 'clip' | 'dino', loadAs: (dtype: Dtype) => Promise<M>, test: (m: M, b: ImageBitmap[]) => Promise<ArrayLike<number>[]>) => {
+    // When CLIP needed 16 bit, DINOv2 goes there at once: a 4-bit try could break the GPU that CLIP uses.
+    if (!only16 && gpuAllowed(name)) return onGpu(name, () => loadAs('q4f16'), test)
+    only16 = true
+    return onGpu(`${name}-fp16`, () => loadAs('fp16'), test)
+  }
+
   // Phones too: the test catches the GPUs that stall or return wrong values.
   const fastGpu = await hasFastGpu()
   const model = fastGpu
-    ? await onGpu('clip', () => load('webgpu'), async (m, b) => (await embed(m, b)).map((r) => r.emb))
+    ? await gpuModel('clip', (dtype) => load('webgpu', dtype), async (m, b) => (await embed(m, b)).map((r) => r.emb))
     : null
   let ready = model ?? await load('wasm')
   let gpu = !!model
@@ -172,7 +186,7 @@ async function createModels(onProgress: Progress): Promise<Models> {
     addDino() {
       dinoLoading ??= (async () => {
         dinoProcessor ??= await t.AutoProcessor.from_pretrained(DINO_MODEL, { revision: DINO_REVISION })
-        if (gpu) dino = await onGpu('dino', () => loadDino('webgpu'), dinoFeatures)
+        if (gpu) dino = await gpuModel('dino', (dtype) => loadDino('webgpu', dtype), dinoFeatures)
         dinoGpu = !!dino
         dino ??= await loadDino('wasm')
       })()

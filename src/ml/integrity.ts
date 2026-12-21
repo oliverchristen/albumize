@@ -16,6 +16,7 @@ export const CLIP_FILES: Record<string, string> = {
   'merges.txt': '9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a',
   'onnx/vision_model_quantized.onnx': '583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299',
   'onnx/vision_model_q4f16.onnx': 'd238c4e0afe798c47c5991a046b923c5bcbeed19c2d75d7c0db845ba73bb7b87',
+  'onnx/vision_model_fp16.onnx': '35c4e0fb0aeee527dcde1693520b214a34424a786babd530f35366bad5844efd',
 }
 
 /** DINOv2 small (Meta, Apache-2.0): image features that tell series and near-duplicates apart from other photos. */
@@ -26,6 +27,7 @@ export const DINO_FILES: Record<string, string> = {
   'preprocessor_config.json': '14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828',
   'onnx/model_quantized.onnx': 'c179f8f7f592449c4c1bca4cd124a7538021428c5ffb89afde9503935b197efb',
   'onnx/model_q4f16.onnx': '0fa238b4b3474c7bd834987a6078339569d4f709065beaf8fb1a56c0ad4e167c',
+  'onnx/model_fp16.onnx': '16845e153bbaf3fd1ef8a2154c454940f901f6fe8a80dd4c6c319eaecdb4d2ee',
 }
 
 /** Every model Albumize may load, at its fixed commit, with the SHA-256 of each file. */
