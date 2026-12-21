@@ -4,7 +4,7 @@ import { analyze } from './metrics'
 
 export interface WorkerRequest { id: number; file: File }
 /** Milliseconds per step, for the pace shown while working. */
-export interface Steps { decode: number; measure: number; thumb: number }
+export interface Steps { read: number; decode: number; measure: number; thumb: number }
 export type WorkerResponse =
   | { id: number; ok: true; width: number; height: number; time: number; shot: ShotInfo | null; thumb: Blob; bitmap: ImageBitmap; metrics: ReturnType<typeof analyze>; steps: Steps }
   | { id: number; ok: false; error: string }
@@ -33,19 +33,23 @@ const scope = self as unknown as { postMessage(msg: WorkerResponse, transfer?: T
 scope.onmessage = async (e) => {
   const { id, file } = e.data
   try {
+    // The whole file first, then decoding from memory: so the time to read the file shows apart from decoding.
+    const tr = performance.now()
+    const whole = await file.arrayBuffer()
     const t0 = performance.now()
-    const head = await file.slice(0, 262144).arrayBuffer()
+    const head = whole.slice(0, 262144)
+    const blob = new Blob([whole], { type: file.type })
     const size = jpegSize(head)
     let a: OffscreenCanvas, width: number, height: number
     if (size && Math.max(size.width, size.height) > 1024) {
       // Decode straight to the analysis size: much faster and lighter than decoding the full photo, above all on phones.
       ;({ width, height } = size)
       const s = 1024 / Math.max(width, height)
-      const bmp = await createImageBitmap(file, { resizeWidth: Math.round(width * s), resizeHeight: Math.round(height * s), resizeQuality: 'high' })
+      const bmp = await createImageBitmap(blob, { resizeWidth: Math.round(width * s), resizeHeight: Math.round(height * s), resizeQuality: 'high' })
       a = downscale(bmp, bmp.width, bmp.height, 1024)
       bmp.close()
     } else {
-      const bmp = await createImageBitmap(file)
+      const bmp = await createImageBitmap(blob)
       width = bmp.width; height = bmp.height
       a = downscale(bmp, width, height, 1024)
       bmp.close()
@@ -55,7 +59,7 @@ scope.onmessage = async (e) => {
     const metrics = analyze(data, a.width, a.height)
     const t2 = performance.now()
     const thumb = await downscale(a, a.width, a.height, 360).convertToBlob({ type: 'image/jpeg', quality: 0.82 })
-    const steps: Steps = { decode: t1 - t0, measure: t2 - t1, thumb: performance.now() - t2 }
+    const steps: Steps = { read: t0 - tr, decode: t1 - t0, measure: t2 - t1, thumb: performance.now() - t2 }
     const time = exifTime(head)
     let shot: ShotInfo | null = null
     try { shot = exifInfo(head) } catch { /* details are optional */ }

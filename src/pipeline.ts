@@ -531,7 +531,7 @@ export class Pipeline {
     // Average time per step of one photo in a worker (opening the file, decoding, measuring, thumbnail).
     const withSteps = this.workerRuns.flatMap((r) => (r.steps ? [r.steps] : []))
     const avg = (k: keyof (Steps & { open: number })) => withSteps.reduce((a, x) => a + x[k], 0) / withSteps.length
-    const steps = withSteps.length ? { open: avg('open'), decode: avg('decode'), measure: avg('measure'), thumb: avg('thumb') } : undefined
+    const steps = withSteps.length ? { open: avg('open'), read: avg('read'), decode: avg('decode'), measure: avg('measure'), thumb: avg('thumb') } : undefined
     return { opened: recent(this.openedAt), analysed: recent(this.analysedAt), models: ms > 0 ? n / (ms / 1000) : undefined, workers, steps }
   }
 
