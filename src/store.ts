@@ -3,7 +3,7 @@ import type { ShotInfo } from './analysis/exif'
 // choosing the same photos again restores them at once. Nothing leaves the device.
 import { METRICS_VERSION, type FaceInfo, type Metrics, type Photo } from './analysis/types'
 import type { Override } from './selection/select'
-import type { DirEntry } from './components/drop'
+import type { DirEntry, Source } from './components/drop'
 import { deleteCopies, pruneCopies } from './copies'
 
 export interface Saved {
@@ -204,28 +204,60 @@ export interface Folder {
   opened: number
   /** A copy in browser storage of photos picked one by one (see copies.ts). */
   copy?: boolean
-  /** Stays the same across visits; names the folder's list of photos (see `loadFolderKeys`). Missing in older lists. */
+  /** Stays the same across visits; names the folder's list of photos (see `loadFolderFiles`). Missing in older lists. */
   id?: string
 }
 
 /** Where the photo keys of a folder are kept: apart from the folder list, which is read often and must stay small. */
 const keysOf = (id: string) => 'keys:' + id
 
+/** The file handles of a folder's photos, in the order of its keys: apart, as reading thousands of handles takes a second on a phone. */
+const handlesOf = (id: string) => 'handles:' + id
+
+/** A photo of a folder: its key, and where it is in the folder (missing for photos picked one by one). */
+export interface FolderFile { key: string; source?: Source }
+/** A photo as kept: its path in the folder, without its handle. Older versions kept only the key. */
+type StoredKey = string | { key: string; path?: string }
+export interface SavedFile { key: string; path?: string }
+const toSavedFile = (f: StoredKey): SavedFile => (typeof f === 'string' ? { key: f } : f)
+/** The photos with their handles; a photo without a path or handle has no source. */
+export const withHandles = (files: SavedFile[], handles: (DirEntry | null)[] | undefined): FolderFile[] =>
+  files.map(({ key, path }, i) => {
+    const handle = handles?.[i]
+    return handle && path !== undefined ? { key, source: { handle, path } } : { key }
+  })
+
 /**
- * The photo keys found when the folder was last read in full, in the order found; empty when unknown. "Pick up where
- * you left off" shows these photos from storage at once, before the folder is read again.
+ * The photos found when the folder was last read, in the order found, without their handles (see
+ * `loadFolderHandles`); empty when unknown. "Pick up where you left off" shows them from storage at once.
  */
-export async function loadFolderKeys(folder: Folder): Promise<string[]> {
+export async function loadFolderFiles(folder: Folder): Promise<SavedFile[]> {
   if (!folder.id) return []
   try {
-    return (await result((await open()).transaction('session').objectStore('session').get(keysOf(folder.id)) as IDBRequest<string[] | undefined>)) ?? []
+    const list = await result((await open()).transaction('session').objectStore('session').get(keysOf(folder.id)) as IDBRequest<StoredKey[] | undefined>)
+    return (list ?? []).map(toSavedFile)
   } catch {
     return []
   }
 }
 
-/** The name of a photo from its key (see `photoKey`). */
-export const keyName = (key: string) => key.slice(0, key.lastIndexOf('|', key.lastIndexOf('|') - 1))
+/** The file handles of the folder's photos, in the order of `loadFolderFiles`; a photo opens its file through it. */
+export async function loadFolderHandles(folder: Folder): Promise<(DirEntry | null)[]> {
+  if (!folder.id) return []
+  try {
+    return (await result((await open()).transaction('session').objectStore('session').get(handlesOf(folder.id)) as IDBRequest<(DirEntry | null)[] | undefined>)) ?? []
+  } catch {
+    return []
+  }
+}
+
+/** Name, size and date of a photo from its key (see `photoKey`). */
+export function keyParts(key: string): { name: string; size: number; lastModified: number } {
+  const b = key.lastIndexOf('|'), a = key.lastIndexOf('|', b - 1)
+  return { name: key.slice(0, a), size: Number(key.slice(a + 1, b)), lastModified: Number(key.slice(b + 1)) }
+}
+/** The name of a photo from its key. */
+export const keyName = (key: string) => keyParts(key).name
 
 type SameEntry = DirEntry & { isSameEntry?(other: DirEntry): Promise<boolean> }
 
@@ -255,7 +287,7 @@ export async function forgetFolder(folder: Folder): Promise<Folder[]> {
   try {
     const tx = (await open()).transaction('session', 'readwrite')
     tx.objectStore('session').put(list, 'folders')
-    if (folder.id) tx.objectStore('session').delete(keysOf(folder.id))
+    if (folder.id) { tx.objectStore('session').delete(keysOf(folder.id)); tx.objectStore('session').delete(handlesOf(folder.id)) }
     await done(tx)
     if (folder.copy) await deleteCopies([folder.name])
   } catch (e) {
@@ -274,11 +306,11 @@ export function onFoldersChanged(f: () => void): () => void {
 /**
  * Adds the folder to the list, or updates it if it is there already. Keeps the 30 newest. With `atLeast`, a count
  * found so far (the folder is still being read, or reading stopped) does not lower the count from an earlier visit.
- * `keys`: the photo keys of the folder; without them, the keys saved before stay. With `atLeast`, they are only the
- * photos read so far and are added to the keys saved before, so a folder left before it was read in full still shows
- * at once the next time.
+ * `files`: the photos of the folder; without them, the photos saved before stay. With `atLeast`, they are only the
+ * photos read so far and are added to those saved before, so a folder left before it was read in full still shows at
+ * once the next time.
  */
-export async function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false, keys?: string[]): Promise<Folder[]> {
+export async function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false, files?: FolderFile[]): Promise<Folder[]> {
   try {
     const list = await loadFolders()
     let i = -1
@@ -294,14 +326,20 @@ export async function rememberFolder(handle: DirEntry, count: number, copy = fal
     const tx = (await open()).transaction('session', 'readwrite')
     const store = tx.objectStore('session')
     store.put(keep, 'folders')
-    if (keys && atLeast) {
-      const req = store.get(keysOf(id)) as IDBRequest<string[] | undefined>
-      req.onsuccess = () => {
-        const have = new Set(keys)
-        store.put([...keys, ...(req.result ?? []).filter((k) => !have.has(k))], keysOf(id))
+    const write = (all: FolderFile[]) => {
+      store.put(all.map(({ key, source }) => (source ? { key, path: source.path } : key)), keysOf(id))
+      store.put(all.map((f) => f.source?.handle ?? null), handlesOf(id))
+    }
+    if (files && atLeast) {
+      // Requests run in order: the keys are there when the handles are.
+      const keys = store.get(keysOf(id)) as IDBRequest<StoredKey[] | undefined>
+      const handles = store.get(handlesOf(id)) as IDBRequest<(DirEntry | null)[] | undefined>
+      handles.onsuccess = () => {
+        const have = new Set(files.map((f) => f.key))
+        write([...files, ...withHandles((keys.result ?? []).map(toSavedFile), handles.result).filter((f) => !have.has(f.key))])
       }
-    } else if (keys) store.put(keys, keysOf(id))
-    for (const f of list.slice(keep.length)) if (f.id) store.delete(keysOf(f.id))
+    } else if (files) write(files)
+    for (const f of list.slice(keep.length)) if (f.id) { store.delete(keysOf(f.id)); store.delete(handlesOf(f.id)) }
     await done(tx)
     folderEvents.dispatchEvent(new Event('change'))
     await deleteCopies(list.slice(keep.length).filter((f) => f.copy).map((f) => f.name))

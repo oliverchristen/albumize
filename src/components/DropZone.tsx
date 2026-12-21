@@ -3,11 +3,11 @@ import { copiesSupported, isImageFile, readCopies, saveCopies, spaceFor, type Sp
 import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
-import { canPickFolder, mayRead, pickFolder, readDrop, readFolder, type DirEntry, type OnBatch } from './drop'
+import { canPickFolder, mayRead, pickFolder, readDrop, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
 import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch, touchSystem } from './media'
 import { policyUrl } from '../i18n'
-import { forgetFolder, loadFolderKeys, loadFolders, onFoldersChanged, photoKey, rememberFolder, type Folder, type Session } from '../store'
+import { forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 import { takeShared } from '../share'
 
@@ -19,8 +19,10 @@ interface Props {
    * `total`: the number of photos in the folder, once it is known.
    */
   onFiles(files: File[], total?: number): boolean
-  /** Shows the photos with these keys from storage, before their folder is read again ("Pick up where you left off"). */
-  onSaved(keys: string[]): Promise<unknown>
+  /** Shows these photos from storage, before their folder is listed again ("Pick up where you left off"). */
+  onSaved(files: FolderFile[]): Promise<unknown>
+  /** Takes out photos no longer in their folder. */
+  onGone(keys: string[]): void
   /** A folder is being read: more photos will come. */
   onReading?(reading: boolean): void
   mode: Mode
@@ -46,7 +48,7 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, onSaved, onReading, mode, onMode, session, onForget, onSource, onOrigin }: Props) {
+export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, session, onForget, onSource, onOrigin }: Props) {
   const { t, i18n } = useTranslation()
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
@@ -76,7 +78,7 @@ export function DropZone({ onFiles, onSaved, onReading, mode, onMode, session, o
     const name = t('copies.name', { date: new Date().toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) }).replace(/[\\/:*?"<>|]/g, '.')
     // Runs on after the start page is gone. The folder is listed when copying starts, so it is there also when the user
     // goes back to the start page before all copies are written.
-    void saveCopies(images, name, (dir) => { onOrigin({ dir, copy: true }); return rememberFolder(dir, images.length, true, false, images.map(photoKey)) }).catch((e) => console.warn('Could not keep a copy', e))
+    void saveCopies(images, name, (dir) => { onOrigin({ dir, copy: true }); return rememberFolder(dir, images.length, true, false, images.map((f) => ({ key: photoKey(f) }))) }).catch((e) => console.warn('Could not keep a copy', e))
   }
   const size = (b: number) => b >= 1e9 ? `${(b / 1e9).toLocaleString(i18n.language, { maximumFractionDigits: 1 })} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`
   const dirInput = useRef<HTMLInputElement>(null)
@@ -134,24 +136,26 @@ export function DropZone({ onFiles, onSaved, onReading, mode, onMode, session, o
    * Reads a folder and lists it: already with the first photos, as reading thousands of photos takes minutes and the
    * user may go back to the start page before it ends. Reading stops then; the rest is only counted.
    */
-  const readAndList = async (dir: () => DirEntry | undefined, copy: boolean, go: (onBatch: OnBatch) => Promise<number | null>) => {
+  const readAndList = async (dir: () => DirEntry | undefined, copy: boolean, go: (onBatch: OnBatch) => Promise<number | null>, kept?: () => FolderFile[] | undefined) => {
     let first = true
-    // The photo keys, so the next "Pick up where you left off" can show the photos before the folder is read.
-    const keys: string[] = []
+    // The photos and where they are, so the next "Pick up where you left off" shows them at once and only lists the folder.
+    const files: FolderFile[] = []
     let stopped = false
     const n = await read(() => go((batch, total) => {
       const d = dir()
       // The count found so far must not lower the count from an earlier visit.
       if (d && first) void rememberFolder(d, batch.length, copy, true)
       first = false
-      for (const f of batch) if (isImageFile(f)) keys.push(photoKey(f))
+      for (const f of batch) if (isImageFile(f)) files.push({ key: photoKey(f), source: sourceOf.get(f) })
       const more = onFiles(batch, total)
       if (more === false) stopped = true
       return more
     }))
     const d = dir()
-    // Reading stopped early: the keys found so far are not the whole folder, so the ones saved before stay too.
-    if (d && n) void rememberFolder(d, n, copy, stopped, keys).then(setFolders)
+    // The photos known before that are still in the folder, and the new ones. Reading stopped early, or the folder could
+    // not be listed in full: the photos found so far are not the whole folder, so the ones saved before stay too.
+    const before = kept?.()
+    if (d && n) void rememberFolder(d, n, copy, stopped || (!!kept && !before), [...(before ?? []), ...files]).then(setFolders)
     return n
   }
   const chooseFolder = async () => {
@@ -166,18 +170,28 @@ export function DropZone({ onFiles, onSaved, onReading, mode, onMode, session, o
   }
   /**
    * Opens a folder from an earlier visit again; the browser asks for permission once more. The photos known from the
-   * last visit show from storage at once; reading the folder again, which takes minutes on Android, only finds their
-   * files and new photos.
+   * last visit show from storage at once and open their files only when needed. The folder is only listed again, which
+   * is fast: new photos are opened, and photos no longer in it go. Photos saved by an older version, without their
+   * place in the folder, are opened once more.
    */
   const reopen = async (f: Folder) => {
     onSource(f.name)
     onOrigin({ dir: f.handle, copy: !!f.copy })
+    let saved: FolderFile[] = []
+    let listed: Set<string> | undefined
     const n = await readAndList(() => f.handle, !!f.copy, async (onBatch) => {
       if (!await mayRead(f.handle)) return null
-      const keys = await loadFolderKeys(f)
-      if (keys.length) await onSaved(keys)
-      return f.copy ? readCopies(f.handle, onBatch) : readFolder(f.handle, onBatch)
-    })
+      // The photos first, so the overview shows at once; then their handles, which take longer to read.
+      const files = await loadFolderFiles(f)
+      if (files.length) await onSaved(files.map(({ key }) => ({ key })))
+      saved = withHandles(files, files.length ? await loadFolderHandles(f) : [])
+      if (saved.length) await onSaved(saved)
+      const known = new Set(saved.flatMap((x) => (x.source ? [x.source.path] : [])))
+      const onListed = (paths: string[]) => { listed = new Set(paths) }
+      const n = await (f.copy ? readCopies : readFolder)(f.handle, onBatch, { known, onListed })
+      if (listed) onGone(saved.filter((x) => x.source && !listed!.has(x.source.path)).map((x) => x.key))
+      return n
+    }, () => (listed ? saved.filter((x) => x.source && listed!.has(x.source.path)) : undefined))
     if (n === null) setReading(t('resume.denied'))
   }
   /** Without a remembered folder: the same picker as last time. */

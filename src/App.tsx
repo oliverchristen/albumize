@@ -23,9 +23,9 @@ import type { Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import { hasFile, type Photo } from './analysis/types'
-import { clearAll, listedCopies, loadSession, prune, rememberFolder, saveChoices, type Session } from './store'
-import { addCopies, pruneOrphanCopies } from './copies'
-import { reopenFolder } from './components/drop'
+import { clearAll, listedCopies, loadSession, prune, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
+import { addCopies, pruneOrphanCopies, readCopies } from './copies'
+import { mayRead, readFolder } from './components/drop'
 import { Hint } from './components/Hint'
 import { hintSeen, settleHints, useHint } from './hints'
 import { isTouch } from './components/media'
@@ -33,6 +33,9 @@ import { isTouch } from './components/media'
 export type SortOrder = 'time' | 'score' | 'name'
 
 const BUG_URL = 'https://github.com/oliverchristen/albumize/issues/new?template=bug.yml'
+
+/** The photos of a folder, for the folder list (see `rememberFolder`). */
+const folderFiles = (p: Pipeline): FolderFile[] => p.photos.map((x) => ({ key: x.key, source: x.source }))
 
 export default function App() {
   const { t, i18n } = useTranslation()
@@ -213,13 +216,13 @@ export default function App() {
     return true
   }
 
-  /** "Pick up where you left off": the photos of the folder from storage, at once, while the folder is read again. */
-  const showSaved = async (keys: string[]) => {
+  /** "Pick up where you left off": the photos of the folder from storage, at once, while the folder is listed again. */
+  const showSaved = async (files: FolderFile[]) => {
     const p = pipeline.current()
     if (p.closed) return
     if (mode !== 'fast') p.enableModels(mode === 'precise')
     const first = !p.photos.length
-    await p.restoreSaved(keys, () => { if (first) window.scrollTo({ top: 0 }) })
+    await p.restoreSaved(files, () => { if (first) window.scrollTo({ top: 0 }) })
   }
 
   /** "More photos" in the menu: photos picked one by one also go into their copy, so "Pick up where you left off" has them. */
@@ -227,7 +230,7 @@ export default function App() {
     addFiles(files)
     if (origin?.copy) {
       const dir = origin.dir
-      void addCopies(dir, files).then((n) => rememberFolder(dir, n, true, false, pipeline.current().photos.map((p) => p.key))).catch((e) => console.warn('Could not add to the copy', e))
+      void addCopies(dir, files).then((n) => rememberFolder(dir, n, true, false, folderFiles(pipeline.current()))).catch((e) => console.warn('Could not add to the copy', e))
     }
   }
 
@@ -237,9 +240,14 @@ export default function App() {
     const p = pipeline.current()
     let added = 0
     try {
-      const n = await reopenFolder(origin.dir, (batch) => { const q = p.current(); if (!q.closed) added += q.add(batch) })
-      if (n === null) { setToast(t('resume.denied')); return }
-      void rememberFolder(origin.dir, n, origin.copy, false, p.current().photos.map((x) => x.key))
+      if (!await mayRead(origin.dir)) { setToast(t('resume.denied')); return }
+      // Photos whose place in the folder is known are only listed: new ones are opened, gone ones taken out.
+      const known = new Set(p.photos.flatMap((x) => (x.source ? [x.source.path] : [])))
+      let listed: Set<string> | undefined
+      const n = await (origin.copy ? readCopies : readFolder)(origin.dir, (batch) => { const q = p.current(); if (!q.closed) added += q.add(batch) }, { known, onListed: (paths) => { listed = new Set(paths) } })
+      const q = p.current()
+      if (listed) q.drop(q.photos.filter((x) => x.source && !listed!.has(x.source.path)).map((x) => x.key))
+      void rememberFolder(origin.dir, n, origin.copy, false, folderFiles(q))
       setToast(t('app.rescanned', { count: added }))
     } catch (e) {
       setToast(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
@@ -292,8 +300,8 @@ export default function App() {
     const next = new Pipeline()
     next.enableModels(true)
     next.add(pipeline.photos.filter(hasFile).map((p) => p.file))
-    // Photos still waiting for their file (the folder is being read): from storage, or analysed once their file comes.
-    const waiting = pipeline.photos.filter((p) => !p.file).map((p) => p.key)
+    // Photos shown from storage: their files open only when needed.
+    const waiting = pipeline.photos.filter((p) => !p.file).map((p) => ({ key: p.key, source: p.source }))
     if (waiting.length) void next.restoreSaved(waiting)
     pipeline.handOver(next)
     setPipeline(next)
@@ -369,7 +377,7 @@ export default function App() {
       <main className={started ? "working" : undefined}>
         {!started
           ? <DropZone
-            onFiles={addFiles} onSaved={showSaved} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s) => { setSource(s); setOrigin(null) }} onOrigin={setOrigin}
+            onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s) => { setSource(s); setOrigin(null) }} onOrigin={setOrigin}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />
           : (

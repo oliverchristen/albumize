@@ -1,4 +1,5 @@
 import type { ShotInfo } from './exif'
+import type { Source } from '../components/drop'
 /** Measurements of one photo, computed in the analysis worker from a downscaled copy (long side 1024 px). */
 /** Raised when a measurement changes, so that saved results are measured again. */
 export const METRICS_VERSION = 4
@@ -52,6 +53,8 @@ export interface Photo {
    * overview shows at once, and the file comes once the folder has been read (see `Pipeline.restoreSaved`).
    */
   file?: File
+  /** Where the photo is in a folder: a photo shown from storage opens its file from here when needed (see photoFile.ts). */
+  source?: Source
   /** Identifies the file across visits (see `photoKey`). */
   key: string
   /** Path inside the chosen folder, or the file name. */
@@ -80,4 +83,6 @@ export interface Photo {
 /** A photo whose file is there (see `Photo.file`). */
 export type OpenPhoto = Photo & { file: File }
 export const hasFile = (p: Photo): p is OpenPhoto => p.file !== undefined
+/** A photo whose file is there or can be opened. */
+export const canOpen = (p: Photo) => p.file !== undefined || p.source !== undefined
 

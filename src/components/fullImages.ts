@@ -2,6 +2,7 @@
 // when the viewer closes.
 import type { Photo } from '../analysis/types'
 import { first } from '../priority'
+import { openPhoto } from '../photoFile'
 import type { ScreenRequest, ScreenResponse } from './screenCopy.worker'
 
 /** Phones have less memory: they keep fewer decoded photos ready. */
@@ -109,10 +110,10 @@ export function preload(list: Photo[], index: number, dir: 1 | -1, fast: boolean
   return first((async () => {
     for (const i of order) {
       if (me !== round) return
-      const q = list[i]
-      if (!q?.file) continue
-      const url = await screenImageUrl(q.file)
-      const e = entries.get(q.file)
+      const file = list[i] && await openPhoto(list[i])
+      if (me !== round || !file) continue
+      const url = await screenImageUrl(file)
+      const e = entries.get(file)
       if (me !== round || !url || !e || e.gone) continue
       if (!e.img.src) { e.img.src = url; await e.img.decode().catch(() => {}) }
     }
