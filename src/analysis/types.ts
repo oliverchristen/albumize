@@ -60,6 +60,11 @@ export interface Photo {
   /** Path inside the chosen folder, or the file name. */
   name: string
   status: PhotoStatus
+  /**
+   * Shown with the results of an earlier visit while it is analysed again (a newer measure, or another accuracy), so
+   * picking up a folder shows it at once.
+   */
+  stale?: boolean
   error?: string
   width: number
   height: number
@@ -79,6 +84,9 @@ export interface Photo {
   /** Capture details (EXIF), read during the analysis; null when the photo has none, undefined when not read yet. */
   shot?: ShotInfo | null
 }
+
+/** True when the photo has results to show: analysed, or with earlier results while analysed again. */
+export const hasResult = (p: Photo) => p.status === 'ok' || (!!p.stale && p.status !== 'err')
 
 /** A photo whose file is there (see `Photo.file`). */
 export type OpenPhoto = Photo & { file: File }

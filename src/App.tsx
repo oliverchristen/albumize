@@ -22,7 +22,7 @@ import { Answer } from './components/Faq'
 import type { Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
-import { hasFile, type Photo } from './analysis/types'
+import { hasFile, hasResult, type Photo } from './analysis/types'
 import { clearAll, listedCopies, loadSession, prune, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
 import { addCopies, pruneOrphanCopies, readCopies } from './copies'
 import { mayRead, readFolder } from './components/drop'
@@ -426,7 +426,7 @@ export default function App() {
           onToggle={toggle} onAutomatic={automatic} onOpen={(list, index) => setViewer({ list, index })}
         />
       )}
-      {gridHint && started && !viewer && !toast && !undo && pipeline.photos.some((p) => p.status === 'ok') && (
+      {gridHint && started && !viewer && !toast && !undo && pipeline.photos.some(hasResult) && (
         <Hint id="grid" text={t(isTouch() ? 'hint.gridTouch' : 'hint.gridMouse')} />
       )}
       <div className={undo ? 'toast undo' : 'toast'} role="status" hidden={!toast && !undo}>

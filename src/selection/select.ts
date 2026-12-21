@@ -1,5 +1,5 @@
 import { colorDistance, cosine, hamming } from '../analysis/metrics'
-import type { Photo } from '../analysis/types'
+import { hasResult, type Photo } from '../analysis/types'
 import { contentKind } from '../ml/content'
 
 export interface Settings {
@@ -169,7 +169,7 @@ export function sharpness(v: number): number {
 }
 
 export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 'reason'>> {
-  const ok = photos.filter((p) => p.status === 'ok' && p.metrics)
+  const ok = photos.filter((p) => hasResult(p) && p.metrics)
   const rContrast = ranks(ok, (p) => p.metrics!.std)
   const rColor = ranks(ok, (p) => p.metrics!.colorful)
   const withAes = ok.filter((p) => p.aes !== undefined)
@@ -271,7 +271,7 @@ const CLOSE = 0.08
 const WEAK = 0.3
 
 export function select(photos: Photo[], s: Settings, overrides: Map<number, Override>): Result {
-  const ok = photos.filter((p) => p.status === 'ok' && p.metrics)
+  const ok = photos.filter((p) => hasResult(p) && p.metrics)
   const base = rate(ok, s)
   const total = (p: Photo) => base.get(p.id)!.total
   const groups = group(ok, s.similarity, total)
