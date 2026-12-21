@@ -39,6 +39,20 @@ const stopAfter = <T,>(ms: number, work: Promise<T>) => Promise.race([
 
 /** The pace shown while working counts the last 10 seconds. */
 const PACE_WINDOW = 10_000
+/** Files read before their pace counts for the time left: the first come in a burst. */
+const OPEN_MIN = 48
+
+/**
+ * Seconds left while the folder is read. The analysis then often waits for files, so the pace of the last photos
+ * (`perPhoto`) is too slow. The time left is the longer of: reading the files still to come (`toOpen` at `openRate`
+ * per second, the mean since reading began), and analysing the photos left at the pace the analysis manages with
+ * files enough (`capacity` per second). Without these, `perPhoto`.
+ */
+export function secondsLeft(o: { left: number; perPhoto: number; capacity: number; toOpen: number; openRate: number }) {
+  const work = o.capacity > 0 ? o.left / o.capacity : o.left * o.perPhoto
+  const read = o.openRate > 0 ? o.toOpen / o.openRate : 0
+  return Math.round(Math.max(work, read))
+}
 
 /** Photos taken from storage in the first pass of `restoreSaved`, and in each pass after it. */
 const RESTORE_FIRST = 100
@@ -109,6 +123,11 @@ export class Pipeline {
   private modelRuns: { at: number; ms: number; n: number }[] = []
   /** Photos through the workers (opening the file, decoding, measuring): when done and how long it took (ms). */
   private workerRuns: { at: number; ms: number; steps?: Steps & { open: number } }[] = []
+  /** While the folder is read: when the first file came and how many came since, for the pace of reading it. */
+  private readStart = 0
+  private readCount = 0
+  /** Photos per second the analysis manages when it has files enough (see `pace`); 0 until measured. */
+  private capacity = 0
   private toSave: [string, Saved][] = []
   private saveTimer = 0
   /** Photos restored from an earlier visit, without analysing them again. */
@@ -171,7 +190,7 @@ export class Pipeline {
       const have = known.get(key)
       if (have) {
         if (!have.file) {
-          have.file = file; have.source ??= sourceOf.get(file); found++; this.openedAt.push(performance.now())
+          have.file = file; have.source ??= sourceOf.get(file); found++; this.opened()
           if (this.unopened.delete(have)) this.queue.push(have)
         }
         continue
@@ -181,7 +200,7 @@ export class Pipeline {
         width: 0, height: 0, time: file.lastModified, hasExifTime: false,
       }
       known.set(key, photo)
-      this.openedAt.push(performance.now())
+      this.opened()
       this.photos.push(photo)
       fresh.push(photo)
     }
@@ -190,6 +209,14 @@ export class Pipeline {
     if (fresh.length) { void this.restore(fresh); this.notify(this.photos.length === fresh.length) }
     else if (found) { this.notify(); if (this.queue.length) this.pump() }
     return fresh.length + found
+  }
+
+  private opened() {
+    const now = performance.now()
+    this.openedAt.push(now)
+    if (!this.reading) return
+    if (!this.readStart) this.readStart = now
+    this.readCount++
   }
 
   /** The AI results the chosen accuracy needs. */
@@ -309,7 +336,10 @@ export class Pipeline {
   setReading(reading: boolean) {
     if (this.reading === reading) return
     this.reading = reading
-    if (!reading) { this.expected = 0; this.dropMissing() }
+    this.readStart = 0
+    this.readCount = 0
+    // While reading, the analysis waits for files: that pace says nothing about the time left once all are there.
+    if (!reading) { this.expected = 0; this.doneTimes = []; this.dropMissing() }
     this.notify(true)
   }
 
@@ -511,7 +541,10 @@ export class Pipeline {
     const after = recent.filter((x) => x > recent[0]).length
     if (!left || after < 8) return null
     const perPhoto = (recent[recent.length - 1] - recent[0]) / after / 1000
-    return Math.round(left * perPhoto)
+    if (!this.reading || !this.totalKnown) return Math.round(left * perPhoto)
+    const now = performance.now()
+    const openRate = this.readCount >= OPEN_MIN && now > this.readStart ? this.readCount / ((now - this.readStart) / 1000) : 0
+    return secondsLeft({ left, perPhoto, capacity: this.capacity, toOpen: this.total - this.ready, openRate })
   }
 
   /**
@@ -535,7 +568,10 @@ export class Pipeline {
     const withSteps = this.workerRuns.flatMap((r) => (r.steps ? [r.steps] : []))
     const avg = (k: keyof (Steps & { open: number })) => withSteps.reduce((a, x) => a + x[k], 0) / withSteps.length
     const steps = withSteps.length ? { open: avg('open'), read: avg('read'), decode: avg('decode'), measure: avg('measure'), thumb: avg('thumb') } : undefined
-    return { opened: recent(this.openedAt), analysed: recent(this.analysedAt), models: ms > 0 ? n / (ms / 1000) : undefined, workers, steps }
+    const models = ms > 0 ? n / (ms / 1000) : undefined
+    const ml = this.wanted.clip || this.wanted.faces
+    if (workers !== undefined && (!ml || models !== undefined)) this.capacity = ml ? Math.min(workers, models!) : workers
+    return { opened: recent(this.openedAt), analysed: recent(this.analysedAt), models, workers, steps }
   }
 
   get finished() { return !this.reading && this.photos.every((p) => p.status === 'ok' || p.status === 'err') }
