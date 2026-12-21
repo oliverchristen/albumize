@@ -77,7 +77,7 @@
     "opening": "Lecture du dossier : {{read}} photos ouvertes sur {{all}}.",
     "pace": "Par seconde : {{analysed}} photos analysées.",
     "paceParts": "Seul possible : décodage {{workers}}, IA {{models}}.",
-    "paceSteps": "Par photo en ms : ouvrir {{open}}, décoder {{decode}}, mesurer {{measure}}, vignette {{thumb}}.",
+    "paceSteps": "Par photo en ms : ouvrir {{open}}, lire {{read}}, décoder {{decode}}, mesurer {{measure}}, vignette {{thumb}}.",
     "pause": "Pause",
     "resume": "Reprendre",
     "paused": "En pause. « Reprendre » relance l’analyse.",

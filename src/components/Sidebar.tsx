@@ -191,8 +191,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
             )}
             {/* Time per photo and step in one worker: shows which step of decoding to make faster. */}
             <p className="note small two-lines step-times">{t('stats.paceSteps', pace.steps
-              ? { open: ms(pace.steps.open), decode: ms(pace.steps.decode), measure: ms(pace.steps.measure), thumb: ms(pace.steps.thumb) }
-              : { open: '–', decode: '–', measure: '–', thumb: '–' })}</p>
+              ? { open: ms(pace.steps.open), read: ms(pace.steps.read), decode: ms(pace.steps.decode), measure: ms(pace.steps.measure), thumb: ms(pace.steps.thumb) }
+              : { open: '–', read: '–', decode: '–', measure: '–', thumb: '–' })}</p>
             <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
           </div>
           <div className="finished" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>

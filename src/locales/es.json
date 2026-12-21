@@ -77,7 +77,7 @@
     "opening": "Leyendo la carpeta: {{read}} de {{all}} fotos abiertas.",
     "pace": "Por segundo: {{analysed}} fotos analizadas.",
     "paceParts": "Por separado: decodificar {{workers}}, IA {{models}}.",
-    "paceSteps": "Por foto en ms: abrir {{open}}, decodificar {{decode}}, medir {{measure}}, miniatura {{thumb}}.",
+    "paceSteps": "Por foto en ms: abrir {{open}}, leer {{read}}, decodificar {{decode}}, medir {{measure}}, miniatura {{thumb}}.",
     "pause": "Pausar",
     "resume": "Continuar",
     "paused": "En pausa. «Continuar» reanuda el análisis.",
