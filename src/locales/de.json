@@ -75,6 +75,8 @@
     "waitModels": "Die Analyse beginnt, sobald die KI-Modelle geladen sind.",
     "opening": "Ordner wird gelesen: {{read}} von {{all}} Fotos geöffnet.",
     "pace": "Pro Sekunde: {{analysed}} Fotos analysiert.",
+    "paceMore": "Details",
+    "paceLess": "Weniger",
     "paceParts": "Allein möglich: Dekodieren {{workers}}, KI {{models}}.",
     "paceSteps": "Pro Foto in ms: Öffnen {{open}}, Lesen {{read}}, Dekodieren {{decode}}, Messen {{measure}}, Vorschau {{thumb}}.",
     "pause": "Pausieren",

@@ -38,6 +38,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const [exported, setExported] = useState(false)
   const [ordered, setOrdered] = useStored('ordered', true)
   const [more, setMore] = useStored('moreSettings', false)
+  // Measurements of the pace (decoding, AI models, time per step), shown on a tap on the pace line and remembered.
+  const [paceDetails, setPaceDetails] = useStored('paceDetails', false)
   const [name, setName] = useState<string | null>(null)
   const [busy, setBusy] = useState('')
   // Sharing goes in packets; `sig` ties the progress to the current selection, so a new selection starts again.
@@ -184,15 +186,20 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
               <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
             </div>
             <p className="note status-line">{status}</p>
-            <p className="note small pace">{t('stats.pace', { analysed: rate(pace.analysed) })}</p>
-            {/* Always shown while models run, so the lines below do not jump when the first batch is done. */}
-            {mlOn && (
-              <p className="note small pace">{t('stats.paceParts', { workers: pace.workers === undefined ? '–' : rate(pace.workers), models: pace.models === undefined ? '–' : rate(pace.models) })}</p>
+            <p className="note small pace">
+              <button type="button" className="pace-toggle" aria-expanded={paceDetails} onClick={() => setPaceDetails(!paceDetails)}>
+                {t('stats.pace', { analysed: rate(pace.analysed) })} <span className="more">{paceDetails ? t('stats.paceLess') : t('stats.paceMore')}</span>
+              </button>
+            </p>
+            {paceDetails && (
+              <>
+                <p className="note small pace">{t('stats.paceParts', { workers: pace.workers === undefined ? '–' : rate(pace.workers), models: !mlOn || pace.models === undefined ? '–' : rate(pace.models) })}</p>
+                {/* Time per photo and step in one worker: shows which step of decoding to make faster. */}
+                <p className="note small two-lines step-times">{t('stats.paceSteps', pace.steps
+                  ? { open: ms(pace.steps.open), read: ms(pace.steps.read), decode: ms(pace.steps.decode), measure: ms(pace.steps.measure), thumb: ms(pace.steps.thumb) }
+                  : { open: '–', read: '–', decode: '–', measure: '–', thumb: '–' })}</p>
+              </>
             )}
-            {/* Time per photo and step in one worker: shows which step of decoding to make faster. */}
-            <p className="note small two-lines step-times">{t('stats.paceSteps', pace.steps
-              ? { open: ms(pace.steps.open), read: ms(pace.steps.read), decode: ms(pace.steps.decode), measure: ms(pace.steps.measure), thumb: ms(pace.steps.thumb) }
-              : { open: '–', read: '–', decode: '–', measure: '–', thumb: '–' })}</p>
             <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
           </div>
           <div className="finished" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
