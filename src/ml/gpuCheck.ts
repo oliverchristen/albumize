@@ -6,7 +6,8 @@ const KEY = 'albumize/gpu'
 /** Raised when the test changes: each device tests again. */
 const VERSION = 3
 
-export type GpuModel = 'clip' | 'dino'
+/** The "-fp16" entries are the second try with models in plain 16 bit, after the 4-bit models failed. */
+export type GpuModel = 'clip' | 'dino' | 'clip-fp16' | 'dino-fp16'
 type Verdict = 'ok' | 'bad' | 'testing'
 interface Stored { ua: string; v: number; models: Partial<Record<GpuModel, Verdict>>; why?: Partial<Record<GpuModel, string>> }
 

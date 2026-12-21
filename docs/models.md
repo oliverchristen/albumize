@@ -7,7 +7,7 @@ All models run in the browser. Each file is pinned to a Hugging Face commit and 
 |---|---|---|---|
 | CLIP ViT-B/32 | Balanced, Precise | similar photos, aesthetics (LAION head) | about 90 MB |
 | MediaPipe face landmarker | Precise | closed eyes, smiles | about 4 MB |
-| DINOv2 small | Precise | similar photos and series | 24 MB (q8, CPU) or 14 MB (q4f16, GPU) |
+| DINOv2 small | Precise | similar photos and series | 24 MB (q8, CPU) or 14 MB (q4f16, GPU), 44 MB (fp16, GPU second try) |
 
 ## DINOv2 versus CLIP for similar photos
 
@@ -32,7 +32,8 @@ CLIP and DINOv2 use WebGPU (q4f16) where the GPU has 16-bit floats, on phones to
 Some phone GPUs stall, crash the tab or return wrong values. So each model first runs a test batch: two synthetic
 images, four times each (`src/ml/gpuCheck.ts`). The answers must come within 30 s, be finite, be the same for the same
 image and differ between the two images. A model that fails, or whose tab closes during the test, uses WebAssembly on
-that device until the browser version changes. Plausible but wrong values pass the test. The face model stays on the
+that device until the browser version changes. On the next visit, such a device tries the model in plain 16 bit
+(fp16: CLIP 176 MB, DINOv2 44 MB): on some phones the GPU driver breaks down on the 4-bit shader (`MatMulNBits`) only. Plausible but wrong values pass the test. The face model stays on the
 CPU on phones.
 
 ## Documents and screenshots
