@@ -18,6 +18,8 @@ interface Stored {
   why?: Partial<Record<GpuModel, string>>
   /** When each verdict was given (ms since 1970). */
   at?: Partial<Record<GpuModel, number>>
+  /** When this record began: shows in the error report whether the browser keeps it between visits. */
+  since?: number
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>
@@ -71,10 +73,16 @@ export function gpuProblem(model: GpuModel, store: Store = localStorage, now = D
   }
 }
 
-/** For an error report: the app version, the stored verdicts and the browser. */
+let gpuName = ''
+/** The GPU's maker and family (e.g. "qualcomm adreno-7xx"), for the error report. */
+export function setGpuName(name: string) { gpuName = name }
+
+/** For an error report: the app version, the stored verdicts, since when they are kept, the GPU and the browser. */
 export function gpuReport(store: Store = localStorage, ua = navigator.userAgent): string {
   try {
-    return `Albumize ${__BUILD__.slice(0, 7)} · GPU ${JSON.stringify(read(store).models)} · ${ua}`
+    const s = read(store)
+    const since = s.since ? new Date(s.since).toISOString().slice(0, 16) : '?'
+    return `Albumize ${__BUILD__.slice(0, 7)} · GPU ${JSON.stringify(s.models)} since ${since} · ${gpuName || '?'} · ${ua}`
   } catch {
     return `Albumize ${__BUILD__.slice(0, 7)}`
   }
@@ -88,6 +96,7 @@ export function markGpu(model: GpuModel, verdict: Verdict | undefined, why?: str
     else delete s.models[model]
     s.why = { ...s.why, [model]: why }
     s.at = { ...s.at, [model]: now }
+    s.since ??= now
     store.setItem(KEY, JSON.stringify(s))
   } catch {
     // no storage (private mode): the test runs on each visit
