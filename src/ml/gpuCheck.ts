@@ -16,8 +16,16 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>
 function read(store: Store, ua: string): Stored {
   try {
     const s = JSON.parse(store.getItem(KEY) ?? 'null') as Stored | null
-    // A browser update can fix (or break) the GPU path: then each model is tested again.
-    if (s && s.ua === ua && s.v === VERSION && s.models && typeof s.models === 'object') return s
+    if (!s || s.v !== VERSION || !s.models || typeof s.models !== 'object') return { ua, v: VERSION, models: {} }
+    if (s.ua === ua) return s
+    // A browser update can fix (or break) the GPU path: then each model is tested again. Except the 4-bit model
+    // where the 16-bit one worked: else each update (every few weeks) costs a visit on the processor, as the 16-bit
+    // model is tried only on the visit after the 4-bit one failed (see clip.ts).
+    const kept: Stored = { ua, v: VERSION, models: {}, why: {} }
+    for (const m of ['clip', 'dino'] as const) {
+      if (s.models[m] === 'bad' && s.models[`${m}-fp16`] === 'ok') { kept.models[m] = 'bad'; kept.why![m] = s.why?.[m] }
+    }
+    return kept
   } catch {
     // damaged value: test again
   }
