@@ -56,4 +56,14 @@ describe('implausible', () => {
   it('rejects a batch of the wrong size', () => {
     expect(implausible([a, b])).not.toBeNull()
   })
+  it('keeps a failed 4-bit model over a browser update where the 16-bit one worked', () => {
+    const s = memory()
+    markGpu('clip', 'bad', 'shader', s, 'chrome 1')
+    markGpu('clip-fp16', 'ok', undefined, s, 'chrome 1')
+    markGpu('dino', 'bad', 'shader', s, 'chrome 1')
+    expect(gpuAllowed('clip', s, 'chrome 2')).toBe(false)
+    expect(gpuProblem('clip', s, 'chrome 2')).toBe('shader')
+    // Without a working 16-bit model, the update gets a new try.
+    expect(gpuAllowed('dino', s, 'chrome 2')).toBe(true)
+  })
 })
