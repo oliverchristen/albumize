@@ -9,7 +9,7 @@ import { isTouch, touchSystem } from './media'
 import { policyUrl } from '../i18n'
 import { forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
-import { takeShared } from '../share'
+import { claimShared, takeShared } from '../share'
 
 export interface Origin { dir: DirEntry; copy: boolean }
 
@@ -95,7 +95,8 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   // Photos shared from a gallery app start at once, as if picked one by one.
   useEffect(() => {
     let live = true
-    void takeShared().then((files) => { if (live && files.length) void pickFiles(files) })
+    // Once per page load: going back to the start page must not start them again (and keep yet another copy).
+    void takeShared().then((files) => { if (live && files.length && claimShared()) void pickFiles(files) })
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the start page opens
   }, [])

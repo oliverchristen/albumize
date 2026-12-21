@@ -95,3 +95,21 @@ describe('folder keys', () => {
     expect(keyParts('IMG|1.jpg|300|17')).toEqual({ name: 'IMG|1.jpg', size: 300, lastModified: 17 })
   })
 })
+
+describe('dedupeCopies', () => {
+  it('keeps the newest of copies with the same photos', async () => {
+    const { dedupeCopies, loadFolders, rememberFolder } = await import('./store')
+    const proto = Object.prototype as { isSameEntry?: (o: { name: string }) => Promise<boolean> }
+    proto.isSameEntry = async function (this: { name: string }, o) { return o.name === this.name }
+    try {
+      const files = [{ key: 'x|1|1' }, { key: 'y|1|1' }]
+      await rememberFolder({ kind: 'directory', name: 'Kopie A' }, 2, true, false, files)
+      await rememberFolder({ kind: 'directory', name: 'Kopie B' }, 2, true, false, [...files].reverse())
+      await rememberFolder({ kind: 'directory', name: 'Andere' }, 1, true, false, [{ key: 'z|1|1' }])
+      expect(await dedupeCopies()).toBe(1)
+      expect((await loadFolders()).map((f) => f.name).filter((n) => n !== 'Ferien')).toEqual(['Andere', 'Kopie B'])
+    } finally {
+      delete proto.isSameEntry
+    }
+  })
+})
