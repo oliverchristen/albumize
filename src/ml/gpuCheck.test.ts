@@ -27,7 +27,7 @@ describe('gpuAllowed', () => {
   })
   it('tests again after a new version of the test', () => {
     const s = memory()
-    s.setItem('albumize/gpu', JSON.stringify({ ua: 'ua', models: { clip: 'bad' } }))
+    s.setItem('albumize/gpu', JSON.stringify({ ua: 'ua', v: 2, models: { clip: 'bad' } }))
     expect(gpuAllowed('clip', s, 'ua')).toBe(true)
   })
   it('tests again after a browser update', () => {

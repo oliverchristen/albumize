@@ -4,7 +4,7 @@
 
 const KEY = 'albumize/gpu'
 /** Raised when the test changes: each device tests again. */
-const VERSION = 2
+const VERSION = 3
 
 export type GpuModel = 'clip' | 'dino'
 type Verdict = 'ok' | 'bad' | 'testing'
@@ -104,4 +104,28 @@ export function implausible(out: ArrayLike<number>[], order = PROBE_ORDER): stri
   const different = cos(first[0], first[1])
   if (same < 0.99 || different >= 0.98) return `same image ${same.toFixed(3)}, different images ${different.toFixed(3)}`
   return null
+}
+
+let pipelineError: string | undefined
+let watching = false
+
+/**
+ * The last error of the GPU in building a shader pipeline. ONNX Runtime 1.31 hides it: a failed build ends in "No
+ * cached or pending pipeline for deferred dispatch". The browser's own message names the real cause.
+ */
+export function lastPipelineError(): string | undefined {
+  if (!watching) {
+    watching = true
+    const proto = (globalThis as unknown as { GPUDevice?: { prototype: Record<string, unknown> } }).GPUDevice?.prototype
+    const original = proto?.createComputePipelineAsync as ((...a: unknown[]) => Promise<unknown>) | undefined
+    if (proto && original) {
+      proto.createComputePipelineAsync = function (this: unknown, ...args: unknown[]) {
+        return original.apply(this, args).catch((e: unknown) => {
+          pipelineError = e instanceof Error ? e.message : String(e)
+          throw e
+        })
+      }
+    }
+  }
+  return pipelineError
 }
