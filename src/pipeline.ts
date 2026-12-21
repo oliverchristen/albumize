@@ -165,7 +165,10 @@ export class Pipeline {
       if (!isImage(file)) continue
       const have = known.get(key)
       if (have) {
-        if (!have.file) { have.file = file; have.source ??= sourceOf.get(file); found++; this.openedAt.push(performance.now()) }
+        if (!have.file) {
+          have.file = file; have.source ??= sourceOf.get(file); found++; this.openedAt.push(performance.now())
+          if (this.unopened.delete(have)) this.queue.push(have)
+        }
         continue
       }
       const photo: Photo = {
@@ -180,7 +183,7 @@ export class Pipeline {
     // Only the first photos show at once (the page switches to them). A folder comes in batches of 24: drawing all
     // photos again for each one kept the main thread busy, and on phones the AI models run there.
     if (fresh.length) { void this.restore(fresh); this.notify(this.photos.length === fresh.length) }
-    else if (found) this.notify()
+    else if (found) { this.notify(); if (this.queue.length) this.pump() }
     return fresh.length + found
   }
 
@@ -198,7 +201,12 @@ export class Pipeline {
     fresh.forEach((photo, i) => {
       const s = saved[i]
       if (!this.photos.includes(photo)) return
-      if (!s || needsAnalysis(s, want)) { this.queue.push(photo); return }
+      if (!s || needsAnalysis(s, want)) {
+        // Results of an earlier visit show while the photo is analysed again.
+        if (s) Object.assign(photo, fromSaved(s), { status: 'wait', stale: true })
+        this.queue.push(photo)
+        return
+      }
       Object.assign(photo, fromSaved(s))
       this.restored++
     })
@@ -217,8 +225,11 @@ export class Pipeline {
     const have = new Map(this.photos.map((p) => [p.key, p]))
     for (const { key, source } of all) {
       const p = have.get(key)
-      if (p && source) p.source ??= source
+      if (!p || !source) continue
+      p.source ??= source
+      if (this.unopened.delete(p)) this.queue.push(p)
     }
+    if (this.queue.length) this.pump()
     const files = all.filter((f) => !have.has(f.key))
     let count = 0
     // The first photos come alone, so the overview shows at once; reading thousands from storage takes seconds on a phone.
@@ -231,15 +242,17 @@ export class Pipeline {
       const taken: Photo[] = []
       part.forEach(({ key, source }, i) => {
         const s = saved[i]
-        if (known.has(key)) return
-        const ready = s && !needsAnalysis(s, want)
-        if (!ready && !source) return
+        if (known.has(key) || (!s && !source)) return
         known.add(key)
-        const photo: Photo = ready
-          ? { id: this.nextId++, key, name: keyName(key), source, ...fromSaved(s) }
+        const ready = !!s && !needsAnalysis(s, want)
+        // Results of an earlier visit show at once, also while the photo is analysed again.
+        const photo: Photo = s
+          ? { id: this.nextId++, key, name: keyName(key), source, ...fromSaved(s), status: ready ? 'ok' : 'wait', stale: !ready || undefined }
           : { id: this.nextId++, key, name: keyName(key), source, status: 'wait', width: 0, height: 0, time: keyParts(key).lastModified, hasExifTime: false }
         if (ready) this.restored++
-        else this.queue.push(photo)
+        // Without a source, the analysis waits for the file from the folder (see `add`).
+        else if (source) this.queue.push(photo)
+        else this.unopened.add(photo)
         taken.push(photo)
       })
       if (!taken.length) continue
@@ -253,6 +266,9 @@ export class Pipeline {
     return count
   }
 
+  /** Photos to analyse again once their file comes from the folder. */
+  private unopened = new Set<Photo>()
+
   /** Photos whose file is there or can be opened; the others show from storage while the folder is being read. */
   get ready() { return this.photos.filter(canOpen).length }
 
@@ -264,12 +280,14 @@ export class Pipeline {
     for (const p of out) releaseThumb(p)
     this.photos = this.photos.filter((p) => !gone.has(p.key))
     this.queue = this.queue.filter((p) => !gone.has(p.key))
+    for (const p of out) this.unopened.delete(p)
     this.notify(true)
   }
 
   /** Saves a finished photo for later visits; writes are grouped, once a second. */
   private finish(photo: Photo, ml: boolean) {
     photo.status = 'ok'
+    photo.stale = undefined
     this.doneTimes.push(performance.now())
     this.analysedAt.push(performance.now())
     const thumb = photo.thumb
@@ -324,6 +342,13 @@ export class Pipeline {
     return slot
   }
 
+  /** A photo the analysis could not finish; one analysed again keeps its earlier results. */
+  private failed(photo: Photo, error: string) {
+    if (photo.stale) { photo.status = 'ok'; photo.stale = undefined; return }
+    photo.status = 'err'
+    photo.error = error
+  }
+
   private release(slot: Slot) {
     clearTimeout(slot.timer)
     slot.busy = false
@@ -336,7 +361,7 @@ export class Pipeline {
     this.release(slot)
     slot.w.terminate()
     this.workers = this.workers.filter((x) => x !== slot)
-    if (photo?.status === 'run') { photo.status = 'err'; photo.error = error; this.notify() }
+    if (photo?.status === 'run') { this.failed(photo, error); this.notify() }
     this.pump()
   }
 
@@ -374,9 +399,11 @@ export class Pipeline {
       slot.started = performance.now()
       this.watch(slot)
       // A photo shown from storage opens its file only now.
+      const had = !!photo.file
       void openPhoto(photo).then((file) => {
+        if (file && !had) this.openedAt.push(performance.now())
         if (slot.photo !== photo) return
-        if (!file) { this.release(slot); photo.status = 'err'; photo.error = 'The file cannot be read'; this.notify(); this.pump(); return }
+        if (!file) { this.release(slot); this.failed(photo, 'The file cannot be read'); this.notify(); this.pump(); return }
         const msg: WorkerRequest = { id: photo.id, file }
         slot.w.postMessage(msg)
       })
@@ -386,10 +413,11 @@ export class Pipeline {
   private done(r: WorkerResponse) {
     const photo = this.photos.find((p) => p.id === r.id)
     if (!photo) { if (r.ok) r.bitmap.close(); return }
-    if (!r.ok) { photo.status = 'err'; photo.error = r.error; this.notify(); return }
+    if (!r.ok) { this.failed(photo, r.error); this.notify(); return }
     photo.width = r.width; photo.height = r.height; photo.metrics = r.metrics
     if (r.time) { photo.time = r.time; photo.hasExifTime = true }
     photo.shot = r.shot
+    if (photo.thumb !== r.thumb) releaseThumb(photo)
     photo.thumb = r.thumb
     if (this.ml.clip === 'off' || (!this.modelsLoading() && !this.clip && !this.faces)) {
       r.bitmap.close()

@@ -14,7 +14,7 @@ import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 import { progress } from './progress'
 import { stepTarget } from '../stepTarget'
-import { canOpen, type Photo } from '../analysis/types'
+import { canOpen, hasResult, type Photo } from '../analysis/types'
 
 interface Props {
   pipeline: Pipeline
@@ -50,7 +50,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const album = name ?? (source ? t('export.nameFrom', { source }) : month ? t('export.nameFrom', { source: month }) : t('export.nameDefault'))
   const errors = photos.filter((p) => p.status === 'err').length
   const { running, all, pct, line, status, reading } = progress(pipeline, t)
-  const notChosen = photos.filter((p) => p.status === 'ok' && !result.selected.has(p.id)).length
+  const notChosen = photos.filter((p) => hasResult(p) && !result.selected.has(p.id)).length
   // The album never holds more photos than there are; the saved wish stays for the next, larger collection.
   const maxTarget = Math.max(1, photos.length)
   const target = Math.min(settings.target, maxTarget)

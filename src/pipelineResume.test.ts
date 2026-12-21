@@ -77,4 +77,15 @@ describe('Pipeline: picking up a folder from storage', () => {
     expect(p.pace(performance.now() + 11_000).opened).toBe(0)
     p.dispose()
   })
+
+  it('shows photos with older results at once while they wait to be analysed again', async () => {
+    const { hasResult } = await import('./analysis/types')
+    const old = { ...saved(), metrics: metrics({ v: METRICS_VERSION - 1 }) }
+    await savePhotos([['old.jpg|1|1', old]])
+    const p = new Pipeline()
+    expect(await p.restoreSaved([{ key: 'old.jpg|1|1' }])).toBe(1)
+    expect(p.photos[0]).toMatchObject({ status: 'wait', stale: true })
+    expect(hasResult(p.photos[0])).toBe(true)
+    p.dispose()
+  })
 })

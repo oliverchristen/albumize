@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { Photo } from '../analysis/types'
+import { hasResult, type Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
 import type { SortOrder } from '../App'
 import { IconCheck } from './Icons'
@@ -30,7 +30,7 @@ interface Props {
 
 export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause }: Props) {
   const { t } = useTranslation()
-  const ok = photos.filter((p) => p.status === 'ok')
+  const ok = photos.filter(hasResult)
   // Every count gets room for as many digits as the number of photos, so the tabs do not move while they count.
   const digits = String(photos.length).length
   const counts: Record<View, number> = {
