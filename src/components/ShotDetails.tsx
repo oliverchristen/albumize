@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { exifInfo, type ShotInfo } from '../analysis/exif'
+import { exifInfo, isHeif, type ShotInfo } from '../analysis/exif'
 import type { Photo } from '../analysis/types'
 import { useStored } from '../settings'
 import { openPhoto } from '../photoFile'
@@ -34,8 +34,10 @@ export function ShotDetails({ photo }: { photo: Photo }) {
     void openPhoto(photo).then((file) => {
       // No file yet (the folder is still being read): the details wait for it.
       if (!file) return
+      // HEIC can keep its EXIF block after the first 256 KB: then from the whole file.
       void file.slice(0, 262144).arrayBuffer()
-        .then((b) => exifInfo(b), () => null)
+        .then(async (b) => exifInfo(b) ?? (isHeif(b) ? exifInfo(await file.arrayBuffer()) : null))
+        .catch(() => null)
         .then((i) => { photo.shot = i; if (live) setRead({ photo, info: i }) })
     })
     return () => { live = false }

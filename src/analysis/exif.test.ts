@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { exifInfo, exifTime, jpegSize, parseExifDate } from './exif'
+import { exifInfo, exifTime, isHeif, jpegSize, parseExifDate } from './exif'
+
+const fixture = (name: string) => {
+  const f = readFileSync(new URL(`./fixtures/${name}`, import.meta.url))
+  return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength)
+}
 
 /** A minimal JPEG with an EXIF block holding DateTimeOriginal. */
 function jpegWithDate(date: string, littleEndian: boolean): ArrayBuffer {
@@ -72,5 +77,26 @@ describe('exifInfo', () => {
   })
   it('returns null without EXIF', () => {
     expect(exifInfo(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]).buffer)).toBeNull()
+  })
+})
+
+describe('HEIC', () => {
+  // exif.heic: 16 × 16 pixels, written by libheif with the EXIF block of exif.jpg and a capture time.
+  it('reads capture time and details from a HEIC file', () => {
+    const heic = fixture('exif.heic')
+    expect(isHeif(heic)).toBe(true)
+    expect(exifTime(heic)).toBe(new Date(2024, 6, 14, 18, 30, 5).getTime())
+    const info = exifInfo(heic)!
+    expect(info.model).toBe('Canon EOS R6')
+    expect(info.aperture).toBeCloseTo(1.8)
+    expect(info.lat).toBeCloseTo(47.3775, 3)
+  })
+  it('returns nothing for a HEIC file cut before its EXIF block', () => {
+    const heic = fixture('exif.heic').slice(0, 200)
+    expect(exifTime(heic)).toBe(0)
+    expect(exifInfo(heic)).toBeNull()
+  })
+  it('does not take a JPEG for HEIF', () => {
+    expect(isHeif(fixture('exif.jpg'))).toBe(false)
   })
 })
