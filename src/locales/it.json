@@ -77,7 +77,7 @@
     "waitModels": "L’analisi inizia appena i modelli di IA sono caricati.",
     "opening": "Lettura della cartella: {{read}} di {{all}} foto aperte.",
     "pace": "Al secondo: {{opened}} foto aperte, {{analysed}} analizzate.",
-    "paceModels": "L’IA da sola ne gestisce {{models}}.",
+    "paceModels": "Solo IA: {{models}} al secondo.",
     "pause": "Pausa",
     "resume": "Riprendi",
     "paused": "In pausa. «Riprendi» fa ripartire l’analisi.",
