@@ -75,6 +75,7 @@
     "leftReading": "At least {{minutes}} min left, still reading the folder.",
     "waitModels": "The analysis starts once the AI models are loaded.",
     "opening": "Reading the folder: {{read}} of {{all}} photos open.",
+    "pace": "Per second: {{opened}} photos opened, {{analysed}} analysed.",
     "pause": "Pause",
     "resume": "Resume",
     "paused": "Paused. Resume starts the analysis again.",
