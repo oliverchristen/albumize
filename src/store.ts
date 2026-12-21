@@ -206,7 +206,14 @@ export interface Folder {
   copy?: boolean
   /** Stays the same across visits; names the folder's list of photos (see `loadFolderFiles`). Missing in older lists. */
   id?: string
+  /** The album name the user gave. */
+  title?: string
+  /** The album name from the capture dates (see `suggestName`), for copies, whose own name only tells when they were made. */
+  suggested?: string
 }
+
+/** The name shown for a folder: the one the user gave, else the one from the capture dates, else the folder's own. */
+export const folderTitle = (f: Folder) => f.title || f.suggested || f.name
 
 /** Where the photo keys of a folder are kept: apart from the folder list, which is read often and must stay small. */
 const keysOf = (id: string) => 'keys:' + id
@@ -282,7 +289,11 @@ export async function listedCopies(): Promise<string[] | null> {
 }
 
 /** Takes a folder off the list; a copy in browser storage is deleted with it. Analyses stay (they are shared). */
-export async function forgetFolder(folder: Folder): Promise<Folder[]> {
+export function forgetFolder(folder: Folder): Promise<Folder[]> {
+  return inTurn(() => forget(folder))
+}
+
+async function forget(folder: Folder): Promise<Folder[]> {
   const list = (await loadFolders()).filter((f) => (folder.id ? f.id !== folder.id : f.opened !== folder.opened))
   try {
     const tx = (await open()).transaction('session', 'readwrite')
@@ -330,16 +341,58 @@ export function onFoldersChanged(f: () => void): () => void {
  * photos read so far and are added to those saved before, so a folder left before it was read in full still shows at
  * once the next time.
  */
-export async function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false, files?: FolderFile[]): Promise<Folder[]> {
+export function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false, files?: FolderFile[]): Promise<Folder[]> {
+  return inTurn(() => remember(handle, count, copy, atLeast, files))
+}
+
+let turn: Promise<unknown> = Promise.resolve()
+/** Runs changes of the folder list one after the other: each reads the list and writes it back. */
+function inTurn<T>(f: () => Promise<T>): Promise<T> {
+  const next = turn.then(f, f)
+  turn = next.catch(() => undefined)
+  return next
+}
+
+/** The place of the folder in the list; -1 when it is not there. */
+async function indexOf(list: Folder[], handle: DirEntry): Promise<number> {
+  for (let k = 0; k < list.length; k++) {
+    if (await (list[k].handle as SameEntry).isSameEntry?.(handle)) return k
+  }
+  return -1
+}
+
+/**
+ * Sets the album name of a listed folder: `title`, the user's ('' takes it away), or `suggested`, the one from the
+ * capture dates. A folder not (yet) in the list stays as it is.
+ */
+export function nameFolder(handle: DirEntry, names: { title?: string; suggested?: string }): Promise<void> {
+  return inTurn(async () => {
+    try {
+      const list = await loadFolders()
+      const i = await indexOf(list, handle)
+      if (i < 0) return
+      const f = { ...list[i], ...names }
+      if (!f.title) delete f.title
+      if (!f.suggested) delete f.suggested
+      list[i] = f
+      const tx = (await open()).transaction('session', 'readwrite')
+      tx.objectStore('session').put(list, 'folders')
+      await done(tx)
+      folderEvents.dispatchEvent(new Event('change'))
+    } catch (e) {
+      console.warn('Could not name the folder', e)
+    }
+  })
+}
+
+async function remember(handle: DirEntry, count: number, copy: boolean, atLeast: boolean, files?: FolderFile[]): Promise<Folder[]> {
   try {
     const list = await loadFolders()
-    let i = -1
-    for (let k = 0; k < list.length && i < 0; k++) {
-      if (await (list[k].handle as SameEntry).isSameEntry?.(handle)) i = k
-    }
+    const i = await indexOf(list, handle)
     if (atLeast && i >= 0) count = Math.max(count, list[i].count)
     const id = (i >= 0 ? list[i].id : undefined) ?? crypto.randomUUID()
-    const entry: Folder = { name: handle.name, handle, count, opened: Date.now(), id, ...(copy ? { copy } : {}) }
+    const { title, suggested } = i >= 0 ? list[i] : {}
+    const entry: Folder = { name: handle.name, handle, count, opened: Date.now(), id, ...(copy ? { copy } : {}), ...(title ? { title } : {}), ...(suggested ? { suggested } : {}) }
     if (i >= 0) list.splice(i, 1)
     list.unshift(entry)
     const keep = list.slice(0, 30)

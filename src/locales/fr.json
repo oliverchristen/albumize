@@ -169,8 +169,7 @@
     "shareFailed": "Le partage n’a pas fonctionné.",
     "shareHint": "Le navigateur partage au maximum {{n}} photos à la fois. Après chaque lot, touche à nouveau « Partager » et choisis la même app.",
     "name": "Nom de l’album",
-    "nameFrom": "Album {{source}}",
-    "nameDefault": "Album",
+    "rename": "Toucher pour renommer",
     "folderHint": "Choisis le dossier « Pictures » (Images). Albumize y crée le dossier « {{name}} ». Samsung Galerie et Google Photos l’affichent comme album."
   },
   "views": {

@@ -89,6 +89,35 @@ describe('folder keys', () => {
     }
   })
 
+  it('keeps the album name of a folder when it is read again', async () => {
+    const { folderTitle, forgetFolder, loadFolders, nameFolder, rememberFolder } = await import('./store')
+    const proto = Object.prototype as { isSameEntry?: (o: { name: string }) => Promise<boolean> }
+    proto.isSameEntry = async function (this: { name: string }, o) { return o.name === this.name }
+    const dir = { kind: 'directory' as const, name: 'Fotos vom 21.12.26, 11.40' }
+    try {
+      // Named before it is listed: nothing to name yet.
+      await nameFolder(dir, { title: 'Zu früh' })
+      expect(await loadFolders()).toEqual([])
+      // Changes that come at once run one after the other, so none is lost.
+      await Promise.all([rememberFolder(dir, 2, true), nameFolder(dir, { suggested: '12.–19. Juli 2026' })])
+      let [f] = await loadFolders()
+      expect(folderTitle(f)).toBe('12.–19. Juli 2026')
+      await nameFolder(dir, { title: 'Tessin' })
+      await rememberFolder(dir, 3, true)
+      ;[f] = await loadFolders()
+      expect(f).toMatchObject({ title: 'Tessin', suggested: '12.–19. Juli 2026', count: 3 })
+      expect(folderTitle(f)).toBe('Tessin')
+      // An empty name takes the user's name away.
+      await nameFolder(dir, { title: '' })
+      ;[f] = await loadFolders()
+      expect(f.title).toBeUndefined()
+      expect(folderTitle(f)).toBe('12.–19. Juli 2026')
+      await forgetFolder(f)
+    } finally {
+      delete proto.isSameEntry
+    }
+  })
+
   it('takes name, size and date of a photo from its key', async () => {
     const { keyName, keyParts } = await import('./store')
     expect(keyName('IMG|1.jpg|300|17')).toBe('IMG|1.jpg')

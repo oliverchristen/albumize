@@ -23,12 +23,13 @@ import type { Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import { hasFile, hasResult, type Photo } from './analysis/types'
-import { clearAll, dedupeCopies, listedCopies, loadSession, prune, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
+import { clearAll, dedupeCopies, listedCopies, loadSession, nameFolder, prune, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
 import { addCopies, pruneOrphanCopies, readCopies } from './copies'
 import { mayRead, readFolder } from './components/drop'
 import { Hint } from './components/Hint'
 import { hintSeen, settleHints, useHint } from './hints'
 import { isTouch } from './components/media'
+import { suggestName } from './albumName'
 
 export type SortOrder = 'time' | 'score' | 'name'
 
@@ -46,6 +47,8 @@ export default function App() {
   // Manual choices by photo key, so they survive a reload and apply again when the same photos are chosen.
   const [choices, setChoices] = useState(() => new Map<string, Override>())
   const [source, setSource] = useState('')
+  // The album name the user gave ('' for none).
+  const [title, setTitle] = useState('')
   const [origin, setOrigin] = useState<Origin | null>(null)
   const [session, setSession] = useState<Session | undefined>()
   const [view, setView] = useStored<View>('view', 'selected', (v): v is View => ['selected', 'groups', 'rest', 'all'].includes(v as string))
@@ -197,6 +200,22 @@ export default function App() {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` marks changes inside the pipeline
   const result = useMemo(() => select(pipeline.photos, settings, overrides), [pipeline, version, settings, overrides])
+  // The album name: the user's, else the folder's (a folder's name mostly tells what is in it), else one from the
+  // capture dates. A copy's own name only tells when it was made.
+  const suggested = useMemo(
+    () => suggestName(pipeline.photos.filter((p) => p.hasExifTime).map((p) => p.time), i18n.language),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` tells when the photos changed
+    [pipeline, version, i18n.language],
+  )
+  const fromDates = !source || !!origin?.copy
+  const album = title || (fromDates && suggested) || source || t('stats.singleFiles', { count: pipeline.photos.length })
+  // "Pick up where you left off" shows a copy by this name too.
+  const copyDir = origin?.copy ? origin.dir : undefined
+  useEffect(() => { if (copyDir && suggested) void nameFolder(copyDir, { suggested }) }, [copyDir, suggested])
+  const rename = (text: string) => {
+    setTitle(text)
+    if (origin) void nameFolder(origin.dir, { title: text })
+  }
 
   /**
    * Takes new photos. A folder is read in batches and keeps calling the function of the render where reading began:
@@ -365,14 +384,14 @@ export default function App() {
       <main className={started ? "working" : undefined}>
         {!started
           ? <DropZone
-            onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s) => { setSource(s); setOrigin(null) }} onOrigin={setOrigin}
+            onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s, title = '') => { setSource(s); setTitle(title); setOrigin(null) }} onOrigin={setOrigin}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />
           : (
             <div className="layout">
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
-                sort={sort} onToast={setToast} source={source} onPause={pause}
+                sort={sort} onToast={setToast} album={album} onRename={rename} onPause={pause}
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
                 onShow={(v, c = '') => {
                   setView(v); setCause(c)

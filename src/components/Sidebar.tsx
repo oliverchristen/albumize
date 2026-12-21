@@ -2,6 +2,7 @@ import { scrollToId } from '../stickyHeader'
 import { useOffline } from '../online'
 import { ShareApp } from './ShareApp'
 import { InstallOffer } from './InstallOffer'
+import { NameInput } from './NameInput'
 import { useEffect, useState } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
@@ -28,11 +29,12 @@ interface Props {
   /** Analyse again with the "Precise" mode; missing when it is already in use. */
   onUpgrade?(): void
   onPause(paused: boolean): void
-  /** Name of the folder the photos come from ('' when single files were picked). */
-  source: string
+  /** The album name, for the overview, the tab title and the export. */
+  album: string
+  onRename(name: string): void
 }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, source }: Props) {
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, album, onRename }: Props) {
   const { t, i18n } = useTranslation()
   const offline = useOffline()
   const [exported, setExported] = useState(false)
@@ -40,16 +42,12 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const [more, setMore] = useStored('moreSettings', false)
   // Measurements of the pace (decoding, AI models, time per step), shown on a tap on the pace line and remembered.
   const [paceDetails, setPaceDetails] = useStored('paceDetails', false)
-  const [name, setName] = useState<string | null>(null)
   const [busy, setBusy] = useState('')
   // Sharing goes in packets; `sig` ties the progress to the current selection, so a new selection starts again.
   const [shared, setShared] = useState({ sig: '', from: 0 })
   const [share] = useState(canShareFiles)
   const [folder] = useState(canWriteFolder)
   const photos = pipeline.photos
-  const times = photos.filter((p) => p.hasExifTime).map((p) => p.time).sort((a, b) => a - b)
-  const month = times.length ? new Date(times[times.length >> 1]).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' }) : ''
-  const album = name ?? (source ? t('export.nameFrom', { source }) : month ? t('export.nameFrom', { source: month }) : t('export.nameDefault'))
   const errors = photos.filter((p) => p.status === 'err').length
   const { running, all, pct, line, status, reading } = progress(pipeline, t)
   const notChosen = photos.filter((p) => hasResult(p) && !result.selected.has(p.id)).length
@@ -145,18 +143,20 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
 
 
 
-  const folderName = source || t('stats.singleFiles', { count: photos.length })
   // The tab title tells several Albumize tabs apart, with the progress while it runs. Set again after a change of
   // language, as the effect below resets it then.
   useEffect(() => {
-    document.title = `${running ? `${pct} % · ` : ''}${folderName} – Albumize`
-  }, [running, pct, folderName, t])
+    document.title = `${running ? `${pct} % · ` : ''}${album} – Albumize`
+  }, [running, pct, album, t])
   useEffect(() => () => { document.title = t('seo.title') }, [t])
 
   return (
     <aside>
       <div className="box status">
-        <h2 className="source" title={folderName}>{folderName}</h2>
+        {/* A tap on the name changes it; the field looks and sits like the heading, so nothing moves. */}
+        <h2 className="source">
+          <NameInput value={album} onCommit={onRename} title={t('export.rename')} aria-label={t('export.name')} />
+        </h2>
         <div className="stats">
           <button type="button" className="hi" onClick={() => onShow('selected')}><b>{result.selected.size}</b>{t('stats.selected')}</button>
           <button type="button" onClick={() => onShow('all')}><b>{all}</b>{t('stats.photos')}</button>
@@ -250,7 +250,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         <h2>{t('export.title')}</h2>
         <label className="field">
           <span>{t('export.name')}</span>
-          <input type="text" value={album} onChange={(e) => setName(e.target.value)} />
+          <NameInput value={album} onCommit={onRename} />
         </label>
         {folder && (
           <>
