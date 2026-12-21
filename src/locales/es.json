@@ -76,6 +76,8 @@
     "waitModels": "El análisis empieza en cuanto se carguen los modelos de IA.",
     "opening": "Leyendo la carpeta: {{read}} de {{all}} fotos abiertas.",
     "pace": "Por segundo: {{analysed}} fotos analizadas.",
+    "paceMore": "Detalles",
+    "paceLess": "Menos",
     "paceParts": "Por separado: decodificar {{workers}}, IA {{models}}.",
     "paceSteps": "Por foto en ms: abrir {{open}}, leer {{read}}, decodificar {{decode}}, medir {{measure}}, miniatura {{thumb}}.",
     "pause": "Pausar",
