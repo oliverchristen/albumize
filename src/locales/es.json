@@ -75,7 +75,7 @@
     "leftReading": "Quedan al menos {{minutes}} min, la carpeta aún se está leyendo.",
     "waitModels": "El análisis empieza en cuanto se carguen los modelos de IA.",
     "opening": "Leyendo la carpeta: {{read}} de {{all}} fotos abiertas.",
-    "pace": "Por segundo: {{analysed}} fotos analizadas.",
+    "pace": "{{analysed}} fotos por segundo",
     "paceMore": "Detalles",
     "paceLess": "Menos",
     "paceParts": "Por separado: decodificar {{workers}}, IA {{models}}.",
