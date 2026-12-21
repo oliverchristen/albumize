@@ -74,7 +74,7 @@
     "leftReading": "Noch mindestens {{minutes}} Min., der Ordner wird noch gelesen.",
     "waitModels": "Die Analyse beginnt, sobald die KI-Modelle geladen sind.",
     "opening": "Ordner wird gelesen: {{read}} von {{all}} Fotos geöffnet.",
-    "pace": "Pro Sekunde: {{analysed}} Fotos analysiert.",
+    "pace": "{{analysed}} Fotos pro Sekunde",
     "paceMore": "Details",
     "paceLess": "Weniger",
     "paceParts": "Allein möglich: Dekodieren {{workers}}, KI {{models}}.",

@@ -188,7 +188,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
             <p className="note status-line">{status}</p>
             <p className="note small pace">
               <button type="button" className="pace-toggle" aria-expanded={paceDetails} onClick={() => setPaceDetails(!paceDetails)}>
-                {t('stats.pace', { analysed: rate(pace.analysed) })} <span className="more">{paceDetails ? t('stats.paceLess') : t('stats.paceMore')}</span>
+                {t('stats.pace', { analysed: rate(pace.analysed) })} · <span className="more">{paceDetails ? t('stats.paceLess') : t('stats.paceMore')}</span>
               </button>
             </p>
             {paceDetails && (

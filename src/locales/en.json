@@ -74,7 +74,7 @@
     "leftReading": "At least {{minutes}} min left, still reading the folder.",
     "waitModels": "The analysis starts once the AI models are loaded.",
     "opening": "Reading the folder: {{read}} of {{all}} photos open.",
-    "pace": "Per second: {{analysed}} photos analysed.",
+    "pace": "{{analysed}} photos per second",
     "paceMore": "Details",
     "paceLess": "Less",
     "paceParts": "Alone possible: decoding {{workers}}, AI {{models}}.",
