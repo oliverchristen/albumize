@@ -76,6 +76,7 @@
     "waitModels": "The analysis starts once the AI models are loaded.",
     "opening": "Reading the folder: {{read}} of {{all}} photos open.",
     "pace": "Per second: {{opened}} photos opened, {{analysed}} analysed.",
+    "paceModels": "The AI alone manages {{models}}.",
     "pause": "Pause",
     "resume": "Resume",
     "paused": "Paused. Resume starts the analysis again.",

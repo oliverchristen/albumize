@@ -181,7 +181,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
               <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
             </div>
             <p className="note status-line">{status}</p>
-            <p className="note small pace">{t('stats.pace', { opened: rate(pace.opened), analysed: rate(pace.analysed) })}</p>
+            <p className="note small pace">{t('stats.pace', { opened: rate(pace.opened), analysed: rate(pace.analysed) })}{pace.models !== undefined && ' ' + t('stats.paceModels', { models: rate(pace.models) })}</p>
             <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
           </div>
           <div className="finished" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
