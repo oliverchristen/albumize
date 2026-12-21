@@ -53,6 +53,16 @@ export function gpuProblem(model: GpuModel, store: Store = localStorage, ua = na
   }
 }
 
+/** For an error report: the app version, the stored verdicts and the browser. */
+export function gpuReport(store: Store = localStorage, ua = navigator.userAgent): string {
+  try {
+    const s = read(store, ua)
+    return `Albumize ${__BUILD__.slice(0, 7)} · GPU ${JSON.stringify(s.models)} · ${ua}`
+  } catch {
+    return `Albumize ${__BUILD__.slice(0, 7)}`
+  }
+}
+
 export function markGpu(model: GpuModel, verdict: Verdict, why?: string, store: Store = localStorage, ua = navigator.userAgent) {
   try {
     const s = read(store, ua)
