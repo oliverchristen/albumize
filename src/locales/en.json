@@ -280,7 +280,7 @@
           {
             "id": "models",
             "q": "Where do the AI models come from?",
-            "a": "All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos, documents and screenshots): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads a fixed version of CLIP. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\n“Fast” mode uses no AI models."
+            "a": "All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos, documents and screenshots): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles, mouth, gaze): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP and DINOv2 once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads fixed versions of CLIP and DINOv2. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\n“Fast” mode uses no AI models."
           },
           {
             "q": "Can anyone access my photos through Albumize?",
@@ -317,7 +317,11 @@
           },
           {
             "q": "How is a photo's attractiveness rated?",
-            "a": "With the open LAION Aesthetics Predictor, plus smiles, colourfulness and composition. The MediaPipe face model detects closed eyes."
+            "a": "With the open LAION Aesthetics Predictor, plus smiles, colourfulness and composition. In “Precise” mode, the MediaPipe face model also measures the faces:\n\n- **Closed eyes:** the photo does not go into the album.\n- **Half-closed eyes, open mouth, looking away:** the photo gets fewer points. If it is still the best of its group, it goes into the album."
+          },
+          {
+            "q": "Why does Albumize sort out documents and screenshots?",
+            "a": "Photos of receipts, boards, posters and screenshots rarely belong in an album. The AI model CLIP detects them, screenshots also by their file name. The photo view then shows “document” or “screenshot”.\n\n- **Turn off:** under “More settings” → “Sort out documents and screenshots”.\n- **One photo:** open it and choose “Add to album”.\n- **“Fast” mode:** without AI, Albumize only detects screenshots by their file name."
           },
           {
             "q": "Why is a photo not in the album?",
@@ -335,6 +339,10 @@
           {
             "q": "Does Albumize work with photo books?",
             "a": "Yes. Albumize copies the chosen originals into a new folder or a ZIP file. File names can carry a number (001_…), so photo book software keeps the order."
+          },
+          {
+            "q": "How do I change the album name?",
+            "a": "Albumize suggests a name from the capture dates, for example “12–19 July 2026”. Tap the name at the top of the side bar, or under “Album name” in the export, and type a new one. The name becomes the name of the album folder and the ZIP file."
           },
           {
             "q": "How do I export the album on Android?",
@@ -359,11 +367,15 @@
         "items": [
           {
             "q": "Can I continue later?",
-            "a": "Yes. Albumize keeps the analyses and your changes in the browser.\n\n- **Folders:** one tap under “Pick up where you left off” opens them again.\n- **Photos picked one by one, Drive, OneDrive:** here the browser forgets the access, so Albumize keeps a copy in the browser. If it is large, Albumize asks first.\n\nYou can also stop the analysis with “Pause” and continue with “Resume”. If Albumize is open in two tabs, only one works. The other asks whether to take over."
+            "a": "Yes. Albumize keeps the analysis of each photo and your changes in the browser.\n\n- **Folders:** one tap under “Pick up where you left off” opens them again. Albumize analyses only new photos.\n- **Photos picked one by one or shared, Drive, OneDrive:** here the browser forgets the access, so Albumize keeps a copy in the browser. If it is large, Albumize asks first.\n- **Removing a folder from the list:** the analyses stay stored. If you pick the folder again, it continues at once.\n\nIf Albumize is open in two tabs, only one works. The other asks whether to take over."
           },
           {
             "q": "Can I install Albumize as an app?",
             "a": "Yes, on every system. Albumize then starts like an app, with its own icon and window.\n\n- **Android:** in Chrome, menu ⋮ → “Install app”. Edge only adds a shortcut with the Edge icon.\n- **iPhone and iPad:** in Safari, “Share” → “Add to Home Screen”, keep “Open as Web App” on.\n- **Mac:** in Safari, “File” → “Add to Dock”. In Chrome, the install icon at the right of the address bar.\n- **Windows:** in Chrome or Edge, the install icon at the right of the address bar.\n\n**Safer for your data:** Safari deletes a website’s data after 7 days without a visit, but not for an installed app. Other browsers also clear an installed app’s storage less often."
+          },
+          {
+            "q": "Can I share photos to Albumize from another app?",
+            "a": "Yes, on Android, when Albumize is installed as an app. Pick the photos in your gallery or in Google Photos, tap “Share” and choose Albumize. The analysis starts at once.\n\n- **iPhone and iPad:** iOS does not allow this for web apps. Pick the photos in Albumize with “Choose photos”.\n- **Location:** Android removes it when sharing too."
           },
           {
             "q": "Chrome says: “Can’t open this folder because it contains system files”. What now?",
@@ -383,11 +395,11 @@
           },
           {
             "q": "Which accuracy should I choose?",
-            "a": "- **Fast:** for a first look or an old device. No AI models, but it finds similar photos only when they are nearly the same.\n- **Balanced:** for most cases. AI for similar photos and aesthetics.\n- **Precise:** for photos of people. Also finds closed eyes and smiles, and finds series best.\n\nYou can switch later with “Analyse more precisely”. Albumize then measures only what is missing."
+            "a": "- **Fast:** for a first look or an old device. No AI models, but it finds similar photos only when they are nearly the same.\n- **Balanced:** for most cases. AI for similar photos and aesthetics.\n- **Precise:** for photos of people. Also finds closed and half-closed eyes, smiles, an open mouth and looking away, and finds series best.\n\nYou can switch later with “Analyse more precisely”. Albumize then measures only what is missing."
           },
           {
             "q": "How many photos can Albumize handle, and how long does it take?",
-            "a": "Albumize also handles more than 20,000 photos. It loads the photos bit by bit and keeps only a few in memory at a time.\n\n- **Computer with a graphics card:** about 10 to 20 photos per second, so 1000 photos in 1 to 2 minutes.\n- **Phone:** much slower.\n- **Photos on the network** (OneDrive, NAS): the network slows it down. Save the folder on the device first.\n\nYou can pause at any time, or close the page and continue later."
+            "a": "Albumize also handles more than 20,000 photos. It loads the photos bit by bit and keeps only a few in memory at a time.\n\n- **Computer with a graphics card:** about 10 to 20 photos per second, so 1000 photos in 1 to 2 minutes.\n- **Phone:** slower. Here too the AI runs on the graphics card if a test succeeds. Otherwise it runs on the processor, which is much slower.\n- **Photos on the network** (OneDrive, NAS): the network slows it down. Save the folder on the device first.\n\nThe side bar shows where the AI runs and how long it will take. You can close the page at any time and continue later."
           },
           {
             "q": "Are RAW files supported?",
