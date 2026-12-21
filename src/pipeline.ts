@@ -104,6 +104,8 @@ export class Pipeline {
   /** When files were opened and photos analysed, for the pace shown while working (see `pace`). */
   private openedAt: number[] = []
   private analysedAt: number[] = []
+  /** Batches through the AI models: when done, how long they took (ms) and how many photos. */
+  private modelRuns: { at: number; ms: number; n: number }[] = []
   private toSave: [string, Saved][] = []
   private saveTimer = 0
   /** Photos restored from an earlier visit, without analysing them again. */
@@ -441,6 +443,7 @@ export class Pipeline {
         let hidden = document.visibilityState === 'hidden'
         const onHide = () => { hidden = true }
         document.addEventListener('visibilitychange', onHide)
+        const started = performance.now()
         try {
           if (this.faces) for (const { photo, bitmap } of batch) photo.faces = this.faces.run(bitmap)
           if (this.clip) {
@@ -461,6 +464,8 @@ export class Pipeline {
         } finally {
           document.removeEventListener('visibilitychange', onHide)
         }
+        const end = performance.now()
+        if (this.clip || this.faces) this.modelRuns.push({ at: end, ms: end - started, n: batch.length })
         for (const { photo, bitmap } of batch) {
           bitmap.close()
           // Saved as done with the models unless CLIP missed it for a passing reason; then a later visit tries again.
@@ -492,13 +497,20 @@ export class Pipeline {
     return Math.round(left * perPhoto)
   }
 
-  /** Files opened and photos analysed per second, over the last `PACE_WINDOW` ms. */
-  pace(now = performance.now()): { opened: number; analysed: number } {
+  /**
+   * Files opened and photos analysed per second, over the last `PACE_WINDOW` ms. `models`: photos per second the AI
+   * models would manage alone (photos over the time they were busy); opening is held back to their pace, so the two
+   * others can match even when the models wait. Undefined without model runs in the window.
+   */
+  pace(now = performance.now()): { opened: number; analysed: number; models?: number } {
     const recent = (list: number[]) => {
       while (list.length && list[0] < now - PACE_WINDOW) list.shift()
       return list.length / (PACE_WINDOW / 1000)
     }
-    return { opened: recent(this.openedAt), analysed: recent(this.analysedAt) }
+    while (this.modelRuns.length && this.modelRuns[0].at < now - PACE_WINDOW) this.modelRuns.shift()
+    let ms = 0, n = 0
+    for (const r of this.modelRuns) { ms += r.ms; n += r.n }
+    return { opened: recent(this.openedAt), analysed: recent(this.analysedAt), models: ms > 0 ? n / (ms / 1000) : undefined }
   }
 
   get finished() { return !this.reading && this.photos.every((p) => p.status === 'ok' || p.status === 'err') }
