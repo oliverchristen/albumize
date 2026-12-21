@@ -45,6 +45,7 @@
       "Toca «Seleccionar» arriba, toca las fotos y luego «Abrir»."
     ],
     "opening": "Leyendo la carpeta …",
+    "receiving": "Recibiendo fotos …",
     "folderHint": "Chrome no permite unidades enteras, tu carpeta de usuario ni «Descargas». Elige una subcarpeta o arrastra la carpeta aquí.",
     "trustUpload": "Sin subidas",
     "trustAccount": "Sin cuenta",

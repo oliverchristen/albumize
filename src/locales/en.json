@@ -44,6 +44,7 @@
       "Tap “Select” at the top, tap the photos, then tap “Open”."
     ],
     "opening": "Reading folder …",
+    "receiving": "Receiving photos …",
     "folderHint": "Chrome does not allow whole drives, your user folder or “Downloads”. Pick a subfolder or drag the folder here.",
     "trustUpload": "No uploads",
     "trustAccount": "No account",

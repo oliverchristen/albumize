@@ -9,7 +9,8 @@
  *   (`runtime`), so an update removes the old copies. Their paths carry the version as well.
  * - The AI models from Hugging Face are stored by Transformers.js itself (Cache Storage), checked by SHA-256.
  * - Photos shared to the installed app (manifest share_target) arrive as a POST to `./?share-target`. They are kept in
- *   the cache `albumize-share` and the start page opens with `./?shared`, which reads them (src/share.ts).
+ *   the cache `albumize-share`. The start page opens at once with `./?shared=<id>` and reads them when the marker
+ *   `share/done` with that id is there (src/share.ts).
  *
  * Cloudflare Pages answers a missing file with the start page and status 200 (for example during a deploy).
  * Such an answer must never be stored for a script or style sheet, or the app stays broken. So only
@@ -66,27 +67,38 @@ const isRuntimeFile = (url) => /^(ort|mediapipe|models)[/]/.test(url.pathname.sl
 
 const SHARE = 'albumize-share'
 
-/** Keeps the shared photos (numbered, in their order) and opens the start page, which reads them. */
-async function receiveShare(req, url) {
+/**
+ * Keeps the shared photos (numbered, in their order) and then a marker "done" with their number and this share's id.
+ * Runs after the start page is open: it shows that photos arrive and reads them once the marker is there.
+ */
+async function receiveShare(req, id) {
+  await caches.delete(SHARE)
+  const c = await caches.open(SHARE)
+  let count = 0
   try {
     const data = await req.formData()
     const files = data.getAll('photos').filter((f) => typeof f !== 'string')
-    await caches.delete(SHARE)
-    const c = await caches.open(SHARE)
     await Promise.all(files.map((f, i) => c.put(new Request('share/' + i), new Response(f, {
       headers: { 'content-type': f.type || 'application/octet-stream', 'x-name': encodeURIComponent(f.name), 'x-modified': String(f.lastModified || 0) },
     }))))
+    count = files.length
   } catch (err) {
     console.warn('Could not receive the shared photos', err)
   }
-  return Response.redirect(new URL('./?shared', url).href, 303)
+  await c.put(new Request('share/done'), new Response('', { headers: { 'x-id': id, 'x-count': String(count) } }))
 }
 
 self.addEventListener('fetch', (e) => {
   const req = e.request
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
-  if (req.method === 'POST' && url.searchParams.has('share-target')) { e.respondWith(receiveShare(req, url)); return }
+  if (req.method === 'POST' && url.searchParams.has('share-target')) {
+    // Opens the start page at once (else Android shows the splash screen until all photos are kept).
+    const id = String(Date.now())
+    e.respondWith(Response.redirect(new URL('./?shared=' + id, url).href, 303))
+    e.waitUntil(receiveShare(req, id))
+    return
+  }
   if (req.method !== 'GET') return
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req, { cache: 'no-store' }).then((res) => {

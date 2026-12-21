@@ -9,7 +9,7 @@ import { isTouch, touchSystem } from './media'
 import { policyUrl } from '../i18n'
 import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
-import { claimShared, takeShared } from '../share'
+import { claimShared, hasShared, takeShared } from '../share'
 import { lastOpened } from './lastOpened'
 
 export interface Origin { dir: DirEntry; copy: boolean }
@@ -93,11 +93,17 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   }, [folderPicker])
 
   const [loading, setLoading] = useState(false)
+  /** Photos shared from a gallery app still arrive: the page opens before the service worker has kept them all. */
+  const [receiving, setReceiving] = useState(hasShared)
   // Photos shared from a gallery app start at once, as if picked one by one.
   useEffect(() => {
     let live = true
     // Once per page load: going back to the start page must not start them again (and keep yet another copy).
-    void takeShared().then((files) => { if (live && files.length && claimShared()) void pickFiles(files) })
+    void takeShared().then((files) => {
+      if (!live) return
+      setReceiving(false)
+      if (files.length && claimShared()) void pickFiles(files)
+    })
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the start page opens
   }, [])
@@ -329,10 +335,10 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               </div>
             </Modal>
           )}
-          {loading && (
+          {(loading || receiving) && (
             <div className="loading" role="status">
               <span className="spinner" aria-hidden="true" />
-              {t('drop.opening')}
+              {t(receiving ? 'drop.receiving' : 'drop.opening')}
             </div>
           )}
           {!touch && <p className="hint">{t('drop.title')}</p>}
