@@ -354,7 +354,6 @@ export default function App() {
       <header ref={header} className={started ? 'top started' : 'top'}>
         <a className="brand" href="./" onClick={(e) => { e.preventDefault(); home() }}><Logo /> {t('app.title')}</a>
         <Steps step={!started ? 1 : atExport ? 3 : 2} onChoose={home} onCheck={toCheck} onExport={toExport} />
-        <ShareApp onToast={setToast} className="round" icon />
         <label className="lang" title={t('app.language')}>
           <span aria-hidden="true">{UI_LANGUAGES.find((l) => l.code === i18n.resolvedLanguage)?.label ?? 'DE'}</span>
           <IconChevron />
@@ -362,30 +361,29 @@ export default function App() {
             {UI_LANGUAGES.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}
           </select>
         </label>
-        {started && (
-          <details className="menu" ref={menu}>
-            <summary aria-label={t('app.menu')}><IconMenu /></summary>
-            <div className="menu-list">
-              {origin && !origin.copy
-                ? <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); void rescan() }}>{t('app.rescan')}</button>
-                : (
-                  <label className="menu-item">
-                    {t('app.more')}
-                    <input type="file" accept="image/*" multiple onChange={(e) => { addMore([...(e.target.files ?? [])]); e.target.value = ''; menu.current?.removeAttribute('open') }} />
-                  </label>
-                )}
-              {installKind !== 'none' && (
-                <button type="button" className="menu-item" onClick={() => {
-                  menu.current?.removeAttribute('open')
-                  if (installKind === 'prompt') void install()
-                  else setInstallHelp(true)
-                }}>{t('install.button')}</button>
-              )}
-              {mode !== 'precise' && <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); upgrade() }}>{t('stats.upgrade')}</button>}
-              <ShareApp onToast={(m) => { menu.current?.removeAttribute('open'); setToast(m) }} className="menu-item narrow-only" />
-            </div>
-          </details>
-        )}
+        {/* Same two buttons on every page, so nothing in the header moves: language, then the menu. */}
+        <details className="menu" ref={menu}>
+          <summary aria-label={t('app.menu')}><IconMenu /></summary>
+          <div className="menu-list">
+            {started && (origin && !origin.copy
+              ? <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); void rescan() }}>{t('app.rescan')}</button>
+              : (
+                <label className="menu-item">
+                  {t('app.more')}
+                  <input type="file" accept="image/*" multiple onChange={(e) => { addMore([...(e.target.files ?? [])]); e.target.value = ''; menu.current?.removeAttribute('open') }} />
+                </label>
+              ))}
+            {installKind !== 'none' && (
+              <button type="button" className="menu-item" onClick={() => {
+                menu.current?.removeAttribute('open')
+                if (installKind === 'prompt') void install()
+                else setInstallHelp(true)
+              }}>{t('install.button')}</button>
+            )}
+            {started && mode !== 'precise' && <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); upgrade() }}>{t('stats.upgrade')}</button>}
+            <ShareApp onToast={(m) => { menu.current?.removeAttribute('open'); setToast(m) }} className="menu-item" />
+          </div>
+        </details>
       </header>
       <main className={started ? "working" : undefined}>
         {!started
