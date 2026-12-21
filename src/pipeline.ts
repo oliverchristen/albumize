@@ -106,6 +106,8 @@ export class Pipeline {
   private analysedAt: number[] = []
   /** Batches through the AI models: when done, how long they took (ms) and how many photos. */
   private modelRuns: { at: number; ms: number; n: number }[] = []
+  /** Photos through the workers (opening the file, decoding, measuring): when done and how long it took (ms). */
+  private workerRuns: { at: number; ms: number }[] = []
   private toSave: [string, Saved][] = []
   private saveTimer = 0
   /** Photos restored from an earlier visit, without analysing them again. */
@@ -339,7 +341,11 @@ export class Pipeline {
   private spawn(): Slot {
     const slot: Slot = { w: new Worker(new URL('./analysis/worker.ts', import.meta.url), { type: 'module' }), busy: false }
     if (!this.workers.length) document.addEventListener('visibilitychange', this.onVisible)
-    slot.w.onmessage = (e: MessageEvent<WorkerResponse>) => { this.release(slot); this.done(e.data); this.pump() }
+    slot.w.onmessage = (e: MessageEvent<WorkerResponse>) => {
+      const now = performance.now()
+      if (slot.started !== undefined) this.workerRuns.push({ at: now, ms: now - slot.started })
+      this.release(slot); this.done(e.data); this.pump()
+    }
     slot.w.onerror = (e) => { e.preventDefault(); this.fail(slot, e.message || 'The analysis stopped') }
     return slot
   }
@@ -500,11 +506,11 @@ export class Pipeline {
   }
 
   /**
-   * Files opened and photos analysed per second, over the last `PACE_WINDOW` ms. `models`: photos per second the AI
-   * models would manage alone (photos over the time they were busy); opening is held back to their pace, so the two
-   * others can match even when the models wait. Undefined without model runs in the window.
+   * Files opened and photos analysed per second, over the last `PACE_WINDOW` ms. `models` and `workers`: photos per
+   * second the AI models and the decoding workers would each manage alone (photos over the time they were busy). The
+   * slower of the two sets the pace. Undefined without runs in the window.
    */
-  pace(now = performance.now()): { opened: number; analysed: number; models?: number } {
+  pace(now = performance.now()): { opened: number; analysed: number; models?: number; workers?: number } {
     const recent = (list: number[]) => {
       while (list.length && list[0] < now - PACE_WINDOW) list.shift()
       return list.length / (PACE_WINDOW / 1000)
@@ -512,7 +518,11 @@ export class Pipeline {
     while (this.modelRuns.length && this.modelRuns[0].at < now - PACE_WINDOW) this.modelRuns.shift()
     let ms = 0, n = 0
     for (const r of this.modelRuns) { ms += r.ms; n += r.n }
-    return { opened: recent(this.openedAt), analysed: recent(this.analysedAt), models: ms > 0 ? n / (ms / 1000) : undefined }
+    // The workers run side by side: photos per second of one worker, times the number of workers.
+    while (this.workerRuns.length && this.workerRuns[0].at < now - PACE_WINDOW) this.workerRuns.shift()
+    const wms = this.workerRuns.reduce((a, r) => a + r.ms, 0)
+    const workers = wms > 0 ? this.workerRuns.length / (wms / 1000) * Math.max(1, this.workers.length) : undefined
+    return { opened: recent(this.openedAt), analysed: recent(this.analysedAt), models: ms > 0 ? n / (ms / 1000) : undefined, workers }
   }
 
   get finished() { return !this.reading && this.photos.every((p) => p.status === 'ok' || p.status === 'err') }
