@@ -101,15 +101,17 @@
     "failed": "KI-Modelle konnten nicht laden. Es gelten einfache Messwerte.",
     "clip": "CLIP und LAION-Ästhetik",
     "faces": "Gesichter",
-    "copy": "Fehler kopieren",
+    "copy": "GPU-Fehler kopieren",
     "copied": "Fehlermeldung kopiert.",
     "reason": "Grund: {{error}}",
-    "device": {
-      "gpu": "Rechnet auf der Grafikkarte.",
-      "mixed": "Rechnet teils auf der Grafikkarte, teils auf dem Prozessor.",
-      "cpu": "Rechnet auf dem Prozessor: Grafikkarte ungeeignet.",
-      "nogpu": "Rechnet auf dem Prozessor: Browser ohne passende Grafikkarte."
-    }
+    "on": {
+      "gpu": "KI auf der Grafikkarte",
+      "mixed": "KI teils auf der Grafikkarte",
+      "cpu": "KI auf dem Prozessor",
+      "nogpu": "KI auf dem Prozessor"
+    },
+    "readyOn": "{{where}}: CLIP, LAION-Ästhetik, Gesichter.",
+    "partialOn": "{{where}}, nur teilweise: {{which}}."
   },
   "settings": {
     "target": "Anzahl Fotos im Album",

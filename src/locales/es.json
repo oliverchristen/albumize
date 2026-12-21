@@ -104,15 +104,17 @@
     "failed": "No se han podido cargar los modelos de IA. Se usan medidas sencillas.",
     "clip": "CLIP y estética LAION",
     "faces": "caras",
-    "copy": "Copiar error",
+    "copy": "Copiar error de GPU",
     "copied": "Mensaje de error copiado.",
     "reason": "Motivo: {{error}}",
-    "device": {
-      "gpu": "Calcula en la tarjeta gráfica.",
-      "mixed": "Calcula en parte en la tarjeta gráfica y en parte en el procesador.",
-      "cpu": "Calcula en el procesador: tarjeta gráfica no apta.",
-      "nogpu": "Calcula en el procesador: sin tarjeta gráfica adecuada."
-    }
+    "on": {
+      "gpu": "IA en la tarjeta gráfica",
+      "mixed": "IA en parte en la tarjeta gráfica",
+      "cpu": "IA en el procesador",
+      "nogpu": "IA en el procesador"
+    },
+    "readyOn": "{{where}}: CLIP, estética LAION, caras.",
+    "partialOn": "{{where}}, solo en parte: {{which}}."
   },
   "settings": {
     "target": "Número de fotos en el álbum",
