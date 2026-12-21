@@ -32,9 +32,11 @@ interface Props {
   /** The album name, for the overview, the tab title and the export. */
   album: string
   onRename(name: string): void
+  /** The user goes to the export or uses it: step 3 is now. */
+  onExport(): void
 }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, album, onRename }: Props) {
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, album, onRename, onExport }: Props) {
   const { t, i18n } = useTranslation()
   const offline = useOffline()
   const [exported, setExported] = useState(false)
@@ -206,7 +208,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <div className="finished" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
             <p className="note">{t('stats.finished')}</p>
             <div className="row pause">
-              <button type="button" className="primary" onClick={() => scrollToId('export')}>{t('stats.toExport')}</button>
+              <button type="button" className="primary" onClick={() => { onExport(); scrollToId('export') }}>{t('stats.toExport')}</button>
             </div>
           </div>
         </div>
@@ -246,7 +248,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         <label className="check"><input type="checkbox" checked={settings.docs} onChange={(e) => set({ docs: e.target.checked })} /> {t('settings.docs')}</label>
       </details>
 
-      <div className="box buttons" id="export">
+      <div className="box buttons" id="export" onPointerDown={onExport} onFocus={onExport}>
         <h2>{t('export.title')}</h2>
         <label className="field">
           <span>{t('export.name')}</span>

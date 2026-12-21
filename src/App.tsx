@@ -60,6 +60,10 @@ export default function App() {
   const [installHelp, setInstallHelp] = useState(false)
   const header = useRef<HTMLElement>(null)
   useEffect(() => (header.current ? stickyHeader(header.current) : undefined), [])
+  // Step 3 of the header: the user went to the export or used it. Work on the photos goes back to step 2.
+  const [atExport, setAtExport] = useState(false)
+  const toExport = () => { setAtExport(true); scrollToId('export') }
+  const toCheck = () => { setAtExport(false); scrollToId('views') }
   const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
   const gridHint = useHint('grid')
   // The open viewer is a history entry (#photo), so the back button of the browser or phone closes it instead of
@@ -281,6 +285,7 @@ export default function App() {
     releaseTab()
     setPipeline(new Pipeline())
     setViewer(null)
+    setAtExport(false)
     void saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count).then(setSession)
     window.scrollTo({ top: 0 })
   }
@@ -318,6 +323,7 @@ export default function App() {
   }
 
   const toggle = (p: Photo) => {
+    setAtExport(false)
     const next = new Map(choices)
     next.set(p.key, result.selected.has(p.id) ? 'out' : 'in')
     setChoices(next)
@@ -347,7 +353,7 @@ export default function App() {
     <>
       <header ref={header} className={started ? 'top started' : 'top'}>
         <a className="brand" href="./" onClick={(e) => { e.preventDefault(); home() }}><Logo /> {t('app.title')}</a>
-        <Steps step={!started ? 1 : 2} onChoose={home} />
+        <Steps step={!started ? 1 : atExport ? 3 : 2} onChoose={home} onCheck={toCheck} onExport={toExport} />
         <ShareApp onToast={setToast} className="round" icon />
         <label className="lang" title={t('app.language')}>
           <span aria-hidden="true">{UI_LANGUAGES.find((l) => l.code === i18n.resolvedLanguage)?.label ?? 'DE'}</span>
@@ -391,15 +397,15 @@ export default function App() {
             <div className="layout">
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
-                sort={sort} onToast={setToast} album={album} onRename={rename} onPause={pause}
+                sort={sort} onToast={setToast} album={album} onRename={rename} onPause={pause} onExport={() => setAtExport(true)}
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
                 onShow={(v, c = '') => {
-                  setView(v); setCause(c)
+                  setView(v); setCause(c); setAtExport(false)
                   requestAnimationFrame(() => scrollToId('views'))
                 }}
               />
               <Results
-                photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={setView}
+                photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false) }}
                 sort={sort} onSort={setSort} onOpen={(list, index) => { hintSeen('grid'); setViewer({ list, index }) }} onToggle={tick}
                 onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }}
                 cause={cause} onCause={setCause}
@@ -423,7 +429,7 @@ export default function App() {
       </footer>
       {started && (
         <BottomBar
-          pipeline={pipeline} selected={result.selected.size}
+          pipeline={pipeline} selected={result.selected.size} onExport={toExport}
         />
       )}
       {viewer && (
