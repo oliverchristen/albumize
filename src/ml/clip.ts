@@ -3,7 +3,7 @@
 // The model (about 90 MB) comes from Hugging Face once, at a fixed commit and checked by SHA-256 (see integrity.ts),
 // and stays in the browser's cache. The ONNX Runtime engine comes from this site (see engine.ts).
 import { setupEngine } from './engine'
-import { gpuAllowed, gpuProblem, implausible, lastPipelineError, markGpu, notGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
+import { gpuAllowed, gpuChoice, gpuProblem, implausible, lastPipelineError, markGpu, notGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
 import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, verifiedFetch } from './integrity'
 import laion from './laion_vit_b_32.json'
 
@@ -38,6 +38,8 @@ interface Models { run(bitmaps: ImageBitmap[], dino: boolean): Promise<ClipResul
 type Disposable = { dispose(): Promise<unknown> }
 interface Loading { models: Promise<Models>; listeners: Set<Progress>; last?: [number, number] }
 let loading: Loading | null = null
+/** Why the GPU was not used in this visit, with the model that failed: the stored reason may be from an older visit. */
+let failedNow: string | undefined
 
 /**
  * Loads the models once: a second call, e.g. after the start page preloaded them, gets the same models and the
@@ -59,7 +61,7 @@ export function loadClip(onProgress?: Progress, opts: { dino?: boolean } = {}): 
   return loading.models
     // Without DINOv2, CLIP still groups similar photos: a failed DINOv2 costs only the finer grouping.
     .then(async (m) => { if (dino) await m.addDino().catch((e) => console.warn('DINOv2 failed to load', e)); return m })
-    .then((m) => ({ run: (bitmaps: ImageBitmap[]) => m.run(bitmaps, dino), device: () => m.device(dino), problem: () => gpuProblem('clip-fp16') ?? gpuProblem('clip') }))
+    .then((m) => ({ run: (bitmaps: ImageBitmap[]) => m.run(bitmaps, dino), device: () => m.device(dino), problem: () => failedNow ?? gpuProblem('clip-fp16') ?? gpuProblem('clip') }))
     // Once loaded, the caller needs no more progress; a kept listener would keep a closed analysis in memory.
     .finally(() => { if (onProgress) listeners.delete(onProgress) })
 }
@@ -147,9 +149,11 @@ async function createModels(onProgress: Progress): Promise<Models> {
     } catch (e) {
       console.warn(`${name} on WebGPU failed, using WebAssembly`, e)
       const gpuError = lastPipelineError()
+      const why = `${e instanceof Error ? e.message : e}${gpuError ? ` | GPU: ${gpuError}` : ''}`.slice(0, 1000)
+      failedNow = `${name}: ${why}`
       // A failed download: no verdict on the GPU, this visit only runs on the processor.
       if (!gpuError && notGpu(e)) { markGpu(name, undefined); m?.dispose().catch(() => {}); return null }
-      markGpu(name, 'bad', `${e instanceof Error ? e.message : e}${gpuError ? ` | GPU: ${gpuError}` : ''}`.slice(0, 1000))
+      markGpu(name, 'bad', why)
       // Frees the GPU memory; a model left loaded slows the phone down.
       m?.dispose().catch(() => {})
       return null
@@ -164,11 +168,15 @@ async function createModels(onProgress: Progress): Promise<Models> {
    * model just failed: the GPU may be lost until the page loads again.
    */
   let only16 = false
-  const gpuModel = <M extends Disposable,>(name: 'clip' | 'dino', loadAs: (dtype: Dtype) => Promise<M>, test: (m: M, b: ImageBitmap[]) => Promise<ArrayLike<number>[]>) => {
+  /** The model in use on the GPU, by its verdict name: a failure during the analysis marks that one. */
+  const onGpuAs: Partial<Record<'clip' | 'dino', GpuModel>> = {}
+  const gpuModel = async <M extends Disposable,>(name: 'clip' | 'dino', loadAs: (dtype: Dtype) => Promise<M>, test: (m: M, b: ImageBitmap[]) => Promise<ArrayLike<number>[]>) => {
     // When CLIP needed 16 bit, DINOv2 goes there at once: a 4-bit try could break the GPU that CLIP uses.
-    if (!only16 && gpuAllowed(name)) return onGpu(name, () => loadAs('q4f16'), test)
-    only16 = true
-    return onGpu(`${name}-fp16`, () => loadAs('fp16'), test)
+    const as = gpuChoice(name, only16)
+    if (as !== name) only16 = true
+    const m = await onGpu(as, () => loadAs(as === name ? 'q4f16' : 'fp16'), test)
+    if (m) onGpuAs[name] = as
+    return m
   }
 
   // Phones too: the test catches the GPUs that stall or return wrong values.
@@ -204,10 +212,11 @@ async function createModels(onProgress: Progress): Promise<Models> {
         console.warn('CLIP on WebGPU failed, switching to WebAssembly', e)
         gpu = false
         const why = `failed during the analysis: ${e instanceof Error ? e.message : e}`.slice(0, 1000)
-        markGpu('clip', 'bad', why)
+        failedNow = `${onGpuAs.clip ?? 'clip'}: ${why}`
+        markGpu(onGpuAs.clip ?? 'clip', 'bad', why)
         ;(ready as Disposable).dispose().catch(() => {})
         if (dino && dinoGpu) {
-          markGpu('dino', 'bad', why)
+          markGpu(onGpuAs.dino ?? 'dino', 'bad', why)
           ;(dino as Disposable).dispose().catch(() => {})
           dino = await loadDino('wasm')
           dinoGpu = false

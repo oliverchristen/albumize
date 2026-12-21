@@ -54,6 +54,11 @@ export function gpuAllowed(model: GpuModel, store: Store = localStorage, now = D
   }
 }
 
+/** Which model to try on the GPU: the 4-bit one, or the 16-bit one where the 4-bit one failed (or `only16`). */
+export function gpuChoice(name: 'clip' | 'dino', only16 = false, store: Store = localStorage, now = Date.now()): GpuModel {
+  return !only16 && gpuAllowed(name, store, now) ? name : `${name}-fp16`
+}
+
 /** Why the model failed on the GPU of this device, if it did. "testing" left over means the tab closed in the test. */
 export function gpuProblem(model: GpuModel, store: Store = localStorage, now = Date.now()): string | undefined {
   try {

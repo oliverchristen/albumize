@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { gpuAllowed, gpuProblem, implausible, markGpu, notGpu } from './gpuCheck'
+import { gpuAllowed, gpuChoice, gpuProblem, implausible, markGpu, notGpu } from './gpuCheck'
 
 const memory = () => {
   const m = new Map<string, string>()
@@ -64,6 +64,16 @@ describe('implausible', () => {
   })
   it('rejects a batch of the wrong size', () => {
     expect(implausible([a, b])).not.toBeNull()
+  })
+  it('tries the 16-bit model where the 4-bit one failed, as on Oli\'s phone', () => {
+    const s = memory()
+    expect(gpuChoice('clip', false, s)).toBe('clip')
+    markGpu('clip', 'bad', 'MatMulNBitsWideTile', s)
+    expect(gpuChoice('clip', false, s)).toBe('clip-fp16')
+    expect(gpuChoice('dino', true, s)).toBe('dino-fp16')
+    // Oli's stored state, version 4 after a reload.
+    s.setItem('albumize/gpu', JSON.stringify({ v: 3, ua: 'x', models: { clip: 'bad' } }))
+    expect(gpuChoice('clip', false, s)).toBe('clip-fp16')
   })
   it('takes a failed download for no GPU failure', () => {
     expect(notGpu(new Error('network error'))).toBe(true)
