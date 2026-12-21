@@ -167,7 +167,6 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
         {ml.clip === 'ready' && ml.device === 'cpu' && ml.gpuProblem && (
           <p className="note small gpu-problem">
-            {t('ml.reason', { error: ml.gpuProblem })}{' '}
             <button type="button" className="link" onClick={() => navigator.clipboard?.writeText(ml.gpuProblem!).then(() => onToast(t('ml.copied')), () => {})}>{t('ml.copy')}</button>
           </p>
         )}

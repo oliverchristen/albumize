@@ -101,8 +101,8 @@
     "failed": "Non è stato possibile caricare i modelli di IA. Valgono misure semplici.",
     "clip": "CLIP ed estetica LAION",
     "faces": "volti",
-    "copy": "Copia",
-    "copied": "Motivo copiato.",
+    "copy": "Copia il messaggio di errore",
+    "copied": "Messaggio di errore copiato.",
     "reason": "Motivo: {{error}}",
     "device": {
       "gpu": "Calcola sulla scheda grafica.",

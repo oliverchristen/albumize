@@ -98,8 +98,8 @@
     "failed": "The AI models could not load. Simple measures apply.",
     "clip": "CLIP and LAION aesthetics",
     "faces": "faces",
-    "copy": "Copy",
-    "copied": "Reason copied.",
+    "copy": "Copy error message",
+    "copied": "Error message copied.",
     "reason": "Reason: {{error}}",
     "device": {
       "gpu": "Runs on the graphics card.",
