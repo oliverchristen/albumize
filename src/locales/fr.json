@@ -101,7 +101,13 @@
     "failed": "Les modèles d’IA n’ont pas pu se charger. Des mesures simples s’appliquent.",
     "clip": "CLIP et esthétique LAION",
     "faces": "visages",
-    "reason": "Raison : {{error}}"
+    "reason": "Raison : {{error}}",
+    "device": {
+      "gpu": "Calcule sur la carte graphique.",
+      "mixed": "Calcule en partie sur la carte graphique, en partie sur le processeur.",
+      "cpu": "Calcule sur le processeur : la carte graphique n’a pas réussi le test.",
+      "nogpu": "Calcule sur le processeur : le navigateur n’offre pas de carte graphique adaptée."
+    }
   },
   "settings": {
     "target": "Nombre de photos dans l’album",
