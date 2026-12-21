@@ -98,6 +98,8 @@
     "failed": "KI-Modelle konnten nicht laden. Es gelten einfache Messwerte.",
     "clip": "CLIP und LAION-Ästhetik",
     "faces": "Gesichter",
+    "copy": "Kopieren",
+    "copied": "Grund kopiert.",
     "reason": "Grund: {{error}}",
     "device": {
       "gpu": "Rechnet auf der Grafikkarte.",

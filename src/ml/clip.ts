@@ -3,7 +3,7 @@
 // The model (about 90 MB) comes from Hugging Face once, at a fixed commit and checked by SHA-256 (see integrity.ts),
 // and stays in the browser's cache. The ONNX Runtime engine comes from this site (see engine.ts).
 import { setupEngine } from './engine'
-import { gpuAllowed, gpuProblem, implausible, markGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
+import { gpuAllowed, gpuProblem, implausible, lastPipelineError, markGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
 import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, verifiedFetch } from './integrity'
 import laion from './laion_vit_b_32.json'
 
@@ -132,6 +132,7 @@ async function createModels(onProgress: Progress): Promise<Models> {
    */
   const onGpu = async <M extends Disposable,>(name: GpuModel, load: () => Promise<M>, test: (m: M, b: ImageBitmap[]) => Promise<ArrayLike<number>[]>) => {
     if (!gpuAllowed(name)) return null
+    lastPipelineError()
     const probes = probeImages()
     let m: M | null = null
     try {
@@ -144,7 +145,8 @@ async function createModels(onProgress: Progress): Promise<Models> {
       return m
     } catch (e) {
       console.warn(`${name} on WebGPU failed, using WebAssembly`, e)
-      markGpu(name, 'bad', String(e instanceof Error ? e.message : e).slice(0, 200))
+      const gpuError = lastPipelineError()
+      markGpu(name, 'bad', `${e instanceof Error ? e.message : e}${gpuError ? ` | GPU: ${gpuError}` : ''}`.slice(0, 1000))
       // Frees the GPU memory; a model left loaded slows the phone down.
       m?.dispose().catch(() => {})
       return null
@@ -185,7 +187,7 @@ async function createModels(onProgress: Progress): Promise<Models> {
       } catch (e) {
         console.warn('CLIP on WebGPU failed, switching to WebAssembly', e)
         gpu = false
-        const why = `failed during the analysis: ${e instanceof Error ? e.message : e}`.slice(0, 200)
+        const why = `failed during the analysis: ${e instanceof Error ? e.message : e}`.slice(0, 1000)
         markGpu('clip', 'bad', why)
         ;(ready as Disposable).dispose().catch(() => {})
         if (dino && dinoGpu) {
