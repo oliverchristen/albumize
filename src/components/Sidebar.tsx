@@ -3,7 +3,7 @@ import { useOffline } from '../online'
 import { ShareApp } from './ShareApp'
 import { InstallOffer } from './InstallOffer'
 import { NameInput } from './NameInput'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
 import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, safeName, sharePacket, sharePacketSize } from '../export/export'
@@ -14,6 +14,7 @@ import type { View } from './Results'
 import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 import { progress } from './progress'
+import { Fixed } from './Fixed'
 import { stepTarget } from '../stepTarget'
 import { canOpen, hasResult, type Photo } from '../analysis/types'
 
@@ -83,6 +84,20 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   else if (ml.clip === 'ready' || ml.faces === 'ready') mlText = t('ml.partial', { which: ml.clip === 'ready' ? t('ml.clip') : t('ml.faces') })
   else if (ml.clip === 'failed') mlText = t('ml.failed')
   const mlOn = ml.clip !== 'off' || ml.faces !== 'off'
+  // All texts that can stand in the AI line and in the status line (see Fixed). Numbers at their widest.
+  const linkLike = (text: string) => <b className="link-like">{text}</b>
+  const devices = ['gpu', 'mixed', 'cpu', 'nogpu'] as const
+  const mlSizes: ReactNode[] = [
+    t('ml.off'), t('ml.loading'), t('ml.loadingBytes', { loaded: 888, total: 888 }), t('ml.ready'), t('ml.failed'),
+    t('ml.partial', { which: t('ml.clip') }), t('ml.partial', { which: t('ml.faces') }),
+    ...devices.flatMap((d) => [t('ml.readyOn', { where: t(`ml.on.${d}`) }), t('ml.partialOn', { where: t(`ml.on.${d}`), which: t('ml.clip') })]),
+    <>{t('ml.readyOn', { where: t('ml.on.cpu') })} {linkLike(t('ml.copy'))}</>,
+  ]
+  const hint = wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')
+  const statusSizes: ReactNode[] = [
+    ...['stats.left', 'stats.leftReading', 'stats.leftUnknown', 'stats.waitModels', 'stats.reading'].map((k) => `${t(k, { minutes: 888 })} ${hint}`),
+    <>{t('stats.paused')} {linkLike(t('tab.here'))}</>,
+  ]
 
   const toFolder = async () => {
     if (!canWriteFolder()) { onToast(t('export.noFolderApi')); return }
@@ -171,13 +186,13 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <span className="pct">{pct}&nbsp;%</span>
         </div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
-        {/* The line keeps a fixed height of two lines, so nothing below moves while the models load. */}
-        <p className="note two-lines ml-line">
+        {/* The line keeps its height, so nothing below moves while the models load. */}
+        <Fixed className="note ml-line" sizes={mlSizes}>
           {mlText}
           {ml.clip === 'ready' && ml.device === 'cpu' && ml.gpuProblem && (
             <>{' '}<button type="button" className="link" onClick={() => navigator.clipboard?.writeText(ml.gpuProblem!).then(() => onToast(t('ml.copied')), () => {})}>{t('ml.copy')}</button></>
           )}
-        </p>
+        </Fixed>
         {onUpgrade && (
           <button type="button" className="upgrade" onClick={onUpgrade}>{t('stats.upgrade')}</button>
         )}
@@ -185,13 +200,13 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
             box keeps its height and nothing below moves when the analysis ends. */}
         <div className="live">
           <div className="running" style={{ visibility: running ? 'visible' : 'hidden' }} aria-hidden={!running}>
-            {/* One place for the status and the hint to keep the page open: up to three lines in every language. The
-                analysis pauses only when another tab works on the photos: the link takes the work back here. */}
-            <p className="note status-line">
+            {/* One place for the status and the hint to keep the page open. The analysis pauses only when another tab
+                works on the photos: the link takes the work back here. */}
+            <Fixed className="note status-line" sizes={statusSizes}>
               {pipeline.paused
                 ? <>{status}{' '}<button type="button" className="link" onClick={() => onPause(false)}>{t('tab.here')}</button></>
-                : `${status} ${wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}`}
-            </p>
+                : `${status} ${hint}`}
+            </Fixed>
             <p className="note small pace">
               <button type="button" className="pace-toggle" aria-expanded={paceDetails} onClick={() => setPaceDetails(!paceDetails)}>
                 {t('stats.pace', { analysed: rate(pace.analysed) })} · <span className="more">{paceDetails ? t('stats.paceLess') : t('stats.paceMore')}</span>
