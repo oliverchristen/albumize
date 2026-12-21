@@ -186,7 +186,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
             <div className="row pause">
               <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
             </div>
-            <p className="note status-line">{status}</p>
+            {/* One place for the status and the hint to keep the page open: up to three lines in every language. */}
+            <p className="note status-line">{pipeline.paused ? status : `${status} ${wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}`}</p>
             <p className="note small pace">
               <button type="button" className="pace-toggle" aria-expanded={paceDetails} onClick={() => setPaceDetails(!paceDetails)}>
                 {t('stats.pace', { analysed: rate(pace.analysed) })} · <span className="more">{paceDetails ? t('stats.paceLess') : t('stats.paceMore')}</span>
@@ -201,7 +202,6 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
                   : { open: '–', read: '–', decode: '–', measure: '–', thumb: '–' })}</p>
               </>
             )}
-            <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
           </div>
           <div className="finished" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
             <p className="note">{t('stats.finished')}</p>
