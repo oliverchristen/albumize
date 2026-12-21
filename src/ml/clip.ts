@@ -3,6 +3,7 @@
 // The model (about 90 MB) comes from Hugging Face once, at a fixed commit and checked by SHA-256 (see integrity.ts),
 // and stays in the browser's cache. The ONNX Runtime engine comes from this site (see engine.ts).
 import { setupEngine } from './engine'
+import { gpuAllowed, markGpu, plausible, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
 import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, verifiedFetch } from './integrity'
 import laion from './laion_vit_b_32.json'
 
@@ -117,45 +118,41 @@ async function createModels(onProgress: Progress): Promise<Models> {
     work,
     new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`no answer after ${ms / 1000} s`)), ms)),
   ])
-  const probe = () => {
-    const c = new OffscreenCanvas(32, 32)
-    c.getContext('2d')!.fillRect(0, 0, 16, 16)
-    return c.transferToImageBitmap()
-  }
-
-  let model = null
-  // Phones use WebAssembly: on several Android GPUs, CLIP on WebGPU stalls or returns wrong values.
-  if (!matchMedia('(pointer: coarse)').matches && await hasFastGpu()) {
-    const bmp = probe()
+  /**
+   * Loads a model onto the GPU and runs the test batch (see gpuCheck.ts). Null when the GPU failed on this device
+   * before, or fails now. "testing" is kept during the test run (not the download): a tab that crashes in it does not
+   * try again.
+   */
+  const onGpu = async <M,>(name: GpuModel, load: () => Promise<M>, test: (m: M, b: ImageBitmap[]) => Promise<ArrayLike<number>[]>) => {
+    if (!gpuAllowed(name)) return null
+    const probes = probeImages()
     try {
-      model = await load('webgpu')
-      // A first run proves the GPU path works on this device, with a full batch.
-      await within(30000, embed(model, Array(8).fill(bmp)))
+      const m = await load()
+      markGpu(name, 'testing')
+      const out = await within(30000, test(m, PROBE_ORDER.map((i) => probes[i])))
+      if (!plausible(out)) throw new Error('implausible values')
+      markGpu(name, 'ok')
+      return m
     } catch (e) {
-      console.warn('CLIP on WebGPU failed, using WebAssembly', e)
-      model = null
+      console.warn(`${name} on WebGPU failed, using WebAssembly`, e)
+      markGpu(name, 'bad')
+      return null
     } finally {
-      bmp.close()
+      for (const b of probes) b.close()
     }
   }
+
+  // Phones too: the test catches the GPUs that stall or return wrong values.
+  const model = await hasFastGpu()
+    ? await onGpu('clip', () => load('webgpu'), async (m, b) => (await embed(m, b)).map((r) => r.emb))
+    : null
   let ready = model ?? await load('wasm')
-  let onGpu = !!model
+  let gpu = !!model
   return {
     addDino() {
       dinoLoading ??= (async () => {
         dinoProcessor ??= await t.AutoProcessor.from_pretrained(DINO_MODEL, { revision: DINO_REVISION })
-        if (onGpu) {
-          const bmp = probe()
-          try {
-            const m = await loadDino('webgpu')
-            await within(30000, dinoFeatures(m, Array(8).fill(bmp)))
-            dino = m
-          } catch (e) {
-            console.warn('DINOv2 on WebGPU failed, using WebAssembly', e)
-          } finally {
-            bmp.close()
-          }
-        }
+        if (gpu) dino = await onGpu('dino', () => loadDino('webgpu'), dinoFeatures)
         dino ??= await loadDino('wasm')
       })()
       // A failed load may be tried again.
@@ -163,12 +160,14 @@ async function createModels(onProgress: Progress): Promise<Models> {
       return dinoLoading
     },
     async run(bitmaps, withDino) {
-      if (!onGpu) return both(ready, bitmaps, withDino)
+      if (!gpu) return both(ready, bitmaps, withDino)
       try {
         return await within(30000, both(ready, bitmaps, withDino))
       } catch (e) {
         console.warn('CLIP on WebGPU failed, switching to WebAssembly', e)
-        onGpu = false
+        gpu = false
+        markGpu('clip', 'bad')
+        if (dino) markGpu('dino', 'bad')
         ready = await load('wasm')
         if (dino) dino = await loadDino('wasm')
         return both(ready, bitmaps, withDino)
