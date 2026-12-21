@@ -15,6 +15,7 @@ import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 import { progress } from './progress'
 import { Fixed } from './Fixed'
+import { gpuReport } from '../ml/gpuCheck'
 import { stepTarget } from '../stepTarget'
 import { canOpen, hasResult, type Photo } from '../analysis/types'
 
@@ -190,7 +191,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         <Fixed className="note ml-line" sizes={mlSizes}>
           {mlText}
           {ml.clip === 'ready' && ml.device === 'cpu' && ml.gpuProblem && (
-            <>{' '}<button type="button" className="link" onClick={() => navigator.clipboard?.writeText(ml.gpuProblem!).then(() => onToast(t('ml.copied')), () => {})}>{t('ml.copy')}</button></>
+            <>{' '}<button type="button" className="link" onClick={() => navigator.clipboard?.writeText(`${ml.gpuProblem}\n\n${gpuReport()}`).then(() => onToast(t('ml.copied')), () => {})}>{t('ml.copy')}</button></>
           )}
         </Fixed>
         {onUpgrade && (
