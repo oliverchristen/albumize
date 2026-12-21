@@ -24,6 +24,7 @@ export function parseSettings(raw: unknown): Settings {
     similarity: num(v.similarity, 1, 5, d.similarity),
     blur: num(v.blur, 0, 4, d.blur),
     eyes: bool(v.eyes, d.eyes),
+    docs: bool(v.docs, d.docs),
     spread: bool(v.spread, d.spread),
   }
 }

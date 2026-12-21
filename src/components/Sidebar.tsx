@@ -211,6 +211,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         </div>
         <label className="check"><input type="checkbox" checked={settings.spread} onChange={(e) => set({ spread: e.target.checked })} /> {t('settings.spread')}</label>
         <label className="check"><input type="checkbox" checked={settings.eyes} onChange={(e) => set({ eyes: e.target.checked })} /> {t('settings.eyes')}</label>
+        <label className="check"><input type="checkbox" checked={settings.docs} onChange={(e) => set({ docs: e.target.checked })} /> {t('settings.docs')}</label>
       </details>
 
       <div className="box buttons" id="export">

@@ -125,6 +125,7 @@
       "very strict"
     ],
     "eyes": "Sort out photos with closed eyes",
+    "docs": "Sort out documents and screenshots",
     "title": "Settings",
     "more": "More settings"
   },
@@ -193,7 +194,9 @@
     "bright": "too bright",
     "overexposed": "overexposed",
     "lowRes": "low resolution",
-    "eyesClosed": "eyes closed"
+    "eyesClosed": "eyes closed",
+    "document": "document",
+    "screenshot": "screenshot"
   },
   "part": {
     "sharpness": "Sharpness",
@@ -263,7 +266,7 @@
           {
             "id": "models",
             "q": "Where do the AI models come from?",
-            "a": "All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads a fixed version of CLIP. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\n“Fast” mode uses no AI models."
+            "a": "All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos, documents and screenshots): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads a fixed version of CLIP. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\n“Fast” mode uses no AI models."
           },
           {
             "q": "Can anyone access my photos through Albumize?",

@@ -25,3 +25,35 @@ threshold is the highest similarity between two different photos, so neither mod
 
 DINOv2 judges image structure, CLIP judges content. CLIP stays for aesthetics, because the LAION head needs it.
 Thresholds per similarity level: `DINO` in `src/selection/select.ts`.
+
+## Documents and screenshots
+
+CLIP compares each photo's embedding with 46 short texts: 21 for documents and screenshots ("a photo of a receipt",
+"a screenshot of a chat" …) and 25 for album photos. The text vectors are worked out once with
+`scripts/content-prompts.mjs` and stored in `src/ml/content.json` (37 KB); the app never loads CLIP's text model.
+A photo is sorted out when the document and screenshot texts get at least 90 % of the probability (`LIMIT` in
+`src/ml/content.ts`). Screenshots are also known by their file name, and a PNG without camera data counts as a
+screenshot from 50 %.
+
+Test (December 2026, `scripts/content-eval.mjs`, q8 model on CPU): up to 40 images per Wikimedia Commons category.
+
+| Category | n | Sorted out at 0.9 | at 0.95 |
+|---|---|---|---|
+| Receipts | 40 | 95 % | 93 % |
+| Invoices | 15 | 100 % | 100 % |
+| Business cards | 27 | 74 % | 67 % |
+| Whiteboards | 37 | 84 % | 81 % |
+| Handwriting | 37 | 81 % | 76 % |
+| QR codes | 24 | 92 % | 92 % |
+| Screenshots (all, Android, iOS) | 48 | 83 % | 77 % |
+| Letters | 16 | 56 % | 50 % |
+| Album photos (people, groups, selfies, weddings, children, parties, concerts, streets, beaches, landscapes, animals, rooms) | 439 | 0.2 % (1) | 0.2 % (1) |
+| Road signs | 16 | 0 % | 0 % |
+| Paintings | 40 | 8 % | 0 % |
+| Museum labels | 40 | 70 % | 58 % |
+| Book covers | 40 | 65 % | 55 % |
+| Posters | 40 | 38 % | 20 % |
+
+The one album photo above the limit is a photo of a painting with a caption in the selfies category. The closest
+miss was a wedding photo at 0.898. A photo sorted out by mistake comes back with one click, and the setting
+"Sort out documents and screenshots" turns the check off.
