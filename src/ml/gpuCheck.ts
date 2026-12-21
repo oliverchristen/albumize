@@ -1,41 +1,53 @@
 // Some phone GPUs hang on CLIP or DINOv2 in WebGPU, crash the tab, or return wrong values. Before a model uses the
-// GPU, a test batch checks that the answers are plausible. The result is kept per device and browser version: a
-// device that failed, or whose tab closed during the test, uses WebAssembly from then on without trying again.
+// GPU, a test batch checks that the answers are plausible. The result is kept per device: a model that failed, or
+// whose tab closed during the test, uses WebAssembly without trying again, for RETEST_DAYS. Then it gets a new try,
+// as a browser update can fix the GPU path. (Keyed to the browser version before: on Oli's phone the verdicts were
+// lost again and again, and the 4-bit model broke the GPU on each of those visits.)
 
 const KEY = 'albumize/gpu'
 /** Raised when the test changes: each device tests again. */
-const VERSION = 3
+const VERSION = 4
+const RETEST_DAYS = 30
 
 /** The "-fp16" entries are the second try with models in plain 16 bit, after the 4-bit models failed. */
 export type GpuModel = 'clip' | 'dino' | 'clip-fp16' | 'dino-fp16'
 type Verdict = 'ok' | 'bad' | 'testing'
-interface Stored { ua: string; v: number; models: Partial<Record<GpuModel, Verdict>>; why?: Partial<Record<GpuModel, string>> }
+interface Stored {
+  v: number
+  models: Partial<Record<GpuModel, Verdict>>
+  why?: Partial<Record<GpuModel, string>>
+  /** When each verdict was given (ms since 1970). */
+  at?: Partial<Record<GpuModel, number>>
+}
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>
 
-function read(store: Store, ua: string): Stored {
+function read(store: Store): Stored {
   try {
     const s = JSON.parse(store.getItem(KEY) ?? 'null') as Stored | null
-    if (!s || s.v !== VERSION || !s.models || typeof s.models !== 'object') return { ua, v: VERSION, models: {} }
-    if (s.ua === ua) return s
-    // A browser update can fix (or break) the GPU path: then each model is tested again. Except the 4-bit model
-    // where the 16-bit one worked: else each update (every few weeks) costs a visit on the processor, as the 16-bit
-    // model is tried only on the visit after the 4-bit one failed (see clip.ts).
-    const kept: Stored = { ua, v: VERSION, models: {}, why: {} }
-    for (const m of ['clip', 'dino'] as const) {
-      if (s.models[m] === 'bad' && s.models[`${m}-fp16`] === 'ok') { kept.models[m] = 'bad'; kept.why![m] = s.why?.[m] }
+    if (!s || !s.models || typeof s.models !== 'object') return { v: VERSION, models: {} }
+    if (s.v === VERSION) return s
+    // Version 3 kept the verdicts per browser version, without a date: they count from now.
+    if (s.v === 3) {
+      const now = Date.now()
+      return { v: VERSION, models: s.models, why: s.why, at: Object.fromEntries(Object.keys(s.models).map((k) => [k, now])) }
     }
-    return kept
   } catch {
     // damaged value: test again
   }
-  return { ua, v: VERSION, models: {} }
+  return { v: VERSION, models: {} }
+}
+
+/** The verdict on the model, until it is RETEST_DAYS old. */
+function verdict(s: Stored, model: GpuModel, now: number): Verdict | undefined {
+  const at = s.at?.[model] ?? 0
+  return now - at < RETEST_DAYS * 864e5 ? s.models[model] : undefined
 }
 
 /** False once the model failed on the GPU of this device, or the page closed while its test ran (a crash). */
-export function gpuAllowed(model: GpuModel, store: Store = localStorage, ua = navigator.userAgent): boolean {
+export function gpuAllowed(model: GpuModel, store: Store = localStorage, now = Date.now()): boolean {
   try {
-    const v = read(store, ua).models[model]
+    const v = verdict(read(store), model, now)
     return v !== 'bad' && v !== 'testing'
   } catch {
     return true
@@ -43,11 +55,12 @@ export function gpuAllowed(model: GpuModel, store: Store = localStorage, ua = na
 }
 
 /** Why the model failed on the GPU of this device, if it did. "testing" left over means the tab closed in the test. */
-export function gpuProblem(model: GpuModel, store: Store = localStorage, ua = navigator.userAgent): string | undefined {
+export function gpuProblem(model: GpuModel, store: Store = localStorage, now = Date.now()): string | undefined {
   try {
-    const s = read(store, ua)
-    if (s.models[model] === 'testing') return 'page closed during the test'
-    return s.models[model] === 'bad' ? s.why?.[model] ?? 'unknown' : undefined
+    const s = read(store)
+    const v = verdict(s, model, now)
+    if (v === 'testing') return 'page closed during the test'
+    return v === 'bad' ? s.why?.[model] ?? 'unknown' : undefined
   } catch {
     return undefined
   }
@@ -56,22 +69,33 @@ export function gpuProblem(model: GpuModel, store: Store = localStorage, ua = na
 /** For an error report: the app version, the stored verdicts and the browser. */
 export function gpuReport(store: Store = localStorage, ua = navigator.userAgent): string {
   try {
-    const s = read(store, ua)
-    return `Albumize ${__BUILD__.slice(0, 7)} · GPU ${JSON.stringify(s.models)} · ${ua}`
+    return `Albumize ${__BUILD__.slice(0, 7)} · GPU ${JSON.stringify(read(store).models)} · ${ua}`
   } catch {
     return `Albumize ${__BUILD__.slice(0, 7)}`
   }
 }
 
-export function markGpu(model: GpuModel, verdict: Verdict, why?: string, store: Store = localStorage, ua = navigator.userAgent) {
+/** Gives a verdict on the model; undefined takes it back (a test that did not get to the GPU). */
+export function markGpu(model: GpuModel, verdict: Verdict | undefined, why?: string, store: Store = localStorage, now = Date.now()) {
   try {
-    const s = read(store, ua)
-    s.models[model] = verdict
+    const s = read(store)
+    if (verdict) s.models[model] = verdict
+    else delete s.models[model]
     s.why = { ...s.why, [model]: why }
+    s.at = { ...s.at, [model]: now }
     store.setItem(KEY, JSON.stringify(s))
   } catch {
     // no storage (private mode): the test runs on each visit
   }
+}
+
+/**
+ * True for an error that says nothing about the GPU: the model file did not download. Such a failure gives no
+ * verdict, else a lost connection would keep the GPU off for RETEST_DAYS. On Oli's phone "network error" was stored.
+ */
+export function notGpu(e: unknown): boolean {
+  const m = e instanceof Error ? `${e.name} ${e.message}` : String(e)
+  return /network|fetch|download|offline|abort|integrity|HTTP|status code 4|status code 5|quota/i.test(m) && !/OrtRun|WebGPU|pipeline/i.test(m)
 }
 
 /** Two test images, each 256 × 256 px: colour blocks and a grey gradient. */
