@@ -66,9 +66,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const blurLevels = t('settings.blurLevels', { returnObjects: true }) as string[]
 
   const pace = pipeline.pace()
-  // Always one decimal, padded with figure spaces (as wide as a digit) to 4 places: only the digits change, the text
-  // after them stays in place.
-  const rate = (x: number) => x.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).padStart(4, '\u2007')
+  // Always one decimal and tabular digits: only the digits change, the text after them stays in place.
+  const rate = (x: number) => x.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const ml = pipeline.ml
   let mlText = t('ml.off')
   if (ml.clip === 'loading' || ml.faces === 'loading') {
@@ -184,10 +183,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
               <button type="button" onClick={() => onPause(!pipeline.paused)}>{pipeline.paused ? t('stats.resume') : t('stats.pause')}</button>
             </div>
             <p className="note status-line">{status}</p>
-            <p className="note small pace">{t('stats.pace', { opened: rate(pace.opened), analysed: rate(pace.analysed) })}</p>
+            <p className="note small pace">{t('stats.pace', { analysed: rate(pace.analysed) })}</p>
             {/* Always shown while models run, so the lines below do not jump when the first batch is done. */}
             {mlOn && (
-              <p className="note small pace">{t('stats.paceModels', { models: pace.models === undefined ? '\u2007\u2007\u2007–' : rate(pace.models) })}</p>
+              <p className="note small pace">{t('stats.paceParts', { workers: pace.workers === undefined ? '–' : rate(pace.workers), models: pace.models === undefined ? '–' : rate(pace.models) })}</p>
             )}
             <p className="note">{wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')}</p>
           </div>
