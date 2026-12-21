@@ -9,7 +9,7 @@ import { releaseThumb } from './thumbs'
 import { keyName, keyParts, loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type FolderFile, type Saved } from './store'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
-export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; error?: string; device?: Device }
+export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; error?: string; device?: Device; gpuProblem?: string }
 
 const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i
 /** Decoded images waiting for the AI models; decoding pauses above this so memory stays bounded. */
@@ -135,7 +135,7 @@ export class Pipeline {
     const load = () => import('./ml/clip').then((m) => m.loadClip((loaded, total) => { this.ml = { ...this.ml, loaded, total }; this.notify() }, { dino: faces }))
     // One retry: a dropped connection or a busy start must not cost the whole run its AI.
     load().catch((e) => { console.warn('CLIP failed to load, trying again', e); return new Promise((r) => setTimeout(r, 3000)).then(load) })
-      .then((c) => { this.clip = c; this.ml = { ...this.ml, clip: 'ready', device: c.device() } })
+      .then((c) => { this.clip = c; this.ml = { ...this.ml, clip: 'ready', device: c.device(), gpuProblem: c.problem() } })
       .catch((e) => { console.warn('CLIP failed to load', e); this.ml = { ...this.ml, clip: 'failed', error: String(e) } })
       .finally(() => this.modelSettled())
     if (!faces) return
@@ -448,7 +448,7 @@ export class Pipeline {
             batch.forEach(({ photo }, i) => Object.assign(photo, out[i]))
             // DINOv2 may join later, and a GPU that fails moves the models to the CPU.
             const device = this.clip.device()
-            if (device !== this.ml.device) this.ml = { ...this.ml, device }
+            if (device !== this.ml.device) this.ml = { ...this.ml, device, gpuProblem: this.clip.problem() }
             this.timeouts = 0
           }
         } catch (e) {
