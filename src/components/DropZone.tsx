@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { copiesSupported, isImageFile, readCopies, saveCopies, spaceFor, type Space } from '../copies'
+import { copiesSupported, isImageFile, readCopies, spaceFor, type Space } from '../copies'
 import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
@@ -11,6 +11,7 @@ import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFold
 import { MODES, type Mode } from '../settings'
 import { claimShared, hasShared, takeShared } from '../share'
 import { lastOpened } from './lastOpened'
+import { keepAlbum, noRepick } from '../keepAlbum'
 
 export interface Origin { dir: DirEntry; copy: boolean }
 
@@ -63,6 +64,8 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   const [touch] = useState(isTouch)
   const [system] = useState(() => (touch ? touchSystem() : 'other'))
   const folderPicker = canPickFolder()
+  /** Photos cannot be picked again as a folder: copies are kept without asking, as many as fit. */
+  const [again] = useState(noRepick)
   const [reading, setReading] = useState<string>('')
   const [folders, setFolders] = useState<Folder[]>([])
   const [confirm, setConfirm] = useState(false)
@@ -74,6 +77,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   const pickFiles = async (files: File[]) => {
     const images = files.filter(isImageFile)
     if (!images.length || !copiesSupported()) { setLoading(false); onSource(''); onFiles(files); return }
+    if (again) { start(files, true); return }
     const space = await spaceFor(images)
     if (space.warn) { setLoading(false); setAsk({ files, space }) }
     else start(files, true)
@@ -87,7 +91,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
     const name = t('copies.name', { date: new Date().toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) }).replace(/[\\/:*?"<>|]/g, '.')
     // Runs on after the start page is gone. The folder is listed when copying starts, so it is there also when the user
     // goes back to the start page before all copies are written.
-    void saveCopies(images, name, (dir) => { onOrigin({ dir, copy: true }); return rememberFolder(dir, images.length, true, false, images.map((f) => ({ key: photoKey(f) }))) }).catch((e) => console.warn('Could not keep a copy', e))
+    void keepAlbum(images, name, (dir) => onOrigin({ dir, copy: true }), again).catch((e) => console.warn('Could not keep a copy', e))
   }
   const size = (b: number) => b >= 1e9 ? `${(b / 1e9).toLocaleString(i18n.language, { maximumFractionDigits: 1 })} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`
   const dirInput = useRef<HTMLInputElement>(null)
@@ -202,7 +206,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
       if (files.length) await onSaved(files.map(({ key }) => ({ key })))
       // Without a click the browser may not ask for permission: the photos from storage show while the app asks for one.
       if (byAddress && !await readable(f.handle) && !await onAsk(f.handle, folderTitle(f))) return null
-      saved = withHandles(files, files.length ? await loadFolderHandles(f) : [])
+      saved = withHandles(files, files.length ? await loadFolderHandles(f, files) : [])
       if (saved.length) await onSaved(saved)
       const known = new Set(saved.flatMap((x) => (x.source ? [x.source.path] : [])))
       const onListed = (paths: string[]) => { listed = new Set(paths) }
@@ -253,9 +257,9 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
           </ul>
           {(!!session?.count || folders.length > 0) && (
             <div className="resume">
-              <b>{t('resume.title')}</b>
+              {(!again || folders.length > 0) && <b>{t('resume.title')}</b>}
               {/* With the folder list, each entry tells enough; the summary is for picking the same photos again. */}
-              {!!session?.count && !folders.length && (
+              {!!session?.count && !folders.length && !again && (
                 <span>{t('resume.text', { count: session.count, chosen: session.overrides.length, date: new Date(session.savedAt).toLocaleDateString(i18n.language) })}</span>
               )}
               {folders.length > 0
@@ -274,7 +278,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
                     ))}
                   </ul>
                 )
-                : <button type="button" className="resume-go" onClick={resume}>{t('resume.choose')}</button>}
+                : !again && <button type="button" className="resume-go" onClick={resume}>{t('resume.choose')}</button>}
               <button type="button" className="link" onClick={() => setConfirm(true)}>{t('resume.forget')}</button>
               {remove && (
                 <Modal title={t('resume.remove', { name: folderTitle(remove) })} onCancel={() => setRemove(null)}>

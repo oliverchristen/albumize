@@ -26,6 +26,7 @@ import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './set
 import { hasFile, hasResult, type Photo } from './analysis/types'
 import { clearAll, dedupeCopies, folderId, listedCopies, onFoldersChanged, loadSession, nameFolder, prune, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
 import { addCopies, pruneOrphanCopies, readCopies } from './copies'
+import { dropOldest, noRepick } from './keepAlbum'
 import { mayRead, readFolder, type DirEntry } from './components/drop'
 import { depth, keepScroll, loadSpot, parsePlace, photoId, placeHash, saveSpot, scrollToSpot, startPlace, withHash } from './place'
 import { viewList } from './components/viewList'
@@ -290,7 +291,7 @@ export default function App() {
     addFiles(files)
     if (origin?.copy) {
       const dir = origin.dir
-      void addCopies(dir, files).then((n) => rememberFolder(dir, n, true, false, folderFiles(pipeline.current()))).catch((e) => console.warn('Could not add to the copy', e))
+      void addCopies(dir, files, noRepick() ? () => dropOldest(dir.name) : undefined).then((n) => rememberFolder(dir, n, true, false, folderFiles(pipeline.current()))).catch((e) => console.warn('Could not add to the copy', e))
     }
   }
 

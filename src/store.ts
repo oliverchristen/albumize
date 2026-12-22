@@ -4,7 +4,7 @@ import type { ShotInfo } from './analysis/exif'
 import { METRICS_VERSION, type FaceInfo, type Metrics, type Photo } from './analysis/types'
 import type { Override } from './selection/select'
 import type { DirEntry, Source } from './components/drop'
-import { deleteCopies, pruneCopies } from './copies'
+import { copiesSupported, copySource, deleteCopies, openCopy, pruneCopies } from './copies'
 
 export interface Saved {
   width: number
@@ -251,8 +251,10 @@ export async function loadFolderFiles(folder: Folder): Promise<SavedFile[]> {
 }
 
 /** The file handles of the folder's photos, in the order of `loadFolderFiles`; a photo opens its file through it. */
-export async function loadFolderHandles(folder: Folder): Promise<(DirEntry | null)[]> {
+export async function loadFolderHandles(folder: Folder, files: SavedFile[]): Promise<(DirEntry | null)[]> {
   if (!folder.id) return []
+  // Photos in a copy are found by their name (see `toStore`).
+  if (folder.copy) return files.map(({ path }) => (path === undefined ? null : copySource(folder.handle, path).handle))
   try {
     return (await result((await open()).transaction('session').objectStore('session').get(handlesOf(folder.id)) as IDBRequest<(DirEntry | null)[] | undefined>)) ?? []
   } catch {
@@ -274,11 +276,26 @@ type SameEntry = DirEntry & { isSameEntry?(other: DirEntry): Promise<boolean> }
 export async function loadFolders(): Promise<Folder[]> {
   try {
     const list = await result((await open()).transaction('session').objectStore('session').get('folders') as IDBRequest<Folder[] | undefined>)
-    return (list ?? []).sort((a, b) => b.opened - a.opened)
+    const found = await Promise.all((list ?? []).map(withCopy))
+    return found.filter((f) => !!f).sort((a, b) => b.opened - a.opened)
   } catch {
     return []
   }
 }
+
+/** Looks up the folder of a copy by its name; undefined when the copy is gone. */
+async function withCopy(f: Folder): Promise<Folder | undefined> {
+  if (!f.copy || !copiesSupported()) return f
+  try {
+    const handle = await openCopy(f.name)
+    return handle && { ...f, handle }
+  } catch {
+    return { ...f, handle: f.handle ?? { kind: 'directory', name: f.name } }
+  }
+}
+
+/** The list as kept: copies without their handle, as Safari cannot keep handles in IndexedDB (it throws). */
+const toStore = (list: Folder[]) => list.map(({ handle, ...f }) => (f.copy && copiesSupported() ? f : { ...f, handle }))
 
 /** Names of the copies in the folder list; null when the list cannot be read (then nothing may be deleted). */
 export async function listedCopies(): Promise<string[] | null> {
@@ -299,7 +316,7 @@ async function forget(folder: Folder): Promise<Folder[]> {
   const list = (await loadFolders()).filter((f) => (folder.id ? f.id !== folder.id : f.opened !== folder.opened))
   try {
     const tx = (await open()).transaction('session', 'readwrite')
-    tx.objectStore('session').put(list, 'folders')
+    tx.objectStore('session').put(toStore(list), 'folders')
     if (folder.id) { tx.objectStore('session').delete(keysOf(folder.id)); tx.objectStore('session').delete(handlesOf(folder.id)) }
     await done(tx)
     if (folder.copy) await deleteCopies([folder.name])
@@ -363,15 +380,18 @@ async function indexOf(list: Folder[], handle: DirEntry): Promise<number> {
   return -1
 }
 
-/** The id of a listed folder (see `Folder.id`); undefined when it is not in the list. */
-export async function folderId(handle: DirEntry): Promise<string | undefined> {
+/** A folder's entry in the list; undefined when it is not in it. */
+export async function folderEntry(handle: DirEntry): Promise<Folder | undefined> {
   try {
     const list = await loadFolders()
-    return list[await indexOf(list, handle)]?.id
+    return list[await indexOf(list, handle)]
   } catch {
     return undefined
   }
 }
+
+/** The id of a listed folder (see `Folder.id`); undefined when it is not in the list. */
+export const folderId = async (handle: DirEntry): Promise<string | undefined> => (await folderEntry(handle))?.id
 
 /**
  * Sets the album name of a listed folder: `title`, the user's ('' takes it away), or `suggested`, the one from the
@@ -388,7 +408,7 @@ export function nameFolder(handle: DirEntry, names: { title?: string; suggested?
       if (!f.suggested) delete f.suggested
       list[i] = f
       const tx = (await open()).transaction('session', 'readwrite')
-      tx.objectStore('session').put(list, 'folders')
+      tx.objectStore('session').put(toStore(list), 'folders')
       await done(tx)
       folderEvents.dispatchEvent(new Event('change'))
     } catch (e) {
@@ -410,20 +430,26 @@ async function remember(handle: DirEntry, count: number, copy: boolean, atLeast:
     const keep = list.slice(0, 30)
     const tx = (await open()).transaction('session', 'readwrite')
     const store = tx.objectStore('session')
-    store.put(keep, 'folders')
-    const write = (all: FolderFile[]) => {
-      store.put(all.map(({ key, source }) => (source ? { key, path: source.path } : key)), keysOf(id))
-      store.put(all.map((f) => f.source?.handle ?? null), handlesOf(id))
+    store.put(toStore(keep), 'folders')
+    const write = (all: (SavedFile & { handle: DirEntry | null })[]) => {
+      store.put(all.map(({ key, path }) => (path === undefined ? key : { key, path })), keysOf(id))
+      if (copy) store.delete(handlesOf(id))
+      else store.put(all.map((f) => f.handle), handlesOf(id))
     }
-    if (files && atLeast) {
+    const now = files?.map(({ key, source }) => ({ key, path: source?.path, handle: source?.handle ?? null }))
+    if (now && atLeast) {
       // Requests run in order: the keys are there when the handles are.
       const keys = store.get(keysOf(id)) as IDBRequest<StoredKey[] | undefined>
       const handles = store.get(handlesOf(id)) as IDBRequest<(DirEntry | null)[] | undefined>
       handles.onsuccess = () => {
-        const have = new Set(files.map((f) => f.key))
-        write([...files, ...withHandles((keys.result ?? []).map(toSavedFile), handles.result).filter((f) => !have.has(f.key))])
+        const have = new Set(now.map((f) => f.key))
+        const before = (keys.result ?? []).map(toSavedFile).map((f, i) => {
+          const handle = handles.result?.[i] ?? null
+          return { key: f.key, path: copy || handle ? f.path : undefined, handle }
+        })
+        write([...now, ...before.filter((f) => !have.has(f.key))])
       }
-    } else if (files) write(files)
+    } else if (now) write(now)
     for (const f of list.slice(keep.length)) if (f.id) { store.delete(keysOf(f.id)); store.delete(handlesOf(f.id)) }
     await done(tx)
     folderEvents.dispatchEvent(new Event('change'))

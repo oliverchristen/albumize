@@ -9,6 +9,8 @@ Results are saved in the browser (IndexedDB): analyses, thumbnails and manual ch
 later restores them at once. Data of photos not chosen again for a year is deleted; the start page can delete all of it.
 Photos picked one by one (or from Drive, OneDrive …) are also copied into browser-private storage (OPFS), since the
 browser forgets its access to them; the app asks first when the copy is large. The copies never leave the device.
+On iPhone, iPad and other touch browsers without a folder picker, the app keeps copies without asking, for as many albums
+as fit; the album opened longest ago makes room for a new one (`src/keepAlbum.ts`).
 
 The address names the open folder and photo (`src/place.ts`: `#album/<folder>`, `#photo/<folder>/<photo>`, ids only, no
 file names), so a reload opens the same place again. It works on the same device only. An address that no longer exists
