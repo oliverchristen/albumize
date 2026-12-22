@@ -21,6 +21,14 @@ describe('verifiedFetch', () => {
     expect(await (await verifiedFetch(served(body))(url('test.json'))).text()).toBe(body)
     await expect((await verifiedFetch(served('{"a":2}'))(url('test.json'))).text()).rejects.toBeInstanceOf(IntegrityError)
   })
+  it('checks a file whose length is missing or too small', async () => {
+    const { CLIP_FILES } = await import('./integrity')
+    CLIP_FILES['test.json'] = await sha256(new TextEncoder().encode(body))
+    const parts = (length?: string): typeof fetch => async () => new Response(new ReadableStream({
+      start(c) { for (const ch of body) c.enqueue(new TextEncoder().encode(ch)); c.close() },
+    }), { headers: length ? { 'Content-Length': length } : {} })
+    for (const length of [undefined, '3', '7', '20']) expect(await (await verifiedFetch(parts(length))(url('test.json'))).text()).toBe(body)
+  })
   it('answers 404 for unknown files and other commits without asking the server', async () => {
     let asked = 0
     const f = verifiedFetch(async () => { asked++; return new Response(body) })

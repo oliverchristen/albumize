@@ -73,14 +73,25 @@ export function verifiedFetch(base: typeof fetch = fetch): typeof fetch {
     if (new Headers(init?.headers).has('Range')) return base(input, init)
     const res = await base(input, init)
     if (!res.ok || !res.body) return res
-    const chunks: Uint8Array[] = []
+    // One buffer of the expected size: chunks joined at the end would need the size of the file twice. It only grows
+    // when the length is unknown or is that of the compressed file.
+    let all = new Uint8Array(Number(res.headers.get('Content-Length')) || 0)
+    let size = 0
     const check = new TransformStream<Uint8Array, Uint8Array>({
-      transform(chunk, c) { chunks.push(chunk); c.enqueue(chunk) },
+      transform(chunk, c) {
+        if (size + chunk.length > all.length) {
+          const larger = new Uint8Array(Math.max(size + chunk.length, all.length * 2))
+          larger.set(all.subarray(0, size))
+          all = larger
+        }
+        all.set(chunk, size)
+        size += chunk.length
+        c.enqueue(chunk)
+      },
       async flush(c) {
-        const all = new Uint8Array(chunks.reduce((n, x) => n + x.length, 0))
-        let at = 0
-        for (const x of chunks) { all.set(x, at); at += x.length }
-        if (await sha256(all) !== want) c.error(new IntegrityError(`${file}: SHA-256 does not match, file rejected`))
+        const sum = await sha256(all.subarray(0, size))
+        all = new Uint8Array(0)
+        if (sum !== want) c.error(new IntegrityError(`${file}: SHA-256 does not match, file rejected`))
       },
     })
     return new Response(res.body.pipeThrough(check), { status: res.status, statusText: res.statusText, headers: res.headers })

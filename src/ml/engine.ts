@@ -1,3 +1,4 @@
+import { engineMemory } from './engineMemory'
 import { IntegrityError, sha256 } from './integrity'
 
 /**
@@ -5,6 +6,9 @@ import { IntegrityError, sha256 } from './integrity'
  * time. Older Safari without WebGPU gets the plain engine, as Transformers.js would choose.
  */
 export async function setupEngine(wasm: { wasmPaths?: unknown; wasmBinary?: ArrayBuffer }): Promise<void> {
+  // First of all, and once per page: every download after it takes up address space.
+  const page = globalThis as { albumizeEngineMemory?: WebAssembly.Memory }
+  page.albumizeEngineMemory ??= engineMemory()
   const ua = navigator.userAgent
   const oldSafari = !('gpu' in navigator) && /Version\/(1\d|2[0-5])\.[\d.]* (Mobile\/\S+ )?Safari/.test(ua) && !/Chrome|Chromium|Android/.test(ua)
   const variant = oldSafari ? '' : '.asyncify'

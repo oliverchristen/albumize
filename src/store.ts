@@ -32,8 +32,8 @@ export interface Saved {
 /** Saved photos not chosen again for this many days are deleted, e.g. photos deleted from the folder. */
 export const KEEP_DAYS = 365
 const DAY = 86_400_000
-/** Until then the models failed on iPads for lack of address space (see build/engineMemory.ts). */
-const MEMORY_FIXED = Date.UTC(2026, 11, 22, 9, 30)
+/** Until then the models failed on iPads and older tablets for lack of address space (see ml/engineMemory.ts). */
+const MEMORY_FIXED = Date.UTC(2026, 11, 22, 10, 45)
 
 export interface Session {
   /** Manual choices by photo key. */
