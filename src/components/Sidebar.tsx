@@ -180,7 +180,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const doneText = (text: string) => <b className="export-done">✓ {text}</b>
   /** The progress or the end of an export at its button, or null when there is none. */
   const noteAt = (at: Note['at']): ReactNode => {
-    if (busy) return busy.at === at ? <span role="status">{t(busy.key, busy.values)}</span> : null
+    if (busy) return busy.at === at ? <span>{t(busy.key, busy.values)}</span> : null
     if (ended?.at !== at) return null
     const text = t(ended.key, ended.values)
     return ended.done ? doneText(text) : <span className="export-problem">{text}</span>
@@ -218,7 +218,9 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <span>{line}</span>
           <span className="pct">{pct}&nbsp;%</span>
         </div>
-        <div className="bar"><i style={{ width: pct + '%' }} /></div>
+        <div className="bar" role="progressbar" aria-label={t('stats.analysis')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: pct + '%' }} /></div>
+        {/* Only the end is said aloud: each step of the progress would be too much. */}
+        <p className="sr-only" role="status">{running ? '' : `${line}. ${t('stats.finished')}`}</p>
         {/* The line keeps its height, so nothing below moves while the models load. */}
         <Fixed className="note ml-line" sizes={mlSizes}>
           {mlText}
@@ -303,19 +305,20 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <NameInput value={album} onCommit={onRename} />
         </label>
         <label className="check small"><input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)} /> {t('export.ordered')}</label>
+        {/* While an export runs, the buttons do nothing but stay focusable, so the keyboard keeps its place. */}
         {folder && (
           <>
-            <button type="button" className="primary" disabled={!!busy || !total} onClick={toFolder}>{t('export.folder')}</button>
+            <button type="button" className="primary" disabled={!total} aria-disabled={!!busy || undefined} onClick={() => { if (!busy) void toFolder() }}>{t('export.folder')}</button>
             <Fixed className="note" sizes={folderSizes}>{noteAt('folder') ?? folderHint}</Fixed>
           </>
         )}
         {share && (
           <>
-            <button type="button" className={folder ? '' : 'primary'} disabled={!!busy || !total} onClick={toShare}>{shareLabel}</button>
+            <button type="button" className={folder ? '' : 'primary'} disabled={!total} aria-disabled={!!busy || undefined} onClick={() => { if (!busy) void toShare() }}>{shareLabel}</button>
             {total > packet && <p className="note">{t('export.shareHint', { n: packet })}</p>}
           </>
         )}
-        <button type="button" className={folder || share ? '' : 'primary'} disabled={!!busy || !total} onClick={toZip}>{t('export.zip')}</button>
+        <button type="button" className={folder || share ? '' : 'primary'} disabled={!total} aria-disabled={!!busy || undefined} onClick={() => { if (!busy) void toZip() }}>{t('export.zip')}</button>
         {/* Below all buttons, so a long text about a problem moves none of them. */}
         <Fixed className="note" sizes={otherSizes}>{noteAt('other')}</Fixed>
         {exported && <p className="note share-prompt">{t('shareApp.prompt')} <ShareApp onToast={onToast} /></p>}
