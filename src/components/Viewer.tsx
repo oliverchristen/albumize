@@ -5,6 +5,7 @@ import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
 import { reasonText } from './reason'
 import { ZoomImage } from './ZoomImage'
+import { useSlippedTap } from './slippedTap'
 import { ShotDetails } from './ShotDetails'
 import { useStored } from '../settings'
 import { isLang, LOCALE } from '../languages'
@@ -48,6 +49,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const url = file && shown?.file === file ? shown.url : ''
   const closeRef = useRef<HTMLButtonElement>(null)
   const wide = useWide()
+  const slippedTap = useSlippedTap()
   // Open or closed as last time; at first open on wide screens.
   const [rating, setRating] = useStored<boolean | null>('ratingDetails', null, (v): v is boolean | null => v === null || typeof v === 'boolean')
   useEffect(() => { closeRef.current?.focus() }, [])
@@ -180,6 +182,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
                 <button
                   key={g.id} type="button" aria-current={g.id === p.id || undefined}
                   aria-label={t('views.open', { name: g.name })} onClick={() => onSimilar(g)}
+                  {...slippedTap(() => onSimilar(g))}
                 >
                   {g.thumb && <img src={thumbUrl(g)} alt="" />}
                   {result.selected.has(g.id) && <span className="tick" aria-hidden="true">✓</span>}

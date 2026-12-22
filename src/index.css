@@ -279,7 +279,8 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .viewer figure.moving img { will-change: transform; }
 .viewer figure img { grid-area: 1 / 1; }
 .viewer figure img.placeholder { filter: blur(6px); }
-.viewer .side { background: #1d1b29; padding: 22px; overflow: auto; display: grid; gap: 14px; align-content: start; }
+/* Scrolling stays in the panel; it must not move the page behind. */
+.viewer .side { background: #1d1b29; padding: 22px; overflow: auto; overscroll-behavior: contain; display: grid; gap: 14px; align-content: start; }
 .viewer .side .small { color: #a9a5bf; }
 .viewer button { background: #2c2a3c; color: #ece9f6; }
 .viewer button.primary { background: #b3a5f6; color: #1b1830; }
