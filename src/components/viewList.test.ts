@@ -3,7 +3,7 @@ import type { Photo } from '../analysis/types'
 import type { Result } from '../selection/select'
 import { viewList } from './viewList'
 
-const photo = (id: number) => ({ id, name: `${id}.jpg`, time: id, status: 'ok' }) as Photo
+const photo = (id: number) => ({ id, name: `${id}.jpg`, time: id, hasExifTime: true, status: 'ok' }) as Photo
 const [a, b, c, d] = [1, 2, 3, 4].map(photo)
 const result = {
   selected: new Set([1, 4]), groups: [[a, b], [c], [d]],

@@ -3,10 +3,10 @@ import type { SortOrder } from '../App'
 import type { Result } from '../selection/select'
 import { reasonKeys } from './reason'
 import type { View } from './Results'
-import { sortPhotos } from './sort'
+import { byTime, sortPhotos } from './sort'
 
 /** The groups of similar photos, in the order of the "similar" view. */
-export const similarGroups = (result: Result) => result.groups.filter((g) => g.length > 1).sort((a, b) => a[0].time - b[0].time)
+export const similarGroups = (result: Result) => result.groups.filter((g) => g.length > 1).sort((a, b) => byTime(a[0], b[0]))
 
 /** The photos of a view before the reason filter. */
 export function viewBase(photos: Photo[], result: Result, view: View): Photo[] {
