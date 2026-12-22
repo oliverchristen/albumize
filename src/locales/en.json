@@ -53,8 +53,8 @@
     "trustOpen": "Open source",
     "privacyTitle": "Your photos stay with you",
     "privacy": [
-      "Your photos never leave your device. Albumize uploads nothing, not even for the AI.",
-      "The AI models run in your browser. They are downloaded once and then used locally.",
+      "Your photos never leave your device. Albumize uploads nothing, not even for the analysis.",
+      "The analysis runs in your browser. The models for it are downloaded once and then used locally.",
       "No account, no cookies, no tracking, no ads.",
       "The source code is open (AGPL). Anyone can check what Albumize does."
     ],
@@ -75,12 +75,12 @@
     "rest": "Not chosen",
     "leftUnknown": "Working out the time left …",
     "leftReading": "At least {{minutes}} min left, still reading the folder.",
-    "waitModels": "The analysis starts once the AI models are loaded.",
+    "waitModels": "The analysis starts once everything is loaded.",
     "opening": "Reading the folder: {{read}} of {{all}} photos open.",
     "pace": "{{analysed}} photos per second",
     "paceMore": "Details",
     "paceLess": "Less",
-    "paceParts": "Alone possible: decoding {{workers}}, AI {{models}}.",
+    "paceParts": "Alone possible: decoding {{workers}}, models {{models}}.",
     "paceSteps": "Per photo in ms: open {{open}}, read {{read}}, decode {{decode}}, measure {{measure}}, thumbnail {{thumb}}.",
     "paused": "Paused: Albumize is working in another tab.",
     "progressReading": "Analysing {{done}} of {{all}}+",
@@ -94,23 +94,23 @@
     "errorsOffline": "Offline: photos that are only in the cloud (e.g. OneDrive) cannot be reached. Save them on the device first."
   },
   "ml": {
-    "off": "Without AI models: simple measures for similarity and aesthetics.",
-    "loading": "Loading AI models …",
-    "loadingBytes": "Loading AI models: {{loaded}} of {{total}} MB",
+    "off": "Simple analysis: measures for similarity and aesthetics.",
+    "loading": "Loading the analysis …",
+    "loadingBytes": "Loading the analysis: {{loaded}} of {{total}} MB",
     "loadingBytesCpu": "Graphics card unsuitable, loading models for the processor: {{loaded}} of {{total}} MB",
-    "ready": "AI active: CLIP, LAION aesthetics, faces.",
-    "partial": "AI partly active: {{which}}.",
-    "failed": "The AI models could not load. Simple measures apply.",
+    "ready": "Analysis ready: CLIP, LAION aesthetics, faces.",
+    "partial": "Analysis partly ready: {{which}}.",
+    "failed": "The models could not load. Simple measures apply.",
     "clip": "CLIP and LAION aesthetics",
     "faces": "faces",
     "copy": "Copy GPU error",
     "copied": "Error message copied.",
     "reason": "Reason: {{error}}",
     "on": {
-      "gpu": "AI on the graphics card",
-      "mixed": "AI partly on the graphics card",
-      "cpu": "AI on the processor",
-      "nogpu": "AI on the processor"
+      "gpu": "Analysis on the graphics card",
+      "mixed": "Analysis partly on the graphics card",
+      "cpu": "Analysis on the processor",
+      "nogpu": "Analysis on the processor"
     },
     "readyOn": "{{where}}: CLIP, LAION aesthetics, faces.",
     "partialOn": "{{where}}, only partly: {{which}}."
@@ -247,7 +247,7 @@
   },
   "footer": {
     "licence": "Open source (AGPL-3.0)",
-    "models": "AI models",
+    "models": "Models used",
     "source": "Source code",
     "privacy": "Privacy",
     "principles": "Principles",
@@ -283,7 +283,7 @@
           {
             "id": "models",
             "q": "Where do the AI models come from?",
-            "a": "All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos, documents and screenshots): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles, mouth, gaze): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP and DINOv2 once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads fixed versions of CLIP and DINOv2. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\n“Fast” mode uses no AI models."
+            "a": "The AI runs only on your device; your photos are never uploaded. All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos, documents and screenshots): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles, mouth, gaze): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP and DINOv2 once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads fixed versions of CLIP and DINOv2. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\n“Fast” mode uses no AI models."
           },
           {
             "q": "Can anyone access my photos through Albumize?",
@@ -406,7 +406,7 @@
           },
           {
             "q": "How many photos can Albumize handle, and how long does it take?",
-            "a": "Albumize also handles more than 20,000 photos. It loads the photos bit by bit and keeps only a few in memory at a time.\n\n- **Computer with a graphics card:** about 10 to 20 photos per second, so 1000 photos in 1 to 2 minutes.\n- **Phone:** slower. Here too the AI runs on the graphics card if a test succeeds. Otherwise it runs on the processor, which is much slower.\n- **Photos on the network** (OneDrive, NAS): the network slows it down. Save the folder on the device first.\n\nThe side bar shows where the AI runs and how long it will take. You can close the page at any time and continue later."
+            "a": "Albumize also handles more than 20,000 photos. It loads the photos bit by bit and keeps only a few in memory at a time.\n\n- **Computer with a graphics card:** about 10 to 20 photos per second, so 1000 photos in 1 to 2 minutes.\n- **Phone:** slower. Here too the AI runs on the graphics card if a test succeeds. Otherwise it runs on the processor, which is much slower.\n- **Photos on the network** (OneDrive, NAS): the network slows it down. Save the folder on the device first.\n\nThe side bar shows where the analysis runs and how long it will take. You can close the page at any time and continue later."
           },
           {
             "q": "Are RAW files supported?",
@@ -465,9 +465,9 @@
     "fast": "Fast",
     "balanced": "Balanced",
     "precise": "Precise",
-    "fastHint": "Simple measures only: sharpness, exposure, colour. Similar photos only when nearly identical. Much faster, no AI models.",
-    "balancedHint": "AI for similar photos and aesthetics (CLIP, LAION), without closed-eye detection. A little faster than “Precise”. One-time download of about 120 MB.",
-    "preciseHint": "Everything: AI for similar photos and aesthetics, plus closed eyes and smiles. Slowest. One-time download of about 155 MB."
+    "fastHint": "Simple measures only: sharpness, exposure, colour. Similar photos only when nearly identical. Much faster, no download.",
+    "balancedHint": "Similar photos and aesthetics (CLIP, LAION), without closed-eye detection. A little faster than “Precise”. One-time download of about 120 MB.",
+    "preciseHint": "Everything: similar photos and aesthetics, plus closed eyes and smiles. Slowest. One-time download of about 155 MB."
   },
   "steps": {
     "choose": "Choose",

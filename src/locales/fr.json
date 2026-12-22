@@ -54,8 +54,8 @@
     "trustOpen": "Open source",
     "privacyTitle": "Tes photos restent chez toi",
     "privacy": [
-      "Tes photos ne quittent jamais ton appareil. Albumize n’envoie rien, même pas pour l’IA.",
-      "Les modèles d’IA tournent dans ton navigateur. Ils sont téléchargés une fois, puis utilisés en local.",
+      "Tes photos ne quittent jamais ton appareil. Albumize n’envoie rien, même pas pour l’analyse.",
+      "L’analyse se fait dans ton navigateur. Ses modèles sont téléchargés une fois, puis utilisés en local.",
       "Pas de compte, pas de cookies, pas de suivi, pas de publicité.",
       "Le code source est ouvert (AGPL). Tout le monde peut vérifier ce que fait Albumize."
     ],
@@ -76,12 +76,12 @@
     "rest": "Non retenues",
     "leftUnknown": "Calcul du temps restant …",
     "leftReading": "Encore au moins {{minutes}} min, le dossier est encore en cours de lecture.",
-    "waitModels": "L’analyse commence dès que les modèles d’IA sont chargés.",
+    "waitModels": "L’analyse commence dès que tout est chargé.",
     "opening": "Lecture du dossier : {{read}} photos ouvertes sur {{all}}.",
     "pace": "{{analysed}} photos par seconde",
     "paceMore": "Détails",
     "paceLess": "Moins",
-    "paceParts": "Seul possible : décodage {{workers}}, IA {{models}}.",
+    "paceParts": "Seul possible : décodage {{workers}}, modèles {{models}}.",
     "paceSteps": "Par photo en ms : ouvrir {{open}}, lire {{read}}, décoder {{decode}}, mesurer {{measure}}, vignette {{thumb}}.",
     "paused": "En pause : Albumize travaille dans un autre onglet.",
     "progressReading": "Analyse {{done}} sur {{all}}+",
@@ -97,23 +97,23 @@
     "errorsOffline": "Hors ligne : les photos qui sont seulement dans le cloud (p. ex. OneDrive) ne sont pas accessibles. Enregistre-les d’abord sur l’appareil."
   },
   "ml": {
-    "off": "Sans modèles d’IA : mesures simples pour la similarité et l’esthétique.",
-    "loading": "Chargement des modèles d’IA …",
-    "loadingBytes": "Chargement des modèles d’IA : {{loaded}} sur {{total}} Mo",
+    "off": "Analyse simple : mesures pour la similarité et l’esthétique.",
+    "loading": "Chargement de l’analyse …",
+    "loadingBytes": "Chargement de l’analyse : {{loaded}} sur {{total}} Mo",
     "loadingBytesCpu": "Carte graphique inadaptée, modèles pour le processeur : {{loaded}} sur {{total}} Mo",
-    "ready": "IA active : CLIP, esthétique LAION, visages.",
-    "partial": "IA partiellement active : {{which}}.",
-    "failed": "Les modèles d’IA n’ont pas pu se charger. Des mesures simples s’appliquent.",
+    "ready": "Analyse prête : CLIP, esthétique LAION, visages.",
+    "partial": "Analyse partiellement prête : {{which}}.",
+    "failed": "Les modèles n’ont pas pu se charger. Des mesures simples s’appliquent.",
     "clip": "CLIP et esthétique LAION",
     "faces": "visages",
     "copy": "Copier l’erreur GPU",
     "copied": "Message d’erreur copié.",
     "reason": "Raison : {{error}}",
     "on": {
-      "gpu": "IA sur la carte graphique",
-      "mixed": "IA en partie sur la carte graphique",
-      "cpu": "IA sur le processeur",
-      "nogpu": "IA sur le processeur"
+      "gpu": "Analyse sur la carte graphique",
+      "mixed": "Analyse en partie sur la carte graphique",
+      "cpu": "Analyse sur le processeur",
+      "nogpu": "Analyse sur le processeur"
     },
     "readyOn": "{{where}} : CLIP, esthétique LAION, visages.",
     "partialOn": "{{where}}, en partie seulement : {{which}}."
@@ -252,7 +252,7 @@
   },
   "footer": {
     "licence": "Open source (AGPL-3.0)",
-    "models": "Modèles d’IA",
+    "models": "Modèles utilisés",
     "source": "Code source",
     "privacy": "Confidentialité",
     "principles": "Principes",
@@ -288,7 +288,7 @@
           {
             "id": "models",
             "q": "D’où viennent les modèles d’IA ?",
-            "a": "Tous les modèles sont ouverts et libres d’utilisation, aussi commerciale.\n\n- **CLIP** (photos similaires, documents et captures d’écran) : OpenAI, publié en 2021 avec un article de recherche, licence MIT. Entraîné sur environ 400 millions de paires image-texte d’Internet. Joshua Lochner (Hugging Face) l’a converti pour le navigateur.\n- **DINOv2** (séries, seulement en mode « Précis ») : Meta, Apache 2.0. Reconnaît les séries et les quasi-doublons plus sûrement que CLIP, car il regarde la structure de l’image.\n- **LAION Aesthetics Predictor** (attrait) : LAION, une association allemande à but non lucratif, licence MIT. Entraîné sur des notes données par des personnes.\n- **MediaPipe Face Landmarker** (yeux, sourires, bouche, regard) : Google, Apache 2.0. Mesure les yeux et la bouche, mais ne reconnaît pas qui est une personne.\n- **ONNX Runtime** (moteur de calcul) : Microsoft, licence MIT.\n\n**Provenance :** Albumize charge CLIP et DINOv2 une seule fois depuis Hugging Face et fournit tout le reste lui-même. Ensuite, tout reste dans le cache du navigateur. Hugging Face voit seulement ton adresse IP et quel fichier est chargé, jamais une photo.\n\n**Protection contre les fichiers remplacés :** Albumize charge des versions fixes de CLIP et DINOv2. Chaque fichier, le moteur aussi, est comparé à une somme de contrôle SHA-256 du code source. Si elle ne correspond pas, Albumize n’utilise pas le fichier.\n\n**Limites :** le goût des modèles vient de données d’Internet et a plutôt une empreinte occidentale. Les visages sont plus ou moins bien détectés selon la lumière, l’âge ou la couleur de peau. C’est pourquoi tu peux changer chaque choix.\n\nLe mode « Rapide » n’utilise aucun modèle d’IA."
+            "a": "L’IA tourne uniquement sur ton appareil, tes photos ne sont jamais envoyées. Tous les modèles sont ouverts et libres d’utilisation, aussi commerciale.\n\n- **CLIP** (photos similaires, documents et captures d’écran) : OpenAI, publié en 2021 avec un article de recherche, licence MIT. Entraîné sur environ 400 millions de paires image-texte d’Internet. Joshua Lochner (Hugging Face) l’a converti pour le navigateur.\n- **DINOv2** (séries, seulement en mode « Précis ») : Meta, Apache 2.0. Reconnaît les séries et les quasi-doublons plus sûrement que CLIP, car il regarde la structure de l’image.\n- **LAION Aesthetics Predictor** (attrait) : LAION, une association allemande à but non lucratif, licence MIT. Entraîné sur des notes données par des personnes.\n- **MediaPipe Face Landmarker** (yeux, sourires, bouche, regard) : Google, Apache 2.0. Mesure les yeux et la bouche, mais ne reconnaît pas qui est une personne.\n- **ONNX Runtime** (moteur de calcul) : Microsoft, licence MIT.\n\n**Provenance :** Albumize charge CLIP et DINOv2 une seule fois depuis Hugging Face et fournit tout le reste lui-même. Ensuite, tout reste dans le cache du navigateur. Hugging Face voit seulement ton adresse IP et quel fichier est chargé, jamais une photo.\n\n**Protection contre les fichiers remplacés :** Albumize charge des versions fixes de CLIP et DINOv2. Chaque fichier, le moteur aussi, est comparé à une somme de contrôle SHA-256 du code source. Si elle ne correspond pas, Albumize n’utilise pas le fichier.\n\n**Limites :** le goût des modèles vient de données d’Internet et a plutôt une empreinte occidentale. Les visages sont plus ou moins bien détectés selon la lumière, l’âge ou la couleur de peau. C’est pourquoi tu peux changer chaque choix.\n\nLe mode « Rapide » n’utilise aucun modèle d’IA."
           },
           {
             "q": "Quelqu’un peut-il accéder à mes photos via Albumize ?",
@@ -411,7 +411,7 @@
           },
           {
             "q": "Combien de photos Albumize peut-il traiter, et combien de temps cela prend-il ?",
-            "a": "Albumize traite aussi plus de 20 000 photos. Il charge les photos petit à petit et n’en garde que quelques-unes en mémoire à la fois.\n\n- **Ordinateur avec carte graphique :** environ 10 à 20 photos par seconde, donc 1000 photos en 1 à 2 minutes.\n- **Téléphone :** plus lent. Là aussi, l’IA calcule sur la carte graphique si un test réussit. Sinon, elle calcule sur le processeur, ce qui est nettement plus lent.\n- **Photos sur le réseau** (OneDrive, NAS) : le réseau ralentit. Enregistre d’abord le dossier sur l’appareil.\n\nLa barre latérale montre où l’IA calcule et combien de temps il reste. Tu peux fermer la page à tout moment et continuer plus tard."
+            "a": "Albumize traite aussi plus de 20 000 photos. Il charge les photos petit à petit et n’en garde que quelques-unes en mémoire à la fois.\n\n- **Ordinateur avec carte graphique :** environ 10 à 20 photos par seconde, donc 1000 photos en 1 à 2 minutes.\n- **Téléphone :** plus lent. Là aussi, l’IA calcule sur la carte graphique si un test réussit. Sinon, elle calcule sur le processeur, ce qui est nettement plus lent.\n- **Photos sur le réseau** (OneDrive, NAS) : le réseau ralentit. Enregistre d’abord le dossier sur l’appareil.\n\nLa barre latérale montre où se fait l’analyse et combien de temps il reste. Tu peux fermer la page à tout moment et continuer plus tard."
           },
           {
             "q": "Les fichiers RAW sont-ils pris en charge ?",
@@ -470,9 +470,9 @@
     "fast": "Rapide",
     "balanced": "Équilibré",
     "precise": "Précis",
-    "fastHint": "Seulement des mesures simples : netteté, exposition, couleurs. Photos similaires seulement si presque identiques. Bien plus rapide, sans modèles d’IA.",
-    "balancedHint": "IA pour les photos similaires et l’esthétique (CLIP, LAION), sans détection des yeux fermés. Un peu plus rapide que « Précis ». Téléchargement unique d’environ 120 Mo.",
-    "preciseHint": "Tout : IA pour les photos similaires et l’esthétique, plus yeux fermés et sourires. Le plus lent. Téléchargement unique d’environ 155 Mo."
+    "fastHint": "Seulement des mesures simples : netteté, exposition, couleurs. Photos similaires seulement si presque identiques. Bien plus rapide, sans téléchargement.",
+    "balancedHint": "Photos similaires et esthétique (CLIP, LAION), sans détection des yeux fermés. Un peu plus rapide que « Précis ». Téléchargement unique d’environ 120 Mo.",
+    "preciseHint": "Tout : photos similaires et esthétique, plus yeux fermés et sourires. Le plus lent. Téléchargement unique d’environ 155 Mo."
   },
   "steps": {
     "choose": "Choisir",
