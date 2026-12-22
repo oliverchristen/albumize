@@ -46,6 +46,14 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Pro
   useEffect(() => { tapRef.current = onTap })
   const cancelTap = () => { clearTimeout(pendingTap.current); pendingTap.current = undefined }
   useEffect(() => cancelTap, [])
+  // Without this, Chrome on Android starts an invisible fling after a swipe, and the next tap, on any button, only stops
+  // that fling: it sends no click. `touch-action: none` does not prevent it. React's own listener is passive.
+  useEffect(() => {
+    const el = frame.current!
+    const own = (e: TouchEvent) => { if (e.cancelable) e.preventDefault() }
+    el.addEventListener('touchmove', own, { passive: false })
+    return () => el.removeEventListener('touchmove', own)
+  }, [])
   // With pointer capture, pointerup always targets the frame; remember where the press began.
   const onPhoto = useRef(false)
 
