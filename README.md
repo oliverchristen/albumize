@@ -10,6 +10,10 @@ later restores them at once. Data of photos not chosen again for a year is delet
 Photos picked one by one (or from Drive, OneDrive …) are also copied into browser-private storage (OPFS), since the
 browser forgets its access to them; the app asks first when the copy is large. The copies never leave the device.
 
+The address names the open folder and photo (`src/place.ts`: `#album/<folder>`, `#photo/<folder>/<photo>`, ids only, no
+file names), so a reload opens the same place again. It works on the same device only. An address that no longer exists
+opens the nearest place: the overview instead of a missing photo, the start page instead of a missing folder.
+
 On Android, photos reach the browser without their GPS position (Chrome lacks `ACCESS_MEDIA_LOCATION`), in the photo
 picker, the file picker and when shared, so the photo view cannot link to Google Maps there. The installed app is a
 share target (`src/share.ts`): photos shared from a gallery app open in Albumize at once.

@@ -371,7 +371,7 @@
         "items": [
           {
             "q": "¿Puedo continuar más tarde?",
-            "a": "Sí. Albumize guarda el análisis de cada foto y tus cambios en el navegador.\n\n- **Carpetas:** en «Seguir donde lo dejaste» las vuelves a abrir con un toque. Albumize analiza solo las fotos nuevas.\n- **Fotos elegidas una a una o compartidas, Drive, OneDrive:** aquí el navegador olvida el acceso. Por eso Albumize guarda una copia en el navegador. Si es grande, Albumize pregunta antes.\n- **Quitar una carpeta de la lista:** los análisis siguen guardados. Si vuelves a elegir la carpeta, continúa enseguida.\n\nSi Albumize está abierto en dos pestañas, solo trabaja una. La otra pregunta si debe tomar el relevo."
+            "a": "Sí. Albumize guarda el análisis de cada foto y tus cambios en el navegador.\n\n- **Carpetas:** en «Seguir donde lo dejaste» las vuelves a abrir con un toque. Albumize analiza solo las fotos nuevas.\n- **Fotos elegidas una a una o compartidas, Drive, OneDrive:** aquí el navegador olvida el acceso. Por eso Albumize guarda una copia en el navegador. Si es grande, Albumize pregunta antes.\n- **Quitar una carpeta de la lista:** los análisis siguen guardados. Si vuelves a elegir la carpeta, continúa enseguida.\n- **Página recargada:** Albumize vuelve a abrir la misma foto o el mismo punto de la vista general. No funciona si elegiste una carpeta entera en Firefox o Safari.\n\nSi Albumize está abierto en dos pestañas, solo trabaja una. La otra pregunta si debe tomar el relevo."
           },
           {
             "q": "¿Puedo instalar Albumize como app?",
@@ -444,6 +444,9 @@
     "forgotten": "Datos guardados borrados",
     "choose": "Toca y elige otra vez la misma carpeta o las mismas fotos",
     "denied": "Sin permiso, el navegador no puede leer la carpeta. Elígela con «Elegir carpeta».",
+    "accessTitle": "Volver a abrir «{{name}}»",
+    "access": "El navegador necesita otra vez tu permiso para leer la carpeta. «Permitir en cada visita» evita esta pregunta.",
+    "accessYes": "Continuar",
     "folder": "{{count}} fotos · abierta {{when}}",
     "folderToday": "{{count}} fotos",
     "forgetAsk": "¿Borrar todos los análisis, carpetas y cambios manuales? Tus fotos se quedan.",

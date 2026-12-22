@@ -44,7 +44,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
       if (live && f && url) setShown({ file: f, url })
     })
     return () => { live = false }
-  }, [p, p?.file])
+  }, [p, p?.file, p?.source])
   const file = p?.file
   const url = file && shown?.file === file ? shown.url : ''
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -108,7 +108,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     const { dir, fast } = pace.current
     // The shown photo loads first, then its neighbours; the analysis waits meanwhile.
     void preload(list, index, dir, fast)
-  }, [list, index])
+    // After a reload the photo shows before its place in the folder is known: load again then.
+  }, [list, index, p?.source])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {

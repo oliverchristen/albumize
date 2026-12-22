@@ -97,6 +97,11 @@ export async function mayRead(dir: DirEntry): Promise<boolean> {
   return state === 'granted'
 }
 
+/** True when the folder can be read without asking. */
+export async function readable(dir: DirEntry): Promise<boolean> {
+  return !dir.queryPermission || !dir.requestPermission || (await dir.queryPermission({ mode: 'read' })) === 'granted'
+}
+
 /**
  * Takes a batch of photos; `false` stops reading them (e.g. the user went back to the start page). The rest of the
  * folder is then only counted by name, which is fast, so the count stays right. `total`: the number of photos in the

@@ -4,8 +4,8 @@ import type { Override, Result } from '../selection/select'
 import type { SortOrder } from '../App'
 import { IconCheck } from './Icons'
 import { reasonKeys, reasonText } from './reason'
-import { sortPhotos } from './sort'
 import { Thumb } from './Thumb'
+import { similarGroups, viewBase, viewList } from './viewList'
 
 export type View = 'selected' | 'groups' | 'rest' | 'all'
 const VIEWS: View[] = ['selected', 'groups', 'rest', 'all']
@@ -45,7 +45,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     const inAlbum = result.selected.has(p.id)
     const o = overrides.get(p.id)
     return (
-      <div key={p.id} className={'photo' + (inAlbum ? ' in' : ' out')}>
+      <div key={p.id} data-photo={p.id} className={'photo' + (inAlbum ? ' in' : ' out')}>
         <button type="button" className="open" onClick={() => onOpen(list, i)} aria-label={t('views.open', { name: p.file?.name ?? p.name })}>
           <Thumb photo={p} />
           <span className="score">{Math.round((r?.total ?? 0) * 100)}</span>
@@ -64,7 +64,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
 
   let body
   if (view === 'groups') {
-    const groups = result.groups.filter((g) => g.length > 1).sort((a, b) => a[0].time - b[0].time)
+    const groups = similarGroups(result)
     const flat = groups.flat()
     const starts: number[] = []
     groups.reduce((n, g) => { starts.push(n); return n + g.length }, 0)
@@ -80,15 +80,13 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
       })
       : <div className="empty">{t('views.noGroups')}</div>
   } else {
-    const base = view === 'selected' ? ok.filter((p) => result.selected.has(p.id)) : view === 'rest' ? ok.filter((p) => !result.selected.has(p.id)) : ok
+    const base = viewBase(photos, result, view)
     let summary = null
-    let shown = base
     if (view === 'rest' && base.length) {
       // How many photos each reason left out, largest first; a tap shows only those photos.
       const counts = new Map<string, number>()
       for (const p of base) for (const k of reasonKeys(result.ratings.get(p.id)?.reason)) counts.set(k, (counts.get(k) ?? 0) + 1)
       const active = counts.has(cause) ? cause : ''
-      if (active) shown = base.filter((p) => reasonKeys(result.ratings.get(p.id)?.reason).includes(active))
       summary = (
         <div className="causes" role="group" aria-label={t('views.causes')}>
           <button type="button" aria-pressed={!active} onClick={() => onCause('')}>{t('views.allCauses')} <b>{base.length}</b></button>
@@ -100,7 +98,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
         </div>
       )
     }
-    const list = sortPhotos(shown, sort, result)
+    const list = viewList(photos, result, { view, sort, cause })
     body = (
       <>
         {summary}

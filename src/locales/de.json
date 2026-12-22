@@ -366,7 +366,7 @@
         "items": [
           {
             "q": "Kann ich später weitermachen?",
-            "a": "Ja. Albumize speichert die Analyse jedes Fotos und deine Änderungen im Browser.\n\n- **Ordner:** Unter „Weitermachen“ öffnest du ihn mit einem Tippen wieder. Albumize analysiert nur neue Fotos.\n- **Einzeln gewählte oder geteilte Fotos, Drive, OneDrive:** Hier vergisst der Browser den Zugriff. Darum legt Albumize eine Kopie im Browser an. Ist sie gross, fragt Albumize zuerst.\n- **Ordner aus der Liste entfernen:** Die Analysen bleiben gespeichert. Wählst du den Ordner wieder, geht es sofort weiter.\n\nIst Albumize in zwei Tabs offen, arbeitet nur einer. Der andere fragt, ob er übernehmen soll."
+            "a": "Ja. Albumize speichert die Analyse jedes Fotos und deine Änderungen im Browser.\n\n- **Ordner:** Unter „Weitermachen“ öffnest du ihn mit einem Tippen wieder. Albumize analysiert nur neue Fotos.\n- **Einzeln gewählte oder geteilte Fotos, Drive, OneDrive:** Hier vergisst der Browser den Zugriff. Darum legt Albumize eine Kopie im Browser an. Ist sie gross, fragt Albumize zuerst.\n- **Ordner aus der Liste entfernen:** Die Analysen bleiben gespeichert. Wählst du den Ordner wieder, geht es sofort weiter.\n- **Seite neu geladen:** Albumize öffnet wieder dasselbe Foto oder dieselbe Stelle in der Übersicht. Das geht nicht, wenn du in Firefox oder Safari einen ganzen Ordner gewählt hast.\n\nIst Albumize in zwei Tabs offen, arbeitet nur einer. Der andere fragt, ob er übernehmen soll."
           },
           {
             "q": "Kann ich Albumize als App installieren?",
@@ -439,6 +439,9 @@
     "forgotten": "Gespeicherte Daten gelöscht",
     "choose": "Tippen und denselben Ordner oder dieselben Fotos nochmals wählen",
     "denied": "Ohne Erlaubnis kann der Browser den Ordner nicht lesen. Wähle ihn mit „Ordner wählen“.",
+    "accessTitle": "„{{name}}“ wieder öffnen",
+    "access": "Der Browser braucht nochmals deine Erlaubnis, den Ordner zu lesen. „Bei jedem Besuch zulassen“ erspart diese Frage.",
+    "accessYes": "Weiter",
     "folder": "{{count}} Fotos · zuletzt {{when}}",
     "folderToday": "{{count}} Fotos",
     "forgetAsk": "Alle Analysen, Ordner und Änderungen von Hand löschen? Deine Fotos bleiben.",

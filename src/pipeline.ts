@@ -256,12 +256,16 @@ export class Pipeline {
    */
   async restoreSaved(all: FolderFile[], onFirst?: () => void): Promise<number> {
     const have = new Map(this.photos.map((p) => [p.key, p]))
+    let placed = false
     for (const { key, source } of all) {
       const p = have.get(key)
       if (!p || !source) continue
+      placed ||= !p.source
       p.source ??= source
       if (this.unopened.delete(p)) this.queue.push(p)
     }
+    // An open viewer waits for the place of its photo.
+    if (placed) this.notify()
     if (this.queue.length) this.pump()
     const files = all.filter((f) => !have.has(f.key))
     let count = 0
@@ -298,6 +302,9 @@ export class Pipeline {
     }
     return count
   }
+
+  /** Shows all changes now, without the delay of `notify`. */
+  show() { this.notify(true) }
 
   /** Photos to analyse again once their file comes from the folder. */
   private unopened = new Set<Photo>()
