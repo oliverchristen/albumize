@@ -176,7 +176,7 @@
   "export": {
     "folder": "Enregistrer comme dossier d’album",
     "zip": "Télécharger en ZIP",
-    "ordered": "Noms de fichiers numérotés (001_…), pour les livres photo",
+    "ordered": "Numéroter les photos",
     "clear": "Tout réinitialiser",
     "cleared": "Modifications manuelles réinitialisées.",
     "copying": "Copie {{done}} sur {{all}} …",

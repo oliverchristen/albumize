@@ -173,7 +173,7 @@
   "export": {
     "folder": "Als Album-Ordner speichern",
     "zip": "Als ZIP herunterladen",
-    "ordered": "Dateinamen mit Reihenfolge (001_…), für Fotobücher",
+    "ordered": "Fotos nummerieren",
     "clear": "Alle zurücksetzen",
     "cleared": "Änderungen von Hand zurückgesetzt.",
     "copying": "Kopiere {{done}} von {{all}} …",
