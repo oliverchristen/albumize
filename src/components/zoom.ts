@@ -28,3 +28,14 @@ export function swipeDir(dx: number, dy: number): -1 | 0 | 1 {
   if (Math.abs(dx) <= 50 || Math.abs(dx) <= Math.abs(dy)) return 0
   return dx > 0 ? -1 : 1
 }
+
+/** True when a finger's way in px and ms closes the photo: down, and either far enough or a fast flick. */
+export function swipeCloses(dx: number, dy: number, ms: number): boolean {
+  return dy > Math.abs(dx) && (dy > 110 || (dy > 40 && dy / ms > 0.35))
+}
+
+/** How the photo follows a finger that pulls it down: `k` goes from 0 to 1 while the photo shrinks and the page behind shows. */
+export function pullView(dx: number, dy: number): View & { k: number } {
+  const k = Math.min(1, Math.max(0, dy) / 300)
+  return { s: 1 - k * 0.3, x: dx, y: Math.max(0, dy), k }
+}

@@ -517,7 +517,7 @@
     "close": "Hinweis schliessen",
     "gridTouch": "Tippe auf ein Foto, um es gross zu sehen. Mit ✓ legst du es ins Album oder nimmst es heraus.",
     "gridMouse": "Klicke auf ein Foto, um es gross zu sehen. Mit ✓ legst du es ins Album oder nimmst es heraus.",
-    "viewerTouch": "Wische zur Seite für das nächste Foto. Tippe auf das Foto, um es allein zu sehen.",
+    "viewerTouch": "Wische zur Seite für das nächste Foto, nach unten für die Übersicht. Tippe auf das Foto, um es allein zu sehen.",
     "viewerKeys": "Mit ← und → blätterst du durch die Fotos. Mit F siehst du das Foto allein."
   }
 }
