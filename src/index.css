@@ -175,6 +175,10 @@ main.static { max-width: 860px; margin: 0 auto; padding: 24px; font-family: syst
    once without JavaScript). */
 main.static { visibility: hidden; animation: static-show 0s 6s forwards; }
 @keyframes static-show { to { visibility: visible; } }
+/* public/start.js shows this when the app does not start. It lies over the page, so no text moves. */
+#start-failed { visibility: visible; position: fixed; inset: auto 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+#start-failed[hidden] { display: none; }
+#start-failed button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; }
 
 /* Working view */
 .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; margin-top: 4px; }

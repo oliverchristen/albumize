@@ -434,7 +434,9 @@
     "ogTitle": "Albumize · Die besten Fotos für dein Fotoalbum",
     "ogDescription": "Aus hunderten Fotos die schönsten für dein Album: scharf, Augen offen, keine Doppelten. Gratis, Open Source, deine Fotos bleiben auf deinem Gerät.",
     "imageAlt": "Albumize: drei Fotos, eines als beste Wahl markiert",
-    "noscript": "Albumize braucht JavaScript."
+    "noscript": "Albumize braucht JavaScript.",
+    "startFailed": "Albumize konnte nicht starten.",
+    "reload": "Neu laden"
   },
   "weak": {
     "sharpness": "wenig scharf",
