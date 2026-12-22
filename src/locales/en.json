@@ -41,7 +41,7 @@
       "Android downloads the photos first. For many photos this takes a while."
     ],
     "cloudStepsIos": [
-      "Tap “From the cloud”, then “Choose File”.",
+      "Tap “Choose photos”, then “Choose Files”.",
       "Under “Browse”, pick iCloud Drive, Drive or OneDrive. The app must be installed.",
       "Tap “Select” at the top, tap the photos, then tap “Open”."
     ],
