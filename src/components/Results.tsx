@@ -5,6 +5,7 @@ import type { SortOrder } from '../App'
 import { IconCheck } from './Icons'
 import { reasonKeys, reasonText } from './reason'
 import { Thumb } from './Thumb'
+import { prepare } from './fullImages'
 import { similarGroups, viewBase, viewList } from './viewList'
 
 export type View = 'selected' | 'groups' | 'rest' | 'all'
@@ -46,7 +47,10 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     const o = overrides.get(p.id)
     return (
       <div key={p.id} data-photo={p.id} className={'photo' + (inAlbum ? ' in' : ' out')}>
-        <button type="button" className="open" onClick={() => onOpen(list, i)} aria-label={t('views.open', { name: p.file?.name ?? p.name })}>
+        <button
+          type="button" className="open" onClick={() => onOpen(list, i)} aria-label={t('views.open', { name: p.file?.name ?? p.name })}
+          onPointerEnter={(e) => void prepare(p, e.pointerType === 'mouse' ? 80 : 0)} onFocus={() => void prepare(p)}
+        >
           <Thumb photo={p} index={i} />
           <span className="score">{Math.round((r?.total ?? 0) * 100)}</span>
           {o && <span className="pin">{o === 'in' ? t('views.pinIn') : t('views.pinOut')}</span>}
