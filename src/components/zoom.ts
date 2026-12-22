@@ -22,3 +22,9 @@ export function clampView(v: View, img: Size, box: Size): View {
   // `+ 0` turns -0 into 0
   return { s: v.s, x: Math.min(mx, Math.max(-mx, v.x)) + 0, y: Math.min(my, Math.max(-my, v.y)) + 0 }
 }
+
+/** Direction of a finger's way in px: 1 for the next photo, -1 for the previous one, 0 when it is no horizontal swipe. */
+export function swipeDir(dx: number, dy: number): -1 | 0 | 1 {
+  if (Math.abs(dx) <= 50 || Math.abs(dx) <= Math.abs(dy)) return 0
+  return dx > 0 ? -1 : 1
+}

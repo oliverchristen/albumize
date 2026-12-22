@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { clampView, TAP_ZOOM, zoomAt, type View } from './zoom'
+import { useOwnTouch } from './swipe'
+import { clampView, swipeDir, TAP_ZOOM, zoomAt, type View } from './zoom'
 
 interface Props {
   /** The photo at screen size; empty while it is made. */
@@ -46,14 +47,7 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Pro
   useEffect(() => { tapRef.current = onTap })
   const cancelTap = () => { clearTimeout(pendingTap.current); pendingTap.current = undefined }
   useEffect(() => cancelTap, [])
-  // Without this, Chrome on Android starts an invisible fling after a swipe, and the next tap, on any button, only stops
-  // that fling: it sends no click. `touch-action: none` does not prevent it. React's own listener is passive.
-  useEffect(() => {
-    const el = frame.current!
-    const own = (e: TouchEvent) => { if (e.cancelable) e.preventDefault() }
-    el.addEventListener('touchmove', own, { passive: false })
-    return () => el.removeEventListener('touchmove', own)
-  }, [])
+  useOwnTouch(frame)
   // With pointer capture, pointerup always targets the frame; remember where the press began.
   const onPhoto = useRef(false)
 
@@ -122,7 +116,6 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Pro
         gesture.current = null
         setMoving(false)
         if (!g || g.dist) return
-        const dx = e.clientX - g.x0
         if (!g.moved) {
           const now = e.timeStamp
           if (now - lastTap.current < DOUBLE_TAP) {
@@ -134,8 +127,9 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Pro
             const photo = onPhoto.current || view.s > 1
             pendingTap.current = setTimeout(() => { pendingTap.current = undefined; tapRef.current(photo) }, DOUBLE_TAP)
           }
-        } else if (g.start.s === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - g.y0)) {
-          onSwipe(dx > 0 ? -1 : 1)
+        } else if (g.start.s === 1) {
+          const dir = swipeDir(e.clientX - g.x0, e.clientY - g.y0)
+          if (dir) onSwipe(dir)
         }
       }}
       onPointerCancel={(e) => { pointers.current.delete(e.pointerId); gesture.current = null; if (!pointers.current.size) setMoving(false) }}
