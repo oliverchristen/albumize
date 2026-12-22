@@ -24,9 +24,11 @@ import type { Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import { hasFile, hasResult, type Photo } from './analysis/types'
-import { clearAll, dedupeCopies, listedCopies, loadSession, nameFolder, prune, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
+import { clearAll, dedupeCopies, folderId, listedCopies, onFoldersChanged, loadSession, nameFolder, prune, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
 import { addCopies, pruneOrphanCopies, readCopies } from './copies'
-import { mayRead, readFolder } from './components/drop'
+import { mayRead, readFolder, type DirEntry } from './components/drop'
+import { depth, keepScroll, loadSpot, parsePlace, photoId, placeHash, saveSpot, scrollToSpot, startPlace, withHash } from './place'
+import { viewList } from './components/viewList'
 import { Hint } from './components/Hint'
 import { hintSeen, settleHints, useHint } from './hints'
 import { isTouch } from './components/media'
@@ -54,7 +56,7 @@ export default function App() {
   const [session, setSession] = useState<Session | undefined>()
   const [view, setView] = useStored<View>('view', 'selected', (v): v is View => ['selected', 'groups', 'rest', 'all'].includes(v as string))
   const [sort, setSort] = useStored<SortOrder>('sort', 'time', (v): v is SortOrder => ['time', 'score', 'name'].includes(v as string))
-  const [cause, setCause] = useState('')
+  const [cause, setCause] = useState(() => loadSpot(startPlace?.album)?.cause ?? '')
   const menu = useRef<HTMLDetailsElement>(null)
   const installKind = useInstallMenuKind()
   // Browsers without an install dialog: the menu entry tells how.
@@ -67,6 +69,24 @@ export default function App() {
   const toCheck = () => { setAtExport(false); scrollToId('views') }
   const [viewer, setViewer] = useState<Viewing | null>(null)
   const gridHint = useHint('grid')
+  // The place in the address that this page load opens again (see place.ts), until it shows.
+  const [opening, setOpening] = useState(startPlace)
+  const [link, setLink] = useState<string>()
+  /** How far the photos of that place are: the first ones show, all saved ones show, or the folder has been read. */
+  const [arrived, setArrived] = useState<{ step: 'first' | 'saved' | 'end' } | null>(null)
+  /** The folder's id in the address; undefined while it is not in the folder list. */
+  const [listed, setListed] = useState<{ dir: DirEntry; id?: string }>()
+  const albumId = origin && listed?.dir === origin.dir ? listed.id : undefined
+  useEffect(() => {
+    if (!origin) return
+    let live = true
+    const find = () => void folderId(origin.dir).then((id) => { if (live) setListed({ dir: origin.dir, id }) })
+    find()
+    const off = onFoldersChanged(find)
+    return () => { live = false; off() }
+  }, [origin])
+  /** After a reload the browser wants a click before it asks for permission to read the folder. */
+  const [access, setAccess] = useState<{ dir: DirEntry; name: string; done(ok: boolean): void } | null>(null)
   // The open viewer is a history entry (#photo), so the back button of the browser or phone closes it instead of
   // leaving the page. Paging through photos does not add entries.
   const viewerOpen = viewer !== null
@@ -78,7 +98,7 @@ export default function App() {
   }, [viewerOpen])
   useEffect(() => {
     if (!viewerOpen) { releaseFullImages(); settleHints(); return }
-    if (history.state?.viewer !== true) history.pushState({ viewer: true }, '', '#photo')
+    if (history.state?.viewer !== true) history.pushState({ viewer: true }, '', withHash('#photo'))
     const back = () => setViewer(null)
     window.addEventListener('popstate', back)
     const trap = (e: KeyboardEvent) => {
@@ -184,9 +204,12 @@ export default function App() {
     void prune()
     void dedupeCopies().then(() => listedCopies()).then((names) => names && pruneOrphanCopies(names))
     void loadSession().then((saved) => {
-      if (!saved) return
-      setSession(saved)
-      setChoices((now) => now.size ? now : new Map(saved.overrides))
+      if (saved) {
+        setSession(saved)
+        setChoices((now) => now.size ? now : new Map(saved.overrides))
+      }
+      // The choices first: they decide which photos the overview shows.
+      setLink(startPlace?.album)
     })
   }, [])
   const count = pipeline.photos.length
@@ -246,6 +269,16 @@ export default function App() {
     if (p.closed) return
     if (mode !== 'fast') p.enableModels(mode === 'precise')
     const first = !p.photos.length
+    if (opening) {
+      // The photo of the address comes first, so it shows at once.
+      const at = files.findIndex((f) => photoId(opening.album, f.key) === opening.photo)
+      const order = at > 0 ? [files[at], ...files.slice(0, at), ...files.slice(at + 1)] : files
+      await p.restoreSaved(order, () => setArrived({ step: 'first' }))
+      if (p.closed) return
+      p.show()
+      setArrived({ step: 'saved' })
+      return
+    }
     await p.restoreSaved(files, () => { if (first) window.scrollTo({ top: 0 }) })
   }
 
@@ -286,6 +319,10 @@ export default function App() {
     releaseTab()
     setPipeline(new Pipeline())
     setViewer(null)
+    setOpening(undefined)
+    setLink(undefined)
+    access?.done(false)
+    setAccess(null)
     setAtExport(false)
     void saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count).then(setSession)
     window.scrollTo({ top: 0 })
@@ -299,7 +336,10 @@ export default function App() {
   useEffect(() => { goHome.current = home })
   useEffect(() => {
     if (!started) return
-    if (history.state?.work !== true && history.state?.viewer !== true) history.pushState({ work: true }, '', '#album')
+    if (!depth(history.state)) {
+      history.pushState({ work: true }, '', withHash('#album'))
+      keepScroll()
+    }
     const back = () => { if (history.state?.work !== true && history.state?.viewer !== true) goHome.current() }
     window.addEventListener('popstate', back)
     return () => {
@@ -308,6 +348,91 @@ export default function App() {
       if (history.state?.work === true) history.back()
     }
   }, [started])
+
+  // The address names the folder and the open photo, so a reload finds them again.
+  const shownKey = viewer?.list[viewer.index]?.key
+  const syncAddress = () => {
+    const at = depth(history.state)
+    // Not while the photo of the address is still to come, or while the closed viewer's entry goes away.
+    if (!started || !at || (at === 2 && !shownKey)) return
+    const hash = at === 2 ? placeHash('photo', albumId, albumId && photoId(albumId, shownKey!)) : placeHash('album', albumId)
+    // Without the id (not looked up yet), an address that has one stays.
+    if (location.hash !== hash && (albumId || !parsePlace(location.hash))) history.replaceState(history.state, '', withHash(hash))
+  }
+  useEffect(syncAddress)
+
+  const showing = { view, sort, cause }
+  const openAt = (p: Photo) => {
+    const list = viewList(pipeline.photos, result, showing, p)
+    setViewer(startAt(list, list.indexOf(p)))
+  }
+  const findPhoto = (album: string, id?: string) => (id ? pipeline.photos.find((p) => photoId(album, p.key) === id) : undefined)
+  // The place of the address: the photo opens as soon as it is there, then the overview behind it scrolls to its spot.
+  const everStarted = useRef(false)
+  useEffect(() => { if (started) everStarted.current = true }, [started])
+  useEffect(() => {
+    if (!arrived) return
+    // The open photo is no longer in the folder.
+    const open = viewer?.list[viewer.index]
+    // oxlint-disable-next-line react/set-state-in-effect -- once, after the folder has been read
+    if (arrived.step === 'end' && open && !pipeline.photos.includes(open)) setViewer(null)
+    if (!opening) return
+    // The user may have gone back or opened another photo meanwhile.
+    const wanted = history.state?.viewer === true
+    const shown = viewer ? viewer.list[viewer.index] : wanted ? findPhoto(opening.album, opening.photo) : undefined
+    // oxlint-disable-next-line react/set-state-in-effect -- the history decides whether the photo opens; it is not state
+    if (shown) openAt(shown)
+    if (arrived.step === 'first') return
+    if (arrived.step === 'saved') {
+      const spot = loadSpot(opening.album)
+      if (spot && scrollY === 0) scrollToSpot(spot, findPhoto(opening.album, spot.photo)?.id)
+      if (shown || !wanted) setOpening(undefined)
+      return
+    }
+    // What the address names is not there: the overview shows instead of the photo, the start page instead of the folder.
+    setOpening(undefined)
+    if (started) { if (wanted && !shown) history.back() }
+    else if (wanted || !everStarted.current) { const n = depth(history.state); if (n) history.go(-n) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per step
+  }, [arrived])
+  /** No permission: the start page, and only then the end of reading, as closing the photos also moves the history. */
+  const refuse = () => {
+    const done = access?.done
+    setAccess(null)
+    setToast(t('resume.denied'))
+    const n = depth(history.state)
+    if (!n) { done?.(false); return }
+    window.addEventListener('popstate', () => done?.(false), { once: true })
+    history.go(-n)
+  }
+  // Back and forward, or an address typed into this tab.
+  const follow = () => {
+    const to = parsePlace(location.hash)
+    // Another folder, or none open: start anew at that address.
+    if (to && (!started || !depth(history.state) || (albumId && to.album !== albumId))) { location.reload(); return }
+    if (to && !opening && !viewer && history.state?.viewer === true) {
+      const p = findPhoto(to.album, to.photo)
+      if (p) openAt(p)
+      else history.back()
+    }
+    syncAddress()
+  }
+  const following = useRef(follow)
+  useEffect(() => { following.current = follow })
+  useEffect(() => {
+    const go = () => following.current()
+    window.addEventListener('popstate', go)
+    return () => window.removeEventListener('popstate', go)
+  }, [])
+  // Keeps the spot in the overview when the page goes away (reload) or into the background, where phones may end it.
+  useEffect(() => {
+    if (!started || !albumId || opening) return
+    const save = () => saveSpot(albumId, cause, (id) => { const p = pipeline.photos.find((x) => x.id === id); return p && photoId(albumId, p.key) })
+    const onHide = () => { if (document.visibilityState === 'hidden') save() }
+    window.addEventListener('pagehide', save)
+    document.addEventListener('visibilitychange', onHide)
+    return () => { window.removeEventListener('pagehide', save); document.removeEventListener('visibilitychange', onHide) }
+  }, [pipeline, started, albumId, opening, cause])
 
   /** Analyses the same photos again with "Precise"; photos already analysed that way are taken from storage. */
   const upgrade = () => {
@@ -354,7 +479,7 @@ export default function App() {
     <>
       <header ref={header} className={started ? 'top started' : 'top'}>
         <a className="brand" href="./" onClick={(e) => { e.preventDefault(); home() }}><Logo /> {t('app.title')}</a>
-        <Steps step={!started ? 1 : atExport ? 3 : 2} onChoose={home} onCheck={toCheck} onExport={toExport} />
+        <Steps step={!started && !opening ? 1 : atExport ? 3 : 2} onChoose={home} onCheck={toCheck} onExport={toExport} />
         <label className="lang" title={t('app.language')}>
           <span aria-hidden="true">{UI_LANGUAGES.find((l) => l.code === i18n.resolvedLanguage)?.label ?? 'DE'}</span>
           <IconChevron />
@@ -390,6 +515,7 @@ export default function App() {
         {!started
           ? <DropZone
             onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s, title = '') => { setSource(s); setTitle(title); setOrigin(null) }} onOrigin={setOrigin}
+            opening={!!opening} link={link} onLinked={() => { setLink(undefined); setArrived({ step: 'end' }) }} onAsk={(dir, name) => new Promise<boolean>((done) => setAccess({ dir, name, done }))}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />
           : (
@@ -456,6 +582,17 @@ export default function App() {
         <Modal title={t('install.title')} onCancel={() => setInstallHelp(false)}>
           <p>{t(`install.${installKind}`)}</p>
           <div className="confirm"><button type="button" onClick={() => setInstallHelp(false)}>{t('viewer.close')}</button></div>
+        </Modal>
+      )}
+      {access && (
+        <Modal title={t('resume.accessTitle', { name: access.name })} onCancel={refuse}>
+          <p>{t('resume.access')}</p>
+          <div className="confirm">
+            <button type="button" onClick={refuse}>{t('resume.forgetNo')}</button>
+            <button type="button" className="primary" onClick={() => {
+              void mayRead(access.dir).catch(() => false).then((ok) => { if (!ok) { refuse(); return } setAccess(null); access.done(true) })
+            }}>{t('resume.accessYes')}</button>
+          </div>
         </Modal>
       )}
       {tabNote && otherTab && (

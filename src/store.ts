@@ -361,6 +361,16 @@ async function indexOf(list: Folder[], handle: DirEntry): Promise<number> {
   return -1
 }
 
+/** The id of a listed folder (see `Folder.id`); undefined when it is not in the list. */
+export async function folderId(handle: DirEntry): Promise<string | undefined> {
+  try {
+    const list = await loadFolders()
+    return list[await indexOf(list, handle)]?.id
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * Sets the album name of a listed folder: `title`, the user's ('' takes it away), or `suggested`, the one from the
  * capture dates. A folder not (yet) in the list stays as it is.

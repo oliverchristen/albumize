@@ -371,7 +371,7 @@
         "items": [
           {
             "q": "Puis-je continuer plus tard ?",
-            "a": "Oui. Albumize garde l’analyse de chaque photo et tes modifications dans le navigateur.\n\n- **Dossiers :** sous « Reprendre là où tu en étais », un toucher les rouvre. Albumize analyse seulement les nouvelles photos.\n- **Photos choisies une par une ou partagées, Drive, OneDrive :** ici, le navigateur oublie l’accès. Albumize garde donc une copie dans le navigateur. Si elle est grande, Albumize demande d’abord.\n- **Retirer un dossier de la liste :** les analyses restent enregistrées. Si tu choisis à nouveau le dossier, cela continue tout de suite.\n\nSi Albumize est ouvert dans deux onglets, un seul travaille. L’autre demande s’il doit prendre le relais."
+            "a": "Oui. Albumize garde l’analyse de chaque photo et tes modifications dans le navigateur.\n\n- **Dossiers :** sous « Reprendre là où tu en étais », un toucher les rouvre. Albumize analyse seulement les nouvelles photos.\n- **Photos choisies une par une ou partagées, Drive, OneDrive :** ici, le navigateur oublie l’accès. Albumize garde donc une copie dans le navigateur. Si elle est grande, Albumize demande d’abord.\n- **Retirer un dossier de la liste :** les analyses restent enregistrées. Si tu choisis à nouveau le dossier, cela continue tout de suite.\n- **Page rechargée :** Albumize rouvre la même photo ou le même endroit de l’aperçu. Cela ne marche pas si tu as choisi un dossier entier dans Firefox ou Safari.\n\nSi Albumize est ouvert dans deux onglets, un seul travaille. L’autre demande s’il doit prendre le relais."
           },
           {
             "q": "Puis-je installer Albumize comme app ?",
@@ -444,6 +444,9 @@
     "forgotten": "Données enregistrées supprimées",
     "choose": "Touche et choisis à nouveau le même dossier ou les mêmes photos",
     "denied": "Sans autorisation, le navigateur ne peut pas lire le dossier. Choisis-le avec « Choisir un dossier ».",
+    "accessTitle": "Rouvrir « {{name}} »",
+    "access": "Le navigateur a de nouveau besoin de ton autorisation pour lire le dossier. « Autoriser à chaque visite » évite cette question.",
+    "accessYes": "Continuer",
     "folder": "{{count}} photos · ouvert {{when}}",
     "folderToday": "{{count}} photos",
     "forgetAsk": "Supprimer toutes les analyses, tous les dossiers et toutes les modifications manuelles ? Tes photos restent.",

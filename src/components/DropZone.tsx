@@ -3,7 +3,7 @@ import { copiesSupported, isImageFile, readCopies, saveCopies, spaceFor, type Sp
 import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
-import { canPickFolder, mayRead, pickFolder, readDrop, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
+import { canPickFolder, mayRead, pickFolder, readable, readDrop, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
 import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch, touchSystem } from './media'
 import { policyUrl } from '../i18n'
@@ -35,6 +35,14 @@ interface Props {
   onSource(name: string, title?: string): void
   /** The folder the photos come from, when it can be read again: a picked folder, or the copy of photos picked one by one. */
   onOrigin(origin: Origin): void
+  /** This page load opens a folder by its address (see place.ts): only the spinner shows meanwhile. */
+  opening: boolean
+  /** The id of that folder, once the saved choices are there. */
+  link?: string
+  /** The folder of the address is open, or cannot be opened. */
+  onLinked(): void
+  /** Asks for a click that lets the browser ask for permission to read the folder; false if the user refused. */
+  onAsk(dir: DirEntry, name: string): Promise<boolean>
 }
 
 /** Three prints on a table: the app's idea in one picture. */
@@ -49,7 +57,7 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, session, onForget, onSource, onOrigin }: Props) {
+export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, session, onForget, onSource, onOrigin, opening, link, onLinked, onAsk }: Props) {
   const { t, i18n } = useTranslation()
   const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
@@ -182,16 +190,18 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
    * is fast: new photos are opened, and photos no longer in it go. Photos saved by an older version, without their
    * place in the folder, are opened once more.
    */
-  const reopen = async (f: Folder) => {
+  const reopen = async (f: Folder, byAddress = false) => {
     onSource(f.name, f.title)
     onOrigin({ dir: f.handle, copy: !!f.copy })
     let saved: FolderFile[] = []
     let listed: Set<string> | undefined
     const n = await readAndList(() => f.handle, !!f.copy, async (onBatch) => {
-      if (!await mayRead(f.handle)) return null
+      if (!byAddress && !await mayRead(f.handle)) return null
       // The photos first, so the overview shows at once; then their handles, which take longer to read.
       const files = await loadFolderFiles(f)
       if (files.length) await onSaved(files.map(({ key }) => ({ key })))
+      // Without a click the browser may not ask for permission: the photos from storage show while the app asks for one.
+      if (byAddress && !await readable(f.handle) && !await onAsk(f.handle, folderTitle(f))) return null
       saved = withHandles(files, files.length ? await loadFolderHandles(f) : [])
       if (saved.length) await onSaved(saved)
       const known = new Set(saved.flatMap((x) => (x.source ? [x.source.path] : [])))
@@ -202,6 +212,15 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
     }, () => (listed ? saved.filter((x) => x.source && listed!.has(x.source.path)) : undefined))
     if (n === null) setReading(t('resume.denied'))
   }
+  // The address names a folder: open it like a click in the list.
+  const linked = useRef(false)
+  useEffect(() => {
+    if (!link || linked.current) return
+    linked.current = true
+    void loadFolders().then((list) => { const f = list.find((x) => x.id === link); return f && reopen(f, true) })
+      .catch((e) => console.warn('Could not open the folder of the address', e)).then(onLinked)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per page load
+  }, [link])
   /** Without a remembered folder: the same picker as last time. */
   const resume = () => {
     if (folderPicker) void chooseFolder()
@@ -210,6 +229,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   const filesInput = (
     <input ref={filesRef} type="file" accept="image/*" multiple onClick={waitForPicker} onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
   )
+  if (opening) return <div className="loading" role="status"><span className="spinner" aria-hidden="true" />{t('drop.opening')}</div>
   return (
     <>
       <section
