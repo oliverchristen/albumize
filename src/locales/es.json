@@ -55,6 +55,18 @@
     ],
     "opening": "Leyendo la carpeta …",
     "receiving": "Recibiendo fotos …",
+    "waitIos": "Después de «Añadir», tu dispositivo prepara las fotos. Si son muchas, tarda unos minutos sin que nada se mueva. Deja abierta la selección.",
+    "waiting": "Esperando tus fotos …",
+    "waitingHint": "Después de «Añadir», tu dispositivo prepara las fotos. Si son muchas, tarda unos minutos. Deja abierta la selección.",
+    "waitingStop": "No llega nada",
+    "nothing": "No ha llegado ninguna foto",
+    "nothingWhy": "Tu dispositivo no ha pasado ninguna foto a Albumize. Si no puede preparar una sola de ellas, no llega ninguna.",
+    "nothingTips": [
+      "Elige menos fotos a la vez, por ejemplo 50. Añade las demás después con «Más fotos» en el menú.",
+      "En la selección de fotos, toca «Opciones» y elige el formato «Actual». Así tu dispositivo no convierte las fotos.",
+      "Si las fotos están en iCloud, necesitas internet y suficiente espacio libre."
+    ],
+    "nothingOk": "Entendido",
     "folderHint": "Chrome no permite unidades enteras, tu carpeta de usuario ni «Descargas». Elige una subcarpeta o arrastra la carpeta aquí.",
     "trustUpload": "Sin subidas",
     "trustAccount": "Sin cuenta",

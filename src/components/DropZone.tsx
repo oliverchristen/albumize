@@ -6,6 +6,8 @@ import { Modal } from './Modal'
 import { canPickFolder, mayRead, pickFolder, readable, readDrop, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
 import { IconCheck, IconCode, IconFullscreen, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch, touchSystem } from './media'
+import { PickerWait } from './PickerWait'
+import { usePickerWait } from './pickerWait'
 import { policyUrl } from '../i18n'
 import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
@@ -122,8 +124,11 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   /**
    * After the system picker closes, Android can take seconds (e.g. to download from the cloud) before the input fires
    * `change`. The page gets focus back at once, so the spinner shows from then on; `cancel` hides it again.
+   * iPhone and iPad work differently, see `usePickerWait`.
    */
+  const wait = usePickerWait()
   const waitForPicker = (e: MouseEvent<HTMLInputElement>) => {
+    if (wait.ios) { wait.open(e); return }
     const input = e.currentTarget
     let timer = 0
     const stop = () => { window.clearTimeout(timer); setLoading(false) }
@@ -231,7 +236,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
     else (touch ? filesRef : dirInput).current?.click()
   }
   const filesInput = (
-    <input ref={filesRef} type="file" accept="image/*" multiple onClick={waitForPicker} onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+    <input ref={filesRef} type="file" accept="image/*" multiple onClick={waitForPicker} onChange={(e) => { wait.arrived(); void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
   )
   if (opening) return <div className="loading" role="status"><span className="spinner" aria-hidden="true" />{t('drop.opening')}</div>
   return (
@@ -342,6 +347,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               </label>
             )}
           </div>
+          {system === 'ios' && <p className="hint">{t('drop.waitIos')}</p>}
           {system === 'ios' && (
             <details className="how">
               <summary>{t('drop.manyHow')}</summary>
@@ -366,6 +372,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               </div>
             </Modal>
           )}
+          <PickerWait wait={wait} />
           {(loading || receiving) && (
             <div className="loading" role="status">
               <span className="spinner" aria-hidden="true" />
