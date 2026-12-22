@@ -269,8 +269,14 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .bottombar { display: none; }
 
 /* Photo viewer */
-.viewer { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) 340px; background: #12111a; color: #ece9f6; }
-.viewer figure { margin: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; container-type: size; padding: 20px; min-height: 0; overflow: hidden; touch-action: none; user-select: none; cursor: zoom-in; }
+/* 0 to 1 while a finger pulls the photo down to close it; it runs back to 0 when the photo springs back. */
+@property --pull { syntax: '<number>'; inherits: true; initial-value: 0; }
+.viewer { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) 340px; background: rgb(18 17 26 / calc(1 - var(--pull, 0) * 0.75)); color: #ece9f6; transition: --pull 0.2s; }
+.viewer[data-pulling] { transition: none; }
+.viewer .side, .viewer .edge, .viewer .tip, .viewer .backdrop { opacity: calc(1 - var(--pull, 0) * 3); }
+.viewer figure { margin: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; container-type: size; padding: 20px; min-height: 0; overflow: hidden; touch-action: none; user-select: none; cursor: zoom-in; transition: transform 0.2s; }
+.viewer figure.moving { transition: none; }
+.viewer figure.pulled { z-index: 2; overflow: visible; will-change: transform; }
 .viewer figure.zoomed { cursor: grab; }
 /* The element has the photo's shape and fits the frame, so the corners round the photo itself. */
 .viewer figure img { width: min(100cqw, 100cqh * var(--ar)); height: auto; aspect-ratio: var(--ar); min-width: 0; min-height: 0; object-fit: contain; transform-origin: center; border-radius: 12px; -webkit-user-drag: none; }
@@ -309,7 +315,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .viewer .edge:disabled { opacity: 0; pointer-events: none; }
 .viewer figure.zoomed ~ .edge:not(.cross) { visibility: hidden; }
 /* Only the photo, on black: a tap brings the rest back. */
-.viewer.immersive { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); background: #000; }
+.viewer.immersive { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); background: rgb(0 0 0 / calc(1 - var(--pull, 0) * 0.75)); }
 .viewer.immersive .side { display: none; }
 .viewer.immersive figure { padding: 0; }
 .viewer .backdrop { position: absolute; inset: 0; background: center / cover no-repeat; filter: blur(40px) brightness(0.45); transform: scale(1.2); pointer-events: none; }

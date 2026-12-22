@@ -50,7 +50,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const url = file && shown?.file === file ? shown.url : ''
   const closeRef = useRef<HTMLButtonElement>(null)
   const wide = useWide()
-  // Touch screens page by swipe and show the photo alone by tap: the row of buttons is not there. Small arrows and a
+  // Touch screens page by swipe, close by a swipe down and show the photo alone by tap: the row of buttons is not there. Small arrows and a
   // cross on the photo stay, for people who cannot swipe, use a screen reader or have no back button.
   const touch = isTouch()
   const slippedTap = useSlippedTap()
@@ -143,6 +143,13 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const next = () => { if (index < list.length - 1) onIndex(index + 1) }
   const page = (dir: -1 | 1) => (dir < 0 ? prev() : next())
 
+  // The page behind shows through while the photo is pulled down (see --pull in index.css). Set on the element, so the
+  // viewer does not render again for each move of the finger.
+  const pull = (k: number | null) => {
+    root.current?.toggleAttribute('data-pulling', k !== null)
+    root.current?.style.setProperty('--pull', String(k ?? 0))
+  }
+
   return (
     <div ref={root} className={['viewer', immersive && 'immersive', touch && 'touch'].filter(Boolean).join(' ')} role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
       {/* Alone on black, the space beside the photo shows the photo itself, blurred and dark, instead of black bars. */}
@@ -150,6 +157,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
       {p && (
         <ZoomImage
           key={p.id} src={url} full={file && fullImageUrl(file)} placeholder={thumbUrl(p)} ratio={p.width / p.height || 1.5} onSwipe={page}
+          onPull={pull} onPullClose={onClose}
           // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
           onTap={(onPhoto) => (immersive || onPhoto ? tapPhoto() : onClose())}
         />
@@ -159,8 +167,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
       )}
       {touch && !immersive && list.length > 1 && (
         <>
-          <EdgeArrow dir={-1} label={t('viewer.prev')} disabled={index === 0} onPage={page} />
-          <EdgeArrow dir={1} label={t('viewer.next')} disabled={index >= list.length - 1} onPage={page} />
+          <EdgeArrow dir={-1} label={t('viewer.prev')} disabled={index === 0} onPage={page} onClose={onClose} />
+          <EdgeArrow dir={1} label={t('viewer.next')} disabled={index >= list.length - 1} onPage={page} onClose={onClose} />
         </>
       )}
       {showHint && <Hint id="viewer" className="on-photo" text={t(isTouch() ? 'hint.viewerTouch' : 'hint.viewerKeys')} />}

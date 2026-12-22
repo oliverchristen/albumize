@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useOwnTouch } from './swipe'
-import { clampView, swipeDir, TAP_ZOOM, zoomAt, type View } from './zoom'
+import { clampView, pullView, swipeCloses, swipeDir, TAP_ZOOM, zoomAt, type View } from './zoom'
 
 interface Props {
   /** The photo at screen size; empty while it is made. */
@@ -13,6 +13,10 @@ interface Props {
   ratio: number
   /** Swipe at scale 1: -1 for the previous photo, 1 for the next. */
   onSwipe(dir: -1 | 1): void
+  /** A finger pulls the photo down at scale 1: 0 to 1 as it moves away, null once it is let go. */
+  onPull(k: number | null): void
+  /** The photo was pulled down far or fast enough to close it. */
+  onPullClose(): void
   /** Single tap, once it is clear that no second tap follows. `onPhoto` is false for a tap beside the unzoomed photo. */
   onTap(onPhoto: boolean): void
 }
@@ -22,9 +26,10 @@ const DOUBLE_TAP = 300
 
 /**
  * The full-size photo with zoom: pinch or mouse wheel, double tap or double click, and drag to move a zoomed photo.
- * At scale 1, a horizontal swipe changes the photo. Mount it with a `key` per photo so each photo starts unzoomed.
+ * At scale 1, a horizontal swipe changes the photo, and on touch screens a swipe down closes it: the photo follows the
+ * finger and springs back after a short pull. Mount it with a `key` per photo so each photo starts unzoomed.
  */
-export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Props) {
+export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onPull, onPullClose, onTap }: Props) {
   const [loaded, setLoaded] = useState(false)
   // The decoded size wins over the stored one, should they differ.
   const [shape, setShape] = useState(ratio)
@@ -36,7 +41,15 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Pro
   const setView = (v: View) => { if (v.s > 1) setZoomed(true); setViewState(v) }
   const shownSrc = zoomed && full ? full : src
   const pointers = useRef(new Map<number, { x: number; y: number }>())
-  const gesture = useRef<{ start: View; dist: number; mid: { x: number; y: number }; x0: number; y0: number; moved: boolean } | null>(null)
+  const gesture = useRef<{ start: View; dist: number; mid: { x: number; y: number }; x0: number; y0: number; at: number; moved: boolean; mayPull: boolean } | null>(null)
+  const [pull, setPullState] = useState<{ x: number; y: number; s: number } | null>(null)
+  const pulling = useRef(false)
+  const endPull = () => {
+    if (!pulling.current) return
+    pulling.current = false
+    setPullState(null)
+    onPull(null)
+  }
   const lastTap = useRef(0)
   // A separate GPU layer only while fingers move: a layer keeps its first raster and scales it, which on Android
   // blurs the zoomed photo and shows thin lines between its tiles. At rest the browser draws it sharp at its scale.
@@ -70,18 +83,19 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Pro
     setView(zoomAt(from, s, rel(x, y), i, box))
   }
 
-  const begin = (v: View) => {
+  /** `mayPull` is false for a finger left over from a pinch: it must not close the photo. */
+  const begin = (v: View, at: number, mayPull: boolean) => {
     const ps = [...pointers.current.values()]
     const mid = ps.length > 1 ? { x: (ps[0].x + ps[1].x) / 2, y: (ps[0].y + ps[1].y) / 2 } : ps[0]
     const dist = ps.length > 1 ? Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) : 0
-    gesture.current = { start: v, dist, mid, x0: ps[0].x, y0: ps[0].y, moved: false }
+    gesture.current = { start: v, dist, mid, x0: ps[0].x, y0: ps[0].y, at, moved: false, mayPull: mayPull && ps.length === 1 && v.s === 1 }
   }
 
   return (
     <figure
       ref={frame}
-      style={{ '--ar': shape } as React.CSSProperties}
-      className={[view.s > 1 && 'zoomed', moving && 'moving'].filter(Boolean).join(' ')}
+      style={{ '--ar': shape, transform: pull ? `translate(${pull.x}px, ${pull.y}px) scale(${pull.s})` : undefined } as React.CSSProperties}
+      className={[view.s > 1 && 'zoomed', moving && 'moving', pull && 'pulled'].filter(Boolean).join(' ')}
       onPointerDown={(e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return
         // The photo element has the photo's shape: a press beside it is on the empty bars (a tap there closes).
@@ -91,14 +105,26 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Pro
         frame.current!.setPointerCapture(e.pointerId)
         pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
         setMoving(true)
-        begin(view)
+        endPull()
+        begin(view, e.timeStamp, e.pointerType === 'touch')
       }}
       onPointerMove={(e) => {
         if (!pointers.current.has(e.pointerId) || !gesture.current || !img.current) return
         pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
         const g = gesture.current
         const ps = [...pointers.current.values()]
-        if (Math.hypot(ps[0].x - g.x0, ps[0].y - g.y0) > 8) g.moved = true
+        const dx = ps[0].x - g.x0, dy = ps[0].y - g.y0
+        if (!g.moved && Math.hypot(dx, dy) > 8) {
+          g.moved = true
+          // The first pixels decide: mostly down pulls the photo, anything else does not.
+          pulling.current = g.mayPull && dy > Math.abs(dx)
+        }
+        if (pulling.current) {
+          const p = pullView(dx, dy)
+          setPullState(p)
+          onPull(p.k)
+          return
+        }
         const { img: i, box } = sizes()
         if (ps.length > 1 && g.dist) {
           // Pinch: scale by the change in finger distance around their first midpoint, and follow the midpoint.
@@ -112,9 +138,10 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Pro
       onPointerUp={(e) => {
         const g = gesture.current
         pointers.current.delete(e.pointerId)
-        if (pointers.current.size) { begin(view); return }
+        if (pointers.current.size) { begin(view, e.timeStamp, false); return }
         gesture.current = null
         setMoving(false)
+        endPull()
         if (!g || g.dist) return
         if (!g.moved) {
           const now = e.timeStamp
@@ -128,11 +155,13 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onTap }: Pro
             pendingTap.current = setTimeout(() => { pendingTap.current = undefined; tapRef.current(photo) }, DOUBLE_TAP)
           }
         } else if (g.start.s === 1) {
-          const dir = swipeDir(e.clientX - g.x0, e.clientY - g.y0)
+          const dx = e.clientX - g.x0, dy = e.clientY - g.y0
+          const dir = swipeDir(dx, dy)
           if (dir) onSwipe(dir)
+          else if (g.mayPull && swipeCloses(dx, dy, e.timeStamp - g.at)) onPullClose()
         }
       }}
-      onPointerCancel={(e) => { pointers.current.delete(e.pointerId); gesture.current = null; if (!pointers.current.size) setMoving(false) }}
+      onPointerCancel={(e) => { pointers.current.delete(e.pointerId); gesture.current = null; endPull(); if (!pointers.current.size) setMoving(false) }}
       onWheel={(e) => zoomTo(view.s * Math.exp(-e.deltaY / 300), e.clientX, e.clientY)}
     >
       {!loaded && placeholder && <img className="placeholder" src={placeholder} alt="" draggable={false} />}

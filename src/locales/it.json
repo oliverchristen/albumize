@@ -522,7 +522,7 @@
     "close": "Chiudi il suggerimento",
     "gridTouch": "Tocca una foto per vederla in grande. Con ✓ la metti nell’album o la togli.",
     "gridMouse": "Fai clic su una foto per vederla in grande. Con ✓ la metti nell’album o la togli.",
-    "viewerTouch": "Scorri di lato per la foto successiva. Tocca la foto per vederla da sola.",
+    "viewerTouch": "Scorri di lato per la foto successiva, verso il basso per la panoramica. Tocca la foto per vederla da sola.",
     "viewerKeys": "Con ← e → passi da una foto all’altra. Con F vedi la foto da sola."
   }
 }
