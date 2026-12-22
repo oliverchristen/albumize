@@ -7,11 +7,12 @@ import type { Faces } from './ml/faces'
 import { held, onRelease, viewing } from './priority'
 import { releaseThumb } from './thumbs'
 import { keyName, keyParts, loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type FolderFile, type Saved } from './store'
+import { modelBlock, type Block } from './ml/crashGuard'
 import { outOfMemory } from './outOfMemory'
 import { workerCount } from './workerCount'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
-export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; cpu?: boolean; error?: string; device?: Device; gpuProblem?: string }
+export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; cpu?: boolean; error?: string; device?: Device; gpuProblem?: string; block?: Block }
 
 const IMAGE_NAME = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i
 /** Decoded images waiting for the AI models; decoding pauses above this so memory stays bounded. */
@@ -157,10 +158,13 @@ export class Pipeline {
   enableModels(faces: boolean) {
     if (this.ml.clip !== 'off') return
     this.ml = { ...this.ml, clip: 'loading', faces: faces ? 'loading' : 'off' }
+    // The large models would crash the tab: only the small face model, which these devices manage.
+    const block = modelBlock()
+    if (block) this.ml = { ...this.ml, clip: 'failed', block }
     this.notify(true)
     const load = () => import('./ml/clip').then((m) => m.loadClip((loaded, total, cpu) => { this.ml = { ...this.ml, loaded, total, cpu }; this.notify() }, { dino: faces }))
     // One retry: a dropped connection or a busy start must not cost the whole run its AI.
-    load().catch((e) => { console.warn('CLIP failed to load, trying again', e); return new Promise((r) => setTimeout(r, 3000)).then(load) })
+    if (!block) load().catch((e) => { console.warn('CLIP failed to load, trying again', e); return new Promise((r) => setTimeout(r, 3000)).then(load) })
       .then((c) => { this.clip = c; this.ml = { ...this.ml, clip: 'ready', device: c.device(), gpuProblem: c.problem() } })
       .catch((e) => { console.warn('CLIP failed to load', e); this.ml = { ...this.ml, clip: 'failed', error: String(e) } })
       .finally(() => this.modelSettled())
@@ -177,7 +181,7 @@ export class Pipeline {
    * CLIP failed for a reason that will likely hold on the next visit too. Too little memory passes, e.g. once other tabs
    * are closed: the next visit tries again at once.
    */
-  private get modelsTried() { return this.ml.clip === 'failed' && !outOfMemory(this.ml.error) }
+  private get modelsTried() { return this.ml.clip === 'failed' && !this.ml.block && !outOfMemory(this.ml.error) }
 
   private modelSettled() {
     this.notify(true)
@@ -229,7 +233,8 @@ export class Pipeline {
 
   /** The AI results the chosen accuracy needs. */
   private get wanted() {
-    return { clip: this.ml.clip !== 'off', faces: this.ml.faces === 'loading' || this.ml.faces === 'ready' }
+    // Left out: photos without CLIP are not analysed again on each visit, only once the models may load.
+    return { clip: this.ml.clip !== 'off' && !this.ml.block, faces: this.ml.faces === 'loading' || this.ml.faces === 'ready' }
   }
 
   /** Takes results saved on an earlier visit; only the other photos go to the analysis. */

@@ -129,6 +129,9 @@
     "copied": "Mensaje de error copiado.",
     "reason": "Motivo: {{error}}",
     "memory": "El navegador tiene muy poca memoria. Cierra las otras pestañas y vuelve a abrir Albumize.",
+    "littleMemory": "Este dispositivo tiene poca memoria. Se usan medidas simples para que el navegador no se cierre.",
+    "crashed": "La última vez el navegador se cerró por un error. Por eso se usan medidas simples.",
+    "retry": "Reintentar",
     "on": {
       "gpu": "Análisis en la tarjeta gráfica",
       "mixed": "Análisis en parte en la tarjeta gráfica",

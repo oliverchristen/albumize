@@ -2,6 +2,7 @@
 // and the LAION Aesthetics Predictor V1 (LAION-AI, MIT), a linear head on the same embedding, for aesthetics.
 // The model (about 90 MB) comes from Hugging Face once, at a fixed commit and checked by SHA-256 (see integrity.ts),
 // and stays in the browser's cache. The ONNX Runtime engine comes from this site (see engine.ts).
+import { guard, GUARDED_RUNS, pauseGuard } from './crashGuard'
 import { setupEngine } from './engine'
 import { setGpuName, gpuAllowed, gpuChoice, gpuProblem, implausible, lastPipelineError, markGpu, notGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
 import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, MODEL_SIZES, verifiedFetch } from './integrity'
@@ -69,12 +70,21 @@ export function loadClip(onProgress?: Progress, opts: { dino?: boolean } = {}): 
   if (onProgress) { listeners.add(onProgress); if (loading.last) onProgress(...loading.last) }
   const dino = !!opts.dino
   if (dino) dinoWanted = true
+  const loaded = guard()
   return loading.models
     // Without DINOv2, CLIP still groups similar photos: a failed DINOv2 costs only the finer grouping.
     .then(async (m) => { if (dino) await m.addDino().catch((e) => console.warn('DINOv2 failed to load', e)); return m })
-    .then((m) => ({ run: (bitmaps: ImageBitmap[]) => m.run(bitmaps, dino), device: () => m.device(dino), problem: () => failedNow ?? gpuProblem('clip-fp16') ?? gpuProblem('clip') }))
+    .then((m) => ({ run: (bitmaps: ImageBitmap[]) => guarded(() => m.run(bitmaps, dino)), device: () => m.device(dino), problem: () => failedNow ?? gpuProblem('clip-fp16') ?? gpuProblem('clip') }))
     // Once loaded, the caller needs no more progress; a kept listener would keep a closed analysis in memory.
-    .finally(() => { if (onProgress) listeners.delete(onProgress) })
+    .finally(() => { loaded(); if (onProgress) listeners.delete(onProgress) })
+}
+
+let runs = 0
+/** The first batches of the visit count for the crash guard. */
+async function guarded<T>(run: () => Promise<T>): Promise<T> {
+  if (runs++ >= GUARDED_RUNS) return run()
+  const done = guard()
+  try { return await run() } finally { done() }
 }
 
 async function createModels(onProgress: Progress): Promise<Models> {
@@ -170,6 +180,7 @@ async function createModels(onProgress: Progress): Promise<Models> {
     try {
       m = await load()
       markGpu(name, 'testing')
+      pauseGuard(true)
       const out = await within(30000, test(m, PROBE_ORDER.map((i) => probes[i])))
       const wrong = implausible(out)
       if (wrong) throw new Error(`implausible values: ${wrong}`)
@@ -187,6 +198,7 @@ async function createModels(onProgress: Progress): Promise<Models> {
       m?.dispose().catch(() => {})
       return null
     } finally {
+      pauseGuard(false)
       for (const b of probes) b.close()
     }
   }
