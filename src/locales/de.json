@@ -54,6 +54,18 @@
     ],
     "opening": "Ordner wird gelesen …",
     "receiving": "Fotos werden empfangen …",
+    "waitIos": "Nach „Hinzufügen“ bereitet dein Gerät die Fotos vor. Bei vielen Fotos dauert das einige Minuten, ohne dass sich etwas bewegt. Lass die Auswahl offen.",
+    "waiting": "Warte auf deine Fotos …",
+    "waitingHint": "Nach „Hinzufügen“ bereitet dein Gerät die Fotos vor. Bei vielen Fotos dauert das einige Minuten. Lass die Auswahl offen.",
+    "waitingStop": "Es kommt nichts an",
+    "nothing": "Keine Fotos angekommen",
+    "nothingWhy": "Dein Gerät hat keine Fotos an Albumize übergeben. Kann es ein einziges Foto nicht vorbereiten, kommt keines an.",
+    "nothingTips": [
+      "Wähle weniger Fotos auf einmal, zum Beispiel 50. Weitere fügst du danach im Menü mit „Weitere Fotos“ hinzu.",
+      "Tippe in der Fotoauswahl auf „Optionen“ und wähle beim Format „Aktuell“. Dann wandelt dein Gerät die Fotos nicht um.",
+      "Liegen die Fotos in iCloud, brauchst du Internet und genug freien Speicher."
+    ],
+    "nothingOk": "Verstanden",
     "folderHint": "Ganze Laufwerke, den Benutzerordner und „Downloads“ lässt Chrome nicht zu. Wähle einen Unterordner oder ziehe den Ordner hierher.",
     "trustUpload": "Keine Uploads",
     "trustAccount": "Kein Konto",

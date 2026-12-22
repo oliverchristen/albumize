@@ -32,6 +32,8 @@ import { viewList } from './components/viewList'
 import { Hint } from './components/Hint'
 import { hintSeen, settleHints, useHint } from './hints'
 import { isTouch } from './components/media'
+import { PickerWait } from './components/PickerWait'
+import { usePickerWait } from './components/pickerWait'
 import { suggestName } from './albumName'
 
 export type SortOrder = 'time' | 'score'
@@ -58,6 +60,7 @@ export default function App() {
   const [sort, setSort] = useStored<SortOrder>('sort', 'time', (v): v is SortOrder => ['time', 'score'].includes(v as string))
   const [cause, setCause] = useState(() => loadSpot(startPlace?.album)?.cause ?? '')
   const menu = useRef<HTMLDetailsElement>(null)
+  const wait = usePickerWait()
   const installKind = useInstallMenuKind()
   // Browsers without an install dialog: the menu entry tells how.
   const [installHelp, setInstallHelp] = useState(false)
@@ -505,7 +508,7 @@ export default function App() {
               : (
                 <label className="menu-item">
                   {t('app.more')}
-                  <input type="file" accept="image/*" multiple onChange={(e) => { addMore([...(e.target.files ?? [])]); e.target.value = ''; menu.current?.removeAttribute('open') }} />
+                  <input type="file" accept="image/*" multiple onClick={wait.open} onChange={(e) => { wait.arrived(); addMore([...(e.target.files ?? [])]); e.target.value = ''; menu.current?.removeAttribute('open') }} />
                 </label>
               ))}
             {installKind !== 'none' && (
@@ -561,6 +564,7 @@ export default function App() {
           </ul>
         </div>
       </footer>
+      <PickerWait wait={wait} />
       {started && (
         <BottomBar
           pipeline={pipeline} selected={result.selected.size} onExport={toExport}

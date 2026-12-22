@@ -54,6 +54,18 @@
     ],
     "opening": "Reading folder …",
     "receiving": "Receiving photos …",
+    "waitIos": "After “Add”, your device prepares the photos. With many photos this takes a few minutes, and nothing moves meanwhile. Leave the picker open.",
+    "waiting": "Waiting for your photos …",
+    "waitingHint": "After “Add”, your device prepares the photos. With many photos this takes a few minutes. Leave the picker open.",
+    "waitingStop": "Nothing arrives",
+    "nothing": "No photos arrived",
+    "nothingWhy": "Your device did not hand any photos to Albumize. If it cannot prepare a single one of them, none arrive.",
+    "nothingTips": [
+      "Choose fewer photos at once, for example 50. Add more afterwards with “More photos” in the menu.",
+      "In the photo picker, tap “Options” and set the format to “Current”. Your device then does not convert the photos.",
+      "If the photos are in iCloud, you need internet and enough free storage."
+    ],
+    "nothingOk": "Got it",
     "folderHint": "Chrome does not allow whole drives, your user folder or “Downloads”. Pick a subfolder or drag the folder here.",
     "trustUpload": "No uploads",
     "trustAccount": "No account",
