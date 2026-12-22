@@ -11,7 +11,7 @@ export { POLICY_PATH }
 export const POLICY_URL = Object.fromEntries(LANG_CODES.map((l) => [l, SITE_URL + POLICY_PATH[l]])) as Record<Lang, string>
 
 export const CONTACT = { name: 'Oliver Christen', email: 'albumize.ch@gmail.com' }
-const UPDATED: Record<Lang, string> = { de: '20. Dezember 2026', en: '20 December 2026', fr: '20 décembre 2026', it: '20 dicembre 2026', es: '20 de diciembre de 2026' }
+const UPDATED: Record<Lang, string> = { de: '22. Dezember 2026', en: '22 December 2026', fr: '22 décembre 2026', it: '22 dicembre 2026', es: '22 de diciembre de 2026' }
 
 const TEXT: Record<Lang, PageText> = {
   de: {
@@ -29,7 +29,7 @@ const TEXT: Record<Lang, PageText> = {
         'Rechtsgrundlage ist unser berechtigtes Interesse, die Funktionen der App bereitzustellen (Art. 6 Abs. 1 lit. f DSGVO). [Datenschutz bei Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Speicher in deinem Browser', body: [
-        'Damit du später weitermachen kannst, speichert Albumize nur lokal in deinem Browser: Messwerte und kleine Vorschaubilder deiner Fotos, deine Änderungen, den Zugriff auf gewählte Ordner, bei einzeln gewählten Fotos eine Kopie, sowie Sprache und Einstellungen. Die KI-Modelle liegen im Cache des Browsers.',
+        'Damit du später weitermachen kannst, speichert Albumize nur lokal in deinem Browser: Messwerte und kleine Vorschaubilder deiner Fotos, deine Änderungen, den Zugriff auf gewählte Ordner, bei einzeln gewählten Fotos eine Kopie, sowie Sprache und Einstellungen. Auf iPhone und iPad speichert Albumize diese Kopien ohne Frage, für mehrere Alben, solange der Platz reicht. Die KI-Modelle liegen im Cache des Browsers.',
         'Diese Daten erreichen uns nie. Daten von Fotos, die du ein Jahr nicht verwendest, löscht Albumize selbst. Du kannst alles jederzeit auf der Startseite mit „Gespeicherte Daten löschen“ oder in den Einstellungen deines Browsers löschen.',
       ] },
       { h: 'Keine Cookies, kein Tracking', body: ['Albumize setzt keine Cookies und verwendet keine Statistik-, Werbe- oder Tracking-Dienste.'] },
@@ -57,7 +57,7 @@ const TEXT: Record<Lang, PageText> = {
         'The legal basis is our legitimate interest in providing the app’s features (Art. 6(1)(f) GDPR). [Hugging Face privacy policy](https://huggingface.co/privacy)',
       ] },
       { h: 'Storage in your browser', body: [
-        'So you can continue later, Albumize stores only locally in your browser: measurements and small previews of your photos, your changes, access to folders you picked, a copy of photos picked one by one, and your language and settings. The AI models stay in the browser cache.',
+        'So you can continue later, Albumize stores only locally in your browser: measurements and small previews of your photos, your changes, access to folders you picked, a copy of photos picked one by one, and your language and settings. On iPhone and iPad, Albumize stores these copies without asking, for several albums as long as there is space. The AI models stay in the browser cache.',
         'This data never reaches us. Albumize deletes the data of photos you have not used for a year. You can delete everything at any time on the start page with “Delete saved data” or in your browser settings.',
       ] },
       { h: 'No cookies, no tracking', body: ['Albumize sets no cookies and uses no analytics, advertising or tracking services.'] },
@@ -85,7 +85,7 @@ const TEXT: Record<Lang, PageText> = {
         'La base légale est notre intérêt légitime à fournir les fonctions de l’application (art. 6, par. 1, let. f RGPD). [Confidentialité chez Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Stockage dans ton navigateur', body: [
-        'Pour que tu puisses continuer plus tard, Albumize enregistre uniquement en local dans ton navigateur : les mesures et de petits aperçus de tes photos, tes modifications, l’accès aux dossiers choisis, une copie des photos choisies une par une, ainsi que la langue et les réglages. Les modèles d’IA restent dans le cache du navigateur.',
+        'Pour que tu puisses continuer plus tard, Albumize enregistre uniquement en local dans ton navigateur : les mesures et de petits aperçus de tes photos, tes modifications, l’accès aux dossiers choisis, une copie des photos choisies une par une, ainsi que la langue et les réglages. Sur iPhone et iPad, Albumize enregistre ces copies sans demander, pour plusieurs albums tant qu’il y a de la place. Les modèles d’IA restent dans le cache du navigateur.',
         'Ces données ne nous parviennent jamais. Albumize supprime lui-même les données des photos que tu n’as pas utilisées depuis un an. Tu peux tout supprimer à tout moment sur la page d’accueil avec « Supprimer les données enregistrées » ou dans les réglages de ton navigateur.',
       ] },
       { h: 'Pas de cookies, pas de suivi', body: ['Albumize ne pose aucun cookie et n’utilise aucun service de statistiques, de publicité ou de suivi.'] },
@@ -113,7 +113,7 @@ const TEXT: Record<Lang, PageText> = {
         'La base giuridica è il nostro legittimo interesse a offrire le funzioni dell’app (art. 6, par. 1, lett. f GDPR). [Privacy presso Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Memoria nel tuo browser', body: [
-        'Per permetterti di continuare più tardi, Albumize salva solo in locale nel tuo browser: misure e piccole anteprime delle tue foto, le tue modifiche, l’accesso alle cartelle scelte, una copia delle foto scelte una per una, e lingua e impostazioni. I modelli di IA restano nella cache del browser.',
+        'Per permetterti di continuare più tardi, Albumize salva solo in locale nel tuo browser: misure e piccole anteprime delle tue foto, le tue modifiche, l’accesso alle cartelle scelte, una copia delle foto scelte una per una, e lingua e impostazioni. Su iPhone e iPad, Albumize salva queste copie senza chiedere, per più album finché c’è spazio. I modelli di IA restano nella cache del browser.',
         'Questi dati non ci raggiungono mai. Albumize elimina da solo i dati delle foto che non usi da un anno. Puoi eliminare tutto in qualsiasi momento sulla pagina iniziale con «Elimina i dati salvati» o nelle impostazioni del browser.',
       ] },
       { h: 'Niente cookie, niente tracciamento', body: ['Albumize non imposta cookie e non usa servizi di statistica, pubblicità o tracciamento.'] },
@@ -141,7 +141,7 @@ const TEXT: Record<Lang, PageText> = {
         'La base jurídica es nuestro interés legítimo en ofrecer las funciones de la aplicación (art. 6.1.f RGPD). [Privacidad en Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Almacenamiento en tu navegador', body: [
-        'Para que puedas continuar más tarde, Albumize guarda solo de forma local en tu navegador: medidas y pequeñas miniaturas de tus fotos, tus cambios, el acceso a las carpetas elegidas, una copia de las fotos elegidas una a una, y el idioma y los ajustes. Los modelos de IA quedan en la caché del navegador.',
+        'Para que puedas continuar más tarde, Albumize guarda solo de forma local en tu navegador: medidas y pequeñas miniaturas de tus fotos, tus cambios, el acceso a las carpetas elegidas, una copia de las fotos elegidas una a una, y el idioma y los ajustes. En iPhone y iPad, Albumize guarda estas copias sin preguntar, para varios álbumes mientras haya espacio. Los modelos de IA quedan en la caché del navegador.',
         'Estos datos nunca nos llegan. Albumize borra por sí mismo los datos de las fotos que no usas desde hace un año. Puedes borrarlo todo en cualquier momento en la página de inicio con «Borrar datos guardados» o en los ajustes de tu navegador.',
       ] },
       { h: 'Sin cookies, sin seguimiento', body: ['Albumize no usa cookies ni servicios de estadísticas, publicidad o seguimiento.'] },

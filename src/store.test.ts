@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
-import { describe, expect, it } from 'vitest'
-import { KEEP_DAYS, loadPhotos, loadSession, needsAnalysis, prune, saveChoices, savePhotos, type Saved } from './store'
+import { describe, expect, it, vi } from 'vitest'
+import { KEEP_DAYS, loadFolderFiles, loadFolderHandles, loadFolders, loadPhotos, loadSession, needsAnalysis, prune, rememberFolder, saveChoices, savePhotos, type Saved } from './store'
 import { METRICS_VERSION } from './analysis/types'
 import { metrics } from './test/factories'
 
@@ -145,5 +145,20 @@ describe('dedupeCopies', () => {
     } finally {
       delete proto.isSameEntry
     }
+  })
+})
+
+describe('copies in the folder list', () => {
+  it('keeps no file handles, as Safari cannot store them, and finds the copy by its name', async () => {
+    const dir = { kind: 'directory' as const, name: 'copy-1', isSameEntry: async (o: { name: string }) => o.name === 'copy-1', getFileHandle: async (n: string) => ({ getFile: async () => new File(['x'], n) }) }
+    vi.stubGlobal('navigator', { storage: { getDirectory: async () => ({ getDirectoryHandle: async () => ({ getDirectoryHandle: async () => dir }) }) } })
+    // Functions cannot be stored either: a handle left in would throw, and the list would stay empty.
+    await rememberFolder(dir, 1, true, false, [{ key: 'a.jpg|1|1', source: { path: 'a.jpg', handle: { kind: 'file', name: 'a.jpg', getFile: async () => new File([], 'a.jpg') } } }])
+    const f = (await loadFolders()).find((x) => x.name === 'copy-1')!
+    expect(f.handle).toBe(dir)
+    const files = await loadFolderFiles(f)
+    expect(files).toEqual([{ key: 'a.jpg|1|1', path: 'a.jpg' }])
+    expect((await (await loadFolderHandles(f, files))[0]!.getFile!()).name).toBe('a.jpg')
+    vi.unstubAllGlobals()
   })
 })
