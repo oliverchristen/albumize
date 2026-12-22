@@ -186,7 +186,7 @@
     "noFolderApi": "This browser cannot write to a folder directly. Use the ZIP.",
     "waitFiles": "The folder is still being read. Wait until all photos are open, then export.",
     "title": "Export",
-    "share": "Share (to a photo book app, Google Photos …)",
+    "share": "Share photos",
     "sharePart": "Share: photos {{first}}–{{last}} of {{all}}",
     "shareAgain": "All shared ✓ Share again",
     "shareDone": "All {{count}} photos shared.",
