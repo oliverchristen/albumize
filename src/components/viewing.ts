@@ -6,9 +6,11 @@ export interface Viewing {
   /** `base`, or `base` with a similar photo in place of the one at `index`. */
   list: Photo[]
   index: number
+  /** The album is shown to other people: only its photos, full screen, without ratings or buttons to change it. */
+  show?: boolean
 }
 
-export const startAt = (base: Photo[], index: number): Viewing => ({ base, list: base, index })
+export const startAt = (base: Photo[], index: number, show = false): Viewing => ({ base, list: base, index, show })
 
 /** Goes to a similar photo: to its place in the list, or, if it is not in the list, in place of the shown photo. */
 export function showSimilar({ base, index }: Viewing, photo: Photo): Viewing {

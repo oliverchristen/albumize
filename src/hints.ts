@@ -2,9 +2,9 @@ import { useSyncExternalStore } from 'react'
 
 /**
  * Short hints at first use, each shown once where it is needed: `grid` on the overview of the photos, `viewer` in
- * the photo view. Once closed, or once the user has done what the hint tells, it does not come back.
+ * the photo view, `show` when the album is shown to others. Once closed, or once the user has done what the hint tells, it does not come back.
  */
-export type HintId = 'grid' | 'viewer'
+export type HintId = 'grid' | 'viewer' | 'show'
 
 const KEY = 'albumize/hints-seen'
 

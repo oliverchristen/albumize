@@ -14,6 +14,8 @@ The address names the open folder and photo (`src/place.ts`: `#album/<folder>`, 
 file names), so a reload opens the same place again. It works on the same device only. An address that no longer exists
 opens the nearest place: the overview instead of a missing photo, the start page instead of a missing folder.
 
+"Show album" shows only the album's photos to other people, full screen: no ratings, no side bar, no photos left out.
+
 On Android, photos reach the browser without their GPS position (Chrome lacks `ACCESS_MEDIA_LOCATION`), in the photo
 picker, the file picker and when shared, so the photo view cannot link to Google Maps there. The installed app is a
 share target (`src/share.ts`): photos shared from a gallery app open in Albumize at once.

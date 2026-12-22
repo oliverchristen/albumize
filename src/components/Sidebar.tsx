@@ -36,9 +36,11 @@ interface Props {
   onRename(name: string): void
   /** The user goes to the export or uses it: step 3 is now. */
   onExport(): void
+  /** Shows the album to other people, full screen. */
+  onShowAlbum(): void
 }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, album, onRename, onExport }: Props) {
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, album, onRename, onExport, onShowAlbum }: Props) {
   const { t, i18n } = useTranslation()
   const offline = useOffline()
   const [exported, setExported] = useState(false)
@@ -227,6 +229,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
             <p className="note">{t('stats.finished')}</p>
             <div className="row pause">
               <button type="button" className="primary" onClick={() => { onExport(); scrollToId('export') }}>{t('stats.toExport')}</button>
+              <button type="button" disabled={!result.selected.size} onClick={onShowAlbum}>{t('views.show')}</button>
             </div>
           </div>
         </div>

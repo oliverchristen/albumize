@@ -25,11 +25,13 @@
     "similar": "Raffiche e foto quasi uguali vengono raggruppate. Di ogni gruppo resta solo la migliore.",
     "beautyTitle": "Attrattiva",
     "beauty": "Valutazione estetica con il modello aperto LAION, più sorrisi, colori e composizione.",
+    "showTitle": "Mostrare o stampare",
+    "show": "Dopo le vacanze mostra solo le foto migliori: «Mostra l’album» le apre a schermo intero, senza valutazioni né foto scartate. Oppure esporta l’album per un fotolibro.",
     "noImages": "Nessun nuovo file immagine trovato.",
     "titleTouch": "Scegli le foto per il tuo album",
     "filesTouch": "Scegli foto",
     "headline": "Le foto più belle per il tuo album, scelte tra centinaia.",
-    "lead": "Nitide, ben esposte, occhi aperti e senza doppioni. Le tue foto restano sul tuo dispositivo, tutto avviene nel browser.",
+    "lead": "Nitide, ben esposte, occhi aperti e senza doppioni. Da mostrare dopo le vacanze o per un fotolibro. Le tue foto restano sul tuo dispositivo, tutto avviene nel browser.",
     "reading": "Lettura della cartella … {{count}} foto trovate",
     "readFailed": "Non è stato possibile leggere la cartella: {{error}}",
     "cloud": "Dal cloud",
@@ -90,7 +92,7 @@
     "singleFiles_one": "1 foto scelta singolarmente",
     "singleFiles_many": "{{count}} foto scelte singolarmente",
     "singleFiles_other": "{{count}} foto scelte singolarmente",
-    "finished": "Fatto. Controlla la selezione qui sotto e scambia le foto se vuoi. Poi esporta l’album.",
+    "finished": "Fatto. Controlla la selezione qui sotto e scambia le foto se vuoi. Poi mostra o esporta l’album.",
     "toExport": "All’esportazione",
     "errorsOffline": "Offline: le foto che sono solo nel cloud (ad es. OneDrive) non sono raggiungibili. Salvale prima sul dispositivo."
   },
@@ -191,6 +193,7 @@
     "pinOut": "sempre fuori",
     "removed": "Tolta dall’album.",
     "undo": "Annulla",
+    "show": "Mostra l’album",
     "causes": "Motivi",
     "allCauses": "Tutti",
     "flagged": "con difetti",
@@ -339,8 +342,12 @@
         ]
       },
       {
-        "title": "Esportare l’album",
+        "title": "Mostrare ed esportare l’album",
         "items": [
+          {
+            "q": "Posso mostrare l’album senza esportarlo?",
+            "a": "Sì. Tocca «Mostra l’album» sopra le foto. Le foto del tuo album appaiono a schermo intero, a partire dalla prima. Le valutazioni e le foto scartate non si vedono.\n\n- **Telefono e tablet:** scorri di lato per la foto successiva, verso il basso per finire.\n- **Computer:** sfoglia con ← e →, finisci con Esc.\n- **Ingrandire:** tocca due volte la foto o fai doppio clic.\n- **Ordine:** come nella panoramica, per esempio per data di scatto."
+          },
           {
             "q": "Albumize funziona con i fotolibri?",
             "a": "Sì. Albumize copia gli originali scelti in una nuova cartella o in un file ZIP. Se vuoi, i nomi dei file ricevono un numero (001_…), così i programmi per fotolibri mantengono l’ordine."
@@ -524,6 +531,8 @@
     "gridTouch": "Tocca una foto per vederla in grande. Con ✓ la metti nell’album o la togli.",
     "gridMouse": "Fai clic su una foto per vederla in grande. Con ✓ la metti nell’album o la togli.",
     "viewerTouch": "Scorri di lato per la foto successiva, verso il basso per la panoramica. Tocca la foto per vederla da sola.",
-    "viewerKeys": "Con ← e → passi da una foto all’altra. Con F vedi la foto da sola."
+    "viewerKeys": "Con ← e → passi da una foto all’altra. Con F vedi la foto da sola.",
+    "showTouch": "Scorri di lato per la foto successiva, verso il basso per finire. Un tocco mostra o nasconde i pulsanti.",
+    "showKeys": "Con ← e → sfogli l’album. Esc per finire."
   }
 }

@@ -25,3 +25,10 @@ describe('showSimilar', () => {
     expect(showSimilar(showSimilar(startAt(base, 1), photo(5)), photo(4))).toEqual(startAt(base, 1))
   })
 })
+
+describe('startAt', () => {
+  it('shows the album to others only when asked', () => {
+    expect(startAt([photo(1)], 0).show).toBe(false)
+    expect(startAt([photo(1)], 0, true).show).toBe(true)
+  })
+})

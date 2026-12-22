@@ -29,9 +29,11 @@ interface Props {
   onAutomatic(p: Photo): void
   /** Shows a similar photo of this one; paging then goes on in the same list. */
   onSimilar(p: Photo): void
+  /** Shows the album to other people: only the photos, full screen. The end of full screen closes it. */
+  show?: boolean
 }
 
-export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic, onSimilar }: Props) {
+export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic, onSimilar, show = false }: Props) {
   const { t, i18n } = useTranslation()
   const p = list[index]
   // The screen copy shows; the original only once the user zooms in.
@@ -62,37 +64,52 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   useEffect(() => startViewing(), [])
   const root = useRef<HTMLDivElement>(null)
   // Only the photo, on black. On all devices; the browser's full screen comes on top where it exists (not on the iPhone).
-  const [immersive, setImmersive] = useState(false)
+  const [alone, setImmersive] = useState(false)
+  const immersive = alone || show
+  // While the album is shown: the cross and the arrows. They go with the first swipe or key; a tap brings them back.
+  const [controls, setControls] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
   // The hint on paging shows the first time there is more than one photo; paging or closing the viewer counts as seen.
-  const showHint = useHint('viewer') && !immersive && list.length > 1
-  useEffect(() => { if (showHint) hintShown('viewer') }, [showHint])
+  const hintId = show ? 'show' : 'viewer'
+  const showHint = useHint(hintId) && (show || !alone) && list.length > 1
+  useEffect(() => { if (showHint) hintShown(hintId) }, [showHint, hintId])
   const firstIndex = useRef(index)
-  useEffect(() => { if (index !== firstIndex.current) hintSeen('viewer') }, [index])
+  useEffect(() => { if (index !== firstIndex.current) hintSeen(hintId) }, [index, hintId])
   const canFullscreen = typeof document !== 'undefined' && document.fullscreenEnabled
   // Escape that ends the browser's full screen can also reach the page; it must not close the viewer too.
   const fullscreenEnd = useRef(0)
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose })
   useEffect(() => {
     const el = root.current
     const change = () => {
       const on = !!el && document.fullscreenElement === el
       setFullscreen(on)
       if (on) setImmersive(true)
-      else { setImmersive(false); fullscreenEnd.current = performance.now() }
+      else {
+        setImmersive(false)
+        fullscreenEnd.current = performance.now()
+        // Escape, or the back gesture on Android: one step leads back to the overview.
+        if (show) close.current()
+      }
     }
     document.addEventListener('fullscreenchange', change)
+    // The tap on "Show album" still counts as the user's permission. Without full screen (iPhone, after a reload) the photo
+    // fills the page.
+    if (show && el && document.fullscreenEnabled) void el.requestFullscreen().catch(() => {})
     return () => {
       document.removeEventListener('fullscreenchange', change)
       if (el && document.fullscreenElement === el) void document.exitFullscreen().catch(() => {})
     }
-  }, [])
+  }, [show])
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
     else void root.current?.requestFullscreen().catch(() => setImmersive(true))
   }
   // On phones and tablets a tap also hides the system bars, where the browser can. On computers F and the button do.
   const tapPhoto = () => {
-    if (immersive) {
+    if (show) setControls((v) => !v)
+    else if (immersive) {
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => setImmersive(false))
       else setImmersive(false)
     } else if (canFullscreen && isTouch()) toggleFullscreen()
@@ -115,18 +132,21 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     void preload(list, index, dir, fast)
     // After a reload the photo shows before its place in the folder is known: load again then.
   }, [list, index, p?.source])
+  const prev = () => { if (index > 0) onIndex(index - 1) }
+  const next = () => { if (index < list.length - 1) onIndex(index + 1) }
+  const page = (dir: -1 | 1) => (dir < 0 ? prev() : next())
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (performance.now() - fullscreenEnd.current < 500) return
-        if (immersive) setImmersive(false)
+        if (alone && !show) setImmersive(false)
         else onClose()
       } else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) {
         if (canFullscreen) toggleFullscreen()
-        else setImmersive((v) => !v)
+        else if (!show) setImmersive((v) => !v)
       }
-      else if (e.key === 'ArrowLeft' && index > 0) onIndex(index - 1)
-      else if (e.key === 'ArrowRight' && index < list.length - 1) onIndex(index + 1)
+      else if (e.key === 'ArrowLeft') { setControls(false); prev() }
+      else if (e.key === 'ArrowRight') { setControls(false); next() }
     }
     document.addEventListener('keydown', key)
     return () => document.removeEventListener('keydown', key)
@@ -140,9 +160,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const why = reasonText(t, r?.reason)
   const group = result.groups.find((g) => g.length > 1 && g.some((x) => x.id === p.id))
 
-  const prev = () => { if (index > 0) onIndex(index - 1) }
-  const next = () => { if (index < list.length - 1) onIndex(index + 1) }
-  const page = (dir: -1 | 1) => (dir < 0 ? prev() : next())
+
+  const edges = show ? controls : touch && !immersive
 
   // The page behind shows through while the photo is pulled down (see --pull in index.css). Set on the element, so the
   // viewer does not render again for each move of the finger.
@@ -152,27 +171,27 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   }
 
   return (
-    <div ref={root} className={['viewer', immersive && 'immersive', touch && 'touch'].filter(Boolean).join(' ')} role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
+    <div ref={root} className={['viewer', immersive && 'immersive', touch && 'touch'].filter(Boolean).join(' ')} role="dialog" aria-modal="true" aria-label={t(show ? 'views.show' : 'viewer.label')}>
       {/* Alone on black, the space beside the photo shows the photo itself, blurred and dark, instead of black bars. */}
       {immersive && thumbUrl(p) && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(thumbUrl(p))})` }} />}
       {p && (
         <ZoomImage
-          key={p.id} src={url} full={file && fullImageUrl(file)} placeholder={thumbUrl(p)} ratio={p.width / p.height || 1.5} onSwipe={page}
+          key={p.id} src={url} full={file && fullImageUrl(file)} placeholder={thumbUrl(p)} ratio={p.width / p.height || 1.5} onSwipe={(dir) => { setControls(false); page(dir) }}
           onPull={pull} onPullClose={onClose}
           // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
           onTap={(onPhoto) => (immersive || onPhoto ? tapPhoto() : onClose())}
         />
       )}
-      {touch && !immersive && (
+      {edges && (
         <button type="button" className="edge cross" ref={closeRef} aria-label={t('viewer.close')} onClick={onClose}><span><IconClose /></span></button>
       )}
-      {touch && !immersive && list.length > 1 && (
+      {edges && list.length > 1 && (
         <>
           <EdgeArrow dir={-1} label={t('viewer.prev')} disabled={index === 0} onPage={page} onClose={onClose} />
           <EdgeArrow dir={1} label={t('viewer.next')} disabled={index >= list.length - 1} onPage={page} onClose={onClose} />
         </>
       )}
-      {showHint && <Hint id="viewer" className="on-photo" text={t(isTouch() ? 'hint.viewerTouch' : 'hint.viewerKeys')} />}
+      {showHint && <Hint id={hintId} className="on-photo" text={t(`hint.${hintId}${touch ? 'Touch' : 'Keys'}`)} />}
       <div className="side">
         {/* Buttons first, in rows of fixed height, so they stay in place from photo to photo. */}
         {!touch && (

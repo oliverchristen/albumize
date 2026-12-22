@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { hasResult, type Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
 import type { SortOrder } from '../App'
-import { IconCheck } from './Icons'
+import { IconCheck, IconFullscreen } from './Icons'
 import { reasonKeys, reasonText } from './reason'
 import { Thumb } from './Thumb'
 import { prepare } from './fullImages'
@@ -27,9 +27,11 @@ interface Props {
   /** Reason filter in the left-out view (a key from `reasonKeys`), or '' for all. */
   cause: string
   onCause(cause: string): void
+  /** Shows the album to other people, full screen. */
+  onShow(): void
 }
 
-export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause }: Props) {
+export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause, onShow }: Props) {
   const { t } = useTranslation()
   const ok = photos.filter(hasResult)
   // Every count gets room for as many digits as the number of photos, so the tabs do not move while they count.
@@ -134,6 +136,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
           <option value="score">{t('views.byScore')}</option>
           <option value="name">{t('views.byName')}</option>
         </select>
+        <button type="button" className="show" disabled={!result.selected.size} onClick={onShow}><IconFullscreen />{t('views.show')}</button>
       </div>
       {body}
     </div>
