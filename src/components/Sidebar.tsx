@@ -16,6 +16,7 @@ import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 import { progress } from './progress'
 import { Fixed } from './Fixed'
+import { retryModels } from '../ml/crashGuard'
 import { outOfMemory } from '../outOfMemory'
 import { gpuReport } from '../ml/gpuCheck'
 import { canOpen, hasResult, type Photo } from '../analysis/types'
@@ -96,7 +97,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     mlText = ml.faces === 'ready' ? t('ml.readyOn', { where }) : t('ml.partialOn', { where, which: t('ml.clip') })
   } else if (ml.clip === 'ready' && ml.faces === 'ready') mlText = t('ml.ready')
   else if (ml.clip === 'ready' || ml.faces === 'ready') mlText = t('ml.partial', { which: ml.clip === 'ready' ? t('ml.clip') : t('ml.faces') })
-  else if (ml.clip === 'failed') mlText = t('ml.failed')
+  else if (ml.clip === 'failed') mlText = t(ml.block ? 'ml.off' : 'ml.failed')
   const mlOn = ml.clip !== 'off' || ml.faces !== 'off'
   // All texts that can stand in the AI line and in the status line (see Fixed). Numbers at their widest.
   const linkLike = (text: string) => <b className="link-like">{text}</b>
@@ -263,6 +264,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           </div>
         </div>
         {/* Lines that come and go stand last, so they move nothing in the box. */}
+        {ml.block === 'memory' && <p className="note small">{t('ml.littleMemory')}</p>}
+        {ml.block === 'crash' && (
+          // The page opens the same photos again after the reload.
+          <p className="note small">{t('ml.crashed')}{' '}<button type="button" className="link" onClick={() => { retryModels(); location.reload() }}>{t('ml.retry')}</button></p>
+        )}
         {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{outOfMemory(ml.error) ? t('ml.memory') : t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
         {reading && <p className="note">{reading}</p>}
         {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}{offline && ` ${t('stats.errorsOffline')}`}</p>}

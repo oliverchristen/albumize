@@ -126,6 +126,9 @@
     "copied": "Error message copied.",
     "reason": "Reason: {{error}}",
     "memory": "The browser has too little memory. Close other tabs and open Albumize again.",
+    "littleMemory": "This device has little memory. Simple measures are used, so the browser does not crash.",
+    "crashed": "The browser crashed last time. That is why simple measures are used.",
+    "retry": "Try again",
     "on": {
       "gpu": "Analysis on the graphics card",
       "mixed": "Analysis partly on the graphics card",

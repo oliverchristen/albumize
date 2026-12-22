@@ -129,6 +129,9 @@
     "copied": "Message d’erreur copié.",
     "reason": "Raison : {{error}}",
     "memory": "Le navigateur manque de mémoire. Ferme les autres onglets et rouvre Albumize.",
+    "littleMemory": "Cet appareil a peu de mémoire. Des mesures simples sont utilisées pour que le navigateur ne plante pas.",
+    "crashed": "Le navigateur a planté la dernière fois. Des mesures simples sont donc utilisées.",
+    "retry": "Réessayer",
     "on": {
       "gpu": "Analyse sur la carte graphique",
       "mixed": "Analyse en partie sur la carte graphique",

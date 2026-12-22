@@ -1,3 +1,5 @@
+import { modelBlock } from './ml/crashGuard'
+
 type Connection = { type?: string; saveData?: boolean }
 
 /**
@@ -13,6 +15,6 @@ export function mayPreload(): boolean {
 
 /** Loads the models for this accuracy in the background, so they are ready when the photos come. */
 export function preloadModels(precise: boolean): void {
-  void import('./ml/clip').then((m) => m.loadClip(undefined, { dino: precise })).catch(() => {})
+  if (!modelBlock()) void import('./ml/clip').then((m) => m.loadClip(undefined, { dino: precise })).catch(() => {})
   if (precise) void import('./ml/faces').then((m) => m.loadFaces()).catch(() => {})
 }

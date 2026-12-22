@@ -30,7 +30,10 @@ describe('engineMemory', () => {
     expect(b.made).toHaveLength(2)
   })
   it('takes the largest one when none is large enough', () => {
-    expect(browser((max) => (max === 6144 ? 3000 : max === 4096 ? 2500 : 256)).get().maximum).toBe(6144)
+    expect(browser((max) => (max === 6144 ? 3900 : max === 4096 ? 2900 : 256)).get().maximum).toBe(6144)
+  })
+  it('fails before the download when all are far too small', () => {
+    expect(() => browser(() => 1280).get()).toThrow('Out of memory: 80 MB')
   })
   it('passes the error on when the browser allows none', () => {
     const tried: number[] = []

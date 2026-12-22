@@ -129,6 +129,9 @@
     "copied": "Messaggio di errore copiato.",
     "reason": "Motivo: {{error}}",
     "memory": "Il browser ha troppo poca memoria. Chiudi le altre schede e riapri Albumize.",
+    "littleMemory": "Questo dispositivo ha poca memoria. Si usano misure semplici, così il browser non si blocca.",
+    "crashed": "L’ultima volta il browser si è bloccato. Per questo si usano misure semplici.",
+    "retry": "Riprova",
     "on": {
       "gpu": "Analisi sulla scheda grafica",
       "mixed": "Analisi in parte sulla scheda grafica",

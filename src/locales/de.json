@@ -126,6 +126,9 @@
     "copied": "Fehlermeldung kopiert.",
     "reason": "Grund: {{error}}",
     "memory": "Der Browser hat zu wenig Speicher. Schliesse andere Tabs und öffne Albumize neu.",
+    "littleMemory": "Dieses Gerät hat wenig Arbeitsspeicher. Damit der Browser nicht abstürzt, gelten einfache Messwerte.",
+    "crashed": "Beim letzten Mal ist der Browser abgestürzt. Darum gelten einfache Messwerte.",
+    "retry": "Nochmals versuchen",
     "on": {
       "gpu": "Analyse auf der Grafikkarte",
       "mixed": "Analyse teils auf der Grafikkarte",
