@@ -237,10 +237,20 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .tabs button { flex: none; min-height: 40px; padding: 0 14px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; white-space: nowrap; }
 .tabs button[aria-selected='true'] { background: var(--accent); color: var(--accent-ink); }
 .tabs .count { display: inline-block; font-weight: 800; opacity: 0.7; margin-left: 2px; font-variant-numeric: tabular-nums; text-align: left; }
-.toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
-.toolbar select { min-width: 0; text-overflow: ellipsis; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.sort { display: flex; flex: none; gap: 2px; padding: 4px; background: var(--soft); border-radius: 999px; }
+.sort label { position: relative; display: grid; place-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.sort label.on { background: var(--accent); color: var(--accent-ink); }
+.sort input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.sort label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .toolbar .show { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; }
 .toolbar .show svg { width: 18px; height: 18px; }
+/* Phones: both controls fit on one line; on the narrowest ones a long language wraps. */
+@media (max-width: 430px) {
+  .sort label { padding: 0 9px; font-size: 14px; }
+  .toolbar .show { padding: 0 14px; font-size: 14px; }
+  .toolbar .show svg { display: none; }
+}
 #views { scroll-margin-top: 8px; }
 #export { scroll-margin-top: 16px; }
 .causes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }

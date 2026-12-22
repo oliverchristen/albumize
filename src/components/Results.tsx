@@ -131,11 +131,14 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
         </div>
       )}
       <div className="toolbar">
-        <select aria-label={t('views.sort')} value={sort} onChange={(e) => onSort(e.target.value as SortOrder)}>
-          <option value="time">{t('views.byTime')}</option>
-          <option value="score">{t('views.byScore')}</option>
-          <option value="name">{t('views.byName')}</option>
-        </select>
+        <div className="sort" role="radiogroup" aria-label={t('views.sort')}>
+          {(['time', 'score'] as const).map((s) => (
+            <label key={s} className={sort === s ? 'on' : ''}>
+              <input type="radio" name="sort" value={s} checked={sort === s} onChange={() => onSort(s)} />
+              {t(s === 'time' ? 'views.byTime' : 'views.byScore')}
+            </label>
+          ))}
+        </div>
         <button type="button" className="show" disabled={!result.selected.size} onClick={onShow}><IconFullscreen />{t('views.show')}</button>
       </div>
       {body}

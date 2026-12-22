@@ -34,7 +34,7 @@ import { hintSeen, settleHints, useHint } from './hints'
 import { isTouch } from './components/media'
 import { suggestName } from './albumName'
 
-export type SortOrder = 'time' | 'score' | 'name'
+export type SortOrder = 'time' | 'score'
 
 const BUG_URL = 'https://github.com/oliverchristen/albumize/issues/new?template=bug.yml'
 
@@ -55,7 +55,7 @@ export default function App() {
   const [origin, setOrigin] = useState<Origin | null>(null)
   const [session, setSession] = useState<Session | undefined>()
   const [view, setView] = useStored<View>('view', 'selected', (v): v is View => ['selected', 'groups', 'rest', 'all'].includes(v as string))
-  const [sort, setSort] = useStored<SortOrder>('sort', 'time', (v): v is SortOrder => ['time', 'score', 'name'].includes(v as string))
+  const [sort, setSort] = useStored<SortOrder>('sort', 'time', (v): v is SortOrder => ['time', 'score'].includes(v as string))
   const [cause, setCause] = useState(() => loadSpot(startPlace?.album)?.cause ?? '')
   const menu = useRef<HTMLDetailsElement>(null)
   const installKind = useInstallMenuKind()
