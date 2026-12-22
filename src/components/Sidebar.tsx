@@ -7,7 +7,7 @@ import { AlbumSize } from './AlbumSize'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
-import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, safeName, sharePacket, sharePacketSize } from '../export/export'
+import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, safeName, sharePacket, sharePacketSize, shownPath } from '../export/export'
 import type { Pipeline } from '../pipeline'
 import type { Result, Settings } from '../selection/select'
 import type { SortOrder } from '../App'
@@ -124,8 +124,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
       if (made) {
         setExported(true)
         end(made.missing.length
-          ? { at: 'folder', key: 'export.folderPartial', values: { done: list.length - made.missing.length, all: list.length, name: made.name, first: made.missing[0] } }
-          : { at: 'folder', key: 'export.folderDone', values: { count: list.length, name: made.name }, done: true })
+          ? { at: 'folder', key: 'export.folderPartial', values: { done: list.length - made.missing.length, all: list.length, path: made.path, first: made.missing[0] } }
+          : { at: 'folder', key: 'export.folderDone', values: { count: list.length, path: made.path }, done: true })
       }
     } catch (e) {
       console.warn(e)
@@ -189,7 +189,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   // All texts that can stand below the folder button (see Fixed); the name in the folder can get a number: "Album (2)".
   const folderSizes: ReactNode[] = [
     folderHint, t('export.copying', { done: total, all: total }), t('export.folderFailed'),
-    doneText(t('export.folderDone', { count: total, name: `${safeName(album)} (2)` })),
+    doneText(t('export.folderDone', { count: total, path: shownPath('Pictures', `${safeName(album)} (2)`) })),
   ]
   const otherSizes: ReactNode[] = [t('export.zipping', { pct: 100 }), doneText(t('export.zipDone')), ...(share ? [doneText(t('export.shareDone', { count: total }))] : [])]
 

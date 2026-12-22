@@ -67,19 +67,25 @@ export async function newFolder<D extends { keys(): AsyncIterable<string> }>(par
 }
 
 /**
+ * "Pictures > Album": the folder the user picked and the new one in it. A browser gives a page no more of the path. The
+ * root of a drive has no name of its own (empty or only slashes): then the new folder alone.
+ */
+export const shownPath = (parent: string, name: string) => /[^\\/]/.test(parent) ? `${parent} > ${name}` : name
+
+/**
  * Copies the photos, unchanged, into a new folder `album` inside a folder the user picks (File System Access API,
  * Chrome and Edge). Galleries on phones show such a folder as an album.
  * A folder of that name with files in it stays as it is; the photos go to `album (2)` (see `newFolder`).
  * A photo that cannot be read (deleted, only in the cloud, no access) is left out and the others are copied; it is
  * named in `missing`. If not one photo could be written, the first error is thrown.
- * Returns the folder's name and the names of the photos left out, or null when the user cancelled.
+ * Returns where the photos are (see `shownPath`) and the names of the photos left out, or null when the user cancelled.
  */
-export async function copyToFolder(photos: Photo[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<{ name: string; missing: string[] } | null> {
+export async function copyToFolder(photos: Photo[], ordered: boolean, album: string, onProgress: (done: number) => void): Promise<{ path: string; missing: string[] } | null> {
   const picker = (window as PickerWindow).showDirectoryPicker
   if (!picker) return null
-  let dir: DirHandle
+  let parent: DirHandle, dir: DirHandle
   try {
-    const parent = await picker({ mode: 'readwrite', id: 'albumize-export', startIn: 'pictures' })
+    parent = await picker({ mode: 'readwrite', id: 'albumize-export', startIn: 'pictures' })
     dir = await newFolder(parent, safeName(album))
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') return null // the user cancelled
@@ -110,7 +116,7 @@ export async function copyToFolder(photos: Photo[], ordered: boolean, album: str
     onProgress(i + 1)
   }
   if (photos.length && missing.length === photos.length) throw first
-  return { name: dir.name, missing }
+  return { path: shownPath(parent.name, dir.name), missing }
 }
 
 /**
