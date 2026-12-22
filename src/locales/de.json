@@ -53,8 +53,8 @@
     "trustOpen": "Open Source",
     "privacyTitle": "Deine Fotos bleiben bei dir",
     "privacy": [
-      "Die Fotos verlassen dein Gerät nie. Albumize lädt nichts hoch, auch nicht für die KI.",
-      "Die KI-Modelle laufen in deinem Browser. Sie werden einmal heruntergeladen und danach lokal genutzt.",
+      "Die Fotos verlassen dein Gerät nie. Albumize lädt nichts hoch, auch nicht für die Analyse.",
+      "Die Analyse läuft in deinem Browser. Die Modelle dafür werden einmal heruntergeladen und danach lokal genutzt.",
       "Kein Konto, keine Cookies, kein Tracking, keine Werbung.",
       "Der Quelltext ist offen (AGPL). Alle können prüfen, was Albumize macht."
     ],
@@ -75,12 +75,12 @@
     "rest": "Nicht gewählt",
     "leftUnknown": "Restzeit wird berechnet …",
     "leftReading": "Noch mindestens {{minutes}} Min., der Ordner wird noch gelesen.",
-    "waitModels": "Die Analyse beginnt, sobald die KI-Modelle geladen sind.",
+    "waitModels": "Die Analyse beginnt, sobald alles geladen ist.",
     "opening": "Ordner wird gelesen: {{read}} von {{all}} Fotos geöffnet.",
     "pace": "{{analysed}} Fotos pro Sekunde",
     "paceMore": "Details",
     "paceLess": "Weniger",
-    "paceParts": "Allein möglich: Dekodieren {{workers}}, KI {{models}}.",
+    "paceParts": "Allein möglich: Dekodieren {{workers}}, Modelle {{models}}.",
     "paceSteps": "Pro Foto in ms: Öffnen {{open}}, Lesen {{read}}, Dekodieren {{decode}}, Messen {{measure}}, Vorschau {{thumb}}.",
     "paused": "Pausiert: Albumize arbeitet in einem anderen Tab.",
     "progressReading": "Analyse {{done}} von {{all}}+",
@@ -94,23 +94,23 @@
     "errorsOffline": "Offline: Fotos, die nur in der Cloud liegen (z. B. OneDrive), sind nicht erreichbar. Speichere sie vorher auf dem Gerät."
   },
   "ml": {
-    "off": "Ohne KI-Modelle: einfache Messwerte für Ähnlichkeit und Ästhetik.",
-    "loading": "KI-Modelle laden …",
-    "loadingBytes": "KI-Modelle laden: {{loaded}} von {{total}} MB",
+    "off": "Einfache Analyse: Messwerte für Ähnlichkeit und Ästhetik.",
+    "loading": "Analyse wird geladen …",
+    "loadingBytes": "Analyse wird geladen: {{loaded}} von {{total}} MB",
     "loadingBytesCpu": "Grafikkarte ungeeignet, Modelle für den Prozessor laden: {{loaded}} von {{total}} MB",
-    "ready": "KI aktiv: CLIP, LAION-Ästhetik, Gesichter.",
-    "partial": "KI teilweise aktiv: {{which}}.",
-    "failed": "KI-Modelle konnten nicht laden. Es gelten einfache Messwerte.",
+    "ready": "Analyse bereit: CLIP, LAION-Ästhetik, Gesichter.",
+    "partial": "Analyse teilweise bereit: {{which}}.",
+    "failed": "Die Modelle konnten nicht laden. Es gelten einfache Messwerte.",
     "clip": "CLIP und LAION-Ästhetik",
     "faces": "Gesichter",
     "copy": "GPU-Fehler kopieren",
     "copied": "Fehlermeldung kopiert.",
     "reason": "Grund: {{error}}",
     "on": {
-      "gpu": "KI auf der Grafikkarte",
-      "mixed": "KI teils auf der Grafikkarte",
-      "cpu": "KI auf dem Prozessor",
-      "nogpu": "KI auf dem Prozessor"
+      "gpu": "Analyse auf der Grafikkarte",
+      "mixed": "Analyse teils auf der Grafikkarte",
+      "cpu": "Analyse auf dem Prozessor",
+      "nogpu": "Analyse auf dem Prozessor"
     },
     "readyOn": "{{where}}: CLIP, LAION-Ästhetik, Gesichter.",
     "partialOn": "{{where}}, nur teilweise: {{which}}."
@@ -247,7 +247,7 @@
   },
   "footer": {
     "licence": "Open Source (AGPL-3.0)",
-    "models": "KI-Modelle",
+    "models": "Verwendete Modelle",
     "source": "Quellcode",
     "privacy": "Datenschutz",
     "principles": "Grundsätze",
@@ -283,7 +283,7 @@
           {
             "id": "models",
             "q": "Woher kommen die KI-Modelle?",
-            "a": "Alle Modelle sind offen und frei nutzbar, auch kommerziell.\n\n- **CLIP** (ähnliche Fotos, Dokumente und Screenshots): OpenAI, 2021 mit einer Forschungsarbeit veröffentlicht, MIT-Lizenz. Gelernt an rund 400 Millionen Bild-Text-Paaren aus dem Internet. Joshua Lochner (Hugging Face) hat es für den Browser umgewandelt.\n- **DINOv2** (Serien, nur im Modus „Genau“): Meta, Apache 2.0. Erkennt Serien und Fast-Duplikate genauer als CLIP, weil es auf den Bildaufbau achtet.\n- **LAION Aesthetics Predictor** (Attraktivität): LAION, ein gemeinnütziger Verein aus Deutschland, MIT-Lizenz. Gelernt aus Bewertungen von Menschen.\n- **MediaPipe Face Landmarker** (Augen, Lächeln, Mund, Blick): Google, Apache 2.0. Misst Augen und Mund, erkennt aber nicht, wer eine Person ist.\n- **ONNX Runtime** (Rechen-Engine): Microsoft, MIT-Lizenz.\n\n**Herkunft:** CLIP und DINOv2 lädt Albumize einmalig von Hugging Face. Alles andere liefert Albumize selbst aus. Danach liegt alles im Cache des Browsers. Hugging Face sieht nur deine IP-Adresse und welche Datei geladen wird, nie ein Foto.\n\n**Schutz vor ausgetauschten Dateien:** Albumize lädt CLIP und DINOv2 in einer fest gewählten Version. Jede Datei, auch die Engine, wird mit einer SHA-256-Prüfsumme aus dem Quellcode verglichen. Stimmt sie nicht, verwendet Albumize die Datei nicht.\n\n**Grenzen:** Der Geschmack der Modelle kommt aus Internetdaten und ist eher westlich geprägt. Gesichter werden je nach Licht, Alter oder Hautfarbe unterschiedlich gut erkannt. Darum kannst du jede Wahl ändern.\n\nDer Modus „Schnell“ verwendet keine KI-Modelle."
+            "a": "Die KI läuft nur auf deinem Gerät, deine Fotos werden nie hochgeladen. Alle Modelle sind offen und frei nutzbar, auch kommerziell.\n\n- **CLIP** (ähnliche Fotos, Dokumente und Screenshots): OpenAI, 2021 mit einer Forschungsarbeit veröffentlicht, MIT-Lizenz. Gelernt an rund 400 Millionen Bild-Text-Paaren aus dem Internet. Joshua Lochner (Hugging Face) hat es für den Browser umgewandelt.\n- **DINOv2** (Serien, nur im Modus „Genau“): Meta, Apache 2.0. Erkennt Serien und Fast-Duplikate genauer als CLIP, weil es auf den Bildaufbau achtet.\n- **LAION Aesthetics Predictor** (Attraktivität): LAION, ein gemeinnütziger Verein aus Deutschland, MIT-Lizenz. Gelernt aus Bewertungen von Menschen.\n- **MediaPipe Face Landmarker** (Augen, Lächeln, Mund, Blick): Google, Apache 2.0. Misst Augen und Mund, erkennt aber nicht, wer eine Person ist.\n- **ONNX Runtime** (Rechen-Engine): Microsoft, MIT-Lizenz.\n\n**Herkunft:** CLIP und DINOv2 lädt Albumize einmalig von Hugging Face. Alles andere liefert Albumize selbst aus. Danach liegt alles im Cache des Browsers. Hugging Face sieht nur deine IP-Adresse und welche Datei geladen wird, nie ein Foto.\n\n**Schutz vor ausgetauschten Dateien:** Albumize lädt CLIP und DINOv2 in einer fest gewählten Version. Jede Datei, auch die Engine, wird mit einer SHA-256-Prüfsumme aus dem Quellcode verglichen. Stimmt sie nicht, verwendet Albumize die Datei nicht.\n\n**Grenzen:** Der Geschmack der Modelle kommt aus Internetdaten und ist eher westlich geprägt. Gesichter werden je nach Licht, Alter oder Hautfarbe unterschiedlich gut erkannt. Darum kannst du jede Wahl ändern.\n\nDer Modus „Schnell“ verwendet keine KI-Modelle."
           },
           {
             "q": "Kann jemand über Albumize auf meine Fotos zugreifen?",
@@ -406,7 +406,7 @@
           },
           {
             "q": "Wie viele Fotos schafft Albumize, und wie lange dauert es?",
-            "a": "Albumize schafft auch mehr als 20 000 Fotos. Es lädt die Fotos nach und nach und hält nur wenige gleichzeitig im Speicher.\n\n- **Computer mit Grafikkarte:** etwa 10 bis 20 Fotos pro Sekunde, also 1000 Fotos in 1 bis 2 Minuten.\n- **Handy:** langsamer. Auch hier rechnet die KI auf der Grafikkarte, wenn ein Test gelingt. Sonst rechnet sie auf dem Prozessor, und das ist deutlich langsamer.\n- **Fotos im Netz** (OneDrive, NAS): Das Netz bremst. Speichere den Ordner vorher auf dem Gerät.\n\nDie Seitenleiste zeigt, wo die KI rechnet und wie lange es noch dauert. Du kannst die Seite jederzeit schliessen und später weitermachen."
+            "a": "Albumize schafft auch mehr als 20 000 Fotos. Es lädt die Fotos nach und nach und hält nur wenige gleichzeitig im Speicher.\n\n- **Computer mit Grafikkarte:** etwa 10 bis 20 Fotos pro Sekunde, also 1000 Fotos in 1 bis 2 Minuten.\n- **Handy:** langsamer. Auch hier rechnet die KI auf der Grafikkarte, wenn ein Test gelingt. Sonst rechnet sie auf dem Prozessor, und das ist deutlich langsamer.\n- **Fotos im Netz** (OneDrive, NAS): Das Netz bremst. Speichere den Ordner vorher auf dem Gerät.\n\nDie Seitenleiste zeigt, wo die Analyse läuft und wie lange es noch dauert. Du kannst die Seite jederzeit schliessen und später weitermachen."
           },
           {
             "q": "Werden RAW-Dateien unterstützt?",
@@ -465,9 +465,9 @@
     "fast": "Schnell",
     "balanced": "Ausgewogen",
     "precise": "Genau",
-    "fastHint": "Nur einfache Messwerte: Schärfe, Belichtung, Farben. Ähnliche Fotos nur bei fast gleichem Bild. Deutlich schneller, ohne KI-Modelle.",
-    "balancedHint": "KI für ähnliche Fotos und Ästhetik (CLIP, LAION), ohne Erkennung geschlossener Augen. Etwas schneller als „Genau“. Einmalig ca. 120 MB Download.",
-    "preciseHint": "Alles: KI für ähnliche Fotos und Ästhetik, dazu geschlossene Augen und Lächeln. Am langsamsten. Einmalig ca. 155 MB Download."
+    "fastHint": "Nur einfache Messwerte: Schärfe, Belichtung, Farben. Ähnliche Fotos nur bei fast gleichem Bild. Deutlich schneller, ohne Download.",
+    "balancedHint": "Ähnliche Fotos und Ästhetik (CLIP, LAION), ohne Erkennung geschlossener Augen. Etwas schneller als „Genau“. Einmalig ca. 120 MB Download.",
+    "preciseHint": "Alles: ähnliche Fotos und Ästhetik, dazu geschlossene Augen und Lächeln. Am langsamsten. Einmalig ca. 155 MB Download."
   },
   "steps": {
     "choose": "Wählen",
