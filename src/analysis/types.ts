@@ -44,6 +44,13 @@ export interface FaceInfo {
   smile: number
 }
 
+/**
+ * Why a photo could not be analysed, as far as the code can tell: the file is empty, cannot be opened or read, is HEIC
+ * and the browser does not decode it, is an image that does not decode, has the content of no known image format, or
+ * the analysis of it stopped (crash or no answer).
+ */
+export type Problem = 'empty' | 'access' | 'heic' | 'broken' | 'unknown' | 'stopped'
+
 export type PhotoStatus = 'wait' | 'run' | 'ok' | 'err'
 
 export interface Photo {
@@ -65,7 +72,8 @@ export interface Photo {
    * picking up a folder shows it at once.
    */
   stale?: boolean
-  error?: string
+  /** Set when `status` is 'err'. */
+  problem?: Problem
   width: number
   height: number
   /** Capture time in ms (EXIF), or the file's modification time when there is none. */

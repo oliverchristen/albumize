@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hasResult, type Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
@@ -72,7 +72,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
           <Thumb photo={p} index={i} />
           <span className="score">{score}</span>
           {pin && <span className="pin">{pin}</span>}
-          <span className="meta">{why || '\u00a0'}</span>
+          {why && <span className="meta">{why}</span>}
         </button>
         <button
           type="button" className="tick" aria-pressed={inAlbum}
@@ -94,15 +94,15 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     const starts: number[] = []
     groups.reduce((n, g) => { starts.push(n); return n + g.length }, 0)
     body = groups.length
-      ? groups.map((g, gi) => {
+      ? <div className="group-list">{groups.map((g, gi) => {
         const start = starts[gi]
         return (
-          <section key={g[0].id} className="group">
+          <section key={g[0].id} className="group" style={{ '--n': g.length } as CSSProperties}>
             <h3>{t('views.groupTitle', { count: g.length })}</h3>
             <div className="grid small">{g.map((p, i) => card(p, flat, start + i))}</div>
           </section>
         )
-      })
+      })}</div>
       : <div className="empty">{t('views.noGroups')}</div>
   } else {
     const base = viewBase(photos, result, view)
@@ -138,7 +138,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     <div ref={box}>
       <div className="tabs" role="tablist" id="views">
         {VIEWS.map((v) => (
-          <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => onView(v)}>
+          <button key={v} type="button" role="tab" className={v} aria-selected={view === v} onClick={() => onView(v)}>
             {t(`views.${v}`)} <span className="count" style={{ minWidth: digits + 'ch' }}>{counts[v]}</span>
           </button>
         ))}

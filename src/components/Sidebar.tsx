@@ -1,9 +1,10 @@
-import { scrollToId } from '../stickyHeader'
 import { useOffline } from '../online'
 import { ShareApp } from './ShareApp'
 import { InstallOffer } from './InstallOffer'
 import { NameInput } from './NameInput'
 import { AlbumSize } from './AlbumSize'
+import { Unreadable } from './Unreadable'
+import { touchSystem } from './media'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +12,6 @@ import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, safeName, sha
 import type { Pipeline } from '../pipeline'
 import type { Result, Settings } from '../selection/select'
 import type { SortOrder } from '../App'
-import type { View } from './Results'
 import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 import { progress } from './progress'
@@ -28,8 +28,6 @@ interface Props {
   onSettings(s: Settings): void
   sort: SortOrder
   onToast(text: string): void
-  /** Opens a view below, e.g. from a tap on a stats tile. */
-  onShow(view: View, cause?: string): void
   /** Analyse again with the "Precise" mode; missing when it is already in use. */
   onUpgrade?(): void
   onPause(paused: boolean): void
@@ -38,21 +36,20 @@ interface Props {
   onRename(name: string): void
   /** The user goes to the export or uses it: step 3 is now. */
   onExport(): void
-  /** Shows the album to other people, full screen. */
-  onShowAlbum(): void
 }
 
 /** The progress or the end of an export, shown at the button of that way to export. A key, so it follows the language. */
 interface Note { at: 'folder' | 'other'; key: string; values: Record<string, string | number>; done?: boolean }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, album, onRename, onExport, onShowAlbum }: Props) {
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onUpgrade, onPause, album, onRename, onExport }: Props) {
   const { t, i18n } = useTranslation()
   const offline = useOffline()
   const [exported, setExported] = useState(false)
   const [ordered, setOrdered] = useStored('ordered', true)
   const [more, setMore] = useStored('moreSettings', false)
-  // Measurements of the pace (decoding, AI models, time per step), shown on a tap on the pace line and remembered.
-  const [paceDetails, setPaceDetails] = useStored('paceDetails', false)
+  // The AI models and the pace (decoding, models, time per step), shown on a tap and remembered.
+  const [details, setDetails] = useStored('paceDetails', false)
+  const [showErrors, setShowErrors] = useState(false)
   const [busy, setBusy] = useState<Note | null>(null)
   // How the last export ended. It stays at its button until the next export: the toast is gone after a few seconds,
   // and a long export often ends while the user looks elsewhere.
@@ -65,7 +62,6 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const photos = pipeline.photos
   const errors = photos.filter((p) => p.status === 'err').length
   const { running, all, pct, line, status, reading } = progress(pipeline, t)
-  const notChosen = photos.filter((p) => hasResult(p) && !result.selected.has(p.id)).length
   // The album size goes up to the photos that can really be chosen, so it is the number of selected photos. Photos not
   // analysed yet count as possible ones: the maximum only falls while the analysis runs, and a size set early stays.
   // The saved wish stays for the next, larger collection.
@@ -88,9 +84,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const ms = (x: number) => Math.round(x).toLocaleString(i18n.language)
   const rate = (x: number) => x.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const ml = pipeline.ml
+  const loadedMb = { loaded: Math.round(ml.loaded / 1e6), total: Math.round(ml.total / 1e6) }
   let mlText = t('ml.off')
   if (ml.clip === 'loading' || ml.faces === 'loading') {
-    mlText = ml.total ? t(ml.cpu ? 'ml.loadingBytesCpu' : 'ml.loadingBytes', { loaded: Math.round(ml.loaded / 1e6), total: Math.round(ml.total / 1e6) }) : t('ml.loading')
+    mlText = ml.total ? t(ml.cpu ? 'ml.loadingBytesCpu' : 'ml.loadingBytes', loadedMb) : t('ml.loading')
   } else if (ml.clip === 'ready' && ml.device) {
     // Where the models run and which ones, in one line: no second line with its own reserved space.
     const where = t(`ml.on.${ml.device}`)
@@ -109,9 +106,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     <>{t('ml.readyOn', { where: t('ml.on.cpu') })} {linkLike(t('ml.copy'))}</>,
   ]
   const hint = wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')
+  const percent = <span className="pct">{pct}&nbsp;%</span>
   const statusSizes: ReactNode[] = [
-    ...['stats.left', 'stats.leftReading', 'stats.leftUnknown', 'stats.waitModels', 'stats.reading'].map((k) => `${t(k, { minutes: 888 })} ${hint}`),
-    <>{t('stats.paused')} {linkLike(t('tab.here'))}</>,
+    ...['stats.left', 'stats.leftReading', 'stats.leftUnknown', 'stats.waitModels', 'stats.reading', 'ml.loadingBytes'].map((k) => <>{percent}{t(k, { minutes: 888, loaded: 888, total: 888 })} {hint}</>),
+    <>{percent}{t('stats.paused')} {linkLike(t('tab.here'))}</>,
   ]
 
   const toFolder = async () => {
@@ -185,7 +183,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     const text = t(ended.key, ended.values)
     return ended.done ? doneText(text) : <span className="export-problem">{text}</span>
   }
-  const folderHint = t('export.folderHint', { name: safeName(album) })
+  const folderHint = t(touchSystem() === 'android' ? 'export.folderHint' : 'export.folderHintComputer', { name: safeName(album) })
   // All texts that can stand below the folder button (see Fixed); the name in the folder can get a number: "Album (2)".
   const folderSizes: ReactNode[] = [
     folderHint, t('export.copying', { done: total, all: total }), t('export.folderFailed'),
@@ -207,74 +205,63 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         <h2 className="source">
           <NameInput value={album} onCommit={onRename} title={t('export.rename')} aria-label={t('export.name')} />
         </h2>
-        <div className="stats">
-          <button type="button" className="hi" onClick={() => onShow('selected')}><b>{result.selected.size}</b>{t('stats.selected')}</button>
-          <button type="button" onClick={() => onShow('all')}><b>{all}</b>{t('stats.photos')}</button>
-          <button type="button" onClick={() => onShow('groups')}><b>{result.groups.filter((g) => g.length > 1).length}</b>{t('stats.groups')}</button>
-          <button type="button" onClick={() => onShow('rest')}><b>{notChosen}</b>{t('stats.rest')}</button>
-        </div>
-        {/* One line each, fixed width for the percentage: changing numbers must not move anything. */}
-        <div className="row small progress">
-          <span>{line}</span>
-          <span className="pct">{pct}&nbsp;%</span>
-        </div>
-        <div className="bar" role="progressbar" aria-label={t('stats.analysis')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: pct + '%' }} /></div>
+        {/* The bar lies in the gap below the name, so it takes no room of its own. */}
+        <div className="bar" style={{ visibility: running ? 'visible' : 'hidden' }} role="progressbar" aria-label={t('stats.analysis')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: pct + '%' }} /></div>
         {/* Only the end is said aloud: each step of the progress would be too much. */}
         <p className="sr-only" role="status">{running ? '' : `${line}. ${t('stats.finished')}`}</p>
-        {/* The line keeps its height, so nothing below moves while the models load. */}
-        <Fixed className="note ml-line" sizes={mlSizes}>
-          {mlText}
-          {ml.clip === 'ready' && ml.device === 'cpu' && ml.gpuProblem && (
-            <>{' '}<button type="button" className="link" onClick={() => navigator.clipboard?.writeText(`${ml.gpuProblem}\n\n${gpuReport()}`).then(() => onToast(t('ml.copied')), () => {})}>{t('ml.copy')}</button></>
-          )}
-        </Fixed>
+        <div className="progress">
+          {/* While running: the count, then the percentage and what happens now. Afterwards: one sentence. Both lie in the
+              same place, so nothing below moves when the analysis ends. */}
+          <div className="live">
+            <div style={{ visibility: running ? 'visible' : 'hidden' }} aria-hidden={!running}>
+              <span className="count-line">{running ? line : ''}&nbsp;</span>
+              {/* One place for the status and the hint to keep the page open. The analysis pauses only when another tab
+                  works on the photos: the link takes the work back here. */}
+              <Fixed className="note status-line" sizes={statusSizes}>
+                {percent}
+                {pipeline.paused
+                  ? <>{status}{' '}<button type="button" className="link" onClick={() => onPause(false)}>{t('tab.here')}</button></>
+                  : `${ml.total && pipeline.modelsLoading() ? t('ml.loadingBytes', loadedMb) : status} ${hint}`}
+              </Fixed>
+            </div>
+            <div className="done-line" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
+              {running ? '' : line}{!running && errors > 0 && <>, <button type="button" className="link" aria-haspopup="dialog" onClick={() => setShowErrors(true)}>{t('stats.errors', { count: errors })}</button></>}
+            </div>
+          </div>
+          <button type="button" className="link" aria-expanded={details} onClick={() => setDetails(!details)}>{details ? t('stats.paceLess') : t('stats.paceMore')}</button>
+        </div>
+        {details && (
+          <div className="tech">
+            {/* The line keeps its height, so nothing below moves while the models load. */}
+            <Fixed className="note ml-line" sizes={mlSizes}>
+              {mlText}
+              {ml.clip === 'ready' && ml.device === 'cpu' && ml.gpuProblem && (
+                <>{' '}<button type="button" className="link" onClick={() => navigator.clipboard?.writeText(`${ml.gpuProblem}\n\n${gpuReport()}`).then(() => onToast(t('ml.copied')), () => {})}>{t('ml.copy')}</button></>
+              )}
+            </Fixed>
+            <p className="note pace">{t('stats.pace', { analysed: running ? rate(pace.analysed) : '–' })}</p>
+            <p className="note pace">{t('stats.paceParts', { workers: pace.workers === undefined ? '–' : rate(pace.workers), models: !mlOn || pace.models === undefined ? '–' : rate(pace.models) })}</p>
+            {/* Time per photo and step in one worker: shows which step of decoding to make faster. */}
+            <p className="note two-lines step-times">{t('stats.paceSteps', pace.steps
+              ? { open: ms(pace.steps.open), read: ms(pace.steps.read), decode: ms(pace.steps.decode), measure: ms(pace.steps.measure), thumb: ms(pace.steps.thumb) }
+              : { open: '–', read: '–', decode: '–', measure: '–', thumb: '–' })}</p>
+          </div>
+        )}
         {onUpgrade && (
           <button type="button" className="upgrade" onClick={onUpgrade}>{t('stats.upgrade')}</button>
         )}
-        {/* While running: time left and pace. Afterwards: done and the way on. Both lie in the same place, so the
-            box keeps its height and nothing below moves when the analysis ends. */}
-        <div className="live">
-          <div className="running" style={{ visibility: running ? 'visible' : 'hidden' }} aria-hidden={!running}>
-            {/* One place for the status and the hint to keep the page open. The analysis pauses only when another tab
-                works on the photos: the link takes the work back here. */}
-            <Fixed className="note status-line" sizes={statusSizes}>
-              {pipeline.paused
-                ? <>{status}{' '}<button type="button" className="link" onClick={() => onPause(false)}>{t('tab.here')}</button></>
-                : `${status} ${hint}`}
-            </Fixed>
-            <p className="note small pace">
-              <button type="button" className="pace-toggle" aria-expanded={paceDetails} onClick={() => setPaceDetails(!paceDetails)}>
-                {t('stats.pace', { analysed: rate(pace.analysed) })} · <span className="more">{paceDetails ? t('stats.paceLess') : t('stats.paceMore')}</span>
-              </button>
-            </p>
-            {paceDetails && (
-              <>
-                <p className="note small pace">{t('stats.paceParts', { workers: pace.workers === undefined ? '–' : rate(pace.workers), models: !mlOn || pace.models === undefined ? '–' : rate(pace.models) })}</p>
-                {/* Time per photo and step in one worker: shows which step of decoding to make faster. */}
-                <p className="note small two-lines step-times">{t('stats.paceSteps', pace.steps
-                  ? { open: ms(pace.steps.open), read: ms(pace.steps.read), decode: ms(pace.steps.decode), measure: ms(pace.steps.measure), thumb: ms(pace.steps.thumb) }
-                  : { open: '–', read: '–', decode: '–', measure: '–', thumb: '–' })}</p>
-              </>
-            )}
-          </div>
-          <div className="finished" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
-            <p className="note">{t('stats.finished')}</p>
-            <div className="row pause">
-              <button type="button" className="primary" onClick={() => { onExport(); scrollToId('export') }}>{t('stats.toExport')}</button>
-              <button type="button" disabled={!result.selected.size} onClick={onShowAlbum}>{t('views.show')}</button>
-            </div>
-          </div>
-        </div>
         {/* Lines that come and go stand last, so they move nothing in the box. */}
         {ml.block === 'memory' && <p className="note small">{t('ml.littleMemory')}</p>}
         {ml.block === 'crash' && (
           // The page opens the same photos again after the reload.
           <p className="note small">{t('ml.crashed')}{' '}<button type="button" className="link" onClick={() => { retryModels(); location.reload() }}>{t('ml.retry')}</button></p>
         )}
-        {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{outOfMemory(ml.error) ? t('ml.memory') : t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
+        {ml.clip === 'failed' && !ml.block && <p className="note small" title={ml.error}>{t('ml.failed')}{ml.error && ' '}{ml.error && (outOfMemory(ml.error) ? t('ml.memory') : t('ml.reason', { error: ml.error.slice(0, 160) }))}</p>}
         {reading && <p className="note">{reading}</p>}
-        {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}{offline && ` ${t('stats.errorsOffline')}`}</p>}
+        {running && errors > 0 && <p className="note"><button type="button" className="link" aria-haspopup="dialog" onClick={() => setShowErrors(true)}>{t('stats.errorsLine', { count: errors })}</button></p>}
+        {errors > 0 && offline && <p className="note">{t('stats.errorsOffline')}</p>}
       </div>
+      {showErrors && <Unreadable photos={photos} onClose={() => setShowErrors(false)} />}
 
       <AlbumSize value={settings.target} min={minTarget} max={maxTarget} total={all} onChange={(n) => set({ target: n })} />
 

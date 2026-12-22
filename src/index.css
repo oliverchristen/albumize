@@ -47,7 +47,7 @@ select { height: 42px; border: 0; background: var(--soft); padding: 0 14px; bord
 /* Header */
 /* The header stays at the top; on phones it slides away while scrolling down (stickyHeader.ts). `--head` is the room
    it takes at the top, so sticky parts, scroll targets and focused fields stay below it. It spans the whole window, so
-   its background covers the page; its content lines up with the page below (1600px wide). */
+   its background covers the page; its content lines up with the page below (1600px wide, or the whole window for the photos). */
 html { scroll-padding-top: var(--head, 0px); }
 header.top {
   position: sticky; top: 0; z-index: 25; display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center;
@@ -55,7 +55,10 @@ header.top {
   padding: calc(18px + env(safe-area-inset-top)) var(--side) 18px; background: var(--bg);
   transition: transform 0.2s ease;
 }
+/* The photos use the whole width, so more of them show at once; the start page and texts stay narrow. */
+header.top.started, main.working, main.working + footer { --side: clamp(16px, 1.6vw, 24px); }
 header.top.hidden { transform: translateY(-100%); }
+main.working, main.working + footer { max-width: none; padding-inline: var(--side); }
 .brand { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-right: auto; }
 .steps { order: 3; flex-basis: 100%; list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
 .steps li { flex: 1; }
@@ -185,8 +188,8 @@ main.static { visibility: hidden; animation: static-show 0s 6s forwards; }
 #start-failed button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; }
 
 /* Working view */
-.layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; margin-top: 4px; }
-aside { position: sticky; top: calc(var(--head, 0px) + 16px); align-self: start; display: grid; gap: 14px; max-height: calc(100vh - var(--head, 0px) - 32px); overflow: auto; padding: 2px; scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
+.layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; margin-top: 2px; }
+aside { position: sticky; top: calc(var(--head, 0px) + 2px); align-self: start; display: grid; gap: 14px; max-height: calc(100vh - var(--head, 0px) - 18px); overflow: auto; padding: 2px; scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
 /* The sidebar scrolls on its own only when it is taller than the window; its scrollbar shows on hover. */
 aside:hover, aside:focus-within { scrollbar-color: var(--line, rgb(128 128 128 / 0.4)) transparent; }
 .box { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
@@ -206,14 +209,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .box.buttons { display: grid; gap: 10px; }
 .row { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; margin-top: 8px; }
 .row b { font-weight: 700; }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.stats button { display: block; width: 100%; height: auto; min-height: 0; text-align: left; border-radius: 14px; padding: 10px 12px; font-size: 13px; font-weight: 500; color: var(--ink); }
-.stats button:nth-child(1) { background: var(--lilac); }
-.stats button:nth-child(2) { background: var(--sky); }
-.stats button:nth-child(3) { background: var(--mint); }
-.stats button:nth-child(4) { background: var(--rose); }
-.stats b { display: block; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
-.status .source { margin: 0 0 12px; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status .source { margin: 0 0 8px; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* The album name is a field that looks like the heading; the dashed line tells that a tap changes it. */
 .status .source input { display: block; width: 100%; margin: 0; padding: 0 0 2px; border: 0; border-bottom: 1px dashed var(--line, rgb(127 127 127 / 0.3)); border-radius: 0; background: transparent; color: inherit; font: inherit; text-overflow: ellipsis; }
 .status .source input:hover, .status .source input:focus { border-bottom-color: var(--accent); }
@@ -225,18 +221,18 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .fixed > * { grid-area: 1 / 1; }
 .fixed > .sizer { visibility: hidden; }
 .link-like { font-weight: 600; }
-.live .pace { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.live .pace + .pace { margin-top: 2px; }
-.pace-toggle { all: unset; cursor: pointer; }
-.pace-toggle .more { color: var(--mute); text-decoration: underline; text-underline-offset: 2px; opacity: 0.8; }
-.pace-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.tech .pace { font-variant-numeric: tabular-nums; margin-top: 2px; }
 .status .two-lines { min-height: calc(2 * 1.5em); line-height: 1.5; }
 .status .step-times { font-variant-numeric: tabular-nums; margin-top: 2px; }
-.progress > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.progress .pct { flex: none; white-space: nowrap; min-width: 5ch; text-align: right; }
-.bar { height: 8px; background: var(--soft); margin-top: 6px; border-radius: 999px; overflow: hidden; }
+.progress { position: relative; margin-top: 10px; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.progress .count-line, .progress .done-line { padding-right: 72px; }
+.progress .count-line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.progress .status-line { margin-top: 2px; }
+.progress .pct { display: inline-block; min-width: 5ch; color: var(--ink); font-weight: 700; }
+.progress > button.link { position: absolute; top: 0; right: 0; }
+.bar { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9b8f4, #9fd3df); transition: width 0.2s; border-radius: 999px; }
-.upgrade { margin-top: 10px; width: 100%; }
+.upgrade { margin-top: 10px; width: 100%; padding: 0 10px; font-size: 14px; }
 
 .tabs {
   position: sticky; top: var(--head, 0px); z-index: 5; display: flex; gap: 6px; margin: 0 -4px 10px; padding: 8px 4px;
@@ -244,8 +240,14 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { flex: none; min-height: 40px; padding: 0 14px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; white-space: nowrap; }
-.tabs button[aria-selected='true'] { background: var(--accent); color: var(--accent-ink); }
-.tabs .count { display: inline-block; font-weight: 800; opacity: 0.7; margin-left: 2px; font-variant-numeric: tabular-nums; text-align: left; }
+/* Each view has its own colour: pale, and strong while it shows. All pairs of text and background reach 4.5:1. */
+.tabs .selected { --pale: var(--lilac); --strong: var(--accent); }
+.tabs .groups { --pale: var(--mint); --strong: light-dark(#1f7a57, #86d9b4); }
+.tabs .rest { --pale: var(--rose); --strong: light-dark(#b23a68, #f4a6c3); }
+.tabs .all { --pale: var(--sky); --strong: light-dark(#2968a6, #94c9f3); }
+.tabs button { background: var(--pale); }
+.tabs button[aria-selected='true'] { background: var(--strong); color: var(--accent-ink); }
+.tabs .count { display: inline-block; font-size: 18px; line-height: 1; font-weight: 800; margin-left: 2px; font-variant-numeric: tabular-nums; text-align: left; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .sort { display: flex; flex: none; gap: 2px; padding: 4px; background: var(--soft); border-radius: 999px; }
 .sort label { position: relative; display: grid; place-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; font-weight: 600; white-space: nowrap; cursor: pointer; }
@@ -286,9 +288,12 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .photo .tick:hover { transform: none; }
 .photo .tick:hover svg { color: var(--accent); }
 .photo .tick[aria-pressed='true']:hover svg { color: var(--accent-ink); }
-.photo .pin { position: absolute; left: 8px; bottom: 34px; background: var(--card); color: var(--ink); font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
-.photo .meta { display: block; padding: 6px 10px 8px; font-size: 12px; line-height: 1.4; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.group { margin-bottom: 26px; }
+.photo .pin { position: absolute; left: 8px; bottom: 32px; background: var(--card); color: var(--ink); font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+/* On the photo, so no row needs a strip of its own for it. */
+.photo .meta { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 1px 8px; border-radius: 999px; background: rgb(255 255 255 / 0.9); font-size: 12px; font-weight: 500; line-height: 1.5; color: #2b2840; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Small groups stand side by side, each as wide as its photos. */
+.group-list { display: flex; flex-wrap: wrap; gap: 24px 28px; }
+.group { width: calc(var(--n) * 160px + (var(--n) - 1) * 14px); max-width: 100%; }
 .group h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
 .empty { padding: 48px; text-align: center; color: var(--mute); background: var(--card); border-radius: var(--radius); }
 
@@ -373,7 +378,6 @@ html:has(.viewer.immersive) { background: #000; }
   .layout > div:not(.box) { order: 3; }
   aside details.form { order: 4; }
   aside .buttons { order: 5; }
-  .stats b { font-size: 24px; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .grid.small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .photo { border-radius: 12px; }
@@ -381,8 +385,9 @@ html:has(.viewer.immersive) { background: #000; }
   .photo .score { top: 5px; left: 5px; font-size: 11px; padding: 0 6px; }
   .photo .tick { top: 0; right: 0; }
   .photo .tick svg { width: 24px; height: 24px; padding: 5px; }
-  .photo .meta { font-size: 11px; padding: 4px 7px 6px; }
-  .photo .pin { bottom: 26px; left: 5px; font-size: 10px; }
+  .photo .meta { left: 5px; bottom: 5px; max-width: calc(100% - 10px); padding: 0 6px; font-size: 10.5px; }
+  .group { width: 100%; }
+  .photo .pin { bottom: 25px; left: 5px; font-size: 10px; }
   /* Room below the footer for the bar at the bottom */
   body:has(.bottombar) footer { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   .bottombar {
@@ -445,11 +450,9 @@ html:has(.viewer.immersive) { background: #000; }
 .faq .answer li { margin-bottom: 6px; }
 .faq .answer b { color: var(--ink); }
 .faq .answer > :last-child { margin-bottom: 0; }
-.row.pause { flex-wrap: wrap; justify-content: flex-start; }
-.pause button { min-height: 36px; padding: 0 16px; font-size: 14px; }
 
 /* Numbers that change while photos load keep their width. */
-.stats b, .row.small, .bb-status { font-variant-numeric: tabular-nums; }
+.row.small, .bb-status { font-variant-numeric: tabular-nums; }
 .share-app { display: inline-flex; align-items: center; gap: 6px; }
 .share-app svg { width: 1em; height: 1em; }
 /* Looks like the text links around it: no icon, no lift on hover. */
@@ -471,4 +474,13 @@ button.share-app.link:hover { transform: none; }
 /* No side bar while the album is shown. */
 .viewer.immersive .tip.on-photo { left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: min(480px, calc(100% - 32px)); }
 .ml-line { overflow-wrap: anywhere; user-select: text; }
-.ml-line button.link, .status-line button.link { min-height: 0; height: auto; padding: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; box-shadow: none; font-size: inherit; }
+/* Unreadable photos by reason */
+.unreadable { display: grid; gap: 16px; font-size: 14px; }
+.unreadable h3 { font-size: 15px; color: var(--ink); }
+.unreadable .n { margin-left: 4px; color: var(--mute); font-weight: 600; }
+.unreadable p { margin: 2px 0 6px; }
+.unreadable ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.unreadable li { overflow-wrap: anywhere; }
+.unreadable li b { display: block; color: var(--ink); font-weight: 600; }
+.unreadable li span { font-size: 13px; }
+.status button.link { min-height: 0; height: auto; padding: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; box-shadow: none; font-size: inherit; }

@@ -1,4 +1,4 @@
-import { canOpen, type Photo } from './analysis/types'
+import { canOpen, type Photo, type Problem } from './analysis/types'
 import { sourceOf } from './components/drop'
 import { openPhoto } from './photoFile'
 import type { Steps, WorkerRequest, WorkerResponse } from './analysis/worker'
@@ -400,15 +400,16 @@ export class Pipeline {
       }
       this.release(slot); this.done(e.data); this.pump()
     }
-    slot.w.onerror = (e) => { e.preventDefault(); this.fail(slot, e.message || 'The analysis stopped') }
+    slot.w.onerror = (e) => { e.preventDefault(); this.fail(slot, e.message || 'the worker crashed') }
     return slot
   }
 
   /** A photo the analysis could not finish; one analysed again keeps its earlier results. */
-  private failed(photo: Photo, error: string) {
+  private failed(photo: Photo, problem: Problem, error: string) {
+    console.warn('Could not analyse', photo.name, error)
     if (photo.stale) { photo.status = 'ok'; photo.stale = undefined; return }
     photo.status = 'err'
-    photo.error = error
+    photo.problem = problem
   }
 
   private release(slot: Slot) {
@@ -423,7 +424,7 @@ export class Pipeline {
     this.release(slot)
     slot.w.terminate()
     this.workers = this.workers.filter((x) => x !== slot)
-    if (photo?.status === 'run') { this.failed(photo, error); this.notify() }
+    if (photo?.status === 'run') { this.failed(photo, 'stopped', error); this.notify() }
     this.pump()
   }
 
@@ -461,7 +462,7 @@ export class Pipeline {
       void openPhoto(photo).then((file) => {
         if (file && !had) this.openedAt.push(performance.now())
         if (slot.photo !== photo) return
-        if (!file) { this.release(slot); this.failed(photo, 'The file cannot be read'); this.notify(); this.pump(); return }
+        if (!file) { this.release(slot); this.failed(photo, 'access', 'the file cannot be opened'); this.notify(); this.pump(); return }
         const msg: WorkerRequest = { id: photo.id, file }
         slot.posted = performance.now()
         slot.w.postMessage(msg)
@@ -472,7 +473,7 @@ export class Pipeline {
   private done(r: WorkerResponse) {
     const photo = this.photos.find((p) => p.id === r.id)
     if (!photo) { if (r.ok) r.bitmap.close(); return }
-    if (!r.ok) { this.failed(photo, r.error); this.notify(); return }
+    if (!r.ok) { this.failed(photo, r.problem, r.error); this.notify(); return }
     photo.width = r.width; photo.height = r.height; photo.metrics = r.metrics
     if (r.time) { photo.time = r.time; photo.hasExifTime = true }
     photo.shot = r.shot

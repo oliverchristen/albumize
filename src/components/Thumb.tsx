@@ -22,7 +22,7 @@ function watch(el: Element, show: () => void) {
 }
 
 /** Photos at the start of a view that show at once: more than one screen on a large monitor. */
-const EAGER = 40
+const EAGER = 80
 
 /**
  * A photo's thumbnail in a grid. `index` is its place in the view: the first ones have their URL from the first render
