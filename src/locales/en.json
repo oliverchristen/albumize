@@ -34,6 +34,13 @@
     "reading": "Reading the folder … {{count}} photos found",
     "readFailed": "The folder could not be read: {{error}}",
     "cloud": "From the cloud",
+    "manyHow": "How to select many photos quickly",
+    "manySteps": [
+      "Tap “Choose photos”, then “Photo Library”.",
+      "Pinch the grid smaller with two fingers to see more photos at once.",
+      "Swipe sideways across the photos with one finger, then down, without lifting it. At the bottom edge the list keeps scrolling.",
+      "Tap “Add” or ✓ at the top right."
+    ],
     "cloudHow": "How to get photos from Drive or OneDrive",
     "cloudStepsAndroid": [
       "Tap “From the cloud”. Pick Drive or OneDrive in the ☰ menu. The app must be installed.",
@@ -43,7 +50,7 @@
     "cloudStepsIos": [
       "Tap “Choose photos”, then “Choose Files”.",
       "Under “Browse”, pick iCloud Drive, Drive or OneDrive. The app must be installed.",
-      "Tap “Select” at the top, tap the photos, then tap “Open”."
+      "Tap “Select” at the top. Tap the photos or drag across them with two fingers. Then tap “Open”."
     ],
     "opening": "Reading folder …",
     "receiving": "Receiving photos …",

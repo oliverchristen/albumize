@@ -103,6 +103,7 @@ footer .more-tools ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap
 /* Phones and tablets: one full-width button per row, the main one first. Two per row wrap their labels on narrow phones. */
 .hero .pick.touch { display: grid; gap: 10px; max-width: 420px; }
 .hero .how { font-size: 14px; margin: 14px 0 0; }
+.hero .how + .how { margin-top: 0; }
 .hero .how summary { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 650; list-style: none; }
 .hero .how summary::-webkit-details-marker { display: none; }
 .hero .how summary::before { content: ''; flex: none; margin: 0 4px; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.15s; }
