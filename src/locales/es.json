@@ -176,7 +176,7 @@
   "export": {
     "folder": "Guardar como carpeta de álbum",
     "zip": "Descargar como ZIP",
-    "ordered": "Nombres de archivo con orden (001_…), para fotolibros",
+    "ordered": "Numerar las fotos",
     "clear": "Restablecer todo",
     "cleared": "Cambios manuales restablecidos.",
     "copying": "Copiando {{done}} de {{all}} …",
