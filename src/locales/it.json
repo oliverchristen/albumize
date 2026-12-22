@@ -116,6 +116,7 @@
     "copy": "Copia errore GPU",
     "copied": "Messaggio di errore copiato.",
     "reason": "Motivo: {{error}}",
+    "memory": "Il browser ha troppo poca memoria. Chiudi le altre schede e riapri Albumize.",
     "on": {
       "gpu": "Analisi sulla scheda grafica",
       "mixed": "Analisi in parte sulla scheda grafica",

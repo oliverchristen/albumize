@@ -113,6 +113,7 @@
     "copy": "GPU-Fehler kopieren",
     "copied": "Fehlermeldung kopiert.",
     "reason": "Grund: {{error}}",
+    "memory": "Der Browser hat zu wenig Speicher. Schliesse andere Tabs und öffne Albumize neu.",
     "on": {
       "gpu": "Analyse auf der Grafikkarte",
       "mixed": "Analyse teils auf der Grafikkarte",

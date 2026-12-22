@@ -116,6 +116,7 @@
     "copy": "Copiar error de GPU",
     "copied": "Mensaje de error copiado.",
     "reason": "Motivo: {{error}}",
+    "memory": "El navegador tiene muy poca memoria. Cierra las otras pestañas y vuelve a abrir Albumize.",
     "on": {
       "gpu": "Análisis en la tarjeta gráfica",
       "mixed": "Análisis en parte en la tarjeta gráfica",

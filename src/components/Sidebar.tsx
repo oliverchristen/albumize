@@ -16,6 +16,7 @@ import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 import { progress } from './progress'
 import { Fixed } from './Fixed'
+import { outOfMemory } from '../outOfMemory'
 import { gpuReport } from '../ml/gpuCheck'
 import { canOpen, hasResult, type Photo } from '../analysis/types'
 
@@ -237,7 +238,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           </div>
         </div>
         {/* Lines that come and go stand last, so they move nothing in the box. */}
-        {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
+        {ml.clip === 'failed' && ml.error && <p className="note small" title={ml.error}>{outOfMemory(ml.error) ? t('ml.memory') : t('ml.reason', { error: ml.error.slice(0, 160) })}</p>}
         {reading && <p className="note">{reading}</p>}
         {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}{offline && ` ${t('stats.errorsOffline')}`}</p>}
       </div>

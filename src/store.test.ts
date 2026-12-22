@@ -29,7 +29,7 @@ describe('store', () => {
   })
 
   describe('needsAnalysis', () => {
-    const now = Date.now()
+    const now = Date.UTC(2027, 5, 1)
     const done = (over: Partial<Saved>): Saved => ({ ...saved(now), metrics: { ...metrics(), v: METRICS_VERSION }, ...over })
     const emb = new Float32Array(512)
     const clip = { clip: true, faces: false }
@@ -40,6 +40,11 @@ describe('store', () => {
     it('tries the models again a day after they missed a photo', () => {
       expect(needsAnalysis(done({ ml: true, mlTried: now - 3600_000 }), clip, now)).toBe(false)
       expect(needsAnalysis(done({ ml: true, mlTried: now - 2 * DAY }), clip, now)).toBe(true)
+    })
+    it('tries at once again after a failure from before the memory fix', () => {
+      const soon = Date.UTC(2026, 11, 22, 10)
+      expect(needsAnalysis(done({ ml: true, mlTried: soon - 3600_000 }), clip, soon)).toBe(true)
+      expect(needsAnalysis(done({ ml: true, emb, mlTried: soon - 3600_000 }), clip, soon)).toBe(false)
     })
     it('tries again for data saved before the date of the try was kept', () => {
       expect(needsAnalysis(done({ ml: true }), clip, now)).toBe(true)
