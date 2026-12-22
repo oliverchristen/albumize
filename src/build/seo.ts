@@ -22,7 +22,7 @@ const alternates = (url: Record<Lang, string>, tag: 'link' | 'xhtml:link') =>
   [...LANG_CODES.map((l) => `<${tag} rel="alternate" hreflang="${l}" href="${url[l]}" />`), `<${tag} rel="alternate" hreflang="x-default" href="${url.de}" />`]
 
 interface Texts {
-  seo: { title: string; description: string; ogTitle: string; ogDescription: string; imageAlt: string; noscript: string }
+  seo: { title: string; description: string; ogTitle: string; ogDescription: string; imageAlt: string; noscript: string; startFailed: string; reload: string }
   drop: { headline: string; lead: string; privacyTitle: string; privacy: string[]; qualityTitle: string; quality: string; similarTitle: string; similar: string; beautyTitle: string; beauty: string; showTitle: string; show: string; formats: string }
   faq: { title: string; groups: { title: string; items: { q: string; a: string }[] }[] }
   footer: { licence: string; source: string; moreTools: string; colon: string; lesenest: string; artgrader: string }
@@ -82,6 +82,7 @@ export function staticContent(t: Texts, lang: Lang): string {
           <li><a href="${artgraderUrl(lang)}">ArtGrader</a>${esc(t.footer.colon)}${esc(t.footer.artgrader)}</li>
         </ul>
         <noscript><p>${esc(t.seo.noscript)}</p></noscript>
+        <div id="start-failed" role="alert" hidden><span>${esc(t.seo.startFailed)}</span> <button type="button">${esc(t.seo.reload)}</button></div>
       </main>`
 }
 

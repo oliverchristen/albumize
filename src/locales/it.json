@@ -439,7 +439,9 @@
     "ogTitle": "Albumize · Le foto migliori per il tuo album fotografico",
     "ogDescription": "Le foto più belle per il tuo album, tra centinaia: nitide, occhi aperti, senza doppioni. Gratuito, open source, le tue foto restano sul tuo dispositivo.",
     "imageAlt": "Albumize: tre foto, una segnata come scelta migliore",
-    "noscript": "Albumize ha bisogno di JavaScript."
+    "noscript": "Albumize ha bisogno di JavaScript.",
+    "startFailed": "Albumize non è riuscito ad avviarsi.",
+    "reload": "Ricarica"
   },
   "weak": {
     "sharpness": "poco nitida",
