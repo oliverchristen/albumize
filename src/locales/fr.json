@@ -189,7 +189,7 @@
     "noFolderApi": "Ce navigateur ne peut pas écrire directement dans un dossier. Prends le ZIP.",
     "waitFiles": "Le dossier est encore en cours de lecture. Attends que toutes les photos soient ouvertes, puis exporte.",
     "title": "Exporter",
-    "share": "Partager (vers une app de livre photo, Google Photos …)",
+    "share": "Partager les photos",
     "sharePart": "Partager : photos {{first}}–{{last}} sur {{all}}",
     "shareAgain": "Tout partagé ✓ Partager à nouveau",
     "shareDone": "Les {{count}} photos ont été partagées.",
