@@ -114,7 +114,8 @@
     "partialOn": "{{where}}, nur teilweise: {{which}}."
   },
   "settings": {
-    "target": "Anzahl Fotos im Album",
+    "target": "Fotos im Album",
+    "targetOf": "von {{all}}",
     "spread": "Über die Zeit verteilen, damit das ganze Ereignis vorkommt",
     "quality": "Qualität",
     "beauty": "Attraktivität",
@@ -328,7 +329,7 @@
           },
           {
             "q": "Kann ich die Auswahl selbst ändern?",
-            "a": "Ja. Tippe auf das Häkchen eines Fotos oder öffne es und wähle „Ins Album aufnehmen“ oder „Aus Album entfernen“. Albumize merkt sich deine Wahl, auch wenn du später weitermachst. „Anzahl Fotos im Album“ legt fest, wie viele Fotos Albumize selbst wählt."
+            "a": "Ja. Tippe auf das Häkchen eines Fotos oder öffne es und wähle „Ins Album aufnehmen“ oder „Aus Album entfernen“. Albumize merkt sich deine Wahl, auch wenn du später weitermachst. „Fotos im Album“ legt fest, wie viele Fotos Albumize selbst wählt."
           }
         ]
       },
