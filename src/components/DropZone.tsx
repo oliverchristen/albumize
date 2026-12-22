@@ -329,8 +329,9 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               {touch ? t('drop.filesTouch') : t('drop.files')}
               {filesInput}
             </label>
-            {touch && (
+            {touch && system !== 'ios' && (
               // Without an image type, Android opens its file picker, which includes Drive and OneDrive, not the photo picker.
+              // iPhone and iPad show the same menu (photo library, camera, files) for both, so one button is enough there.
               <label className="button light">
                 {t('drop.cloud')}
                 <input type="file" multiple onClick={waitForPicker} onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
