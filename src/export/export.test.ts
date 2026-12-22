@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { photo } from '../test/factories'
-import { copyToFolder, exportNames, newFolder, safeName, sharePacketSize, zipParts } from './export'
+import { copyToFolder, exportNames, newFolder, safeName, sharePacketSize, shownPath, zipParts } from './export'
 
 describe('exportNames', () => {
   it('numbers the files in album order', () => {
@@ -95,7 +95,7 @@ describe('copyToFolder', () => {
         } }
       },
     }
-    const parent = { async getDirectoryHandle() { return album } }
+    const parent = { name: 'Pictures', async getDirectoryHandle() { return album } }
     vi.stubGlobal('window', { showDirectoryPicker: async () => parent })
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     return written
@@ -105,7 +105,7 @@ describe('copyToFolder', () => {
     const list = [photo({ id: 1 }), photo({ id: 2 }), photo({ id: 3 })]
     const written = setup(list[1].file)
     const done = await copyToFolder(list, true, 'Ferien', () => {})
-    expect(done).toEqual({ name: 'Ferien', missing: ['IMG_2.jpg'] })
+    expect(done).toEqual({ path: 'Pictures > Ferien', missing: ['IMG_2.jpg'] })
     expect([...written.keys()]).toEqual(['001_IMG_1.jpg', '003_IMG_3.jpg'])
   })
 
@@ -113,6 +113,14 @@ describe('copyToFolder', () => {
     const list = [photo({ id: 1 })]
     setup(list[0].file)
     await expect(copyToFolder(list, false, 'Ferien', () => {})).rejects.toThrow('gone')
+  })
+})
+
+describe('shownPath', () => {
+  it('names the picked folder and the new one in it', () => expect(shownPath('Pictures', 'Ferien')).toBe('Pictures > Ferien'))
+  it('names only the new folder in the root of a drive', () => {
+    expect(shownPath('', 'Ferien')).toBe('Ferien')
+    expect(shownPath('\\', 'Ferien')).toBe('Ferien')
   })
 })
 
