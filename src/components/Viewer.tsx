@@ -5,6 +5,7 @@ import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
 import { reasonText } from './reason'
 import { ZoomImage } from './ZoomImage'
+import { EdgeArrow } from './EdgeArrow'
 import { useSlippedTap } from './slippedTap'
 import { ShotDetails } from './ShotDetails'
 import { useStored } from '../settings'
@@ -13,7 +14,7 @@ import { fullImageUrl, preload, screenImageUrl } from './fullImages'
 import { startViewing } from '../priority'
 import { Hint } from './Hint'
 import { hintSeen, hintShown, useHint } from '../hints'
-import { IconArrowLeft, IconArrowRight, IconFullscreen, IconFullscreenEnd } from './Icons'
+import { IconArrowLeft, IconArrowRight, IconClose, IconFullscreen, IconFullscreenEnd } from './Icons'
 import { thumbUrl } from '../thumbs'
 import { openPhoto } from '../photoFile'
 
@@ -49,6 +50,9 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const url = file && shown?.file === file ? shown.url : ''
   const closeRef = useRef<HTMLButtonElement>(null)
   const wide = useWide()
+  // Touch screens page by swipe and show the photo alone by tap: the row of buttons is not there. Small arrows and a
+  // cross on the photo stay, for people who cannot swipe, use a screen reader or have no back button.
+  const touch = isTouch()
   const slippedTap = useSlippedTap()
   // Open or closed as last time; at first open on wide screens.
   const [rating, setRating] = useStored<boolean | null>('ratingDetails', null, (v): v is boolean | null => v === null || typeof v === 'boolean')
@@ -137,32 +141,44 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
 
   const prev = () => { if (index > 0) onIndex(index - 1) }
   const next = () => { if (index < list.length - 1) onIndex(index + 1) }
+  const page = (dir: -1 | 1) => (dir < 0 ? prev() : next())
 
   return (
-    <div ref={root} className={immersive ? 'viewer immersive' : 'viewer'} role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
+    <div ref={root} className={['viewer', immersive && 'immersive', touch && 'touch'].filter(Boolean).join(' ')} role="dialog" aria-modal="true" aria-label={t('viewer.label')}>
       {/* Alone on black, the space beside the photo shows the photo itself, blurred and dark, instead of black bars. */}
       {immersive && thumbUrl(p) && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(thumbUrl(p))})` }} />}
       {p && (
         <ZoomImage
-          key={p.id} src={url} full={file && fullImageUrl(file)} placeholder={thumbUrl(p)} ratio={p.width / p.height || 1.5} onSwipe={(d) => (d < 0 ? prev() : next())}
+          key={p.id} src={url} full={file && fullImageUrl(file)} placeholder={thumbUrl(p)} ratio={p.width / p.height || 1.5} onSwipe={page}
           // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
           onTap={(onPhoto) => (immersive || onPhoto ? tapPhoto() : onClose())}
         />
       )}
+      {touch && !immersive && (
+        <button type="button" className="edge cross" ref={closeRef} aria-label={t('viewer.close')} onClick={onClose}><span><IconClose /></span></button>
+      )}
+      {touch && !immersive && list.length > 1 && (
+        <>
+          <EdgeArrow dir={-1} label={t('viewer.prev')} disabled={index === 0} onPage={page} />
+          <EdgeArrow dir={1} label={t('viewer.next')} disabled={index >= list.length - 1} onPage={page} />
+        </>
+      )}
       {showHint && <Hint id="viewer" className="on-photo" text={t(isTouch() ? 'hint.viewerTouch' : 'hint.viewerKeys')} />}
       <div className="side">
         {/* Buttons first, in rows of fixed height, so they stay in place from photo to photo. */}
-        <div className="nav">
-          <button type="button" aria-label={t('viewer.prev')} disabled={index === 0} onClick={prev}><IconArrowLeft /></button>
-          <button type="button" aria-label={t('viewer.next')} disabled={index >= list.length - 1} onClick={next}><IconArrowRight /></button>
-          {canFullscreen && (
-            <button
-              type="button" className="full" aria-keyshortcuts="F" onClick={toggleFullscreen}
-              aria-label={t(fullscreen ? 'viewer.fullscreenEnd' : 'viewer.fullscreen')} title={t(fullscreen ? 'viewer.fullscreenEnd' : 'viewer.fullscreen') + ' (F)'}
-            >{fullscreen ? <IconFullscreenEnd /> : <IconFullscreen />}</button>
-          )}
-          <button type="button" ref={closeRef} onClick={onClose}>{t('viewer.close')}</button>
-        </div>
+        {!touch && (
+          <div className="nav">
+            <button type="button" aria-label={t('viewer.prev')} disabled={index === 0} onClick={prev}><IconArrowLeft /></button>
+            <button type="button" aria-label={t('viewer.next')} disabled={index >= list.length - 1} onClick={next}><IconArrowRight /></button>
+            {canFullscreen && (
+              <button
+                type="button" className="full" aria-keyshortcuts="F" onClick={toggleFullscreen}
+                aria-label={t(fullscreen ? 'viewer.fullscreenEnd' : 'viewer.fullscreen')} title={t(fullscreen ? 'viewer.fullscreenEnd' : 'viewer.fullscreen') + ' (F)'}
+              >{fullscreen ? <IconFullscreenEnd /> : <IconFullscreen />}</button>
+            )}
+            <button type="button" ref={closeRef} onClick={onClose}>{t('viewer.close')}</button>
+          </div>
+        )}
         {/* The main button spans the row like the buttons above; ↺ takes its place at the end only when the user decided. */}
         <div className="act">
           <button type="button" className="primary" onClick={() => onToggle(p)}>{inAlbum ? t('viewer.remove') : t('viewer.add')}</button>

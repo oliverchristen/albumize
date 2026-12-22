@@ -297,6 +297,17 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .viewer .nav { display: flex; gap: 8px; }
 .viewer .nav button { flex: 1; padding: 0 10px; display: grid; place-items: center; }
 .viewer .nav .full { flex: 0 0 48px; padding: 0; }
+/* Small arrows on the edges of the photo and a cross in its corner (touch screens). The button is larger than the circle that shows. */
+.viewer figure, .viewer .edge { grid-area: 1 / 1; }
+.viewer .edge { align-self: center; z-index: 1; width: 48px; height: 64px; padding: 0; background: none; touch-action: none; }
+.viewer .edge.prev { justify-self: start; }
+.viewer .edge.next { justify-self: end; }
+.viewer .edge.cross { align-self: start; justify-self: end; height: 48px; margin-top: env(safe-area-inset-top); }
+.viewer .edge span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgb(18 17 26 / 0.5); }
+.viewer .edge svg { width: 18px; height: 18px; }
+/* At the first and last photo, and over a zoomed photo, touches go to the photo. */
+.viewer .edge:disabled { opacity: 0; pointer-events: none; }
+.viewer figure.zoomed ~ .edge:not(.cross) { visibility: hidden; }
 /* Only the photo, on black: a tap brings the rest back. */
 .viewer.immersive { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); background: #000; }
 .viewer.immersive .side { display: none; }
@@ -352,7 +363,10 @@ html:has(.viewer.immersive) { background: #000; }
   .viewer { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; }
   .viewer figure { padding: 8px; }
   /* A fixed height: the photo and the buttons do not move when the text below them changes. */
-  .viewer .side { height: 44dvh; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
+  .viewer { --side: 44dvh; }
+  /* One row of buttons less: its height goes to the photo. */
+  .viewer.touch { --side: max(44dvh - 56px, 150px); }
+  .viewer .side { height: var(--side); padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } button:hover, .button:hover { transform: none; } }
 .manual { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 0 12px; padding: 8px 8px 8px 16px; background: var(--butter); border-radius: 16px; font-size: 14px; }
@@ -413,7 +427,7 @@ button.share-app.link:hover { transform: none; }
 .viewer .tip.on-photo button { background: transparent; }
 @media (max-width: 900px) {
   .tip { bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .viewer .tip.on-photo { left: 50%; bottom: calc(44dvh + 16px); max-width: calc(100% - 32px); }
+  .viewer .tip.on-photo { left: 50%; bottom: calc(var(--side) + 16px); max-width: calc(100% - 32px); }
 }
 .ml-line { overflow-wrap: anywhere; user-select: text; }
 .ml-line button.link, .status-line button.link { min-height: 0; height: auto; padding: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; box-shadow: none; font-size: inherit; }
