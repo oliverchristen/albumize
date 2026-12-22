@@ -20,10 +20,18 @@ function watch(el: Element, show: () => void) {
   return () => { shows.delete(el); observer!.unobserve(el) }
 }
 
-/** A photo's thumbnail in a grid. */
-export function Thumb({ photo }: { photo: Photo }) {
+/** Photos at the start of a view that show at once: more than one screen on a large monitor. */
+const EAGER = 40
+
+/**
+ * A photo's thumbnail in a grid. `index` is its place in the view: the first ones have their URL from the first render
+ * on and are drawn as soon as they are loaded, so they do not pop in after the page.
+ */
+export function Thumb({ photo, index }: { photo: Photo; index: number }) {
   const ref = useRef<HTMLImageElement>(null)
-  const [near, setNear] = useState(false)
+  // Only the place when the photo first shows counts: a photo that moves down later keeps its picture.
+  const [eager] = useState(index < EAGER)
+  const [near, setNear] = useState(eager)
   useEffect(() => (ref.current && !near ? watch(ref.current, () => setNear(true)) : undefined), [near])
-  return <img ref={ref} src={near ? thumbUrl(photo) : undefined} alt="" />
+  return <img ref={ref} fetchPriority={eager ? 'high' : undefined} decoding={eager ? 'sync' : undefined} src={near ? thumbUrl(photo) : undefined} alt="" />
 }

@@ -47,7 +47,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     return (
       <div key={p.id} data-photo={p.id} className={'photo' + (inAlbum ? ' in' : ' out')}>
         <button type="button" className="open" onClick={() => onOpen(list, i)} aria-label={t('views.open', { name: p.file?.name ?? p.name })}>
-          <Thumb photo={p} />
+          <Thumb photo={p} index={i} />
           <span className="score">{Math.round((r?.total ?? 0) * 100)}</span>
           {o && <span className="pin">{o === 'in' ? t('views.pinIn') : t('views.pinOut')}</span>}
           <span className="meta">{reasonText(t, r?.reason) || '\u00a0'}</span>
