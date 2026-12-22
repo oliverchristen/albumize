@@ -90,6 +90,7 @@ export default function App() {
   // The open viewer is a history entry (#photo), so the back button of the browser or phone closes it instead of
   // leaving the page. Paging through photos does not add entries.
   const viewerOpen = viewer !== null
+  const showing = viewer?.show === true
   // Keyboard focus stays inside the open viewer and goes back to the photo it was opened from. The photo is taken
   // before the viewer's own effect moves the focus into it.
   const opener = useRef<HTMLElement | null>(null)
@@ -98,7 +99,7 @@ export default function App() {
   }, [viewerOpen])
   useEffect(() => {
     if (!viewerOpen) { releaseFullImages(); settleHints(); return }
-    if (history.state?.viewer !== true) history.pushState({ viewer: true }, '', withHash('#photo'))
+    if (history.state?.viewer !== true) history.pushState({ viewer: true, show: showing }, '', withHash('#photo'))
     const back = () => setViewer(null)
     window.addEventListener('popstate', back)
     const trap = (e: KeyboardEvent) => {
@@ -122,7 +123,7 @@ export default function App() {
       // Closed by a button: take our entry off again.
       if (history.state?.viewer === true) history.back()
     }
-  }, [viewerOpen])
+  }, [viewerOpen, showing])
   const [toast, setToastText] = useState('')
   // A photo just taken out of the album with its tick, with the choice it had before, for the undo note.
   const [undo, setUndo] = useState<{ key: string, before?: Override } | null>(null)
@@ -138,7 +139,8 @@ export default function App() {
   }, [t, i18n.language, working])
   const busy = pipeline.photos.length > 0 && !pipeline.finished
   useEffect(() => setAnalysing(busy), [busy])
-  useEffect(() => { keepScreenOn(busy && !pipeline.paused) }, [busy, pipeline.paused, version])
+  // Also while the album is shown to others: they talk about a photo longer than the screen stays on.
+  useEffect(() => { keepScreenOn((busy && !pipeline.paused) || showing) }, [busy, pipeline.paused, version, showing])
   // Another tab working on the photos: 'busy' when this tab starts while it runs, 'lost' when it takes over.
   const [otherTab, setOtherTab] = useState<'' | 'busy' | 'lost'>('')
   const [tabNote, setTabNote] = useState(false)
@@ -362,10 +364,16 @@ export default function App() {
   }
   useEffect(syncAddress)
 
-  const showing = { view, sort, cause }
   const openAt = (p: Photo) => {
-    const list = viewList(pipeline.photos, result, showing, p)
-    setViewer(startAt(list, list.indexOf(p)))
+    // After a reload or "forward", the history knows that the album was being shown.
+    const show = history.state?.show === true
+    const list = viewList(pipeline.photos, result, show ? { view: 'selected', sort, cause: '' } : { view, sort, cause }, p)
+    setViewer(startAt(list, list.indexOf(p), show))
+  }
+  /** "Show album": only the photos of the album, full screen, from the first one on. */
+  const showAlbum = () => {
+    const list = viewList(pipeline.photos, result, { view: 'selected', sort, cause: '' })
+    if (list.length) setViewer(startAt(list, 0, true))
   }
   const findPhoto = (album: string, id?: string) => (id ? pipeline.photos.find((p) => photoId(album, p.key) === id) : undefined)
   // The place of the address: the photo opens as soon as it is there, then the overview behind it scrolls to its spot.
@@ -523,7 +531,7 @@ export default function App() {
             <div className="layout">
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
-                sort={sort} onToast={setToast} album={album} onRename={rename} onPause={pause} onExport={() => setAtExport(true)}
+                sort={sort} onToast={setToast} album={album} onRename={rename} onPause={pause} onExport={() => setAtExport(true)} onShowAlbum={showAlbum}
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
                 onShow={(v, c = '') => {
                   setView(v); setCause(c); setAtExport(false)
@@ -534,7 +542,7 @@ export default function App() {
                 photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false) }}
                 sort={sort} onSort={setSort} onOpen={(list, index) => { hintSeen('grid'); setViewer(startAt(list, index)) }} onToggle={tick}
                 onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }}
-                cause={cause} onCause={setCause}
+                cause={cause} onCause={setCause} onShow={showAlbum}
               />
             </div>
           )}
@@ -560,8 +568,8 @@ export default function App() {
       )}
       {viewer && (
         <Viewer
-          list={viewer.list} index={viewer.index} result={result} overrides={overrides}
-          onIndex={(index) => setViewer(startAt(viewer.base, index))} onClose={() => setViewer(null)}
+          list={viewer.list} index={viewer.index} show={viewer.show} result={result} overrides={overrides}
+          onIndex={(index) => setViewer(startAt(viewer.base, index, viewer.show))} onClose={() => setViewer(null)}
           onToggle={toggle} onAutomatic={automatic} onSimilar={(p) => setViewer(showSimilar(viewer, p))}
         />
       )}

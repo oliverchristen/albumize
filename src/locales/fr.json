@@ -25,11 +25,13 @@
     "similar": "Les rafales et les photos presque identiques sont regroupées. Seule la meilleure de chaque groupe reste.",
     "beautyTitle": "Attrait",
     "beauty": "Note esthétique avec le modèle ouvert LAION, plus sourires, couleurs et composition.",
+    "showTitle": "Montrer ou imprimer",
+    "show": "Après les vacances, montre seulement les meilleures photos : « Montrer l’album » les ouvre en plein écran, sans notes ni photos écartées. Ou exporte l’album pour un livre photo.",
     "noImages": "Aucun nouveau fichier image trouvé.",
     "titleTouch": "Choisis des photos pour ton album",
     "filesTouch": "Choisir des photos",
     "headline": "Les plus belles photos pour ton album, choisies parmi des centaines.",
-    "lead": "Nettes, bien exposées, yeux ouverts et sans doublons. Tes photos restent sur ton appareil, tout se passe dans le navigateur.",
+    "lead": "Nettes, bien exposées, yeux ouverts et sans doublons. À montrer après les vacances ou pour un livre photo. Tes photos restent sur ton appareil, tout se passe dans le navigateur.",
     "reading": "Lecture du dossier … {{count}} photos trouvées",
     "readFailed": "Le dossier n’a pas pu être lu : {{error}}",
     "cloud": "Depuis le cloud",
@@ -90,7 +92,7 @@
     "singleFiles_one": "{{count}} photo choisie",
     "singleFiles_many": "{{count}} photos choisies",
     "singleFiles_other": "{{count}} photos choisies",
-    "finished": "Terminé. Vérifie la sélection ci-dessous et échange des photos si tu veux. Ensuite, exporte l’album.",
+    "finished": "Terminé. Vérifie la sélection ci-dessous et échange des photos si tu veux. Ensuite, montre ou exporte l’album.",
     "toExport": "Vers l’export",
     "errorsOffline": "Hors ligne : les photos qui sont seulement dans le cloud (p. ex. OneDrive) ne sont pas accessibles. Enregistre-les d’abord sur l’appareil."
   },
@@ -190,6 +192,7 @@
     "pinOut": "exclue",
     "removed": "Retirée de l’album.",
     "undo": "Annuler",
+    "show": "Montrer l’album",
     "causes": "Raisons",
     "allCauses": "Toutes",
     "flagged": "avec défauts",
@@ -338,8 +341,12 @@
         ]
       },
       {
-        "title": "Exporter l’album",
+        "title": "Montrer et exporter l’album",
         "items": [
+          {
+            "q": "Puis-je montrer l’album sans l’exporter ?",
+            "a": "Oui. Touche « Montrer l’album » au-dessus des photos. Les photos de ton album s’affichent en plein écran, à partir de la première. Les notes et les photos écartées ne sont pas visibles.\n\n- **Téléphone et tablette :** balaie sur le côté pour la photo suivante, vers le bas pour terminer.\n- **Ordinateur :** parcours les photos avec ← et →, termine avec Échap.\n- **Agrandir :** touche deux fois la photo ou double-clique dessus.\n- **Ordre :** comme dans la vue d’ensemble, par exemple par date de prise de vue."
+          },
           {
             "q": "Albumize fonctionne-t-il avec les livres photo ?",
             "a": "Oui. Albumize copie les originaux choisis dans un nouveau dossier ou un fichier ZIP. Si tu veux, les noms de fichiers reçoivent un numéro (001_…), pour que les logiciels de livre photo gardent l’ordre."
@@ -523,6 +530,8 @@
     "gridTouch": "Touche une photo pour l’afficher en grand. Avec ✓, tu la mets dans l’album ou tu l’en retires.",
     "gridMouse": "Clique sur une photo pour l’afficher en grand. Avec ✓, tu la mets dans l’album ou tu l’en retires.",
     "viewerTouch": "Balaie sur le côté pour la photo suivante, vers le bas pour la vue d’ensemble. Touche la photo pour la voir seule.",
-    "viewerKeys": "Avec ← et →, tu passes d’une photo à l’autre. Avec F, tu vois la photo seule."
+    "viewerKeys": "Avec ← et →, tu passes d’une photo à l’autre. Avec F, tu vois la photo seule.",
+    "showTouch": "Balaie sur le côté pour la photo suivante, vers le bas pour terminer. Un toucher affiche ou masque les boutons.",
+    "showKeys": "Avec ← et →, tu parcours l’album. Échap pour terminer."
   }
 }

@@ -234,6 +234,9 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .tabs button[aria-selected='true'] { background: var(--accent); color: var(--accent-ink); }
 .tabs .count { display: inline-block; font-weight: 800; opacity: 0.7; margin-left: 2px; font-variant-numeric: tabular-nums; text-align: left; }
 .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.toolbar select { min-width: 0; text-overflow: ellipsis; }
+.toolbar .show { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; }
+.toolbar .show svg { width: 18px; height: 18px; }
 #views { scroll-margin-top: 8px; }
 #export { scroll-margin-top: 16px; }
 .causes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
@@ -415,6 +418,7 @@ html:has(.viewer.immersive) { background: #000; }
 .faq .answer li { margin-bottom: 6px; }
 .faq .answer b { color: var(--ink); }
 .faq .answer > :last-child { margin-bottom: 0; }
+.row.pause { flex-wrap: wrap; justify-content: flex-start; }
 .pause button { min-height: 36px; padding: 0 16px; font-size: 14px; }
 
 /* Numbers that change while photos load keep their width. */
@@ -435,5 +439,7 @@ button.share-app.link:hover { transform: none; }
   .tip { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .viewer .tip.on-photo { left: 50%; bottom: calc(var(--side) + 16px); max-width: calc(100% - 32px); }
 }
+/* No side bar while the album is shown. */
+.viewer.immersive .tip.on-photo { left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: min(480px, calc(100% - 32px)); }
 .ml-line { overflow-wrap: anywhere; user-select: text; }
 .ml-line button.link, .status-line button.link { min-height: 0; height: auto; padding: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; box-shadow: none; font-size: inherit; }

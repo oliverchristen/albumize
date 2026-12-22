@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
 import { canPickFolder, mayRead, pickFolder, readable, readDrop, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
-import { IconCheck, IconCode, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
+import { IconCheck, IconCode, IconFullscreen, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch, touchSystem } from './media'
 import { policyUrl } from '../i18n'
 import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
@@ -371,6 +371,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
         <li><span className="icon"><IconSharp /></span><b>{t('drop.qualityTitle')}</b>{t('drop.quality')}</li>
         <li><span className="icon"><IconSimilar /></span><b>{t('drop.similarTitle')}</b>{t('drop.similar')}</li>
         <li><span className="icon"><IconSpark /></span><b>{t('drop.beautyTitle')}</b>{t('drop.beauty')}</li>
+        <li><span className="icon"><IconFullscreen /></span><b>{t('drop.showTitle')}</b>{t('drop.show')}</li>
       </ul>
       <section className="privacy-band">
         <span className="icon"><IconShield /></span>

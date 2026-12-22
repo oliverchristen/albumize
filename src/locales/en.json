@@ -24,11 +24,13 @@
     "similar": "Bursts and near-identical photos are grouped. Only the best of each group stays.",
     "beautyTitle": "Attractiveness",
     "beauty": "Aesthetic rating with the open LAION model, plus smiles, colour and composition.",
+    "showTitle": "Show or print",
+    "show": "After the holidays, show only the best photos: “Show album” opens them full screen, without ratings or sorted-out photos. Or export the album for a photo book.",
     "noImages": "No new image files found.",
     "titleTouch": "Choose photos for your album",
     "filesTouch": "Choose photos",
     "headline": "The best photos for your album, picked from hundreds.",
-    "lead": "Sharp, well exposed, eyes open and no duplicates. Your photos stay on your device; everything runs in the browser.",
+    "lead": "Sharp, well exposed, eyes open and no duplicates. To show after the holidays or for a photo book. Your photos stay on your device; everything runs in the browser.",
     "reading": "Reading the folder … {{count}} photos found",
     "readFailed": "The folder could not be read: {{error}}",
     "cloud": "From the cloud",
@@ -87,7 +89,7 @@
     "errorsLine_other": "{{count}} photos cannot be read.",
     "singleFiles_one": "1 photo picked",
     "singleFiles_other": "{{count}} photos picked",
-    "finished": "Done. Check the choice below and swap photos if you like. Then export the album.",
+    "finished": "Done. Check the choice below and swap photos if you like. Then show or export the album.",
     "toExport": "Go to export",
     "errorsOffline": "Offline: photos that are only in the cloud (e.g. OneDrive) cannot be reached. Save them on the device first."
   },
@@ -187,6 +189,7 @@
     "pinOut": "kept out",
     "removed": "Removed from the album.",
     "undo": "Undo",
+    "show": "Show album",
     "causes": "Reasons",
     "allCauses": "All",
     "flagged": "with flaws",
@@ -333,8 +336,12 @@
         ]
       },
       {
-        "title": "Exporting the album",
+        "title": "Showing and exporting the album",
         "items": [
+          {
+            "q": "Can I show the album without exporting it?",
+            "a": "Yes. Tap “Show album” above the photos. The photos of your album appear full screen, starting with the first. Ratings and sorted-out photos are not visible.\n\n- **Phone and tablet:** Swipe sideways for the next photo, down to finish.\n- **Computer:** Go through the photos with ← and →, finish with Esc.\n- **Zoom:** Double-tap or double-click the photo.\n- **Order:** as in the overview, for example by capture time."
+          },
           {
             "q": "Does Albumize work with photo books?",
             "a": "Yes. Albumize copies the chosen originals into a new folder or a ZIP file. File names can carry a number (001_…), so photo book software keeps the order."
@@ -518,6 +525,8 @@
     "gridTouch": "Tap a photo to see it large. Tap ✓ to put it in the album or take it out.",
     "gridMouse": "Click a photo to see it large. Click ✓ to put it in the album or take it out.",
     "viewerTouch": "Swipe sideways for the next photo, down for the overview. Tap the photo to see it alone.",
-    "viewerKeys": "Use ← and → to go through the photos. Press F to see the photo alone."
+    "viewerKeys": "Use ← and → to go through the photos. Press F to see the photo alone.",
+    "showTouch": "Swipe sideways for the next photo, down to finish. A tap shows or hides the buttons.",
+    "showKeys": "Use ← and → to go through the album. Esc ends it."
   }
 }

@@ -24,11 +24,13 @@
     "similar": "Serien und fast gleiche Fotos werden gruppiert. Pro Gruppe bleibt nur das beste.",
     "beautyTitle": "Attraktivität",
     "beauty": "Ästhetik-Bewertung mit dem offenen LAION-Modell, dazu Lächeln, Farbe und Bildaufbau.",
+    "showTitle": "Zeigen oder drucken",
+    "show": "Zeig nach den Ferien nur die besten Fotos: „Album zeigen“ öffnet sie im Vollbild, ohne Bewertungen und aussortierte Fotos. Oder exportiere das Album fürs Fotobuch.",
     "noImages": "Keine neuen Bilddateien gefunden.",
     "titleTouch": "Fotos für dein Album wählen",
     "filesTouch": "Fotos wählen",
     "headline": "Aus hunderten Fotos die schönsten für dein Album.",
-    "lead": "Scharf, gut belichtet, Augen offen und keine Doppelten. Deine Fotos bleiben auf deinem Gerät, alles läuft im Browser.",
+    "lead": "Scharf, gut belichtet, Augen offen und keine Doppelten. Zum Zeigen nach den Ferien oder fürs Fotobuch. Deine Fotos bleiben auf deinem Gerät, alles läuft im Browser.",
     "reading": "Ordner wird gelesen … {{count}} Fotos gefunden",
     "readFailed": "Der Ordner konnte nicht gelesen werden: {{error}}",
     "cloud": "Aus der Cloud",
@@ -87,7 +89,7 @@
     "errorsLine_other": "{{count}} Fotos sind nicht lesbar.",
     "singleFiles_one": "1 einzeln gewähltes Foto",
     "singleFiles_other": "{{count}} einzeln gewählte Fotos",
-    "finished": "Fertig. Prüfe unten die Auswahl und tausche Fotos, wenn du willst. Dann exportiere das Album.",
+    "finished": "Fertig. Prüfe unten die Auswahl und tausche Fotos, wenn du willst. Dann zeig oder exportiere das Album.",
     "toExport": "Zum Export",
     "errorsOffline": "Offline: Fotos, die nur in der Cloud liegen (z. B. OneDrive), sind nicht erreichbar. Speichere sie vorher auf dem Gerät."
   },
@@ -187,6 +189,7 @@
     "pinOut": "fix raus",
     "removed": "Aus dem Album entfernt.",
     "undo": "Rückgängig",
+    "show": "Album zeigen",
     "causes": "Gründe",
     "allCauses": "Alle",
     "flagged": "mit Mängeln",
@@ -333,8 +336,12 @@
         ]
       },
       {
-        "title": "Album exportieren",
+        "title": "Album zeigen und exportieren",
         "items": [
+          {
+            "q": "Kann ich das Album zeigen, ohne es zu exportieren?",
+            "a": "Ja. Tippe über den Fotos auf „Album zeigen“. Die Fotos deines Albums erscheinen im Vollbild, das erste zuerst. Bewertungen und aussortierte Fotos sind nicht zu sehen.\n\n- **Handy und Tablet:** Wische zur Seite für das nächste Foto, nach unten zum Beenden.\n- **Computer:** Blättere mit ← und →, beende mit Esc.\n- **Vergrössern:** Tippe oder klicke doppelt auf das Foto.\n- **Reihenfolge:** wie in der Übersicht, zum Beispiel nach Aufnahmezeit."
+          },
           {
             "q": "Funktioniert Albumize mit Fotobüchern?",
             "a": "Ja. Albumize kopiert die gewählten Originale in einen neuen Ordner oder in eine ZIP-Datei. Die Dateinamen bekommen auf Wunsch eine Nummer (001_…), damit Fotobuch-Programme die Reihenfolge behalten."
@@ -518,6 +525,8 @@
     "gridTouch": "Tippe auf ein Foto, um es gross zu sehen. Mit ✓ legst du es ins Album oder nimmst es heraus.",
     "gridMouse": "Klicke auf ein Foto, um es gross zu sehen. Mit ✓ legst du es ins Album oder nimmst es heraus.",
     "viewerTouch": "Wische zur Seite für das nächste Foto, nach unten für die Übersicht. Tippe auf das Foto, um es allein zu sehen.",
-    "viewerKeys": "Mit ← und → blätterst du durch die Fotos. Mit F siehst du das Foto allein."
+    "viewerKeys": "Mit ← und → blätterst du durch die Fotos. Mit F siehst du das Foto allein.",
+    "showTouch": "Wische zur Seite für das nächste Foto, nach unten zum Beenden. Ein Tippen zeigt oder versteckt die Knöpfe.",
+    "showKeys": "Mit ← und → blätterst du durch das Album. Esc beendet."
   }
 }
