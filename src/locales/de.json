@@ -83,8 +83,6 @@
   "stats": {
     "analysis": "Fortschritt der Analyse",
     "selected": "Ausgewählt",
-    "photos": "Alle Fotos",
-    "groups": "Ähnliche Gruppen",
     "progress": "Analyse {{done}} von {{all}}",
     "done": "{{all}} Fotos analysiert",
     "errors": "{{count}} nicht lesbar",
@@ -92,9 +90,8 @@
     "keepOpen": "Lass die Seite offen und den Bildschirm an.",
     "left": "Noch etwa {{minutes}} Min.",
     "upgrade": "Genauer analysieren (Genau)",
-    "rest": "Nicht gewählt",
     "leftUnknown": "Restzeit wird berechnet …",
-    "leftReading": "Noch mindestens {{minutes}} Min., der Ordner wird noch gelesen.",
+    "leftReading": "Noch mindestens {{minutes}} Min.",
     "waitModels": "Die Analyse beginnt, sobald alles geladen ist.",
     "opening": "Ordner wird gelesen: {{read}} von {{all}} Fotos geöffnet.",
     "pace": "{{analysed}} Fotos pro Sekunde",
@@ -104,14 +101,31 @@
     "paceSteps": "Pro Foto in ms: Öffnen {{open}}, Lesen {{read}}, Dekodieren {{decode}}, Messen {{measure}}, Vorschau {{thumb}}.",
     "paused": "Pausiert: Albumize arbeitet in einem anderen Tab.",
     "progressReading": "Analyse {{done}} von {{all}}+",
-    "reading": "Der Ordner wird noch gelesen, es kommen weitere Fotos dazu.",
+    "reading": "Der Ordner wird noch gelesen.",
     "errorsLine_one": "1 Foto ist nicht lesbar.",
     "errorsLine_other": "{{count}} Fotos sind nicht lesbar.",
     "singleFiles_one": "1 einzeln gewähltes Foto",
     "singleFiles_other": "{{count}} einzeln gewählte Fotos",
     "finished": "Fertig. Prüfe unten die Auswahl und tausche Fotos, wenn du willst. Dann zeig oder exportiere das Album.",
-    "toExport": "Zum Export",
     "errorsOffline": "Offline: Fotos, die nur in der Cloud liegen (z. B. OneDrive), sind nicht erreichbar. Speichere sie vorher auf dem Gerät."
+  },
+  "unreadable": {
+    "title_one": "1 Foto ist nicht lesbar",
+    "title_other": "{{count}} Fotos sind nicht lesbar",
+    "list": "Nicht lesbare Fotos",
+    "more": "und {{n}} weitere",
+    "access": "Kein Zugriff",
+    "accessHint": "Die Datei liess sich nicht öffnen. Sie wurde verschoben oder gelöscht, liegt nur in der Cloud, oder das Laufwerk ist getrennt.",
+    "empty": "Leere Datei",
+    "emptyHint": "Die Datei hat 0 Byte. Hol das Foto aus einer Sicherung oder kopiere es nochmals.",
+    "broken": "Wahrscheinlich beschädigt",
+    "brokenHint": "Die Datei ist ein Bild, aber der Browser kann es nicht öffnen. Oft fehlt ein Teil nach einer abgebrochenen Kopie.",
+    "heic": "HEIC",
+    "heicHint": "Dieser Browser kann HEIC nicht öffnen. Nimm Safari oder wandle die Fotos in JPEG um.",
+    "unknown": "Kein bekanntes Bildformat",
+    "unknownHint": "Der Name klingt nach einem Foto, der Inhalt ist aber keines, das Albumize kennt.",
+    "stopped": "Analyse abgebrochen",
+    "stoppedHint": "Der Browser kam mit diesem Foto nicht zurecht, zum Beispiel weil der Speicher nicht reichte."
   },
   "ml": {
     "off": "Einfache Analyse: Messwerte für Ähnlichkeit und Ästhetik.",
@@ -195,7 +209,8 @@
     "shareHint": "Der Browser teilt höchstens {{n}} Fotos auf einmal. Tippe nach jedem Paket wieder auf „Teilen“ und wähle dieselbe App.",
     "name": "Name des Albums",
     "rename": "Zum Umbenennen tippen",
-    "folderHint": "Wähle den Ordner „Pictures“ (Bilder). Darin entsteht der Ordner „{{name}}“. Samsung Galerie und Google Fotos zeigen ihn als Album."
+    "folderHint": "Wähle den Ordner „Pictures“ (Bilder). Darin entsteht der Ordner „{{name}}“. Samsung Galerie und Google Fotos zeigen ihn als Album.",
+    "folderHintComputer": "Wähle zum Beispiel den Ordner „Bilder“. Darin entsteht der Ordner „{{name}}“ mit den Fotos."
   },
   "views": {
     "selected": "Ausgewählt",

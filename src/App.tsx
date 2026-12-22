@@ -559,12 +559,8 @@ export default function App() {
             <div className="layout">
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
-                sort={sort} onToast={setToast} album={album} onRename={rename} onPause={pause} onExport={() => setAtExport(true)} onShowAlbum={showAlbum}
+                sort={sort} onToast={setToast} album={album} onRename={rename} onPause={pause} onExport={() => setAtExport(true)}
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
-                onShow={(v, c = '') => {
-                  setView(v); setCause(c); setAtExport(false)
-                  requestAnimationFrame(() => scrollToId('views'))
-                }}
               />
               <Results
                 photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false) }}

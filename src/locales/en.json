@@ -83,8 +83,6 @@
   "stats": {
     "analysis": "Progress of the analysis",
     "selected": "Selected",
-    "photos": "All photos",
-    "groups": "Similar groups",
     "progress": "Analysing {{done}} of {{all}}",
     "done": "{{all}} photos analysed",
     "errors": "{{count}} unreadable",
@@ -92,9 +90,8 @@
     "keepOpen": "Keep the page open and the screen on.",
     "left": "About {{minutes}} min left",
     "upgrade": "Analyse more precisely (Precise)",
-    "rest": "Not chosen",
     "leftUnknown": "Working out the time left …",
-    "leftReading": "At least {{minutes}} min left, still reading the folder.",
+    "leftReading": "At least {{minutes}} min left.",
     "waitModels": "The analysis starts once everything is loaded.",
     "opening": "Reading the folder: {{read}} of {{all}} photos open.",
     "pace": "{{analysed}} photos per second",
@@ -104,14 +101,31 @@
     "paceSteps": "Per photo in ms: open {{open}}, read {{read}}, decode {{decode}}, measure {{measure}}, thumbnail {{thumb}}.",
     "paused": "Paused: Albumize is working in another tab.",
     "progressReading": "Analysing {{done}} of {{all}}+",
-    "reading": "Still reading the folder, more photos are coming.",
+    "reading": "Still reading the folder.",
     "errorsLine_one": "1 photo cannot be read.",
     "errorsLine_other": "{{count}} photos cannot be read.",
     "singleFiles_one": "1 photo picked",
     "singleFiles_other": "{{count}} photos picked",
     "finished": "Done. Check the choice below and swap photos if you like. Then show or export the album.",
-    "toExport": "Go to export",
     "errorsOffline": "Offline: photos that are only in the cloud (e.g. OneDrive) cannot be reached. Save them on the device first."
+  },
+  "unreadable": {
+    "title_one": "1 photo cannot be read",
+    "title_other": "{{count}} photos cannot be read",
+    "list": "Unreadable photos",
+    "more": "and {{n}} more",
+    "access": "No access",
+    "accessHint": "The file could not be opened. It was moved or deleted, is only in the cloud, or the drive is disconnected.",
+    "empty": "Empty file",
+    "emptyHint": "The file has 0 bytes. Take the photo from a backup or copy it again.",
+    "broken": "Probably damaged",
+    "brokenHint": "The file is an image, but the browser cannot open it. Often a part is missing after an interrupted copy.",
+    "heic": "HEIC",
+    "heicHint": "This browser cannot open HEIC. Use Safari or convert the photos to JPEG.",
+    "unknown": "No known image format",
+    "unknownHint": "The name looks like a photo, but the content is none that Albumize knows.",
+    "stopped": "Analysis stopped",
+    "stoppedHint": "The browser could not cope with this photo, for example because the memory was not enough."
   },
   "ml": {
     "off": "Simple analysis: measures for similarity and aesthetics.",
@@ -195,7 +209,8 @@
     "shareHint": "The browser shares at most {{n}} photos at a time. After each packet, tap “Share” again and pick the same app.",
     "name": "Album name",
     "rename": "Tap to rename",
-    "folderHint": "Choose the “Pictures” folder. Albumize creates the folder “{{name}}” in it. Samsung Gallery and Google Photos show it as an album."
+    "folderHint": "Choose the “Pictures” folder. Albumize creates the folder “{{name}}” in it. Samsung Gallery and Google Photos show it as an album.",
+    "folderHintComputer": "Choose the “Pictures” folder, for example. Albumize creates the folder “{{name}}” with the photos in it."
   },
   "views": {
     "selected": "Selected",

@@ -1,13 +1,15 @@
 // Decodes one photo, measures it and makes a thumbnail. Runs as a Web Worker; the photo never leaves the device.
 import { exifInfo, exifTime, jpegSize, type ShotInfo } from './exif'
 import { analyze } from './metrics'
+import { decodeProblem } from './problem'
+import type { Problem } from './types'
 
 export interface WorkerRequest { id: number; file: File }
 /** Milliseconds per step, for the pace shown while working. */
 export interface Steps { read: number; decode: number; measure: number; thumb: number }
 export type WorkerResponse =
   | { id: number; ok: true; width: number; height: number; time: number; shot: ShotInfo | null; thumb: Blob; bitmap: ImageBitmap; metrics: ReturnType<typeof analyze>; steps: Steps }
-  | { id: number; ok: false; error: string }
+  | { id: number; ok: false; problem: Problem; error: string }
 
 /** Halves the image step by step (sharper than one big downscale), then scales to `target` on the long side. */
 function downscale(src: CanvasImageSource, w: number, h: number, target: number): OffscreenCanvas {
@@ -32,10 +34,12 @@ const scope = self as unknown as { postMessage(msg: WorkerResponse, transfer?: T
 
 scope.onmessage = async (e) => {
   const { id, file } = e.data
+  // Where the work is when it fails tells why (see `Problem`).
+  let whole: ArrayBuffer | undefined, decoded = false
   try {
     // The whole file first, then decoding from memory: so the time to read the file shows apart from decoding.
     const tr = performance.now()
-    const whole = await file.arrayBuffer()
+    whole = await file.arrayBuffer()
     const t0 = performance.now()
     const head = whole.slice(0, 262144)
     const blob = new Blob([whole], { type: file.type })
@@ -54,6 +58,7 @@ scope.onmessage = async (e) => {
       a = downscale(bmp, width, height, 1024)
       bmp.close()
     }
+    decoded = true
     const t1 = performance.now()
     const data = a.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, a.width, a.height).data
     const metrics = analyze(data, a.width, a.height)
@@ -68,7 +73,8 @@ scope.onmessage = async (e) => {
     const msg: WorkerResponse = { id, ok: true, width, height, time, shot, thumb, bitmap, metrics, steps }
     scope.postMessage(msg, [bitmap])
   } catch (err) {
-    const msg: WorkerResponse = { id, ok: false, error: err instanceof Error ? err.message : String(err) }
+    const problem = !whole ? 'access' : decoded ? 'stopped' : decodeProblem(whole)
+    const msg: WorkerResponse = { id, ok: false, problem, error: err instanceof Error ? err.message : String(err) }
     scope.postMessage(msg)
   }
 }
