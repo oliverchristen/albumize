@@ -41,6 +41,9 @@ interface Props {
   onShowAlbum(): void
 }
 
+/** The progress or the end of an export, shown at the button of that way to export. A key, so it follows the language. */
+interface Note { at: 'folder' | 'other'; key: string; values: Record<string, string | number>; done?: boolean }
+
 export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onShow, onUpgrade, onPause, album, onRename, onExport, onShowAlbum }: Props) {
   const { t, i18n } = useTranslation()
   const offline = useOffline()
@@ -49,7 +52,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const [more, setMore] = useStored('moreSettings', false)
   // Measurements of the pace (decoding, AI models, time per step), shown on a tap on the pace line and remembered.
   const [paceDetails, setPaceDetails] = useStored('paceDetails', false)
-  const [busy, setBusy] = useState('')
+  const [busy, setBusy] = useState<Note | null>(null)
+  // How the last export ended. It stays at its button until the next export: the toast is gone after a few seconds,
+  // and a long export often ends while the user looks elsewhere.
+  const [ended, setEnded] = useState<Note | null>(null)
+  const end = (note: Note) => { setEnded(note); onToast(t(note.key, note.values)) }
   // Sharing goes in packets; `sig` ties the progress to the current selection, so a new selection starts again.
   const [shared, setShared] = useState({ sig: '', from: 0 })
   const [share] = useState(canShareFiles)
@@ -110,33 +117,35 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     if (!canWriteFolder()) { onToast(t('export.noFolderApi')); return }
     const list = chosen()
     if (!list) return
+    setEnded(null)
     try {
-      const made = await copyToFolder(list, ordered, album, (n) => setBusy(t('export.copying', { done: n, all: list.length })))
-      if (made) setExported(true)
+      const made = await copyToFolder(list, ordered, album, (n) => setBusy({ at: 'folder', key: 'export.copying', values: { done: n, all: list.length } }))
       if (made) {
-        onToast(made.missing.length
-          ? t('export.folderPartial', { done: list.length - made.missing.length, all: list.length, name: made.name, first: made.missing[0] })
-          : t('export.folderDone', { count: list.length, name: made.name }))
+        setExported(true)
+        end(made.missing.length
+          ? { at: 'folder', key: 'export.folderPartial', values: { done: list.length - made.missing.length, all: list.length, name: made.name, first: made.missing[0] } }
+          : { at: 'folder', key: 'export.folderDone', values: { count: list.length, name: made.name }, done: true })
       }
     } catch (e) {
       console.warn(e)
-      onToast(t('export.folderFailed'))
+      end({ at: 'folder', key: 'export.folderFailed', values: {} })
     }
-    setBusy('')
+    setBusy(null)
   }
   const toZip = async () => {
     const list = chosen()
     if (!list) return
+    setEnded(null)
     try {
-      await downloadZip(list, ordered, album, (p) => setBusy(t('export.zipping', { pct: Math.round(p) })))
+      await downloadZip(list, ordered, album, (p) => setBusy({ at: 'other', key: 'export.zipping', values: { pct: Math.round(p) } }))
       setExported(true)
-      onToast(t('export.zipDone'))
+      end({ at: 'other', key: 'export.zipDone', values: {}, done: true })
     } catch (e) {
       // E.g. out of memory with a large album on a phone: the buttons must work again.
       console.warn(e)
-      onToast(t('export.zipFailed'))
+      end({ at: 'other', key: 'export.zipFailed', values: {} })
     } finally {
-      setBusy('')
+      setBusy(null)
     }
   }
   // The order of the packets follows the sort order: a new order starts the sharing again.
@@ -149,23 +158,39 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     const start = allShared ? 0 : from
     const list = chosen()
     if (!list) return
+    setEnded(null)
     try {
       if (await sharePacket(list, ordered, start, packet)) {
         const next = start + packet
         setShared({ sig, from: next })
-        if (next >= total) setExported(true)
-        if (next >= total) onToast(t('export.shareDone', { count: total }))
+        if (next >= total) {
+          setExported(true)
+          end({ at: 'other', key: 'export.shareDone', values: { count: total }, done: true })
+        }
       }
     } catch (e) {
       console.warn(e)
-      onToast(t('export.shareFailed'))
+      end({ at: 'other', key: 'export.shareFailed', values: {} })
     }
   }
   const shareLabel = allShared && total
     ? t('export.shareAgain')
     : t(total > packet ? 'export.sharePart' : 'export.share', { first: from + 1, last: Math.min(total, from + packet), all: total })
-
-
+  const doneText = (text: string) => <b className="export-done">✓ {text}</b>
+  /** The progress or the end of an export at its button, or null when there is none. */
+  const noteAt = (at: Note['at']): ReactNode => {
+    if (busy) return busy.at === at ? <span role="status">{t(busy.key, busy.values)}</span> : null
+    if (ended?.at !== at) return null
+    const text = t(ended.key, ended.values)
+    return ended.done ? doneText(text) : <span className="export-problem">{text}</span>
+  }
+  const folderHint = t('export.folderHint', { name: safeName(album) })
+  // All texts that can stand below the folder button (see Fixed); the name in the folder can get a number: "Album (2)".
+  const folderSizes: ReactNode[] = [
+    folderHint, t('export.copying', { done: total, all: total }), t('export.folderFailed'),
+    doneText(t('export.folderDone', { count: total, name: `${safeName(album)} (2)` })),
+  ]
+  const otherSizes: ReactNode[] = [t('export.zipping', { pct: 100 }), doneText(t('export.zipDone')), ...(share ? [doneText(t('export.shareDone', { count: total }))] : [])]
 
   // The tab title tells several Albumize tabs apart, with the progress while it runs. Set again after a change of
   // language, as the effect below resets it then.
@@ -271,10 +296,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <span>{t('export.name')}</span>
           <NameInput value={album} onCommit={onRename} />
         </label>
+        <label className="check small"><input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)} /> {t('export.ordered')}</label>
         {folder && (
           <>
             <button type="button" className="primary" disabled={!!busy || !total} onClick={toFolder}>{t('export.folder')}</button>
-            <p className="note">{t('export.folderHint', { name: safeName(album) })}</p>
+            <Fixed className="note" sizes={folderSizes}>{noteAt('folder') ?? folderHint}</Fixed>
           </>
         )}
         {share && (
@@ -284,8 +310,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           </>
         )}
         <button type="button" className={folder || share ? '' : 'primary'} disabled={!!busy || !total} onClick={toZip}>{t('export.zip')}</button>
-        {busy && <p className="note" role="status">{busy}</p>}
-        <label className="check small"><input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)} /> {t('export.ordered')}</label>
+        {/* Below all buttons, so a long text about a problem moves none of them. */}
+        <Fixed className="note" sizes={otherSizes}>{noteAt('other')}</Fixed>
         {exported && <p className="note share-prompt">{t('shareApp.prompt')} <ShareApp onToast={onToast} /></p>}
       </div>
 

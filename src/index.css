@@ -452,6 +452,8 @@ html:has(.viewer.immersive) { background: #000; }
 button.share-app.link { display: inline; background: none; border: 0; padding: 0; min-height: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; box-shadow: none; }
 button.share-app.link:hover { transform: none; }
 .share-prompt { margin-top: 12px; }
+.export-done { color: var(--accent); }
+.export-problem { color: var(--ink); }
 .install button.link { justify-self: start; min-height: 0; height: auto; padding: 0; background: none; color: var(--mute); font-weight: 600; text-decoration: underline; box-shadow: none; }
 /* First-use hints: they float, so nothing on the page moves when they come or go. */
 .tip { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 6px 6px 6px 16px; background: var(--lilac); color: var(--ink); border-radius: 16px; box-shadow: var(--shadow); font-size: 14px; line-height: 1.4; }
