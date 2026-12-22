@@ -57,9 +57,12 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const errors = photos.filter((p) => p.status === 'err').length
   const { running, all, pct, line, status, reading } = progress(pipeline, t)
   const notChosen = photos.filter((p) => hasResult(p) && !result.selected.has(p.id)).length
-  // The album never holds more photos than there are; the saved wish stays for the next, larger collection.
-  const maxTarget = Math.max(1, photos.length)
-  const target = Math.min(settings.target, maxTarget)
+  // The album size goes up to the photos that can really be chosen, so it is the number of selected photos. Photos not
+  // analysed yet count as possible ones: the maximum only falls while the analysis runs, and a size set early stays.
+  // The saved wish stays for the next, larger collection.
+  const open = photos.filter((p) => !hasResult(p) && p.status !== 'err').length + Math.max(0, all - photos.length)
+  const maxTarget = result.max + open
+  const minTarget = Math.max(result.min, Math.min(1, maxTarget))
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch })
   /** The album's photos to export; null while some still wait for their file (the folder is still being read). */
   const chosen = (): Photo[] | null => {
@@ -239,7 +242,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}{offline && ` ${t('stats.errorsOffline')}`}</p>}
       </div>
 
-      <AlbumSize value={target} max={maxTarget} onChange={(n) => set({ target: n })} />
+      <AlbumSize value={settings.target} min={minTarget} max={maxTarget} total={all} onChange={(n) => set({ target: n })} />
 
       <details className="box form" open={more} onToggle={(e) => { if (e.currentTarget.open !== more) setMore(e.currentTarget.open) }}>
         <summary>{t('settings.more')}</summary>

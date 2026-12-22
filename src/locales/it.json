@@ -121,6 +121,7 @@
   "settings": {
     "target": "Foto nell’album",
     "targetOf": "di {{all}}",
+    "targetHint": "Le foto doppie e scartate non contano.",
     "spread": "Distribuisci nel tempo, così compare tutto l’evento",
     "quality": "Qualità",
     "beauty": "Attrattiva",

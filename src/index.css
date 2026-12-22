@@ -193,6 +193,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .stepper { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; gap: 12px; align-items: center; }
 .stepper button { padding: 0; font-size: 22px; }
 .stepper input[type='range'] { height: 46px; margin: 0; }
+.album .note { margin: 0; }
 .box.buttons { display: grid; gap: 10px; }
 .row { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; margin-top: 8px; }
 .row b { font-weight: 700; }

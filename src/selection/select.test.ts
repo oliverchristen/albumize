@@ -24,6 +24,23 @@ describe('select', () => {
     expect(r.ratings.get(2)!.reason).toEqual({ kind: 'similarChosen' })
   })
 
+  it('tells the fewest and most photos the album can hold', () => {
+    const photos = [
+      photo({ id: 1, emb: unitVec(0), m: { sharp: 900 } }), photo({ id: 2, emb: unitVec(0, 1, 0.1) }), // similar
+      photo({ id: 3, emb: unitVec(5) }), photo({ id: 4, emb: unitVec(9) }),
+      photo({ id: 5, emb: unitVec(20), m: { mean: 0.05 } }), // too dark
+    ]
+    const check = (overrides: Map<number, Override>, min: number, max: number) => {
+      const all = select(photos, s({ target: 100 }), overrides)
+      expect([all.min, all.max, all.selected.size]).toEqual([min, max, max])
+      expect(select(photos, s({ target: 1 }), overrides).selected.size).toBe(Math.max(1, min))
+    }
+    check(none, 0, 3)
+    // Both similar photos and the dark one added by hand
+    check(new Map([[1, 'in'], [2, 'in'], [5, 'in']]), 3, 5)
+    check(new Map([[3, 'out']]), 0, 2)
+  })
+
   it('does not chain a series of small steps into one group', () => {
     // a ~ b and b ~ c, but a and c differ
     const angle = (deg: number) => { const v = new Float32Array(512); v[0] = Math.cos(deg * Math.PI / 180); v[1] = Math.sin(deg * Math.PI / 180); return v }

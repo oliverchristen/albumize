@@ -39,6 +39,11 @@ describe('targetStops', () => {
     expect(stops).toContain(90)
     expect(stops.slice(-3)).toEqual([350, 400, 412])
   })
+  it('starts at the smallest possible size', () => {
+    expect(targetStops(20, 7)).toEqual([7, 10, 15, 20])
+    expect(targetStops(0, 0)).toEqual([0])
+    expect(stepTarget(10, -1, 20, 7)).toBe(7)
+  })
   it('finds the closest stop for a typed number', () => {
     const stops = targetStops(412)
     expect(stops[nearestStop(stops, 92)]).toBe(90)

@@ -118,6 +118,7 @@
   "settings": {
     "target": "Photos in the album",
     "targetOf": "of {{all}}",
+    "targetHint": "Duplicates and photos sorted out do not count.",
     "spread": "Spread over time, so the whole event appears",
     "quality": "Quality",
     "beauty": "Attractiveness",
