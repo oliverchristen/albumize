@@ -323,7 +323,8 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .viewer .meter { height: 8px; background: #2c2a3c; border-radius: 999px; overflow: hidden; }
 .viewer .meter i { display: block; height: 100%; background: linear-gradient(90deg, #c9b8f4, #9fd3df); border-radius: 999px; }
 .viewer .nav { display: flex; gap: 8px; }
-.viewer .nav button { flex: 1; padding: 0 10px; display: grid; place-items: center; }
+/* Never narrower than its text: "Schliessen" needs more than a third of the side panel. */
+.viewer .nav button { flex: 1; min-width: max-content; padding: 0 10px; display: grid; place-items: center; }
 .viewer .nav .full { flex: 0 0 48px; padding: 0; }
 /* Small arrows on the edges of the photo and a cross in its corner (touch screens). The button is larger than the circle that shows. */
 .viewer figure, .viewer .edge { grid-area: 1 / 1; }
