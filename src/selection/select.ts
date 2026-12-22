@@ -54,6 +54,10 @@ export interface Result {
   /** Groups of similar photos, each sorted best first. Single photos form a group of one. */
   groups: Photo[][]
   ratings: Map<number, Rating>
+  /** Fewest photos the album can hold: those the user added. */
+  min: number
+  /** Most photos the album can hold: those the user added and the best of every other group that is not sorted out. */
+  max: number
 }
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
@@ -286,6 +290,8 @@ export function select(photos: Photo[], s: Settings, overrides: Map<number, Over
   const candidates = ok
     .filter((p) => !overrides.has(p.id) && base.get(p.id)!.flags.length === 0)
     .sort((a, b) => total(b) - total(a))
+  const min = selected.size
+  const max = min + new Set(candidates.map((p) => groupOf.get(p.id)!).filter((g) => !usedGroups.has(g))).size
   const take = (p: Photo) => {
     const g = groupOf.get(p.id)!
     if (usedGroups.has(g) || selected.has(p.id)) return false
@@ -337,5 +343,5 @@ export function select(photos: Photo[], s: Settings, overrides: Map<number, Over
     }
     ratings.set(p.id, { ...r, reason })
   }
-  return { selected, groups, ratings }
+  return { selected, groups, ratings, min, max }
 }

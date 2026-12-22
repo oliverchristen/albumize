@@ -121,6 +121,7 @@
   "settings": {
     "target": "Photos dans l’album",
     "targetOf": "sur {{all}}",
+    "targetHint": "Les doublons et les photos écartées ne comptent pas.",
     "spread": "Répartir dans le temps, pour que tout l’événement apparaisse",
     "quality": "Qualité",
     "beauty": "Attrait",

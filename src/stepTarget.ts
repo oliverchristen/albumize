@@ -4,20 +4,20 @@ function stepAt(value: number, down: boolean): number {
   return v < 100 ? 5 : v < 300 ? 10 : 50
 }
 
-/** Next round album size up (dir 1) or down (dir -1), kept within 1 and `max`. */
-export function stepTarget(value: number, dir: 1 | -1, max: number): number {
+/** Next round album size up (dir 1) or down (dir -1), kept within `min` and `max`. */
+export function stepTarget(value: number, dir: 1 | -1, max: number, min = 1): number {
   const s = stepAt(value, dir < 0)
   const next = dir > 0 ? Math.floor(value / s) * s + s : Math.ceil(value / s) * s - s
-  return Math.min(max, Math.max(1, next))
+  return Math.min(max, Math.max(min, next))
 }
 
 /**
- * All album sizes the slider stops at, from 1 to `max`: the same round numbers as − and +. The stops lie closer
+ * All album sizes the slider stops at, from `min` to `max`: the same round numbers as − and +. The stops lie closer
  * together for small albums, so 90 of 5000 photos is still easy to hit.
  */
-export function targetStops(max: number): number[] {
-  const stops = [1]
-  for (let v = 1; v < max;) stops.push(v = stepTarget(v, 1, max))
+export function targetStops(max: number, min = 1): number[] {
+  const stops = [min]
+  for (let v = min; v < max;) stops.push(v = stepTarget(v, 1, max))
   return stops
 }
 

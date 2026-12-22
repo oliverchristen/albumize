@@ -118,6 +118,7 @@
   "settings": {
     "target": "Fotos im Album",
     "targetOf": "von {{all}}",
+    "targetHint": "Doppelte und aussortierte Fotos zählen nicht mit.",
     "spread": "Über die Zeit verteilen, damit das ganze Ereignis vorkommt",
     "quality": "Qualität",
     "beauty": "Attraktivität",
