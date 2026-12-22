@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { stepTarget } from './stepTarget'
+import { nearestStop, stepTarget, targetStops } from './stepTarget'
 
 const up = (v: number) => stepTarget(v, 1, 10000)
 const down = (v: number) => stepTarget(v, -1, 10000)
@@ -28,5 +28,21 @@ describe('stepTarget', () => {
     expect(down(5)).toBe(1)
     expect(stepTarget(220, 1, 223)).toBe(223)
     expect(stepTarget(223, -1, 223)).toBe(220)
+  })
+})
+
+describe('targetStops', () => {
+  it('runs from 1 to the maximum over the round numbers', () => {
+    expect(targetStops(1)).toEqual([1])
+    expect(targetStops(12)).toEqual([1, 5, 10, 12])
+    const stops = targetStops(412)
+    expect(stops).toContain(90)
+    expect(stops.slice(-3)).toEqual([350, 400, 412])
+  })
+  it('finds the closest stop for a typed number', () => {
+    const stops = targetStops(412)
+    expect(stops[nearestStop(stops, 92)]).toBe(90)
+    expect(stops[nearestStop(stops, 412)]).toBe(412)
+    expect(stops[nearestStop(stops, 1)]).toBe(1)
   })
 })
