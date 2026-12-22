@@ -32,6 +32,8 @@ export interface Saved {
 /** Saved photos not chosen again for this many days are deleted, e.g. photos deleted from the folder. */
 export const KEEP_DAYS = 365
 const DAY = 86_400_000
+/** Until then the models failed on iPads for lack of address space (see build/engineMemory.ts). */
+const MEMORY_FIXED = Date.UTC(2026, 11, 22, 9, 30)
 
 export interface Session {
   /** Manual choices by photo key. */
@@ -133,12 +135,12 @@ export function toSaved(p: Photo, thumb: Blob, ml: boolean, precise = false): Sa
  * True when a saved photo must be analysed again: no result, an older measure, or AI results missing for the chosen
  * accuracy. A photo the AI models missed (e.g. offline, or the models failed to load) is tried again after a day, so a
  * passing failure does not cost it the AI for good, and a device where the models never work does not analyse
- * everything again on each visit. The same holds for the face model and DINOv2 of "Precise". Faces saved before
+ * everything again on each visit. Tries before `MEMORY_FIXED` do not count. The same holds for the face model and DINOv2 of "Precise". Faces saved before
  * expressions were measured count as missing.
  */
 export function needsAnalysis(s: Saved | undefined, want: { clip: boolean; faces: boolean }, now = Date.now()): boolean {
   if (!s || s.metrics.v !== METRICS_VERSION) return true
-  if (want.clip && (!s.ml || (!s.emb && (s.mlTried ?? 0) < now - DAY))) return true
+  if (want.clip && (!s.ml || (!s.emb && (s.mlTried ?? 0) < Math.max(now - DAY, MEMORY_FIXED)))) return true
   return want.faces && (!s.faces || s.faces.half === undefined || (!!s.emb && !s.dino)) && (s.preciseTried ?? 0) < now - DAY
 }
 

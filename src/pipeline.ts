@@ -7,6 +7,7 @@ import type { Faces } from './ml/faces'
 import { held, onRelease, viewing } from './priority'
 import { releaseThumb } from './thumbs'
 import { keyName, keyParts, loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type FolderFile, type Saved } from './store'
+import { outOfMemory } from './outOfMemory'
 import { workerCount } from './workerCount'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
@@ -171,6 +172,12 @@ export class Pipeline {
   }
 
   modelsLoading() { return this.ml.clip === 'loading' || this.ml.faces === 'loading' }
+
+  /**
+   * CLIP failed for a reason that will likely hold on the next visit too. Too little memory passes, e.g. once other tabs
+   * are closed: the next visit tries again at once.
+   */
+  private get modelsTried() { return this.ml.clip === 'failed' && !outOfMemory(this.ml.error) }
 
   private modelSettled() {
     this.notify(true)
@@ -469,7 +476,7 @@ export class Pipeline {
     if (this.ml.clip === 'off' || (!this.modelsLoading() && !this.clip && !this.faces)) {
       r.bitmap.close()
       // Models that failed to load count as tried; a later visit tries again after a day (see needsAnalysis).
-      this.finish(photo, this.ml.clip !== 'off')
+      this.finish(photo, this.modelsTried)
     } else {
       this.pending.push({ photo, bitmap: r.bitmap })
       void this.runModels()
@@ -515,7 +522,7 @@ export class Pipeline {
           bitmap.close()
           // Saved as done with the models unless CLIP missed it for a passing reason; then a later visit tries again.
           // After a failure of the model itself, a visit a day later tries again (see needsAnalysis).
-          this.finish(photo, photo.emb !== undefined || this.ml.clip === 'failed')
+          this.finish(photo, photo.emb !== undefined || this.modelsTried)
         }
         this.notify()
         this.pump()

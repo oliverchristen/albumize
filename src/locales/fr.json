@@ -109,6 +109,7 @@
     "copy": "Copier l’erreur GPU",
     "copied": "Message d’erreur copié.",
     "reason": "Raison : {{error}}",
+    "memory": "Le navigateur manque de mémoire. Ferme les autres onglets et rouvre Albumize.",
     "on": {
       "gpu": "Analyse sur la carte graphique",
       "mixed": "Analyse en partie sur la carte graphique",

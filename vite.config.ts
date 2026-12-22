@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { ENGINE_PATCH, patchEngineMemory } from './src/build/engineMemory.ts'
 import { headersFile } from './src/build/headers.ts'
 import { isTransformersWeb, patchInferenceQueue } from './src/build/inferenceQueue.ts'
 import { serviceWorker } from './src/build/sw.ts'
@@ -103,6 +104,8 @@ function seo(): Plugin {
  */
 const ortDir = fileURLToPath(new URL('./node_modules/onnxruntime-web/dist', import.meta.url))
 const ORT_VERSION: string = JSON.parse(readFileSync(new URL('./node_modules/onnxruntime-web/package.json', import.meta.url), 'utf8')).version
+/** The loader script is patched (see src/build/engineMemory.ts), so the address carries the patch as well. */
+const ORT_PATH = `${ORT_VERSION}-${ENGINE_PATCH}`
 const PART = 20 * 1024 * 1024
 /** '' is the plain engine (older Safari without WebGPU), '.asyncify' the one with WebGPU, as Transformers.js chooses. */
 const ORT_VARIANTS = ['', '.asyncify'].map((variant) => {
@@ -110,7 +113,7 @@ const ORT_VARIANTS = ['', '.asyncify'].map((variant) => {
   return { variant, wasm, parts: Math.ceil(wasm.length / PART), sha256: createHash('sha256').update(wasm).digest('hex') }
 })
 const ortFiles = () => ORT_VARIANTS.flatMap(({ variant, wasm, parts }) => [
-  { name: `ort-wasm-simd-threaded${variant}.mjs`, data: readFileSync(join(ortDir, `ort-wasm-simd-threaded${variant}.mjs`)) },
+  { name: `ort-wasm-simd-threaded${variant}.mjs`, data: Buffer.from(patchEngineMemory(readFileSync(join(ortDir, `ort-wasm-simd-threaded${variant}.mjs`), 'utf8'))) },
   ...Array.from({ length: parts }, (_, i) => ({ name: `ort-wasm-simd-threaded${variant}.wasm.${i}`, data: wasm.subarray(i * PART, (i + 1) * PART) })),
 ])
 
@@ -120,13 +123,13 @@ function onnxEngine(): Plugin {
     config: () => ({
       define: {
         __ORT_ENGINE__: JSON.stringify({
-          version: ORT_VERSION,
+          version: ORT_PATH,
           variants: Object.fromEntries(ORT_VARIANTS.map(({ variant, parts, sha256 }) => [variant, { parts, sha256 }])),
         }),
       },
     }),
     configureServer(server) {
-      const files = new Map(ortFiles().map((f) => [`ort/${ORT_VERSION}/${f.name}`, f.data]))
+      const files = new Map(ortFiles().map((f) => [`ort/${ORT_PATH}/${f.name}`, f.data]))
       server.middlewares.use((req, res, next) => {
         const path = req.url?.split('?')[0].replace(/^\//, '') ?? ''
         const data = files.get(path)
@@ -138,7 +141,7 @@ function onnxEngine(): Plugin {
     generateBundle(_options, bundle) {
       // The copy the bundler picks up is too large for Cloudflare Pages.
       for (const name of Object.keys(bundle)) if (/ort-wasm.*\.wasm$/.test(name)) delete bundle[name]
-      for (const f of ortFiles()) this.emitFile({ type: 'asset', fileName: `ort/${ORT_VERSION}/${f.name}`, source: f.data })
+      for (const f of ortFiles()) this.emitFile({ type: 'asset', fileName: `ort/${ORT_PATH}/${f.name}`, source: f.data })
     },
   }
 }
@@ -169,7 +172,7 @@ function offline(): Plugin {
       const hash = createHash('sha256')
       for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)))
       // The cache of the large files (AI engines, face model) is renewed when one of them changes, so old copies go.
-      const runtime = createHash('sha256').update([ORT_VERSION, MEDIAPIPE_VERSION, FACE_MODEL_HASH].join('|')).digest('hex').slice(0, 12)
+      const runtime = createHash('sha256').update([ORT_PATH, MEDIAPIPE_VERSION, FACE_MODEL_HASH].join('|')).digest('hex').slice(0, 12)
       writeFileSync(join(outDir, 'sw.js'), serviceWorker(hash.digest('hex').slice(0, 12), files, runtime))
     },
   }
