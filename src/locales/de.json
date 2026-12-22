@@ -34,6 +34,13 @@
     "reading": "Ordner wird gelesen … {{count}} Fotos gefunden",
     "readFailed": "Der Ordner konnte nicht gelesen werden: {{error}}",
     "cloud": "Aus der Cloud",
+    "manyHow": "So wählst du schnell viele Fotos",
+    "manySteps": [
+      "Tippe auf „Fotos wählen“, dann auf „Fotomediathek“.",
+      "Ziehe die Übersicht mit zwei Fingern kleiner, dann siehst du mehr Fotos auf einmal.",
+      "Wische mit einem Finger seitwärts über die Fotos und dann nach unten, ohne loszulassen. Am unteren Rand läuft die Liste weiter.",
+      "Tippe oben rechts auf „Hinzufügen“ oder ✓."
+    ],
     "cloudHow": "So holst du Fotos aus Drive oder OneDrive",
     "cloudStepsAndroid": [
       "Tippe auf „Aus der Cloud“. Wähle im Menü ☰ Drive oder OneDrive. Die App muss installiert sein.",
@@ -43,7 +50,7 @@
     "cloudStepsIos": [
       "Tippe auf „Fotos wählen“, dann auf „Dateien auswählen“.",
       "Wähle unter „Durchsuchen“ iCloud Drive, Drive oder OneDrive. Die App muss installiert sein.",
-      "Tippe oben auf „Auswählen“, dann auf die Fotos und zuletzt auf „Öffnen“."
+      "Tippe oben auf „Auswählen“. Tippe auf die Fotos oder ziehe mit zwei Fingern darüber. Tippe dann auf „Öffnen“."
     ],
     "opening": "Ordner wird gelesen …",
     "receiving": "Fotos werden empfangen …",

@@ -338,6 +338,12 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               </label>
             )}
           </div>
+          {system === 'ios' && (
+            <details className="how">
+              <summary>{t('drop.manyHow')}</summary>
+              <ol>{(t('drop.manySteps', { returnObjects: true }) as string[]).map((x) => <li key={x}>{x}</li>)}</ol>
+            </details>
+          )}
           {touch && system !== 'other' && (
             <details className="how">
               <summary>{t('drop.cloudHow')}</summary>

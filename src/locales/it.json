@@ -35,6 +35,13 @@
     "reading": "Lettura della cartella … {{count}} foto trovate",
     "readFailed": "Non è stato possibile leggere la cartella: {{error}}",
     "cloud": "Dal cloud",
+    "manyHow": "Come selezionare tante foto velocemente",
+    "manySteps": [
+      "Tocca «Scegli foto», poi «Libreria foto».",
+      "Avvicina due dita sulla griglia per vedere più foto insieme.",
+      "Scorri con un dito di lato sulle foto e poi verso il basso, senza sollevarlo. Al bordo inferiore l’elenco continua a scorrere.",
+      "Tocca «Aggiungi» o ✓ in alto a destra."
+    ],
     "cloudHow": "Come prendere foto da Drive o OneDrive",
     "cloudStepsAndroid": [
       "Tocca «Dal cloud». Nel menu ☰ scegli Drive o OneDrive. L’app deve essere installata.",
@@ -44,7 +51,7 @@
     "cloudStepsIos": [
       "Tocca «Scegli foto», poi l’opzione per i file.",
       "In «Sfoglia» scegli iCloud Drive, Drive o OneDrive. L’app deve essere installata.",
-      "Tocca «Seleziona» in alto, tocca le foto, poi «Apri»."
+      "Tocca «Seleziona» in alto. Tocca le foto o trascina due dita sopra di esse. Poi tocca «Apri»."
     ],
     "opening": "Lettura della cartella …",
     "receiving": "Ricezione delle foto …",
