@@ -25,11 +25,11 @@ interface Props {
   onClose(): void
   onToggle(p: Photo): void
   onAutomatic(p: Photo): void
-  /** Shows another list in the viewer, such as the similar photos of this one. */
-  onOpen(list: Photo[], index: number): void
+  /** Shows a similar photo of this one; paging then goes on in the same list. */
+  onSimilar(p: Photo): void
 }
 
-export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic, onOpen }: Props) {
+export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic, onSimilar }: Props) {
   const { t, i18n } = useTranslation()
   const p = list[index]
   // The screen copy shows; the original only once the user zooms in.
@@ -176,10 +176,10 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
           <div className="similar">
             <div className="small">{t('viewer.similar', { count: group.length })}</div>
             <div className="strip">
-              {group.map((g, i) => (
+              {group.map((g) => (
                 <button
                   key={g.id} type="button" aria-current={g.id === p.id || undefined}
-                  aria-label={t('views.open', { name: g.name })} onClick={() => onOpen(group, i)}
+                  aria-label={t('views.open', { name: g.name })} onClick={() => onSimilar(g)}
                 >
                   {g.thumb && <img src={thumbUrl(g)} alt="" />}
                   {result.selected.has(g.id) && <span className="tick" aria-hidden="true">✓</span>}

@@ -7,6 +7,7 @@ import { BottomBar, Steps } from './components/Steps'
 import { Results, type View } from './components/Results'
 import { Sidebar } from './components/Sidebar'
 import { Viewer } from './components/Viewer'
+import { showSimilar, startAt, type Viewing } from './components/viewing'
 import { releaseFullImages } from './components/fullImages'
 import { chooseLanguage, policyUrl, principlesUrl, UI_LANGUAGES } from './i18n'
 import { isLang } from './languages'
@@ -64,7 +65,7 @@ export default function App() {
   const [atExport, setAtExport] = useState(false)
   const toExport = () => { setAtExport(true); scrollToId('export') }
   const toCheck = () => { setAtExport(false); scrollToId('views') }
-  const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null)
+  const [viewer, setViewer] = useState<Viewing | null>(null)
   const gridHint = useHint('grid')
   // The open viewer is a history entry (#photo), so the back button of the browser or phone closes it instead of
   // leaving the page. Paging through photos does not add entries.
@@ -404,7 +405,7 @@ export default function App() {
               />
               <Results
                 photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false) }}
-                sort={sort} onSort={setSort} onOpen={(list, index) => { hintSeen('grid'); setViewer({ list, index }) }} onToggle={tick}
+                sort={sort} onSort={setSort} onOpen={(list, index) => { hintSeen('grid'); setViewer(startAt(list, index)) }} onToggle={tick}
                 onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }}
                 cause={cause} onCause={setCause}
               />
@@ -433,8 +434,8 @@ export default function App() {
       {viewer && (
         <Viewer
           list={viewer.list} index={viewer.index} result={result} overrides={overrides}
-          onIndex={(index) => setViewer({ ...viewer, index })} onClose={() => setViewer(null)}
-          onToggle={toggle} onAutomatic={automatic} onOpen={(list, index) => setViewer({ list, index })}
+          onIndex={(index) => setViewer(startAt(viewer.base, index))} onClose={() => setViewer(null)}
+          onToggle={toggle} onAutomatic={automatic} onSimilar={(p) => setViewer(showSimilar(viewer, p))}
         />
       )}
       {gridHint && started && !viewer && !toast && !undo && pipeline.photos.some(hasResult) && (
