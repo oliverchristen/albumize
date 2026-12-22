@@ -102,8 +102,6 @@
     "paused": "Paused: Albumize is working in another tab.",
     "progressReading": "Analysing {{done}} of {{all}}+",
     "reading": "Still reading the folder.",
-    "errorsLine_one": "1 photo cannot be read.",
-    "errorsLine_other": "{{count}} photos cannot be read.",
     "singleFiles_one": "1 photo picked",
     "singleFiles_other": "{{count}} photos picked",
     "finished": "Done. Check the choice below and swap photos if you like. Then show or export the album.",

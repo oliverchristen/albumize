@@ -102,8 +102,6 @@
     "paused": "Pausiert: Albumize arbeitet in einem anderen Tab.",
     "progressReading": "Analyse {{done}} von {{all}}+",
     "reading": "Der Ordner wird noch gelesen.",
-    "errorsLine_one": "1 Foto ist nicht lesbar.",
-    "errorsLine_other": "{{count}} Fotos sind nicht lesbar.",
     "singleFiles_one": "1 einzeln gewähltes Foto",
     "singleFiles_other": "{{count}} einzeln gewählte Fotos",
     "finished": "Fertig. Prüfe unten die Auswahl und tausche Fotos, wenn du willst. Dann zeig oder exportiere das Album.",

@@ -109,6 +109,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const percent = <span className="pct">{pct}&nbsp;%</span>
   const statusSizes: ReactNode[] = [
     ...['stats.left', 'stats.leftReading', 'stats.leftUnknown', 'stats.waitModels', 'stats.reading', 'ml.loadingBytes'].map((k) => <>{percent}{t(k, { minutes: 888, loaded: 888, total: 888 })} {hint}</>),
+    <>{percent}{t('stats.opening', { read: all, all })}</>,
     <>{percent}{t('stats.paused')} {linkLike(t('tab.here'))}</>,
   ]
 
@@ -221,7 +222,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
                 {percent}
                 {pipeline.paused
                   ? <>{status}{' '}<button type="button" className="link" onClick={() => onPause(false)}>{t('tab.here')}</button></>
-                  : `${ml.total && pipeline.modelsLoading() ? t('ml.loadingBytes', loadedMb) : status} ${hint}`}
+                  : reading || `${ml.total && pipeline.modelsLoading() ? t('ml.loadingBytes', loadedMb) : status} ${hint}`}
               </Fixed>
             </div>
             <div className="done-line" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
@@ -250,18 +251,15 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         {onUpgrade && (
           <button type="button" className="upgrade" onClick={onUpgrade}>{t('stats.upgrade')}</button>
         )}
-        {/* Lines that come and go stand last, so they move nothing in the box. */}
+        {/* Known before the page shows, so these lines move nothing. No line may come or go later in this box: the boxes
+            below would jump. */}
         {ml.block === 'memory' && <p className="note small">{t('ml.littleMemory')}</p>}
         {ml.block === 'crash' && (
           // The page opens the same photos again after the reload.
           <p className="note small">{t('ml.crashed')}{' '}<button type="button" className="link" onClick={() => { retryModels(); location.reload() }}>{t('ml.retry')}</button></p>
         )}
-        {ml.clip === 'failed' && !ml.block && <p className="note small" title={ml.error}>{t('ml.failed')}{ml.error && ' '}{ml.error && (outOfMemory(ml.error) ? t('ml.memory') : t('ml.reason', { error: ml.error.slice(0, 160) }))}</p>}
-        {reading && <p className="note">{reading}</p>}
-        {running && errors > 0 && <p className="note"><button type="button" className="link" aria-haspopup="dialog" onClick={() => setShowErrors(true)}>{t('stats.errorsLine', { count: errors })}</button></p>}
-        {errors > 0 && offline && <p className="note">{t('stats.errorsOffline')}</p>}
       </div>
-      {showErrors && <Unreadable photos={photos} onClose={() => setShowErrors(false)} />}
+      {showErrors && <Unreadable photos={photos} offline={offline} onClose={() => setShowErrors(false)} />}
 
       <AlbumSize value={settings.target} min={minTarget} max={maxTarget} total={all} onChange={(n) => set({ target: n })} />
 
@@ -302,7 +300,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         {share && (
           <>
             <button type="button" className={folder ? '' : 'primary'} disabled={!total} aria-disabled={!!busy || undefined} onClick={() => { if (!busy) void toShare() }}>{shareLabel}</button>
-            {total > packet && <p className="note">{t('export.shareHint', { n: packet })}</p>}
+            {(total > packet || Math.min(settings.target, maxTarget) > packet) && <p className="note">{t('export.shareHint', { n: packet })}</p>}
           </>
         )}
         <button type="button" className={folder || share ? '' : 'primary'} disabled={!total} aria-disabled={!!busy || undefined} onClick={() => { if (!busy) void toZip() }}>{t('export.zip')}</button>
@@ -310,6 +308,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         <Fixed className="note" sizes={otherSizes}>{noteAt('other')}</Fixed>
         {exported && <p className="note share-prompt">{t('shareApp.prompt')} <ShareApp onToast={onToast} /></p>}
       </div>
+
+      {/* Below everything else, as it comes while the models load. */}
+      {ml.clip === 'failed' && !ml.block && (
+        <p className="box note problem" role="status" title={ml.error}>{t('ml.failed')}{ml.error && ` ${outOfMemory(ml.error) ? t('ml.memory') : t('ml.reason', { error: ml.error.slice(0, 160) })}`}</p>
+      )}
 
       {/* Only once the app has been used: an offer on the first visit would come before the user knows the app. */}
       {!running && <InstallOffer />}

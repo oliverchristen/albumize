@@ -11,7 +11,7 @@ export interface Progress {
   line: string
   /** What happens now and the time left. */
   status: string
-  /** While a folder is still read: how many of its photos are open; '' otherwise. */
+  /** While a folder is still read and the time left is not known: how many of its photos are open; '' otherwise. */
   reading: string
 }
 
@@ -32,6 +32,6 @@ export function progress(p: Pipeline, t: TFunction): Progress {
     : p.modelsLoading() ? t('stats.waitModels')
     : known ? t('stats.leftUnknown') : t('stats.reading')
   const opened = p.ready
-  const reading = p.reading && known && opened < all ? t('stats.opening', { read: opened, all }) : ''
+  const reading = p.reading && known && opened < all && left === null && !p.paused && !p.modelsLoading() ? t('stats.opening', { read: opened, all }) : ''
   return { running, done, all, pct, line, status, reading }
 }

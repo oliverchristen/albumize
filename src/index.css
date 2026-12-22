@@ -193,6 +193,7 @@ aside { position: sticky; top: calc(var(--head, 0px) + 2px); align-self: start; 
 /* The sidebar scrolls on its own only when it is taller than the window; its scrollbar shows on hover. */
 aside:hover, aside:focus-within { scrollbar-color: var(--line, rgb(128 128 128 / 0.4)) transparent; }
 .box { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.box.note { margin: 0; }
 .box.form { display: grid; gap: 14px; }
 details.box.form:not([open]) { gap: 0; }
 summary { cursor: pointer; font-weight: 700; min-height: 28px; }
@@ -378,6 +379,7 @@ html:has(.viewer.immersive) { background: #000; }
   .layout > div:not(.box) { order: 3; }
   aside details.form { order: 4; }
   aside .buttons { order: 5; }
+  aside .problem { order: 6; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .grid.small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .photo { border-radius: 12px; }
