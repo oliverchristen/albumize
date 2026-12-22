@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Photo } from '../analysis/types'
 import { thumbUrl } from '../thumbs'
+import { trackOnScreen } from './onScreen'
 
 /** Thumbnails get their URL once they come near the screen (see thumbs.ts). */
 let observer: IntersectionObserver | undefined
@@ -33,5 +34,8 @@ export function Thumb({ photo, index }: { photo: Photo; index: number }) {
   const [eager] = useState(index < EAGER)
   const [near, setNear] = useState(eager)
   useEffect(() => (ref.current && !near ? watch(ref.current, () => setNear(true)) : undefined), [near])
+  // Again once its file can be opened: a photo from storage shows before.
+  const opens = !!(photo.file || photo.source)
+  useEffect(() => (ref.current && opens ? trackOnScreen(ref.current, photo) : undefined), [photo, opens])
   return <img ref={ref} fetchPriority={eager ? 'high' : undefined} decoding={eager ? 'sync' : undefined} src={near ? thumbUrl(photo) : undefined} alt="" />
 }

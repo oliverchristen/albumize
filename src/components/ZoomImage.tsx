@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useOwnTouch } from './swipe'
 import { clampView, pullView, swipeCloses, swipeDir, TAP_ZOOM, zoomAt, type View } from './zoom'
 
@@ -61,6 +61,17 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onPull, onPu
   const cancelTap = () => { clearTimeout(pendingTap.current); pendingTap.current = undefined }
   useEffect(() => cancelTap, [])
   useOwnTouch(frame)
+  const onLoaded = (el: HTMLImageElement) => {
+    const { naturalWidth: w, naturalHeight: h } = el
+    if (w && h) setShape(w / h)
+    setLoaded(true)
+  }
+  // A photo decoded ahead is there at once: no frame with the small copy.
+  useLayoutEffect(() => {
+    const el = img.current
+    // oxlint-disable-next-line react/set-state-in-effect -- only the browser knows whether the photo is there
+    if (el?.complete && el.naturalWidth) onLoaded(el)
+  }, [shownSrc])
   // With pointer capture, pointerup always targets the frame; remember where the press began.
   const onPhoto = useRef(false)
 
@@ -166,11 +177,7 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onPull, onPu
     >
       {!loaded && placeholder && <img className="placeholder" src={placeholder} alt="" draggable={false} />}
       {shownSrc && <img
-        ref={img} src={shownSrc} alt="" draggable={false} onLoad={(e) => {
-          const { naturalWidth: w, naturalHeight: h } = e.currentTarget
-          if (w && h) setShape(w / h)
-          setLoaded(true)
-        }}
+        ref={img} src={shownSrc} alt="" decoding={loaded ? undefined : 'sync'} draggable={false} onLoad={(e) => onLoaded(e.currentTarget)}
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
       />}
     </figure>

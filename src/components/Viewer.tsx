@@ -10,7 +10,7 @@ import { useSlippedTap } from './slippedTap'
 import { ShotDetails } from './ShotDetails'
 import { useStored } from '../settings'
 import { isLang, LOCALE } from '../languages'
-import { fullImageUrl, preload, screenImageUrl } from './fullImages'
+import { fullImageUrl, preload, readyImageUrl, screenImageUrl } from './fullImages'
 import { startViewing } from '../priority'
 import { Hint } from './Hint'
 import { hintSeen, hintShown, useHint } from '../hints'
@@ -47,7 +47,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     return () => { live = false }
   }, [p, p?.file, p?.source])
   const file = p?.file
-  const url = file && shown?.file === file ? shown.url : ''
+  // A copy made ahead shows from the first render on.
+  const url = file ? readyImageUrl(file) ?? (shown?.file === file ? shown.url : '') : ''
   const closeRef = useRef<HTMLButtonElement>(null)
   const wide = useWide()
   // Touch screens page by swipe, close by a swipe down and show the photo alone by tap: the row of buttons is not there. Small arrows and a

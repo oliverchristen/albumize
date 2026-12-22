@@ -8,7 +8,7 @@ import { Results, type View } from './components/Results'
 import { Sidebar } from './components/Sidebar'
 import { Viewer } from './components/Viewer'
 import { showSimilar, startAt, type Viewing } from './components/viewing'
-import { releaseFullImages } from './components/fullImages'
+import { releaseFullImages, setAnalysing } from './components/fullImages'
 import { chooseLanguage, policyUrl, principlesUrl, UI_LANGUAGES } from './i18n'
 import { isLang } from './languages'
 import { Pipeline } from './pipeline'
@@ -137,6 +137,7 @@ export default function App() {
     document.querySelector('meta[name="description"]')?.setAttribute('content', t('seo.description'))
   }, [t, i18n.language, working])
   const busy = pipeline.photos.length > 0 && !pipeline.finished
+  useEffect(() => setAnalysing(busy), [busy])
   useEffect(() => { keepScreenOn(busy && !pipeline.paused) }, [busy, pipeline.paused, version])
   // Another tab working on the photos: 'busy' when this tab starts while it runs, 'lost' when it takes over.
   const [otherTab, setOtherTab] = useState<'' | 'busy' | 'lost'>('')

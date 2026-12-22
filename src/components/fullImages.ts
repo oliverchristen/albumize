@@ -1,7 +1,8 @@
-// The viewer's photos: a screen-sized copy for viewing, the original for zooming. Loaded ahead of paging and released
-// when the viewer closes.
+// The viewer's photos: a screen-sized copy for viewing, the original for zooming. The copies of the photos on the screen
+// in the overview are made ahead, so a photo opens sharp. Originals and decoded photos are loaded ahead of paging and
+// released when the viewer closes.
 import type { Photo } from '../analysis/types'
-import { first } from '../priority'
+import { first, viewing } from '../priority'
 import { openPhoto } from '../photoFile'
 import type { ScreenRequest, ScreenResponse } from './screenCopy.worker'
 
@@ -10,6 +11,9 @@ const SMALL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)
 /** Photos loaded ahead in the direction of paging; more when paging fast. */
 const AHEAD = SMALL ? 3 : 5, AHEAD_FAST = SMALL ? 6 : 12, BEHIND = 2
 const KEEP = AHEAD_FAST + BEHIND + 2
+/** Screen copies made ahead for the overview, and those kept in all. They are JPEGs of 0.5 to 2 MB, not decoded photos. */
+const WARM = SMALL ? 24 : 48
+const KEEP_COPIES = WARM + KEEP
 
 /** The screen's sides in device pixels: the screen copy fills it, so full screen is sharp too. */
 function screenSides() {
@@ -40,9 +44,6 @@ function screenBlob(file: File): Promise<Blob | null> {
 interface Entry {
   /** Object URL of the original, made when first needed. */
   url?: string
-  /** Object URL of the screen copy (or of the original when no copy is needed). */
-  screen?: Promise<string>
-  small?: string
   /** Decoded copy, so the browser keeps the pixels ready. */
   img: HTMLImageElement
   gone?: boolean
@@ -54,7 +55,6 @@ function free(e: Entry) {
   e.gone = true
   e.img.src = ''
   if (e.url) URL.revokeObjectURL(e.url)
-  if (e.small) URL.revokeObjectURL(e.small)
 }
 function entry(file: File): Entry {
   let e = entries.get(file)
@@ -77,23 +77,108 @@ export function fullImageUrl(file: File): string {
   return (e.url ??= URL.createObjectURL(file))
 }
 
-/** URL of the screen-sized copy, for viewing. */
-export function screenImageUrl(file: File): Promise<string> {
-  const e = entry(file)
-  e.screen ??= screenBlob(file).then((b) => {
-    if (!b) return fullImageUrl(file)
-    const url = URL.createObjectURL(b)
-    if (e.gone) { URL.revokeObjectURL(url); return '' }
-    return (e.small = url)
-  })
-  return e.screen
+interface Copy {
+  /** Object URL of the copy; null when the original serves (small enough, or the copy failed); undefined until made. */
+  url?: string | null
+  made: Promise<void>
+  gone?: boolean
+}
+/** Screen copies, the least recently used first. They stay when the viewer closes. */
+const copies = new Map<File, Copy>()
+function freeCopy(file: File, c: Copy) {
+  c.gone = true
+  if (c.url) URL.revokeObjectURL(c.url)
+  copies.delete(file)
+}
+function copyOf(file: File): Copy {
+  let c = copies.get(file)
+  if (c) { copies.delete(file); copies.set(file, c); return c }
+  const made = screenBlob(file).then((b) => { if (!fresh.gone) fresh.url = b && URL.createObjectURL(b) })
+  const fresh: Copy = { made }
+  c = fresh
+  copies.set(file, c)
+  while (copies.size > KEEP_COPIES) { const [f, old] = copies.entries().next().value!; freeCopy(f, old) }
+  return c
 }
 
-/** Lets go of the photos once the viewer is closed, so their memory comes free. */
+/** URL of the screen-sized copy, for viewing; '' when it was released meanwhile. */
+export async function screenImageUrl(file: File): Promise<string> {
+  const c = copyOf(file)
+  await c.made
+  return c.gone ? '' : c.url ?? fullImageUrl(file)
+}
+
+/** The same URL at once, when the copy is made already. */
+export function readyImageUrl(file: File): string | undefined {
+  const c = copies.get(file)
+  return !c || c.url === undefined ? undefined : c.url ?? fullImageUrl(file)
+}
+
+/** Lets go of the originals and decoded photos once the viewer is closed, so their memory comes free. */
 export function releaseFullImages() {
   round++ // stops a preload that still runs
   for (const e of entries.values()) free(e)
   entries.clear()
+  void warmUp() // copies that paging pushed out
+}
+
+let onScreen: Photo[] = []
+let analysing = false
+let warmRound = 0
+/** The screen the copies were made for: a window moved to a finer screen needs new ones. */
+let sides = ''
+
+/** Makes the copies of the photos on the screen, one at a time. Stops when others come or the viewer opens. */
+async function warmUp() {
+  const me = ++warmRound
+  // Phones have too little memory to decode photos beside the analysis.
+  const go = () => me === warmRound && !viewing() && !(SMALL && analysing)
+  if (!onScreen.length || !go()) return
+  const { short, long } = screenSides()
+  if (sides !== `${short}x${long}`) {
+    for (const [f, c] of [...copies]) freeCopy(f, c)
+    sides = `${short}x${long}`
+  }
+  for (const p of onScreen) {
+    const file = await openPhoto(p)
+    if (!go()) return
+    if (file) await copyOf(file).made
+    if (!go()) return
+  }
+}
+
+/** The photos now on the screen in the overview. `left`: the overview is gone, so are the copies. */
+export function warm(photos: Photo[], left = false) {
+  onScreen = photos.slice(0, WARM)
+  if (left && !viewing()) for (const [f, c] of [...copies]) freeCopy(f, c)
+  void warmUp()
+}
+
+/** While the analysis runs, phones make no copies ahead. */
+export function setAnalysing(on: boolean) {
+  if (analysing === on) return
+  analysing = on
+  if (!on) void warmUp()
+}
+
+let prepared = 0
+/**
+ * The user is about to open this photo (finger down, mouse over it, keyboard focus): decodes it, so it shows sharp in
+ * the first frame. Only the last one stays decoded.
+ */
+export async function prepare(p: Photo, wait = 0) {
+  const me = ++prepared
+  const go = () => me === prepared && !viewing()
+  // The mouse only passes over most photos.
+  if (wait) await new Promise((r) => setTimeout(r, wait))
+  if (!go()) return
+  const file = await openPhoto(p)
+  if (!file || !go()) return
+  const url = await screenImageUrl(file)
+  if (!url || !go()) return
+  for (const [f, e] of [...entries]) if (f !== file) { free(e); entries.delete(f) }
+  const { img } = entry(file)
+  if (!img.src) { img.src = url; await img.decode().catch(() => {}) }
 }
 
 /** Each new preload round cancels the previous one, so only the photos around the shown one load. */
