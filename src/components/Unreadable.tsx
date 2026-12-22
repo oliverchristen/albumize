@@ -8,7 +8,7 @@ const MAX_ROWS = 300
 const PROBLEMS: Problem[] = ['access', 'empty', 'broken', 'heic', 'unknown', 'stopped']
 
 /** Which photos could not be read, by reason, each with its file name and folder. */
-export function Unreadable({ photos, onClose }: { photos: Photo[]; onClose(): void }) {
+export function Unreadable({ photos, offline, onClose }: { photos: Photo[]; offline: boolean; onClose(): void }) {
   const { t } = useTranslation()
   const failed = photos.filter((p) => p.status === 'err')
   const of = (problem: Problem) => failed.filter((p) => (p.problem ?? 'stopped') === problem)
@@ -25,7 +25,7 @@ export function Unreadable({ photos, onClose }: { photos: Photo[]; onClose(): vo
           return (
             <section key={problem}>
               <h3>{t(`unreadable.${problem}`)} <span className="n">{list.length}</span></h3>
-              <p>{t(`unreadable.${problem}Hint`)}</p>
+              <p>{problem === 'access' && offline ? t('stats.errorsOffline') : t(`unreadable.${problem}Hint`)}</p>
               <ul>
                 {rows.map((p) => {
                   const cut = p.name.lastIndexOf('/')
