@@ -116,7 +116,8 @@
     "partialOn": "{{where}}, only partly: {{which}}."
   },
   "settings": {
-    "target": "Number of photos in the album",
+    "target": "Photos in the album",
+    "targetOf": "of {{all}}",
     "spread": "Spread over time, so the whole event appears",
     "quality": "Quality",
     "beauty": "Attractiveness",
@@ -331,7 +332,7 @@
           },
           {
             "q": "Can I change the choice myself?",
-            "a": "Yes. Tap the tick of a photo, or open it and choose “Add to album” or “Remove from album”. Albumize remembers your choice, also when you continue later. “Number of photos in the album” sets how many photos Albumize picks itself."
+            "a": "Yes. Tap the tick of a photo, or open it and choose “Add to album” or “Remove from album”. Albumize remembers your choice, also when you continue later. “Photos in the album” sets how many photos Albumize picks itself."
           }
         ]
       },

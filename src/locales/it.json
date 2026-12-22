@@ -119,7 +119,8 @@
     "partialOn": "{{where}}, solo in parte: {{which}}."
   },
   "settings": {
-    "target": "Numero di foto nell’album",
+    "target": "Foto nell’album",
+    "targetOf": "di {{all}}",
     "spread": "Distribuisci nel tempo, così compare tutto l’evento",
     "quality": "Qualità",
     "beauty": "Attrattiva",
@@ -336,7 +337,7 @@
           },
           {
             "q": "Posso cambiare io la selezione?",
-            "a": "Sì. Tocca la spunta di una foto, oppure aprila e scegli «Aggiungi all’album» o «Togli dall’album». Albumize ricorda la tua scelta, anche quando continui più tardi. «Numero di foto nell’album» stabilisce quante foto sceglie Albumize da sé."
+            "a": "Sì. Tocca la spunta di una foto, oppure aprila e scegli «Aggiungi all’album» o «Togli dall’album». Albumize ricorda la tua scelta, anche quando continui più tardi. «Foto nell’album» stabilisce quante foto sceglie Albumize da sé."
           }
         ]
       },

@@ -3,6 +3,7 @@ import { useOffline } from '../online'
 import { ShareApp } from './ShareApp'
 import { InstallOffer } from './InstallOffer'
 import { NameInput } from './NameInput'
+import { AlbumSize } from './AlbumSize'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +17,6 @@ import { sortPhotos } from './sort'
 import { progress } from './progress'
 import { Fixed } from './Fixed'
 import { gpuReport } from '../ml/gpuCheck'
-import { stepTarget } from '../stepTarget'
 import { canOpen, hasResult, type Photo } from '../analysis/types'
 
 interface Props {
@@ -239,15 +239,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
         {errors > 0 && <p className="note">{t('stats.errorsLine', { count: errors })}{offline && ` ${t('stats.errorsOffline')}`}</p>}
       </div>
 
-      <div className="box form album">
-        <label htmlFor="target">{t('settings.target')}</label>
-        <div className="stepper">
-          <button type="button" aria-label="−" disabled={target <= 1} onClick={() => set({ target: stepTarget(target, -1, maxTarget) })}>−</button>
-          <input id="target" type="number" min={1} max={maxTarget} inputMode="numeric" value={target}
-            onChange={(e) => set({ target: Math.min(maxTarget, Math.max(1, Number(e.target.value) || 1)) })} />
-          <button type="button" aria-label="+" disabled={target >= maxTarget} onClick={() => set({ target: stepTarget(target, 1, maxTarget) })}>+</button>
-        </div>
-      </div>
+      <AlbumSize value={target} max={maxTarget} onChange={(n) => set({ target: n })} />
 
       <details className="box form" open={more} onToggle={(e) => { if (e.currentTarget.open !== more) setMore(e.currentTarget.open) }}>
         <summary>{t('settings.more')}</summary>

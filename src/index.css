@@ -28,7 +28,8 @@ button, .button {
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 650; color: var(--ink);
   transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
 }
-button:hover:not(:disabled), .button:hover { transform: translateY(-1px); }
+/* Not on touch screens: there the last tapped button would stay lifted. */
+@media (hover: hover) { button:hover:not(:disabled), .button:hover { transform: translateY(-1px); } }
 button.primary, .button.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px rgb(111 91 211 / 0.25); }
 .button.light { background: rgb(255 255 255 / 0.65); color: #2b2840; }
 button.ghost, .button.ghost { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
@@ -181,15 +182,17 @@ aside { position: sticky; top: calc(var(--head, 0px) + 16px); align-self: start;
 aside:hover, aside:focus-within { scrollbar-color: var(--line, rgb(128 128 128 / 0.4)) transparent; }
 .box { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 .box.form { display: grid; gap: 14px; }
-.box.form:not([open]) { gap: 0; }
+details.box.form:not([open]) { gap: 0; }
 summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .box h2 { font-size: 16px; font-weight: 700; }
 .box input[type='range'] { width: 100%; height: 30px; accent-color: var(--accent); }
-.album label { font-weight: 700; }
-.stepper { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; gap: 8px; align-items: center; }
+.album-head { display: flex; align-items: center; gap: 6px; }
+.album-head label { font-weight: 700; line-height: 1.25; margin-right: auto; }
+.album-head input { flex: none; height: 44px; padding: 0 5px; font-size: 18px; font-weight: 700; text-align: center; border: 0; border-radius: 14px; background: var(--soft); font-variant-numeric: tabular-nums; }
+.album-head .of { flex: none; font-size: 14px; color: var(--mute); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stepper { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; gap: 12px; align-items: center; }
 .stepper button { padding: 0; font-size: 22px; }
-.stepper input { width: 100%; height: 46px; font-size: 20px; font-weight: 700; text-align: center; border: 0; border-radius: 14px; background: var(--soft); -moz-appearance: textfield; }
-.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input[type='range'] { height: 46px; margin: 0; }
 .box.buttons { display: grid; gap: 10px; }
 .row { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; margin-top: 8px; }
 .row b { font-weight: 700; }
