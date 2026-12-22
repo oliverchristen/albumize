@@ -82,6 +82,7 @@
     "trustOffline": "También sin conexión"
   },
   "stats": {
+    "analysis": "Progreso del análisis",
     "selected": "Seleccionadas",
     "photos": "Todas las fotos",
     "groups": "Grupos parecidos",
@@ -255,6 +256,7 @@
     "smile": "Sonrisa"
   },
   "viewer": {
+    "position": "Foto {{n}} de {{all}}",
     "label": "Vista de foto",
     "noTime": "sin fecha de captura",
     "summary": "Total {{total}} (calidad {{q}}, atractivo {{a}})",

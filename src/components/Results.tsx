@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hasResult, type Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
@@ -20,8 +21,8 @@ interface Props {
   sort: SortOrder
   onSort(s: SortOrder): void
   onOpen(list: Photo[], index: number): void
-  /** Puts a photo into the album or takes it out. */
-  onToggle(p: Photo): void
+  /** Puts a photo into the album or takes it out; `byKey` when done with the keyboard. */
+  onToggle(p: Photo, byKey: boolean): void
   /** Lets the selection decide again for every photo changed by hand. */
   onClearOverrides(): void
   /** Reason filter in the left-out view (a key from `reasonKeys`), or '' for all. */
@@ -34,6 +35,17 @@ interface Props {
 export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause, onShow }: Props) {
   const { t } = useTranslation()
   const ok = photos.filter(hasResult)
+  const box = useRef<HTMLDivElement>(null)
+  // A photo whose tick was just used can leave this view, and the focus with it: the photo now in its place takes over.
+  const ticked = useRef<{ id: number; index: number; byKey: boolean } | null>(null)
+  useLayoutEffect(() => {
+    const last = ticked.current
+    ticked.current = null
+    if (!last || !box.current || document.activeElement !== document.body || box.current.querySelector(`[data-photo="${last.id}"]`)) return
+    const ticks = box.current.querySelectorAll<HTMLElement>('.photo .tick')
+    const next = ticks[Math.min(last.index, ticks.length - 1)] ?? box.current.querySelector<HTMLElement>('[aria-selected="true"]')
+    next?.focus({ preventScroll: !last.byKey })
+  })
   // Every count gets room for as many digits as the number of photos, so the tabs do not move while they count.
   const digits = String(photos.length).length
   const counts: Record<View, number> = {
@@ -47,20 +59,27 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     const r = result.ratings.get(p.id)
     const inAlbum = result.selected.has(p.id)
     const o = overrides.get(p.id)
+    const name = p.file?.name ?? p.name
+    const score = Math.round((r?.total ?? 0) * 100)
+    const pin = o && t(o === 'in' ? 'views.pinIn' : 'views.pinOut')
+    const why = reasonText(t, r?.reason)
     return (
       <div key={p.id} data-photo={p.id} className={'photo' + (inAlbum ? ' in' : ' out')}>
         <button
-          type="button" className="open" onClick={() => onOpen(list, i)} aria-label={t('views.open', { name: p.file?.name ?? p.name })}
+          type="button" className="open" onClick={() => onOpen(list, i)} aria-label={[t('views.open', { name }), `${t('views.byScore')} ${score}`, pin, why].filter(Boolean).join(', ')}
           onPointerEnter={(e) => void prepare(p, e.pointerType === 'mouse' ? 80 : 0)} onFocus={() => void prepare(p)}
         >
           <Thumb photo={p} index={i} />
-          <span className="score">{Math.round((r?.total ?? 0) * 100)}</span>
-          {o && <span className="pin">{o === 'in' ? t('views.pinIn') : t('views.pinOut')}</span>}
-          <span className="meta">{reasonText(t, r?.reason) || '\u00a0'}</span>
+          <span className="score">{score}</span>
+          {pin && <span className="pin">{pin}</span>}
+          <span className="meta">{why || '\u00a0'}</span>
         </button>
         <button
-          type="button" className="tick" aria-pressed={inAlbum} onClick={() => onToggle(p)}
-          aria-label={inAlbum ? t('viewer.remove') : t('viewer.add')} title={inAlbum ? t('viewer.remove') : t('viewer.add')}
+          type="button" className="tick" aria-pressed={inAlbum}
+          // The click of a key has no click count.
+          onClick={(e) => { const byKey = e.detail === 0; ticked.current = { id: p.id, index: i, byKey }; onToggle(p, byKey) }}
+          // The pressed state tells whether the photo is in the album, so the label stays the same.
+          aria-label={`${t('viewer.inAlbum')}: ${name}`} title={inAlbum ? t('viewer.remove') : t('viewer.add')}
         >
           <IconCheck />
         </button>
@@ -116,7 +135,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
   }
 
   return (
-    <div>
+    <div ref={box}>
       <div className="tabs" role="tablist" id="views">
         {VIEWS.map((v) => (
           <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => onView(v)}>
@@ -127,7 +146,11 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
       {overrides.size > 0 && (
         <div className="manual" role="status">
           <span>{t('views.manual', { count: overrides.size })}</span>
-          <button type="button" onClick={onClearOverrides}>{t('export.clear')}</button>
+          <button type="button" onClick={() => {
+            // This line goes away now.
+            box.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true })
+            onClearOverrides()
+          }}>{t('export.clear')}</button>
         </div>
       )}
       <div className="toolbar">

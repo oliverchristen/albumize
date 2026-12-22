@@ -60,14 +60,23 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   // Open or closed as last time; at first open on wide screens.
   const [rating, setRating] = useStored<boolean | null>('ratingDetails', null, (v): v is boolean | null => v === null || typeof v === 'boolean')
   useEffect(() => { closeRef.current?.focus() }, [])
+  // A button that goes away while it has the focus (↺, the hint, the controls of the album) must not take the focus
+  // out of the viewer.
+  useEffect(() => { if (document.activeElement === document.body) root.current?.focus({ preventScroll: true }) })
   // The analysis goes slower while the viewer is open.
   useEffect(() => startViewing(), [])
   const root = useRef<HTMLDivElement>(null)
   // Only the photo, on black. On all devices; the browser's full screen comes on top where it exists (not on the iPhone).
   const [alone, setImmersive] = useState(false)
   const immersive = alone || show
-  // While the album is shown: the cross and the arrows. They go with the first swipe or key; a tap brings them back.
+  // While the album is shown: the cross and the arrows. They go with the first swipe or arrow key; a tap or Tab brings them back.
   const [controls, setControls] = useState(true)
+  // Tab brings them back too, with the focus on the cross.
+  const byTab = useRef(false)
+  useEffect(() => {
+    if (controls && byTab.current) closeRef.current?.focus()
+    byTab.current = false
+  }, [controls])
   const [fullscreen, setFullscreen] = useState(false)
   // The hint on paging shows the first time there is more than one photo; paging or closing the viewer counts as seen.
   const hintId = show ? 'show' : 'viewer'
@@ -145,6 +154,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
         if (canFullscreen) toggleFullscreen()
         else if (!show) setImmersive((v) => !v)
       }
+      else if (e.key === 'Tab' && show && !controls) { e.preventDefault(); byTab.current = true; setControls(true) }
       else if (e.key === 'ArrowLeft') { setControls(false); prev() }
       else if (e.key === 'ArrowRight') { setControls(false); next() }
     }
@@ -161,6 +171,9 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const group = result.groups.find((g) => g.length > 1 && g.some((x) => x.id === p.id))
 
 
+  const name = file?.name ?? p.name
+  // Said when the photo changes, as paging leaves the focus where it is.
+  const announce = [t('viewer.position', { n: index + 1, all: list.length }), name, when, !show && (inAlbum ? t('viewer.inAlbum') : t('viewer.notInAlbum')), !show && why].filter(Boolean).join(', ')
   const edges = show ? controls : touch && !immersive
 
   // The page behind shows through while the photo is pulled down (see --pull in index.css). Set on the element, so the
@@ -171,12 +184,13 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   }
 
   return (
-    <div ref={root} className={['viewer', immersive && 'immersive', touch && 'touch'].filter(Boolean).join(' ')} role="dialog" aria-modal="true" aria-label={t(show ? 'views.show' : 'viewer.label')}>
+    <div ref={root} tabIndex={-1} className={['viewer', immersive && 'immersive', touch && 'touch'].filter(Boolean).join(' ')} role="dialog" aria-modal="true" aria-label={t(show ? 'views.show' : 'viewer.label')}>
+      <p className="sr-only" role="status">{announce}</p>
       {/* Alone on black, the space beside the photo shows the photo itself, blurred and dark, instead of black bars. */}
       {immersive && thumbUrl(p) && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(thumbUrl(p))})` }} />}
       {p && (
         <ZoomImage
-          key={p.id} src={url} full={file && fullImageUrl(file)} placeholder={thumbUrl(p)} ratio={p.width / p.height || 1.5} onSwipe={(dir) => { setControls(false); page(dir) }}
+          key={p.id} alt={`${name}, ${when}`} src={url} full={file && fullImageUrl(file)} placeholder={thumbUrl(p)} ratio={p.width / p.height || 1.5} onSwipe={(dir) => { setControls(false); page(dir) }}
           onPull={pull} onPullClose={onClose}
           // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
           onTap={(onPhoto) => (immersive || onPhoto ? tapPhoto() : onClose())}
@@ -204,7 +218,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
                 aria-label={t(fullscreen ? 'viewer.fullscreenEnd' : 'viewer.fullscreen')} title={t(fullscreen ? 'viewer.fullscreenEnd' : 'viewer.fullscreen') + ' (F)'}
               >{fullscreen ? <IconFullscreenEnd /> : <IconFullscreen />}</button>
             )}
-            <button type="button" ref={closeRef} onClick={onClose}>{t('viewer.close')}</button>
+            <button type="button" ref={edges ? undefined : closeRef} onClick={onClose}>{t('viewer.close')}</button>
           </div>
         )}
         {/* The main button spans the row like the buttons above; ↺ takes its place at the end only when the user decided. */}
@@ -226,7 +240,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
               {group.map((g) => (
                 <button
                   key={g.id} type="button" aria-current={g.id === p.id || undefined}
-                  aria-label={t('views.open', { name: g.name })} onClick={() => onSimilar(g)}
+                  aria-label={`${t('views.open', { name: g.name })}, ${result.selected.has(g.id) ? t('viewer.inAlbum') : t('viewer.notInAlbum')}`} onClick={() => onSimilar(g)}
                   {...slippedTap(() => onSimilar(g))}
                 >
                   {g.thumb && <img src={thumbUrl(g)} alt="" />}

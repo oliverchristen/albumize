@@ -3,6 +3,8 @@ import { useOwnTouch } from './swipe'
 import { clampView, pullView, swipeCloses, swipeDir, TAP_ZOOM, zoomAt, type View } from './zoom'
 
 interface Props {
+  /** What a screen reader says for the photo. */
+  alt: string
   /** The photo at screen size; empty while it is made. */
   src: string
   /** The original photo: shown once the user zooms in, so the zoomed photo is sharp. */
@@ -29,7 +31,7 @@ const DOUBLE_TAP = 300
  * At scale 1, a horizontal swipe changes the photo, and on touch screens a swipe down closes it: the photo follows the
  * finger and springs back after a short pull. Mount it with a `key` per photo so each photo starts unzoomed.
  */
-export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onPull, onPullClose, onTap }: Props) {
+export function ZoomImage({ alt, src, full, placeholder, ratio, onSwipe, onPull, onPullClose, onTap }: Props) {
   const [loaded, setLoaded] = useState(false)
   // The decoded size wins over the stored one, should they differ.
   const [shape, setShape] = useState(ratio)
@@ -175,9 +177,9 @@ export function ZoomImage({ src, full, placeholder, ratio, onSwipe, onPull, onPu
       onPointerCancel={(e) => { pointers.current.delete(e.pointerId); gesture.current = null; endPull(); if (!pointers.current.size) setMoving(false) }}
       onWheel={(e) => zoomTo(view.s * Math.exp(-e.deltaY / 300), e.clientX, e.clientY)}
     >
-      {!loaded && placeholder && <img className="placeholder" src={placeholder} alt="" draggable={false} />}
+      {!loaded && placeholder && <img className="placeholder" src={placeholder} alt={shownSrc ? '' : alt} draggable={false} />}
       {shownSrc && <img
-        ref={img} src={shownSrc} alt="" decoding={loaded ? undefined : 'sync'} draggable={false} onLoad={(e) => onLoaded(e.currentTarget)}
+        ref={img} src={shownSrc} alt={alt} decoding={loaded ? undefined : 'sync'} draggable={false} onLoad={(e) => onLoaded(e.currentTarget)}
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
       />}
     </figure>

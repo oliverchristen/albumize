@@ -130,7 +130,10 @@ export default function App() {
   }, [viewerOpen, showing])
   const [toast, setToastText] = useState('')
   // A photo just taken out of the album with its tick, with the choice it had before, for the undo note.
-  const [undo, setUndo] = useState<{ key: string, before?: Override } | null>(null)
+  const [undo, setUndo] = useState<{ key: string, before?: Override, stay: boolean } | null>(null)
+  const undoLatest = useRef(() => {})
+  // After an undo, the focus goes to this photo's tick.
+  const undone = useRef<string | null>(null)
   // A new note replaces the undo note.
   const setToast = (m: string) => { setUndo(null); setToastText(m) }
 
@@ -203,9 +206,27 @@ export default function App() {
   }, [toast])
   useEffect(() => {
     if (!undo) return
-    const h = setTimeout(() => setUndo(null), 5000)
-    return () => clearTimeout(h)
+    const key = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'z' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return
+      // In a text field, Ctrl+Z undoes the typing.
+      if (e.target instanceof HTMLInputElement && e.target.type === 'text') return
+      e.preventDefault()
+      undoLatest.current()
+    }
+    document.addEventListener('keydown', key)
+    // With the keyboard the note stays until the next action: the way to it can take longer than any fixed time.
+    const h = undo.stay ? undefined : setTimeout(() => setUndo(null), 10000)
+    return () => { document.removeEventListener('keydown', key); clearTimeout(h) }
   }, [undo])
+  useEffect(() => {
+    const key = undone.current
+    undone.current = null
+    if (undo || !key) return
+    const id = pipeline.photos.find((p) => p.key === key)?.id
+    const tick = document.querySelector<HTMLElement>(`[data-photo="${id}"] .tick`)
+    if (tick) tick.focus()
+    else if (document.activeElement === document.body) document.querySelector<HTMLElement>('.tabs [aria-selected="true"]')?.focus({ preventScroll: true })
+  }, [undo, pipeline])
 
   useEffect(() => {
     void prune()
@@ -324,6 +345,7 @@ export default function App() {
     const count = pipeline.photos.length
     pipeline.dispose()
     releaseTab()
+    setUndo(null)
     setPipeline(new Pipeline())
     setViewer(null)
     setOpening(undefined)
@@ -377,7 +399,7 @@ export default function App() {
   /** "Show album": only the photos of the album, full screen, from the first one on. */
   const showAlbum = () => {
     const list = viewList(pipeline.photos, result, { view: 'selected', sort, cause: '' })
-    if (list.length) setViewer(startAt(list, 0, true))
+    if (list.length) { setUndo(null); setViewer(startAt(list, 0, true)) }
   }
   const findPhoto = (album: string, id?: string) => (id ? pipeline.photos.find((p) => photoId(album, p.key) === id) : undefined)
   // The place of the address: the photo opens as soon as it is there, then the overview behind it scrolls to its spot.
@@ -468,20 +490,22 @@ export default function App() {
     setChoices(next)
   }
   /** The tick on a photo in the grid: taking a photo out shows a short note to undo it. */
-  const tick = (p: Photo) => {
+  const tick = (p: Photo, byKey: boolean) => {
     const inAlbum = result.selected.has(p.id)
     toggle(p)
     hintSeen('grid')
-    if (inAlbum) { setToastText(''); setUndo({ key: p.key, before: choices.get(p.key) }) } else setUndo(null)
+    if (inAlbum) { setToastText(''); setUndo({ key: p.key, before: choices.get(p.key), stay: byKey }) } else setUndo(null)
   }
   const undoRemove = () => {
     if (!undo) return
+    undone.current = undo.key
     const next = new Map(choices)
     if (undo.before) next.set(undo.key, undo.before)
     else next.delete(undo.key)
     setChoices(next)
     setUndo(null)
   }
+  useEffect(() => { undoLatest.current = undoRemove })
   const automatic = (p: Photo) => {
     const next = new Map(choices)
     next.delete(p.key)
@@ -524,7 +548,7 @@ export default function App() {
           </div>
         </details>
       </header>
-      <main className={started ? "working" : undefined}>
+      <main tabIndex={-1} className={started ? "working" : undefined}>
         {!started
           ? <DropZone
             onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s, title = '') => { setSource(s); setTitle(title); setOrigin(null) }} onOrigin={setOrigin}
@@ -544,7 +568,7 @@ export default function App() {
               />
               <Results
                 photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false) }}
-                sort={sort} onSort={setSort} onOpen={(list, index) => { hintSeen('grid'); setViewer(startAt(list, index)) }} onToggle={tick}
+                sort={sort} onSort={setSort} onOpen={(list, index) => { hintSeen('grid'); setUndo(null); setViewer(startAt(list, index)) }} onToggle={tick}
                 onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }}
                 cause={cause} onCause={setCause} onShow={showAlbum}
               />
@@ -581,10 +605,11 @@ export default function App() {
       {gridHint && started && !viewer && !toast && !undo && pipeline.photos.some(hasResult) && (
         <Hint id="grid" text={t(isTouch() ? 'hint.gridTouch' : 'hint.gridMouse')} />
       )}
-      <div className={undo ? 'toast undo' : 'toast'} role="status" hidden={!toast && !undo}>
+      {/* The region is always there: screen readers only announce changes inside a region they know. */}
+      <div role="status">
         {undo
-          ? <><span>{t('views.removed')}</span><button type="button" onClick={undoRemove}>{t('views.undo')}</button></>
-          : toast}
+          ? <div className="toast undo"><span>{t('views.removed')}</span><button type="button" aria-keyshortcuts="Control+Z Meta+Z" title={`${t('views.undo')} (Ctrl+Z)`} onClick={undoRemove}>{t('views.undo')}</button></div>
+          : toast && <div className="toast">{toast}</div>}
       </div>
       {models && (
         <Modal title={models.q} onCancel={() => setModels(null)}>
