@@ -1,5 +1,7 @@
 # Albumize
 
+**Use it now: [albumize.pages.dev](https://albumize.pages.dev/)**
+
 Picks the best photos for a photo album from hundreds of photos, right in the browser. The photos stay on the device:
 nothing is uploaded.
 
