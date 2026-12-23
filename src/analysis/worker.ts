@@ -1,4 +1,5 @@
 // Decodes one photo, measures it and makes a thumbnail. Runs as a Web Worker; the photo never leaves the device.
+import { decodePhoto } from './decode'
 import { exifInfo, exifTime, jpegSize, type ShotInfo } from './exif'
 import { analyze } from './metrics'
 import { decodeProblem } from './problem'
@@ -49,11 +50,11 @@ scope.onmessage = async (e) => {
       // Decode straight to the analysis size: much faster and lighter than decoding the full photo, above all on phones.
       ;({ width, height } = size)
       const s = 1024 / Math.max(width, height)
-      const bmp = await createImageBitmap(blob, { resizeWidth: Math.round(width * s), resizeHeight: Math.round(height * s), resizeQuality: 'high' })
+      const bmp = await decodePhoto(blob, { resizeWidth: Math.round(width * s), resizeHeight: Math.round(height * s), resizeQuality: 'high' })
       a = downscale(bmp, bmp.width, bmp.height, 1024)
       bmp.close()
     } else {
-      const bmp = await createImageBitmap(blob)
+      const bmp = await decodePhoto(blob)
       width = bmp.width; height = bmp.height
       a = downscale(bmp, width, height, 1024)
       bmp.close()

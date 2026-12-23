@@ -1,6 +1,8 @@
 // Makes a screen-sized JPEG of a photo, for the viewer. A 12-megapixel photo drawn at screen size made Chrome on
 // Android decode and draw it tile by tile, which took seconds; a copy of screen size shows at once.
 
+import { decodePhoto } from '../analysis/decode'
+
 /** `short` and `long`: the screen's sides in device pixels. */
 export interface ScreenRequest { id: number; file: File; short: number; long: number }
 export interface ScreenResponse { id: number; blob: Blob | null }
@@ -12,7 +14,7 @@ let chain: Promise<void> = Promise.resolve()
 
 async function copy(file: File, short: number, long: number): Promise<Blob | null> {
   // Decoded with the orientation of the photo, so its size is the size as shown.
-  const full = await createImageBitmap(file)
+  const full = await decodePhoto(file)
   try {
     // Large enough to fill the screen, upright or turned.
     const { width: w0, height: h0 } = full
