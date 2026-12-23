@@ -17,10 +17,10 @@ import { keepScreenOn } from './wakeLock'
 import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { ShareApp } from './components/ShareApp'
 import { install, useInstallMenuKind } from './install'
-import { scrollToId, stickyHeader } from './stickyHeader'
+import { openAtId, scrollToId, stickyHeader } from './stickyHeader'
 import { Modal } from './components/Modal'
-import { Answer } from './components/Faq'
-import type { Group } from './components/faqFilter'
+import { Answer, FaqDialog } from './components/Faq'
+import { parseQuestion, type Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import { hasFile, hasResult, type Photo } from './analysis/types'
@@ -168,6 +168,28 @@ export default function App() {
     const item = (t('faq.groups', { returnObjects: true }) as Group[]).flatMap((g) => g.items).find((i) => i.id === 'models')
     if (item) setModels(item)
   }
+  // The FAQ in a dialog, with the question to show open: the start page has its own FAQ, the overview has none.
+  const [faq, setFaq] = useState<{ question?: string } | null>(null)
+  const showFaq = () => {
+    menu.current?.removeAttribute('open')
+    const section = document.getElementById('faq')
+    if (!section) { setFaq({}); return }
+    section.focus({ preventScroll: true })
+    scrollToId('faq')
+  }
+  /** Opens the question that the address names (#faq-…); its entry in the history is marked, so "back" does not do it again. */
+  const showQuestion = () => {
+    const question = parseQuestion(location.hash)
+    if (!question) return
+    history.replaceState({ faq: true }, '')
+    const entry = document.getElementById(`faq-${question}`) as HTMLDetailsElement | null
+    // Not in the list while a search is on.
+    if (!entry) { setFaq({ question }); return }
+    entry.open = true
+    openAtId(entry.id)
+  }
+  const openQuestion = useRef(showQuestion)
+  useEffect(() => { openQuestion.current() }, [])
   const hasPhotos = pipeline.photos.length > 0
   // The folder this tab works on; files chosen one by one count as their own set.
   const workKey = source ? 'folder:' + source : 'files:' + (pipeline.photos[0]?.key ?? '')
@@ -373,7 +395,12 @@ export default function App() {
       history.pushState({ work: true }, '', withHash('#album'))
       keepScroll()
     }
-    const back = () => { if (history.state?.work !== true && history.state?.viewer !== true) goHome.current() }
+    const back = () => {
+      // The address of a question, typed or pasted into this tab: the photos stay open.
+      const question = !history.state && parseQuestion(location.hash)
+      if (question) { history.back(); setFaq({ question }); return }
+      if (history.state?.work !== true && history.state?.viewer !== true) goHome.current()
+    }
     window.addEventListener('popstate', back)
     return () => {
       window.removeEventListener('popstate', back)
@@ -446,6 +473,7 @@ export default function App() {
   }
   // Back and forward, or an address typed into this tab.
   const follow = () => {
+    if (!started && !history.state) { showQuestion(); return }
     const to = parsePlace(location.hash)
     // Another folder, or none open: start anew at that address.
     if (to && (!started || !depth(history.state) || (albumId && to.album !== albumId))) { location.reload(); return }
@@ -545,6 +573,7 @@ export default function App() {
         <details className="menu" ref={menu}>
           <summary aria-label={t('app.menu')}><IconMenu /></summary>
           <div className="menu-list">
+            <button type="button" className="menu-item" onClick={showFaq}>{t('faq.title')}</button>
             {started && (origin && !origin.copy
               ? <button type="button" className="menu-item" onClick={() => { menu.current?.removeAttribute('open'); void rescan() }}>{t('app.rescan')}</button>
               : (
@@ -634,6 +663,7 @@ export default function App() {
           <div className="confirm"><button type="button" onClick={() => setModels(null)}>{t('viewer.close')}</button></div>
         </Modal>
       )}
+      {faq && <FaqDialog question={faq.question} onClose={() => setFaq(null)} />}
       {installHelp && installKind !== 'none' && (
         <Modal title={t('install.title')} onCancel={() => setInstallHelp(false)}>
           <p>{t(`install.${installKind}`)}</p>
