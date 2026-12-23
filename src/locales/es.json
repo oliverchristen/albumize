@@ -286,9 +286,10 @@
     "fullscreen": "Pantalla completa",
     "fullscreenEnd": "Salir de pantalla completa",
     "details": "Valoración en detalle",
-    "similar_one": "1 foto en el grupo",
-    "similar_many": "{{count}} fotos parecidas, ✓ = en el álbum:",
-    "similar_other": "{{count}} fotos parecidas, ✓ = en el álbum:"
+    "similar": "Fotos parecidas",
+    "similarPosition": "{{n}} de {{all}}",
+    "prevSimilar": "Foto parecida anterior",
+    "nextSimilar": "Foto parecida siguiente"
   },
   "footer": {
     "licence": "Código abierto (AGPL-3.0)",
