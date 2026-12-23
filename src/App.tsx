@@ -32,7 +32,8 @@ import { depth, keepScroll, loadSpot, parsePlace, photoId, placeHash, saveSpot, 
 import { viewList } from './components/viewList'
 import { Hint } from './components/Hint'
 import { hintSeen, settleHints, useHint } from './hints'
-import { closeNewVersion, useNewVersion } from './newVersion'
+import { useNewVersion } from './newVersion'
+import { NewVersion, type ReloadCost } from './components/NewVersion'
 import { isTouch } from './components/media'
 import { PickerWait } from './components/PickerWait'
 import { usePickerWait } from './components/pickerWait'
@@ -515,9 +516,11 @@ export default function App() {
     setChoices(next)
   }
 
-  // The note on a new version waits only while a reload would interrupt something: an analysis, an export, the photo view.
-  const showNewVersion = newVersion && !viewer && !toast && !undo && !opening && !access
-    && (!started || ((pipeline.finished || pipeline.paused) && !exporting))
+  // The note on a new version shows everywhere, also in the photo view, and says what a reload would cost now. Only
+  // short notes and the question for access to the folder come before it.
+  const showNewVersion = newVersion && !toast && !undo && !opening && !access
+  const reloadCost: ReloadCost | undefined = !started ? undefined
+    : exporting ? 'exporting' : !albumId ? 'pickAgain' : pipeline.finished || pipeline.paused ? undefined : 'analysing'
   // Both float at the same place. The note comes first: the hint stays until the user has done what it tells.
   const showGridHint = gridHint && !showNewVersion && started && !viewer && !toast && !undo && pipeline.photos.some(hasResult)
   /** The last choices are saved with a delay (see above): save them first. */
@@ -610,6 +613,7 @@ export default function App() {
           list={viewer.list} index={viewer.index} show={viewer.show} result={result} overrides={overrides}
           onIndex={(index) => setViewer(startAt(viewer.base, index, viewer.show))} onClose={() => setViewer(null)}
           onToggle={toggle} onAutomatic={automatic} onSimilar={(p) => setViewer(showSimilar(viewer, p, result.groups.find((g) => g.includes(p)) ?? []))}
+          note={showNewVersion && <NewVersion className="on-photo" cost={reloadCost} onReload={() => void reload()} />}
         />
       )}
       {showGridHint && (
@@ -622,14 +626,7 @@ export default function App() {
           : toast && <div className="toast">{toast}</div>}
       </div>
       <div role="status">
-        {showNewVersion && (
-          <div className="tip new-version">
-            {/* Without a place in the address, the overview does not open again by itself; the choices stay saved. */}
-            <span>{t('newVersion.text')}{started && !albumId && ' ' + t('newVersion.pickAgain')}</span>
-            <button type="button" className="reload" onClick={() => void reload()}>{t('newVersion.reload')}</button>
-            <button type="button" aria-label={t('hint.close')} title={t('hint.close')} onClick={closeNewVersion}>✕</button>
-          </div>
-        )}
+        {showNewVersion && !viewer && <NewVersion cost={reloadCost} onReload={() => void reload()} />}
       </div>
       {models && (
         <Modal title={models.q} onCancel={() => setModels(null)}>

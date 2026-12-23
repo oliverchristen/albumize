@@ -580,6 +580,8 @@
   "newVersion": {
     "text": "Hay una versión nueva de Albumize.",
     "pickAgain": "Después de recargar, eliges las fotos otra vez.",
+    "exporting": "Recargar detiene la exportación.",
+    "analysing": "Recargar interrumpe el análisis; después continúa.",
     "reload": "Recargar"
   }
 }

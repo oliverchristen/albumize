@@ -573,6 +573,8 @@
   "newVersion": {
     "text": "Eine neue Version von Albumize ist da.",
     "pickAgain": "Nach dem Neuladen wählst du die Fotos noch einmal.",
+    "exporting": "Neuladen bricht den Export ab.",
+    "analysing": "Neuladen unterbricht die Analyse, danach geht sie weiter.",
     "reload": "Neu laden"
   }
 }
