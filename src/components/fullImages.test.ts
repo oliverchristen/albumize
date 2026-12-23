@@ -7,14 +7,22 @@ const settle = () => new Promise((r) => setTimeout(r, 20))
 /** Files the worker made a copy of. */
 let made: string[]
 let revoked: string[]
+/** URLs loaded and decoded ahead. */
+let loaded: string[], decoded: string[]
 
 beforeEach(() => {
   vi.resetModules()
-  made = []; revoked = []
+  made = []; revoked = []; loaded = []; decoded = []
   vi.stubGlobal('OffscreenCanvas', class {})
   vi.stubGlobal('screen', { width: 400, height: 800 })
   vi.stubGlobal('devicePixelRatio', 1)
-  vi.stubGlobal('Image', class { src = ''; decode() { return Promise.resolve() } })
+  vi.stubGlobal('Image', class {
+    onload?: () => void
+    #src = ''
+    get src() { return this.#src }
+    set src(url: string) { this.#src = url; if (url) { loaded.push(url); queueMicrotask(() => this.onload?.()) } }
+    decode() { decoded.push(this.#src); return Promise.resolve() }
+  })
   vi.stubGlobal('Worker', class {
     onmessage?: (e: { data: unknown }) => void
     postMessage({ id, file }: { id: number; file: File }) {
@@ -83,11 +91,11 @@ describe('screen copies made ahead', () => {
 describe('photos loaded ahead in the viewer', () => {
   const many = (n: number, from = 0) => Array.from({ length: n }, (_, i) => photo(from + i))
 
-  it('loads the shown photo, its neighbours, then the whole group', async () => {
+  it('loads the shown photo, the next one, then the whole group', async () => {
     const { preload, readyImageUrl } = await import('./fullImages')
     const list = many(20), group = [photo(100), list[10], photo(101), photo(102)]
     await preload(list, 10, 1, false, group)
-    expect(made.slice(0, 6)).toEqual(['10.jpg', '11.jpg', '9.jpg', '100.jpg', '101.jpg', '102.jpg'])
+    expect(made.slice(0, 6)).toEqual(['10.jpg', '11.jpg', '100.jpg', '101.jpg', '102.jpg', '9.jpg'])
     for (const p of group) expect(readyImageUrl(p.file!)).toBeTruthy()
   })
 
@@ -114,6 +122,15 @@ describe('photos loaded ahead in the viewer', () => {
     expect(made).toHaveLength(24)
     expect(readyImageUrl(group[70].file!)).toBeTruthy()
     expect(readyImageUrl(group[75].file!)).toBeTruthy()
+  })
+
+  it('loads similar photos on phones, so they show sharp at once, but decodes only the shown one', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    const { preload, readyImageUrl } = await import('./fullImages')
+    const group = many(24)
+    await preload([group[0]], 0, 1, false, group)
+    expect(group.every((p) => loaded.includes(readyImageUrl(p.file!)!))).toBe(true)
+    expect(decoded).toEqual([readyImageUrl(group[0].file!)])
   })
 
   it('stops when the viewer closes', async () => {
