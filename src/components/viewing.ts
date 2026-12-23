@@ -1,6 +1,6 @@
 import type { Photo } from '../analysis/types'
 
-/** What the photo view shows. Paging always follows `base`, the list that the user opened. */
+/** What the photo view shows. Paging always follows `base`, the list that the user opened (see `showSimilar`). */
 export interface Viewing {
   base: Photo[]
   /** `base`, or `base` with a similar photo in place of the one at `index`. */
@@ -12,9 +12,15 @@ export interface Viewing {
 
 export const startAt = (base: Photo[], index: number, show = false): Viewing => ({ base, list: base, index, show })
 
-/** Goes to a similar photo: to its place in the list, or, if it is not in the list, in place of the shown photo. */
-export function showSimilar({ base, index }: Viewing, photo: Photo): Viewing {
-  const at = base.findIndex((p) => p.id === photo.id)
-  if (at >= 0) return startAt(base, at)
-  return { base, list: base.map((p, i) => (i === index ? photo : p)), index }
+/**
+ * Shows a photo of the same group in place of the open one. From then on the group is one stop in the list, so paging
+ * goes on past it: its photos often stand side by side, and paging would only go through the group. Paging back shows
+ * the photo that was open before; the others are one tap away.
+ */
+export function showSimilar({ base, index, show }: Viewing, photo: Photo, group: Photo[]): Viewing {
+  const stop = base[index]
+  const others = new Set(group.map((p) => p.id))
+  const rest = base.filter((p) => p === stop || !others.has(p.id))
+  const at = rest.indexOf(stop)
+  return { base: rest, list: rest.map((p, i) => (i === at ? photo : p)), index: at, show }
 }

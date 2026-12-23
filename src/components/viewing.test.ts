@@ -6,23 +6,32 @@ const photo = (id: number) => ({ id }) as Photo
 const ids = (list: Photo[]) => list.map((p) => p.id)
 
 describe('showSimilar', () => {
-  const base = [1, 4, 7].map(photo)
+  // 4, 5 and 6 are similar.
+  const group = [4, 5, 6].map(photo)
+  const selected = [1, 4, 7].map(photo)
+  const all = [1, 4, 5, 6, 7].map(photo)
 
   it('shows a photo outside the list in place of the open one, between the same neighbours', () => {
-    const v = showSimilar(startAt(base, 1), photo(5))
+    const v = showSimilar(startAt(selected, 1), photo(5), group)
     expect(ids(v.list)).toEqual([1, 5, 7])
     expect(v.index).toBe(1)
   })
 
-  it('replaces the earlier similar photo and leaves the opened list as it was', () => {
-    const v = showSimilar(showSimilar(startAt(base, 1), photo(5)), photo(6))
+  it('goes on past the group when the list has all its photos', () => {
+    const v = showSimilar(startAt(all, 2), photo(6), group)
     expect(ids(v.list)).toEqual([1, 6, 7])
-    expect(ids(v.base)).toEqual([1, 4, 7])
+    expect(v.index).toBe(1)
   })
 
-  it('goes to the place of a photo that is in the list', () => {
-    expect(showSimilar(startAt(base, 0), photo(7))).toEqual(startAt(base, 2))
-    expect(showSimilar(showSimilar(startAt(base, 1), photo(5)), photo(4))).toEqual(startAt(base, 1))
+  it('shows the photo opened first again after paging away and back', () => {
+    const v = showSimilar(showSimilar(startAt(all, 2), photo(4), group), photo(6), group)
+    expect(ids(v.list)).toEqual([1, 6, 7])
+    expect(ids(v.base)).toEqual([1, 5, 7])
+  })
+
+  it('leaves the opened list as it was', () => {
+    showSimilar(startAt(all, 2), photo(6), group)
+    expect(ids(all)).toEqual([1, 4, 5, 6, 7])
   })
 })
 
