@@ -51,7 +51,7 @@ The UI speaks German (default), English, French, Italian and Spanish. It follows
 | AI models | main thread (`src/ml/`) | CLIP embedding and LAION score, faces, eyes, smiles |
 | Rating and selection | `src/selection/select.ts` | percentile ranks within the collection, flags, grouping, selection |
 | Offline use | service worker (`src/build/sw.ts`, written to `dist/sw.js`) | stores the app on the first visit, the AI engine on first use; pages network first |
-| New version while open | `version.txt` from the build, compared in `src/newVersion.ts` | a note with a reload button, not during an analysis or export |
+| New version while open | `version.txt` from the build, compared in `src/newVersion.ts` | a note with a reload button; it says when a reload would stop an analysis or export |
 
 Models load once (about 130 MB, plus about 24 MB for DINOv2 in Precise mode) and stay in the browser's cache. If they cannot load, the simple measures apply.
 

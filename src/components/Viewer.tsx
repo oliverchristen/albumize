@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isTouch, useWide } from './media'
 import { useTranslation } from 'react-i18next'
 import type { Photo } from '../analysis/types'
@@ -31,9 +31,11 @@ interface Props {
   onSimilar(p: Photo): void
   /** Shows the album to other people: only the photos, full screen. The end of full screen closes it. */
   show?: boolean
+  /** The note on a new version; it takes the place of the hint. */
+  note?: ReactNode
 }
 
-export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic, onSimilar, show = false }: Props) {
+export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic, onSimilar, show = false, note }: Props) {
   const { t, i18n } = useTranslation()
   const p = list[index]
   // The screen copy shows; the original only once the user zooms in.
@@ -80,7 +82,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const [fullscreen, setFullscreen] = useState(false)
   // The hint on paging shows the first time there is more than one photo; paging or closing the viewer counts as seen.
   const hintId = show ? 'show' : 'viewer'
-  const showHint = useHint(hintId) && (show || !alone) && list.length > 1
+  const showHint = useHint(hintId) && (show || !alone) && list.length > 1 && !note
   useEffect(() => { if (showHint) hintShown(hintId) }, [showHint, hintId])
   const firstIndex = useRef(index)
   useEffect(() => { if (index !== firstIndex.current) hintSeen(hintId) }, [index, hintId])
@@ -205,6 +207,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
           <EdgeArrow dir={1} label={t('viewer.next')} disabled={index >= list.length - 1} onPage={page} onClose={onClose} />
         </>
       )}
+      {note}
       {showHint && <Hint id={hintId} className="on-photo" text={t(`hint.${hintId}${touch ? 'Touch' : 'Keys'}`)} />}
       <div className="side">
         {/* Buttons first, in rows of fixed height, so they stay in place from photo to photo. */}

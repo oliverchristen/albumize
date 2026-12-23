@@ -580,6 +580,8 @@
   "newVersion": {
     "text": "Une nouvelle version d’Albumize est disponible.",
     "pickAgain": "Après le rechargement, tu choisis à nouveau les photos.",
+    "exporting": "Recharger arrête l’export.",
+    "analysing": "Recharger interrompt l’analyse ; elle reprend ensuite.",
     "reload": "Recharger"
   }
 }

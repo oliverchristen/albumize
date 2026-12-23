@@ -573,6 +573,8 @@
   "newVersion": {
     "text": "A new version of Albumize is here.",
     "pickAgain": "After the reload, you pick the photos again.",
+    "exporting": "Reloading stops the export.",
+    "analysing": "Reloading interrupts the analysis; it goes on afterwards.",
     "reload": "Reload"
   }
 }
