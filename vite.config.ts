@@ -10,6 +10,7 @@ import { ENGINE_PATCH, patchEngineMemory } from './src/build/engineMemory.ts'
 import { headersFile } from './src/build/headers.ts'
 import { isTransformersWeb, patchInferenceQueue } from './src/build/inferenceQueue.ts'
 import { serviceWorker } from './src/build/sw.ts'
+import { versionId } from './src/build/version.ts'
 import { POLICY_PATH, policyPage } from './src/build/privacy.ts'
 import { PRINCIPLES_PATH, principlesPage } from './src/build/principles.ts'
 import { headTags, llmsTxt, robotsTxt, sitemap, staticContent, structuredData, type Lang } from './src/build/seo.ts'
@@ -190,7 +191,7 @@ const BUILD = buildId()
 const versionFile: Plugin = {
   name: 'albumize-version',
   apply: 'build',
-  generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.txt', source: BUILD + '\n' }) },
+  generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.txt', source: versionId(BUILD) + '\n' }) },
 }
 
 export default defineConfig({

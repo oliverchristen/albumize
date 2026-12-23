@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { versionId } from './build/version'
 
 /**
  * Tells when a newer Albumize is online than the one this page runs. A tab on a phone can stay open for days, and
@@ -15,7 +16,7 @@ const RETRY = 15_000
 /** The newer version in the answer, or null: the same one, or no commit (such as an error page). */
 export function newerVersion(answer: string, own: string): string | null {
   const id = answer.trim()
-  return /^[0-9a-f]{40}$/.test(id) && id !== own ? id : null
+  return /^[0-9a-f]{40}$/.test(id) && id !== versionId(own) ? id : null
 }
 
 let newer: string | null = null
