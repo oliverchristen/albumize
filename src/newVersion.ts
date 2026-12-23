@@ -3,11 +3,14 @@ import { useSyncExternalStore } from 'react'
 /**
  * Tells when a newer Albumize is online than the one this page runs. A tab on a phone can stay open for days, and
  * only a reload brings the new version. The build writes its commit into `version.txt` (see vite.config.ts); the
- * page compares it with its own when it opens, comes back to the front or online, and once an hour.
+ * page compares it with its own when it opens, comes back to the front or online, and every few minutes
+ * while it is in front: a page that stays in front gets no other sign.
  */
-const HOUR = 3_600_000
+const EVERY = 5 * 60_000
 /** Switching between tabs does not ask again within this time. */
-const PAUSE = 60_000
+const PAUSE = 10_000
+/** After a failed check: a phone just woken up often says it is online before its connection works. */
+const RETRY = 15_000
 
 /** The newer version in the answer, or null: the same one, or no commit (such as an error page). */
 export function newerVersion(answer: string, own: string): string | null {
@@ -22,17 +25,20 @@ let last = -Infinity
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((fn) => fn())
 
+let retry: ReturnType<typeof setTimeout> | undefined
+
 async function check() {
   if (document.visibilityState !== 'visible' || !navigator.onLine || Date.now() - last < PAUSE) return
   last = Date.now()
+  clearTimeout(retry)
   try {
-    const res = await fetch(new URL('version.txt', document.baseURI), { cache: 'no-store' })
+    const res = await fetch(new URL('version.txt', document.baseURI), { cache: 'no-store', signal: AbortSignal.timeout(RETRY) })
     if (!res.ok) return
     newer = newerVersion(await res.text(), __BUILD__)
     notify()
   } catch {
-    // No connection: the next check comes later.
     last = -Infinity
+    retry = setTimeout(() => void check(), RETRY)
   }
 }
 
@@ -42,7 +48,7 @@ export function watchVersion() {
   document.addEventListener('visibilitychange', run)
   addEventListener('pageshow', run)
   addEventListener('online', run)
-  setInterval(run, HOUR)
+  setInterval(run, EVERY)
   run()
 }
 
