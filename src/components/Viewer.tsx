@@ -131,16 +131,18 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     for (const m of metas) m.content = immersive ? '#000000' : '#12111a'
     return () => metas.forEach((m, i) => { m.content = before[i] })
   }, [immersive])
+  // The similar photos: the strip beside the photo shows them.
+  const group = result.groups.find((g) => g.length > 1 && g.some((x) => x.id === p?.id))
   // Paging direction and speed, for loading ahead.
   const pace = useRef({ index, at: 0, dir: 1 as 1 | -1, fast: false })
   useEffect(() => {
     const now = performance.now(), last = pace.current
     if (index !== last.index) pace.current = { index, at: now, dir: index > last.index ? 1 : -1, fast: now - last.at < 700 }
     const { dir, fast } = pace.current
-    // The shown photo loads first, then its neighbours; the analysis waits meanwhile.
-    void preload(list, index, dir, fast)
+    // The shown photo loads first, then its neighbours and all similar photos; the analysis waits meanwhile.
+    void preload(list, index, dir, fast, show ? undefined : group)
     // After a reload the photo shows before its place in the folder is known: load again then.
-  }, [list, index, p?.source])
+  }, [list, index, p?.source, group, show])
   const prev = () => { if (index > 0) onIndex(index - 1) }
   const next = () => { if (index < list.length - 1) onIndex(index + 1) }
   const page = (dir: -1 | 1) => (dir < 0 ? prev() : next())
@@ -168,8 +170,6 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const pct = (x: number) => Math.round(x * 100)
   const when = p.hasExifTime ? new Date(p.time).toLocaleString(isLang(i18n.language) ? LOCALE[i18n.language] : undefined) : t('viewer.noTime')
   const why = reasonText(t, r?.reason)
-  const group = result.groups.find((g) => g.length > 1 && g.some((x) => x.id === p.id))
-
 
   const name = file?.name ?? p.name
   // Said when the photo changes, as paging leaves the focus where it is.

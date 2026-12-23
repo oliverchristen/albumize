@@ -14,6 +14,8 @@ const KEEP = AHEAD_FAST + BEHIND + 2
 /** Screen copies made ahead for the overview, and those kept in all. They are JPEGs of 0.5 to 2 MB, not decoded photos. */
 const WARM = SMALL ? 24 : 48
 const KEEP_COPIES = WARM + KEEP
+/** Similar photos loaded ahead: the whole group; at most this many on phones and tablets, the nearest in the group. */
+const SIMILAR = SMALL ? KEEP_COPIES - KEEP : Infinity
 
 /** The screen's sides in device pixels: the screen copy fills it, so full screen is sharp too. */
 function screenSides() {
@@ -85,6 +87,11 @@ interface Copy {
 }
 /** Screen copies, the least recently used first. They stay when the viewer closes. */
 const copies = new Map<File, Copy>()
+/** Copies kept now: more than KEEP_COPIES while the viewer shows a photo of a very large group. */
+let keepCopies = KEEP_COPIES
+function trimCopies() {
+  while (copies.size > keepCopies) { const [f, old] = copies.entries().next().value!; freeCopy(f, old) }
+}
 function freeCopy(file: File, c: Copy) {
   c.gone = true
   if (c.url) URL.revokeObjectURL(c.url)
@@ -97,7 +104,7 @@ function copyOf(file: File): Copy {
   const fresh: Copy = { made }
   c = fresh
   copies.set(file, c)
-  while (copies.size > KEEP_COPIES) { const [f, old] = copies.entries().next().value!; freeCopy(f, old) }
+  trimCopies()
   return c
 }
 
@@ -119,6 +126,8 @@ export function releaseFullImages() {
   round++ // stops a preload that still runs
   for (const e of entries.values()) free(e)
   entries.clear()
+  keepCopies = KEEP_COPIES
+  trimCopies()
   void warmUp() // copies that paging pushed out
 }
 
@@ -184,26 +193,35 @@ export async function prepare(p: Photo, wait = 0) {
 /** Each new preload round cancels the previous one, so only the photos around the shown one load. */
 let round = 0
 /**
- * Loads and decodes the shown photo, then the photos around it, nearest first and one at a time, so paging shows them
- * at once. `dir` is the paging direction, `fast` whether the user pages quickly. The analysis waits meanwhile.
+ * Loads the shown photo, then the photos next to it, all similar photos (`group`) and the photos further away, one at a
+ * time, so paging and a tap on a similar photo show them at once. `dir` is the paging direction, `fast` whether the
+ * user pages quickly: then all photos ahead come before the similar ones. The analysis waits meanwhile.
+ * Computers also keep the first KEEP of them decoded; phones and tablets only the shown one.
  */
-export function preload(list: Photo[], index: number, dir: 1 | -1, fast: boolean) {
+export function preload(list: Photo[], index: number, dir: 1 | -1, fast: boolean, group: Photo[] = []) {
   const me = ++round
+  const shown = list[index]
   const ahead = fast ? AHEAD_FAST : AHEAD
-  const order: number[] = [index]
-  for (let d = 1; d <= ahead; d++) { order.push(index + dir * d); if (d <= BEHIND) order.push(index - dir * d) }
+  const around: Photo[] = []
+  for (let d = 1; d <= ahead; d++) around.push(list[index + dir * d], ...(d <= BEHIND ? [list[index - dir * d]] : []))
+  const at = group.findIndex((p) => p.id === shown?.id)
+  const similar = group.map((p, i) => ({ p, far: Math.abs(i - at) })).sort((a, b) => a.far - b.far).slice(0, SIMILAR).map((x) => x.p)
+  const next = fast ? around.length : 2
+  const order = [...new Set([shown, ...around.slice(0, next), ...similar, ...around.slice(next)])].filter((p) => p)
+  keepCopies = Math.max(KEEP_COPIES, similar.length + KEEP)
+  trimCopies()
   return first((async () => {
-    for (const i of order) {
+    for (const [n, p] of order.entries()) {
       if (me !== round) return
-      const file = list[i] && await openPhoto(list[i])
+      const file = await openPhoto(p)
       if (me !== round || !file) continue
+      if (n && (SMALL || n >= KEEP)) { await copyOf(file).made; continue }
       const url = await screenImageUrl(file)
-      const e = entries.get(file)
-      if (me !== round || !url || !e || e.gone) continue
+      if (me !== round || !url) continue
+      const e = entry(file)
       if (!e.img.src) { e.img.src = url; await e.img.decode().catch(() => {}) }
     }
     // The shown photo stays the most recent, so it is never released first.
-    const shown = list[index]?.file
-    if (shown) entry(shown)
+    if (me === round && shown?.file) entry(shown.file)
   })())
 }

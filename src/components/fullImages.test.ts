@@ -79,3 +79,49 @@ describe('screen copies made ahead', () => {
     expect(made).toEqual(['1.jpg'])
   })
 })
+
+describe('photos loaded ahead in the viewer', () => {
+  const many = (n: number, from = 0) => Array.from({ length: n }, (_, i) => photo(from + i))
+
+  it('loads the shown photo, its neighbours, then the whole group', async () => {
+    const { preload, readyImageUrl } = await import('./fullImages')
+    const list = many(20), group = [photo(100), list[10], photo(101), photo(102)]
+    await preload(list, 10, 1, false, group)
+    expect(made.slice(0, 6)).toEqual(['10.jpg', '11.jpg', '9.jpg', '100.jpg', '101.jpg', '102.jpg'])
+    for (const p of group) expect(readyImageUrl(p.file!)).toBeTruthy()
+  })
+
+  it('pages first while the user pages fast', async () => {
+    const { preload } = await import('./fullImages')
+    await preload(many(20), 2, 1, true, [photo(2), photo(100)])
+    expect(made.at(-1)).toBe('100.jpg')
+  })
+
+  it('keeps every photo of a very large group, and lets go of the surplus when the viewer closes', async () => {
+    const { preload, readyImageUrl, releaseFullImages } = await import('./fullImages')
+    const group = many(150)
+    await preload([group[0]], 0, 1, false, group)
+    expect(group.filter((p) => readyImageUrl(p.file!))).toHaveLength(150)
+    releaseFullImages()
+    expect(group.filter((p) => readyImageUrl(p.file!))).toHaveLength(64)
+  })
+
+  it('loads only the nearest photos of a very large group on phones', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    const { preload, readyImageUrl } = await import('./fullImages')
+    const group = many(150)
+    await preload([group[75]], 0, 1, false, group)
+    expect(made).toHaveLength(24)
+    expect(readyImageUrl(group[70].file!)).toBeTruthy()
+    expect(readyImageUrl(group[75].file!)).toBeTruthy()
+  })
+
+  it('stops when the viewer closes', async () => {
+    const { preload, releaseFullImages } = await import('./fullImages')
+    const group = many(30)
+    const done = preload([group[0]], 0, 1, false, group)
+    releaseFullImages()
+    await done
+    expect(made.length).toBeLessThan(3)
+  })
+})
