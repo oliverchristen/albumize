@@ -179,7 +179,7 @@ export function ZoomImage({ alt, src, full, placeholder, ratio, onSwipe, onPull,
     >
       {!loaded && placeholder && <img className="placeholder" src={placeholder} alt={shownSrc ? '' : alt} draggable={false} />}
       {shownSrc && <img
-        ref={img} src={shownSrc} alt={alt} decoding={loaded ? undefined : 'sync'} draggable={false} onLoad={(e) => onLoaded(e.currentTarget)}
+        ref={img} src={shownSrc} alt={alt} decoding={loaded && shownSrc !== src ? undefined : 'sync'} draggable={false} onLoad={(e) => onLoaded(e.currentTarget)}
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
       />}
     </figure>

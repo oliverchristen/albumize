@@ -46,7 +46,7 @@ function screenBlob(file: File): Promise<Blob | null> {
 interface Entry {
   /** Object URL of the original, made when first needed. */
   url?: string
-  /** Decoded copy, so the browser keeps the pixels ready. */
+  /** The loaded photo: a new `img` with the same URL shows it in its first frame, without the small copy before. */
   img: HTMLImageElement
   gone?: boolean
 }
@@ -65,7 +65,7 @@ function entry(file: File): Entry {
   img.decoding = 'async'
   e = { img }
   entries.set(file, e)
-  while (entries.size > KEEP) {
+  while (entries.size > KEEP_COPIES) {
     const [oldFile, old] = entries.entries().next().value!
     free(old)
     entries.delete(oldFile)
@@ -190,13 +190,16 @@ export async function prepare(p: Photo, wait = 0) {
   if (!img.src) { img.src = url; await img.decode().catch(() => {}) }
 }
 
+/** Loads the photo without decoding it; also settles when it fails or is released. */
+const load = (img: HTMLImageElement, url: string) => new Promise<void>((r) => { img.onload = img.onerror = () => r(); img.src = url })
+
 /** Each new preload round cancels the previous one, so only the photos around the shown one load. */
 let round = 0
 /**
- * Loads the shown photo, then the photos next to it, all similar photos (`group`) and the photos further away, one at a
- * time, so paging and a tap on a similar photo show them at once. `dir` is the paging direction, `fast` whether the
+ * Loads the shown photo, then the next one, all similar photos (`group`) and the other photos around, one at a time, so paging and a tap on a similar photo show them at once. `dir` is the paging direction, `fast` whether the
  * user pages quickly: then all photos ahead come before the similar ones. The analysis waits meanwhile.
- * Computers also keep the first KEEP of them decoded; phones and tablets only the shown one.
+ * Computers also decode the first KEEP of them; phones and tablets only the shown one. The others are loaded but not
+ * decoded, which takes little memory and still shows them sharp at once.
  */
 export function preload(list: Photo[], index: number, dir: 1 | -1, fast: boolean, group: Photo[] = []) {
   const me = ++round
@@ -206,7 +209,7 @@ export function preload(list: Photo[], index: number, dir: 1 | -1, fast: boolean
   for (let d = 1; d <= ahead; d++) around.push(list[index + dir * d], ...(d <= BEHIND ? [list[index - dir * d]] : []))
   const at = group.findIndex((p) => p.id === shown?.id)
   const similar = group.map((p, i) => ({ p, far: Math.abs(i - at) })).sort((a, b) => a.far - b.far).slice(0, SIMILAR).map((x) => x.p)
-  const next = fast ? around.length : 2
+  const next = fast ? around.length : 1
   const order = [...new Set([shown, ...around.slice(0, next), ...similar, ...around.slice(next)])].filter((p) => p)
   keepCopies = Math.max(KEEP_COPIES, similar.length + KEEP)
   trimCopies()
@@ -215,11 +218,13 @@ export function preload(list: Photo[], index: number, dir: 1 | -1, fast: boolean
       if (me !== round) return
       const file = await openPhoto(p)
       if (me !== round || !file) continue
-      if (n && (SMALL || n >= KEEP)) { await copyOf(file).made; continue }
+      if (n >= KEEP_COPIES) { await copyOf(file).made; continue }
       const url = await screenImageUrl(file)
       if (me !== round || !url) continue
       const e = entry(file)
-      if (!e.img.src) { e.img.src = url; await e.img.decode().catch(() => {}) }
+      if (e.img.src) continue
+      if (n && (SMALL || n >= KEEP)) await load(e.img, url)
+      else { e.img.src = url; await e.img.decode().catch(() => {}) }
     }
     // The shown photo stays the most recent, so it is never released first.
     if (me === round && shown?.file) entry(shown.file)
