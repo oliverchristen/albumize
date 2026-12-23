@@ -1,6 +1,10 @@
 import { plain } from './faqText.ts'
 
-export interface Group { title: string; items: { id?: string; q: string; a: string }[] }
+export interface Group { title: string; items: { id: string; q: string; a: string }[] }
+
+/** The question in an address such as `#faq-offline`. The ids are the same in every language and must not change. */
+export const questionHash = (id: string) => `#faq-${id}`
+export const parseQuestion = (hash: string): string | undefined => /^#faq-([a-z-]+)$/.exec(hash)?.[1]
 
 /** Lower case without accents, so "ahnlich" finds "ähnlich". */
 export const fold = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '')

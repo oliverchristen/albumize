@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { filterFaq } from './faqFilter'
 
 const groups = [
-  { title: 'Datenschutz', items: [{ q: 'Werden meine Fotos hochgeladen?', a: 'Nein.' }, { q: 'Woher kommen die Modelle?', a: 'Von Hugging Face.' }] },
-  { title: 'Export', items: [{ q: 'Wie exportiere ich auf Android?', a: 'Ähnlich wie sonst.' }] },
+  { title: 'Datenschutz', items: [{ id: 'upload', q: 'Werden meine Fotos hochgeladen?', a: 'Nein.' }, { id: 'models', q: 'Woher kommen die Modelle?', a: 'Von Hugging Face.' }] },
+  { title: 'Export', items: [{ id: 'android', q: 'Wie exportiere ich auf Android?', a: 'Ähnlich wie sonst.' }] },
 ]
 
 describe('filterFaq', () => {
