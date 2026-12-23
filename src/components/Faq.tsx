@@ -48,9 +48,11 @@ function Inline({ text }: { text: string }): ReactNode {
 export function Answer({ text }: { text: string }) {
   return (
     <div className="answer">
-      {blocks(text).map((b, i) => b.list
-        ? <ul key={i}>{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ul>
-        : <p key={i}><Inline text={b.text} /></p>)}
+      {blocks(text).map((b, i) => {
+        if (!b.list) return <p key={i}><Inline text={b.text} /></p>
+        const List = b.ordered ? 'ol' : 'ul'
+        return <List key={i}>{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</List>
+      })}
     </div>
   )
 }
