@@ -515,11 +515,11 @@ export default function App() {
     setChoices(next)
   }
 
-  const showGridHint = gridHint && started && !viewer && !toast && !undo && pipeline.photos.some(hasResult)
-  // The note on a new version waits until a reload loses nothing: no analysis or export runs, and the address names
-  // the folder, so the overview opens again. Else it shows on the start page.
-  const showNewVersion = newVersion && !viewer && !toast && !undo && !showGridHint && !opening && !access
-    && (!started || (!!albumId && pipeline.finished && !exporting))
+  // The note on a new version waits only while a reload would interrupt something: an analysis, an export, the photo view.
+  const showNewVersion = newVersion && !viewer && !toast && !undo && !opening && !access
+    && (!started || ((pipeline.finished || pipeline.paused) && !exporting))
+  // Both float at the same place. The note comes first: the hint stays until the user has done what it tells.
+  const showGridHint = gridHint && !showNewVersion && started && !viewer && !toast && !undo && pipeline.photos.some(hasResult)
   /** The last choices are saved with a delay (see above): save them first. */
   const reload = async () => {
     if (started && !otherTab) await saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count).catch(() => {})
@@ -624,7 +624,8 @@ export default function App() {
       <div role="status">
         {showNewVersion && (
           <div className="tip new-version">
-            <span>{t('newVersion.text')}</span>
+            {/* Without a place in the address, the overview does not open again by itself; the choices stay saved. */}
+            <span>{t('newVersion.text')}{started && !albumId && ' ' + t('newVersion.pickAgain')}</span>
             <button type="button" className="reload" onClick={() => void reload()}>{t('newVersion.reload')}</button>
             <button type="button" aria-label={t('hint.close')} title={t('hint.close')} onClick={closeNewVersion}>✕</button>
           </div>

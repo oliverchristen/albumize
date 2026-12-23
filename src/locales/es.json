@@ -579,6 +579,7 @@
   },
   "newVersion": {
     "text": "Hay una versión nueva de Albumize.",
+    "pickAgain": "Después de recargar, eliges las fotos otra vez.",
     "reload": "Recargar"
   }
 }
