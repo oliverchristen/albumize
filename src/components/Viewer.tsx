@@ -15,7 +15,7 @@ import { startViewing } from '../priority'
 import { Hint } from './Hint'
 import { hintSeen, hintShown, useHint } from '../hints'
 import { IconArrowLeft, IconArrowRight, IconClose, IconFullscreen, IconFullscreenEnd } from './Icons'
-import { thumbUrl } from '../thumbs'
+import { useThumbUrl, warmThumbs } from '../thumbs'
 import { openPhoto } from '../photoFile'
 
 interface Props {
@@ -33,6 +33,11 @@ interface Props {
   show?: boolean
   /** The note on a new version; it takes the place of the hint. */
   note?: ReactNode
+}
+
+function SmallThumb({ photo }: { photo: Photo }) {
+  const url = useThumbUrl(photo)
+  return url ? <img src={url} alt="" /> : null
 }
 
 export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic, onSimilar, show = false, note }: Props) {
@@ -58,6 +63,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   // Touch screens page by swipe, close by a swipe down and show the photo alone by tap: the row of buttons is not there. Small arrows and a
   // cross on the photo stay, for people who cannot swipe, use a screen reader or have no back button.
   const touch = isTouch()
+  const small = useThumbUrl(list[index])
+  useEffect(() => warmThumbs([list[index + 1], list[index - 1], list[index + 2]]), [list, index])
   const slippedTap = useSlippedTap()
   // Open or closed as last time; at first open on wide screens.
   const [rating, setRating] = useStored<boolean | null>('ratingDetails', null, (v): v is boolean | null => v === null || typeof v === 'boolean')
@@ -189,10 +196,10 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     <div ref={root} tabIndex={-1} className={['viewer', immersive && 'immersive', touch && 'touch'].filter(Boolean).join(' ')} role="dialog" aria-modal="true" aria-label={t(show ? 'views.show' : 'viewer.label')}>
       <p className="sr-only" role="status">{announce}</p>
       {/* Alone on black, the space beside the photo shows the photo itself, blurred and dark, instead of black bars. */}
-      {immersive && thumbUrl(p) && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(thumbUrl(p))})` }} />}
+      {immersive && small && <div className="backdrop" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(small)})` }} />}
       {p && (
         <ZoomImage
-          key={p.id} alt={`${name}, ${when}`} src={url} full={file && fullImageUrl(file)} placeholder={thumbUrl(p)} ratio={p.width / p.height || 1.5} onSwipe={(dir) => { setControls(false); page(dir) }}
+          key={p.id} alt={`${name}, ${when}`} src={url} full={file && fullImageUrl(file)} placeholder={small} ratio={p.width / p.height || 1.5} onSwipe={(dir) => { setControls(false); page(dir) }}
           onPull={pull} onPullClose={onClose}
           // A tap on the photo shows it alone; any tap brings the buttons back; a tap beside the photo closes.
           onTap={(onPhoto) => (immersive || onPhoto ? tapPhoto() : onClose())}
@@ -246,7 +253,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
                   aria-label={`${t('views.open', { name: g.name })}, ${result.selected.has(g.id) ? t('viewer.inAlbum') : t('viewer.notInAlbum')}`} onClick={() => onSimilar(g)}
                   {...slippedTap(() => onSimilar(g))}
                 >
-                  {g.thumb && <img src={thumbUrl(g)} alt="" />}
+                  <SmallThumb photo={g} />
                   {result.selected.has(g.id) && <span className="tick" aria-hidden="true">✓</span>}
                 </button>
               ))}

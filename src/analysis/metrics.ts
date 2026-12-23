@@ -143,8 +143,16 @@ export function colorDistance(a: number[], b: number[]): number {
   return d / a.length
 }
 
+/** Dot product: of two normalised lists, their cosine similarity. Four sums side by side run about twice as fast as one. */
 export function cosine(a: Float32Array, b: Float32Array): number {
-  let s = 0
-  for (let i = 0; i < a.length; i++) s += a[i] * b[i]
-  return s
+  let s = 0, t = 0, u = 0, v = 0
+  const whole = a.length - (a.length % 4)
+  for (let i = 0; i < whole; i += 4) {
+    s += a[i] * b[i]
+    t += a[i + 1] * b[i + 1]
+    u += a[i + 2] * b[i + 2]
+    v += a[i + 3] * b[i + 3]
+  }
+  for (let i = whole; i < a.length; i++) s += a[i] * b[i]
+  return s + t + u + v
 }

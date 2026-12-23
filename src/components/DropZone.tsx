@@ -24,7 +24,7 @@ interface Props {
    */
   onFiles(files: File[], total?: number): boolean
   /** Shows these photos from storage, before their folder is listed again ("Pick up where you left off"). */
-  onSaved(files: FolderFile[]): Promise<unknown>
+  onSaved(files: FolderFile[], folder?: string): Promise<unknown>
   /** Takes out photos no longer in their folder. */
   onGone(keys: string[]): void
   /** A folder is being read: more photos will come. */
@@ -208,7 +208,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
       if (!byAddress && !await mayRead(f.handle)) return null
       // The photos first, so the overview shows at once; then their handles, which take longer to read.
       const files = await loadFolderFiles(f)
-      if (files.length) await onSaved(files.map(({ key }) => ({ key })))
+      if (files.length) await onSaved(files.map(({ key }) => ({ key })), f.id)
       // Without a click the browser may not ask for permission: the photos from storage show while the app asks for one.
       if (byAddress && !await readable(f.handle) && !await onAsk(f.handle, folderTitle(f))) return null
       saved = withHandles(files, files.length ? await loadFolderHandles(f, files) : [])
