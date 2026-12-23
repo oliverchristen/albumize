@@ -36,12 +36,14 @@ interface Props {
   onRename(name: string): void
   /** The user goes to the export or uses it: step 3 is now. */
   onExport(): void
+  /** An export starts or ends. */
+  onExporting(running: boolean): void
 }
 
 /** The progress or the end of an export, shown at the button of that way to export. A key, so it follows the language. */
 interface Note { at: 'folder' | 'other'; key: string; values: Record<string, string | number>; done?: boolean }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onUpgrade, onPause, album, onRename, onExport }: Props) {
+export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onUpgrade, onPause, album, onRename, onExport, onExporting }: Props) {
   const { t, i18n } = useTranslation()
   const offline = useOffline()
   const [exported, setExported] = useState(false)
@@ -51,6 +53,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const [details, setDetails] = useStored('paceDetails', false)
   const [showErrors, setShowErrors] = useState(false)
   const [busy, setBusy] = useState<Note | null>(null)
+  const exporting = busy !== null
+  useEffect(() => { onExporting(exporting); return () => onExporting(false) }, [exporting, onExporting])
   // How the last export ended. It stays at its button until the next export: the toast is gone after a few seconds,
   // and a long export often ends while the user looks elsewhere.
   const [ended, setEnded] = useState<Note | null>(null)

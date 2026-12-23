@@ -316,7 +316,7 @@
           },
           {
             "q": "Funktioniert Albumize offline?",
-            "a": "Ja, nach dem ersten Besuch. Albumize speichert sich selbst im Browser. Die KI-Modelle lädt es im WLAN und am Computer schon auf der Startseite, sonst beim ersten Gebrauch. Danach startet und arbeitet es auch ohne Internet, zum Beispiel im Flugmodus.\n\n- **Genauigkeit:** Wähle die Genauigkeit einmal mit Internet, damit die Modelle geladen werden.\n- **Updates:** Eine neue Version kommt beim nächsten Besuch mit Internet.\n- **Fotos aus der Cloud:** Fotos, die nur in OneDrive, Google Drive oder Google Fotos liegen, sind offline nicht lesbar. Speichere den Ordner vorher auf dem Gerät, bei OneDrive mit „Immer auf diesem Gerät behalten“.\n- **iPhone:** Installiere Albumize als App. Sonst kann Safari die gespeicherten Daten nach 7 Tagen ohne Besuch löschen."
+            "a": "Ja, nach dem ersten Besuch. Albumize speichert sich selbst im Browser. Die KI-Modelle lädt es im WLAN und am Computer schon auf der Startseite, sonst beim ersten Gebrauch. Danach startet und arbeitet es auch ohne Internet, zum Beispiel im Flugmodus.\n\n- **Genauigkeit:** Wähle die Genauigkeit einmal mit Internet, damit die Modelle geladen werden.\n- **Updates:** Eine neue Version kommt beim nächsten Besuch mit Internet. Ist Albumize noch offen, zeigt ein Hinweis die neue Version an.\n- **Fotos aus der Cloud:** Fotos, die nur in OneDrive, Google Drive oder Google Fotos liegen, sind offline nicht lesbar. Speichere den Ordner vorher auf dem Gerät, bei OneDrive mit „Immer auf diesem Gerät behalten“.\n- **iPhone:** Installiere Albumize als App. Sonst kann Safari die gespeicherten Daten nach 7 Tagen ohne Besuch löschen."
           },
           {
             "id": "models",
@@ -569,5 +569,9 @@
     "viewerKeys": "Mit ← und → blätterst du durch die Fotos. Mit F siehst du das Foto allein.",
     "showTouch": "Wische zur Seite für das nächste Foto, nach unten zum Beenden. Ein Tippen zeigt oder versteckt die Knöpfe.",
     "showKeys": "Mit ← und → blätterst du durch das Album. Esc beendet."
+  },
+  "newVersion": {
+    "text": "Eine neue Version von Albumize ist da.",
+    "reload": "Neu laden"
   }
 }

@@ -32,6 +32,7 @@ import { depth, keepScroll, loadSpot, parsePlace, photoId, placeHash, saveSpot, 
 import { viewList } from './components/viewList'
 import { Hint } from './components/Hint'
 import { hintSeen, settleHints, useHint } from './hints'
+import { closeNewVersion, useNewVersion } from './newVersion'
 import { isTouch } from './components/media'
 import { PickerWait } from './components/PickerWait'
 import { usePickerWait } from './components/pickerWait'
@@ -73,6 +74,8 @@ export default function App() {
   const toCheck = () => { setAtExport(false); scrollToId('views') }
   const [viewer, setViewer] = useState<Viewing | null>(null)
   const gridHint = useHint('grid')
+  const newVersion = useNewVersion()
+  const [exporting, setExporting] = useState(false)
   // The place in the address that this page load opens again (see place.ts), until it shows.
   const [opening, setOpening] = useState(startPlace)
   const [link, setLink] = useState<string>()
@@ -512,6 +515,17 @@ export default function App() {
     setChoices(next)
   }
 
+  const showGridHint = gridHint && started && !viewer && !toast && !undo && pipeline.photos.some(hasResult)
+  // The note on a new version waits until a reload loses nothing: no analysis or export runs, and the address names
+  // the folder, so the overview opens again. Else it shows on the start page.
+  const showNewVersion = newVersion && !viewer && !toast && !undo && !showGridHint && !opening && !access
+    && (!started || (!!albumId && pipeline.finished && !exporting))
+  /** The last choices are saved with a delay (see above): save them first. */
+  const reload = async () => {
+    if (started && !otherTab) await saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count).catch(() => {})
+    location.reload()
+  }
+
   return (
     <>
       <header ref={header} className={started ? 'top started' : 'top'}>
@@ -559,7 +573,7 @@ export default function App() {
             <div className="layout">
               <Sidebar
                 pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
-                sort={sort} onToast={setToast} album={album} onRename={rename} onPause={pause} onExport={() => setAtExport(true)}
+                sort={sort} onToast={setToast} album={album} onRename={rename} onPause={pause} onExport={() => setAtExport(true)} onExporting={setExporting}
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
               />
               <Results
@@ -598,7 +612,7 @@ export default function App() {
           onToggle={toggle} onAutomatic={automatic} onSimilar={(p) => setViewer(showSimilar(viewer, p, result.groups.find((g) => g.includes(p)) ?? []))}
         />
       )}
-      {gridHint && started && !viewer && !toast && !undo && pipeline.photos.some(hasResult) && (
+      {showGridHint && (
         <Hint id="grid" text={t(isTouch() ? 'hint.gridTouch' : 'hint.gridMouse')} />
       )}
       {/* The region is always there: screen readers only announce changes inside a region they know. */}
@@ -606,6 +620,15 @@ export default function App() {
         {undo
           ? <div className="toast undo"><span>{t('views.removed')}</span><button type="button" aria-keyshortcuts="Control+Z Meta+Z" title={`${t('views.undo')} (Ctrl+Z)`} onClick={undoRemove}>{t('views.undo')}</button></div>
           : toast && <div className="toast">{toast}</div>}
+      </div>
+      <div role="status">
+        {showNewVersion && (
+          <div className="tip new-version">
+            <span>{t('newVersion.text')}</span>
+            <button type="button" className="reload" onClick={() => void reload()}>{t('newVersion.reload')}</button>
+            <button type="button" aria-label={t('hint.close')} title={t('hint.close')} onClick={closeNewVersion}>✕</button>
+          </div>
+        )}
       </div>
       {models && (
         <Modal title={models.q} onCancel={() => setModels(null)}>

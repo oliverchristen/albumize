@@ -323,7 +323,7 @@
           },
           {
             "q": "Albumize fonctionne-t-il hors ligne ?",
-            "a": "Oui, après la première visite. Albumize s’enregistre lui-même dans le navigateur. En Wi-Fi et sur un ordinateur, il charge les modèles d’IA déjà sur la page d’accueil, sinon à la première utilisation. Ensuite, il démarre et fonctionne sans Internet, par exemple en mode avion.\n\n- **Précision :** choisis la précision une fois avec Internet, pour que les modèles soient chargés.\n- **Mises à jour :** une nouvelle version arrive à la prochaine visite avec Internet.\n- **Photos dans le cloud :** les photos qui sont seulement dans OneDrive, Google Drive ou Google Photos ne sont pas lisibles hors ligne. Enregistre d’abord le dossier sur l’appareil, dans OneDrive avec « Toujours conserver sur cet appareil ».\n- **iPhone :** installe Albumize comme app. Sinon, Safari peut supprimer les données enregistrées après 7 jours sans visite."
+            "a": "Oui, après la première visite. Albumize s’enregistre lui-même dans le navigateur. En Wi-Fi et sur un ordinateur, il charge les modèles d’IA déjà sur la page d’accueil, sinon à la première utilisation. Ensuite, il démarre et fonctionne sans Internet, par exemple en mode avion.\n\n- **Précision :** choisis la précision une fois avec Internet, pour que les modèles soient chargés.\n- **Mises à jour :** une nouvelle version arrive à la prochaine visite avec Internet. Si Albumize est encore ouvert, un message te la signale.\n- **Photos dans le cloud :** les photos qui sont seulement dans OneDrive, Google Drive ou Google Photos ne sont pas lisibles hors ligne. Enregistre d’abord le dossier sur l’appareil, dans OneDrive avec « Toujours conserver sur cet appareil ».\n- **iPhone :** installe Albumize comme app. Sinon, Safari peut supprimer les données enregistrées après 7 jours sans visite."
           },
           {
             "id": "models",
@@ -576,5 +576,9 @@
     "viewerKeys": "Avec ← et →, tu passes d’une photo à l’autre. Avec F, tu vois la photo seule.",
     "showTouch": "Balaie sur le côté pour la photo suivante, vers le bas pour terminer. Un toucher affiche ou masque les boutons.",
     "showKeys": "Avec ← et →, tu parcours l’album. Échap pour terminer."
+  },
+  "newVersion": {
+    "text": "Une nouvelle version d’Albumize est disponible.",
+    "reload": "Recharger"
   }
 }

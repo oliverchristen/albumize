@@ -154,11 +154,11 @@ const inferenceQueue = {
 
 /**
  * Writes dist/sw.js once the build is on disk: it stores the app's own files for offline use. Large files (AI engine,
- * face model) and files only for search engines are left out; the worker stores the engine on first use.
+ * face model) and files only for search engines are left out, as is version.txt, which must come from the network; the worker stores the engine on first use.
  */
 function offline(): Plugin {
   let outDir = 'dist'
-  const skip = /^(ort|mediapipe|models)\/|^(_headers|_redirects|sitemap\.xml|robots\.txt|llms\.txt|og-image\.png|google.*|sw\.js)$/
+  const skip = /^(ort|mediapipe|models)\/|^(_headers|_redirects|sitemap\.xml|robots\.txt|llms\.txt|og-image\.png|google.*|version\.txt|sw\.js)$/
   const walk = (dir: string, prefix = ''): string[] => readdirSync(dir).flatMap((n) => {
     const p = join(dir, n)
     return statSync(p).isDirectory() ? walk(p, prefix + n + '/') : [prefix + n]
@@ -184,9 +184,18 @@ function buildId(): string {
   try { return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim() } catch { return 'dev' }
 }
 
+const BUILD = buildId()
+
+/** Writes dist/version.txt: an open page compares it with its own version (see src/newVersion.ts). */
+const versionFile: Plugin = {
+  name: 'albumize-version',
+  apply: 'build',
+  generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.txt', source: BUILD + '\n' }) },
+}
+
 export default defineConfig({
-  define: { __BUILD__: JSON.stringify(buildId()) },
-  plugins: [react(), { ...seo(), enforce: 'post' }, mediapipeAssets(), securityHeaders(), onnxEngine(), offline(), inferenceQueue],
+  define: { __BUILD__: JSON.stringify(BUILD) },
+  plugins: [react(), { ...seo(), enforce: 'post' }, mediapipeAssets(), securityHeaders(), onnxEngine(), versionFile, offline(), inferenceQueue],
   optimizeDeps: { rolldownOptions: { plugins: [inferenceQueue] } },
   build: { chunkSizeWarningLimit: 700 },
   base: './',
