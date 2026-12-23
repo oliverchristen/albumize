@@ -36,7 +36,7 @@ import { useNewVersion } from './newVersion'
 import { NewVersion, type ReloadCost } from './components/NewVersion'
 import { isTouch } from './components/media'
 import { PickerWait } from './components/PickerWait'
-import { usePickerWait } from './components/pickerWait'
+import { usePickerWait } from './components/usePickerWait'
 import { suggestName } from './albumName'
 
 export type SortOrder = 'time' | 'score'

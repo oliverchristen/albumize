@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { afterCancel } from './pickerWait'
+import { afterCancel } from './usePickerWait'
 
 describe('afterCancel', () => {
   it('stays quiet when the user closes the picker', () => expect(afterCancel(3_000)).toBeUndefined())

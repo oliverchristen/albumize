@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Modal } from './Modal'
-import type { usePickerWait } from './pickerWait'
+import type { usePickerWait } from './usePickerWait'
 
 /** The wait for the photos of the iPhone and iPad picker, and what helps when none arrive. */
 export function PickerWait({ wait }: { wait: ReturnType<typeof usePickerWait> }) {
