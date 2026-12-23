@@ -280,8 +280,10 @@
     "fullscreen": "Vollbild",
     "fullscreenEnd": "Vollbild beenden",
     "details": "Bewertung im Detail",
-    "similar_one": "1 Foto in der Gruppe",
-    "similar_other": "{{count}} ähnliche Fotos, ✓ = im Album:"
+    "similar": "Ähnliche Fotos",
+    "similarPosition": "{{n}} von {{all}}",
+    "prevSimilar": "Vorheriges ähnliches Foto",
+    "nextSimilar": "Nächstes ähnliches Foto"
   },
   "footer": {
     "licence": "Open Source (AGPL-3.0)",

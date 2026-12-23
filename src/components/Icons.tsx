@@ -25,5 +25,7 @@ export const IconShareApp = () => <svg {...base}><circle cx="18" cy="5" r="3" />
 export const IconClose = () => <svg {...base}><path d="M6 6l12 12M18 6L6 18" /></svg>
 export const IconFullscreen = () => <svg {...base}><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
 export const IconFullscreenEnd = () => <svg {...base}><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" /></svg>
+export const IconChevronLeft = () => <svg {...base}><path d="M15 5l-7 7 7 7" /></svg>
+export const IconChevronRight = () => <svg {...base}><path d="M9 5l7 7-7 7" /></svg>
 export const IconArrowLeft = () => <svg {...base}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
 export const IconArrowRight = () => <svg {...base}><path d="M5 12h14M13 6l6 6-6 6" /></svg>

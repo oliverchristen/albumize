@@ -24,3 +24,9 @@ export function showSimilar({ base, index, show }: Viewing, photo: Photo, group:
   const at = rest.indexOf(stop)
   return { base: rest, list: rest.map((p, i) => (i === at ? photo : p)), index: at, show }
 }
+
+/** The photo before (-1) or after (1) `photo` in its group; none at the ends. */
+export const neighbour = (group: Photo[], photo: Photo, dir: -1 | 1): Photo | undefined => {
+  const at = group.findIndex((p) => p.id === photo.id)
+  return at < 0 ? undefined : group[at + dir]
+}

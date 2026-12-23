@@ -6,13 +6,14 @@ import type { Override, Result } from '../selection/select'
 import { reasonText } from './reason'
 import { ZoomImage } from './ZoomImage'
 import { EdgeArrow } from './EdgeArrow'
-import { useSlippedTap } from './slippedTap'
+import { SimilarStrip } from './SimilarStrip'
 import { ShotDetails } from './ShotDetails'
 import { useStored } from '../settings'
 import { isLang, LOCALE } from '../languages'
 import { fullImageUrl, preload, readyImageUrl, screenImageUrl } from './fullImages'
 import { startViewing } from '../priority'
 import { Hint } from './Hint'
+import { neighbour } from './viewing'
 import { hintSeen, hintShown, useHint } from '../hints'
 import { IconArrowLeft, IconArrowRight, IconClose, IconFullscreen, IconFullscreenEnd } from './Icons'
 import { useThumbUrl, warmThumbs } from '../thumbs'
@@ -33,11 +34,6 @@ interface Props {
   show?: boolean
   /** The note on a new version; it takes the place of the hint. */
   note?: ReactNode
-}
-
-function SmallThumb({ photo }: { photo: Photo }) {
-  const url = useThumbUrl(photo)
-  return url ? <img src={url} alt="" /> : null
 }
 
 export function Viewer({ list, index, result, overrides, onIndex, onClose, onToggle, onAutomatic, onSimilar, show = false, note }: Props) {
@@ -65,7 +61,6 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   const touch = isTouch()
   const small = useThumbUrl(list[index])
   useEffect(() => warmThumbs([list[index + 1], list[index - 1], list[index + 2]]), [list, index])
-  const slippedTap = useSlippedTap()
   // Open or closed as last time; at first open on wide screens.
   const [rating, setRating] = useStored<boolean | null>('ratingDetails', null, (v): v is boolean | null => v === null || typeof v === 'boolean')
   useEffect(() => { closeRef.current?.focus() }, [])
@@ -154,6 +149,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   }, [list, index, p?.source, group, show])
   const prev = () => { if (index > 0) onIndex(index - 1) }
   const next = () => { if (index < list.length - 1) onIndex(index + 1) }
+  const similar = (dir: -1 | 1) => { const to = group && neighbour(group, p, dir); if (to) onSimilar(to) }
   const page = (dir: -1 | 1) => (dir < 0 ? prev() : next())
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -166,6 +162,11 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
         else if (!show) setImmersive((v) => !v)
       }
       else if (e.key === 'Tab' && show && !controls) { e.preventDefault(); byTab.current = true; setControls(true) }
+      // Left and right go on past the group, up and down stay in it.
+      else if (group && !show && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        e.preventDefault()
+        similar(e.key === 'ArrowUp' ? -1 : 1)
+      }
       else if (e.key === 'ArrowLeft') { setControls(false); prev() }
       else if (e.key === 'ArrowRight') { setControls(false); next() }
     }
@@ -182,7 +183,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
 
   const name = file?.name ?? p.name
   // Said when the photo changes, as paging leaves the focus where it is.
-  const announce = [t('viewer.position', { n: index + 1, all: list.length }), name, when, !show && (inAlbum ? t('viewer.inAlbum') : t('viewer.notInAlbum')), !show && why].filter(Boolean).join(', ')
+  const announce = [t('viewer.position', { n: index + 1, all: list.length }), name, when, !show && (inAlbum ? t('viewer.inAlbum') : t('viewer.notInAlbum')), !show && why, !show && group && `${t('viewer.similar')}: ${t('viewer.similarPosition', { n: group.indexOf(p) + 1, all: group.length })}`].filter(Boolean).join(', ')
   const edges = show ? controls : touch && !immersive
 
   // The page behind shows through while the photo is pulled down (see --pull in index.css). Set on the element, so the
@@ -238,28 +239,13 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
             <button type="button" className="auto" aria-label={t('viewer.auto')} title={t('viewer.auto')} onClick={() => onAutomatic(p)}>↺</button>
           )}
         </div>
+        {/* Above the texts, whose number of lines changes: the strip stays in place while the user goes through it. */}
+        {group && <SimilarStrip group={group} photo={p} selected={result.selected} onSimilar={onSimilar} />}
         <div>
           <div className="file" title={file?.name ?? p.name}>{file?.name ?? p.name}</div>
           <div className="small">{p.width} × {p.height} px · {when}</div>
         </div>
         <div>{inAlbum ? t('viewer.inAlbum') : t('viewer.notInAlbum')}{why && `: ${why}`}</div>
-        {group && (
-          <div className="similar">
-            <div className="small">{t('viewer.similar', { count: group.length })}</div>
-            <div className="strip">
-              {group.map((g) => (
-                <button
-                  key={g.id} type="button" aria-current={g.id === p.id || undefined}
-                  aria-label={`${t('views.open', { name: g.name })}, ${result.selected.has(g.id) ? t('viewer.inAlbum') : t('viewer.notInAlbum')}`} onClick={() => onSimilar(g)}
-                  {...slippedTap(() => onSimilar(g))}
-                >
-                  <SmallThumb photo={g} />
-                  {result.selected.has(g.id) && <span className="tick" aria-hidden="true">✓</span>}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
         {r && (
           <details className="parts" open={rating ?? wide} onToggle={(e) => { if (e.currentTarget.open !== (rating ?? wide)) setRating(e.currentTarget.open) }}>
             <summary>{t('viewer.details')}</summary>
