@@ -7,7 +7,7 @@ import { canPickFolder, mayRead, pickFolder, readable, readDrop, readFolder, sou
 import { IconCheck, IconCode, IconFullscreen, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isTouch, touchSystem } from './media'
 import { PickerWait } from './PickerWait'
-import { usePickerWait } from './pickerWait'
+import { usePickerWait } from './usePickerWait'
 import { policyUrl } from '../i18n'
 import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
