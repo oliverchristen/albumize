@@ -398,7 +398,8 @@ html:has(.viewer.immersive) { background: #000; }
   .bb-status { flex: 1; display: flex; align-items: baseline; gap: 8px; font-size: 14px; color: var(--mute); white-space: nowrap; overflow: hidden; }
   .bb-status b { font-size: 20px; color: var(--ink); }
   .bb-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); transition: width 0.3s; }
-  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  body:has(.bottombar) .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .viewer { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; }
   .viewer figure { padding: 8px; }
   /* A fixed height: the photo and the buttons do not move when the text below them changes. */
@@ -473,7 +474,8 @@ button.share-app.link:hover { transform: none; }
 .viewer .tip.on-photo { position: absolute; bottom: 24px; left: calc((100% - 340px) / 2); max-width: min(480px, calc(100% - 340px - 32px)); background: rgb(29 27 41 / 0.9); color: #ece9f6; box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); }
 .viewer .tip.on-photo button { background: transparent; }
 @media (max-width: 900px) {
-  .tip { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .tip { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  body:has(.bottombar) .tip { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .viewer .tip.on-photo { left: 50%; bottom: calc(var(--side) + 16px); max-width: calc(100% - 32px); }
 }
 /* No side bar while the album is shown. */
