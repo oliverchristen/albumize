@@ -34,7 +34,9 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 /** A FAQ answer as HTML: paragraphs, lists and bold, all text escaped. */
 const html = (answer: string) => blocks(answer).map((b) => {
   const inline = (t: string) => esc(t).split('**').map((p, i) => (i % 2 ? `<strong>${p}</strong>` : p)).join('').replace(LINK, '<a href="$2">$1</a>')
-  return b.list ? `<ul>${b.items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>` : `<p>${inline(b.text)}</p>`
+  if (!b.list) return `<p>${inline(b.text)}</p>`
+  const tag = b.ordered ? 'ol' : 'ul'
+  return `<${tag}>${b.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${tag}>`
 }).join('')
 const json = (v: unknown) => JSON.stringify(v, null, 2).replace(/</g, '\\u003c')
 

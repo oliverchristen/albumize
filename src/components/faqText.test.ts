@@ -10,5 +10,9 @@ describe('faq text', () => {
       { list: false, text: 'End.' },
     ])
   })
+  it('numbers steps', () => {
+    expect(blocks('1. **One:** first\n2. second')).toEqual([{ list: true, ordered: true, items: ['**One:** first', 'second'] }])
+    expect(plain('1. **One:** first\n2. second')).toBe('1. One: first\n2. second')
+  })
   it('gives plain text without markup', () => expect(plain(a)).toBe('Intro bold.\n• One: first\n• second\nEnd.'))
 })
