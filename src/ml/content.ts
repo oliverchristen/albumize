@@ -2,6 +2,7 @@
 // CLIP compares the photo's embedding, which the app has already, with text vectors worked out once by
 // scripts/content-prompts.mjs (src/ml/content.json): no extra model and nearly no extra time.
 import type { Photo } from '../analysis/types'
+import { cosine } from '../analysis/metrics'
 import data from './content.json'
 
 export type ContentKind = 'document' | 'screenshot'
@@ -37,11 +38,7 @@ export function contentScore(emb: Float32Array): ContentScore {
   let s = cache.get(emb)
   if (s) return s
   const list = load()
-  const logits = list.map(({ v }) => {
-    let d = 0
-    for (let i = 0; i < v.length; i++) d += v[i] * emb[i]
-    return LOGIT_SCALE * d
-  })
+  const logits = list.map(({ v }) => LOGIT_SCALE * cosine(v, emb))
   const max = Math.max(...logits)
   const exp = logits.map((l) => Math.exp(l - max))
   const sum = exp.reduce((a, b) => a + b, 0)

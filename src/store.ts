@@ -32,6 +32,8 @@ export interface Saved {
 /** Saved photos not chosen again for this many days are deleted, e.g. photos deleted from the folder. */
 export const KEEP_DAYS = 365
 const DAY = 86_400_000
+/** How often a photo opened again gets a new date of use. */
+const USED_EVERY = 30 * DAY
 /** Until then the models failed on iPads and older tablets for lack of address space (see ml/engineMemory.ts). */
 const MEMORY_FIXED = Date.UTC(2026, 11, 22, 10, 45)
 
@@ -64,15 +66,71 @@ const result = <T>(r: IDBRequest<T>) => new Promise<T>((resolve, reject) => { r.
 /** Saved results for these keys; missing ones are undefined. Never throws: without storage, everything is analysed anew. */
 export async function loadPhotos(keys: string[]): Promise<(Saved | undefined)[]> {
   try {
-    const store = (await open()).transaction('photos', 'readwrite').objectStore('photos')
+    const db = await open()
+    const store = db.transaction('photos').objectStore('photos')
     const now = Date.now()
     const found = await Promise.all(keys.map((k) => result(store.get(k) as IDBRequest<Saved | undefined>)))
-    // Mark them as used, at most once a day, so the clean-up keeps them.
-    found.forEach((v, i) => { if (v && (v.used ?? 0) < now - DAY) store.put({ ...v, used: now }, keys[i]) })
+    // Mark them as used, so the clean-up keeps them: once a month is enough, and not while the photos wait to show.
+    const old = found.flatMap((v, i) => (v && (v.used ?? 0) < now - USED_EVERY ? [[keys[i], { ...v, used: now }] as [string, Saved]] : []))
+    if (old.length) void savePhotos(old)
     return found
   } catch {
     return keys.map(() => undefined)
   }
+}
+
+/** The thumbnails for these keys; missing ones are undefined. Never throws. */
+export async function loadThumbs(keys: string[]): Promise<(Blob | undefined)[]> {
+  try {
+    const store = (await open()).transaction('photos').objectStore('photos')
+    return await Promise.all(keys.map(async (k) => (await result(store.get(k) as IDBRequest<Saved | undefined>))?.thumb))
+  } catch {
+    return keys.map(() => undefined)
+  }
+}
+
+/** One record of the session store; undefined when it is missing or cannot be read. */
+export async function readRecord<T>(name: string): Promise<T | undefined> {
+  try {
+    return await result((await open()).transaction('session').objectStore('session').get(name) as IDBRequest<T | undefined>)
+  } catch {
+    return undefined
+  }
+}
+
+/** False when it could not be stored, e.g. for lack of space. */
+export async function writeRecord(name: string, value: unknown): Promise<boolean> {
+  try {
+    const tx = (await open()).transaction('session', 'readwrite')
+    tx.objectStore('session').put(value, name)
+    await done(tx)
+    return true
+  } catch (e) {
+    console.warn('Could not save', name, e)
+    return false
+  }
+}
+
+const startingWith = (prefix: string) => IDBKeyRange.bound(prefix, prefix + '\uffff')
+
+/** Deletes all records of the session store whose name starts with `prefix`. */
+export async function dropRecords(prefix: string): Promise<void> {
+  try {
+    const tx = (await open()).transaction('session', 'readwrite')
+    tx.objectStore('session').delete(startingWith(prefix))
+    await done(tx)
+  } catch { /* nothing to delete */ }
+}
+
+/** The clean-up reads every saved photo: not while the user opens a folder, and not on every visit. */
+const PRUNE_WAIT = 60_000
+const PRUNE_EVERY = 7 * DAY
+/** Runs `prune` once a week, a minute after the page opened. */
+export function pruneLater() {
+  setTimeout(async () => {
+    if ((await readRecord<number>('pruned') ?? 0) > Date.now() - PRUNE_EVERY) return
+    if (await writeRecord('pruned', Date.now())) await prune()
+  }, PRUNE_WAIT)
 }
 
 /**
@@ -138,7 +196,7 @@ export function toSaved(p: Photo, thumb: Blob, ml: boolean, precise = false): Sa
  * everything again on each visit. Tries before `MEMORY_FIXED` do not count. The same holds for the face model and DINOv2 of "Precise". Faces saved before
  * expressions were measured count as missing.
  */
-export function needsAnalysis(s: Saved | undefined, want: { clip: boolean; faces: boolean }, now = Date.now()): boolean {
+export function needsAnalysis(s: Omit<Saved, 'thumb'> | undefined, want: { clip: boolean; faces: boolean }, now = Date.now()): boolean {
   if (!s || s.metrics.v !== METRICS_VERSION) return true
   if (want.clip && (!s.ml || (!s.emb && (s.mlTried ?? 0) < Math.max(now - DAY, MEMORY_FIXED)))) return true
   return want.faces && (!s.faces || s.faces.half === undefined || (!!s.emb && !s.dino)) && (s.preciseTried ?? 0) < now - DAY
@@ -317,7 +375,7 @@ async function forget(folder: Folder): Promise<Folder[]> {
   try {
     const tx = (await open()).transaction('session', 'readwrite')
     tx.objectStore('session').put(toStore(list), 'folders')
-    if (folder.id) { tx.objectStore('session').delete(keysOf(folder.id)); tx.objectStore('session').delete(handlesOf(folder.id)) }
+    if (folder.id) { tx.objectStore('session').delete(keysOf(folder.id)); tx.objectStore('session').delete(handlesOf(folder.id)); tx.objectStore('session').delete(startingWith(`pack:${folder.id}:`)) }
     await done(tx)
     if (folder.copy) await deleteCopies([folder.name])
   } catch (e) {
@@ -450,7 +508,7 @@ async function remember(handle: DirEntry, count: number, copy: boolean, atLeast:
         write([...now, ...before.filter((f) => !have.has(f.key))])
       }
     } else if (now) write(now)
-    for (const f of list.slice(keep.length)) if (f.id) { store.delete(keysOf(f.id)); store.delete(handlesOf(f.id)) }
+    for (const f of list.slice(keep.length)) if (f.id) { store.delete(keysOf(f.id)); store.delete(handlesOf(f.id)); store.delete(startingWith(`pack:${f.id}:`)) }
     await done(tx)
     folderEvents.dispatchEvent(new Event('change'))
     await deleteCopies(list.slice(keep.length).filter((f) => f.copy).map((f) => f.name))

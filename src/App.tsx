@@ -25,7 +25,7 @@ import { parseQuestion, type Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
 import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
 import { hasFile, hasResult, type Photo } from './analysis/types'
-import { clearAll, dedupeCopies, folderId, listedCopies, onFoldersChanged, loadSession, nameFolder, prune, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
+import { clearAll, dedupeCopies, folderId, listedCopies, onFoldersChanged, loadSession, nameFolder, pruneLater, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
 import { addCopies, pruneOrphanCopies, readCopies } from './copies'
 import { dropOldest, noRepick } from './keepAlbum'
 import { mayRead, readFolder, type DirEntry } from './components/drop'
@@ -151,6 +151,8 @@ export default function App() {
   }, [t, i18n.language, working])
   const busy = pipeline.photos.length > 0 && !pipeline.finished
   useEffect(() => setAnalysing(busy), [busy])
+  const allDone = pipeline.photos.length > 0 && pipeline.finished
+  useEffect(() => { if (allDone && albumId) void pipeline.savePacks(albumId) }, [pipeline, allDone, albumId])
   // Also while the album is shown to others: they talk about a photo longer than the screen stays on.
   useEffect(() => { keepScreenOn((busy && !pipeline.paused) || showing) }, [busy, pipeline.paused, version, showing])
   // Another tab working on the photos: 'busy' when this tab starts while it runs, 'lost' when it takes over.
@@ -256,7 +258,7 @@ export default function App() {
   }, [undo, pipeline])
 
   useEffect(() => {
-    void prune()
+    pruneLater()
     void dedupeCopies().then(() => listedCopies()).then((names) => names && pruneOrphanCopies(names))
     void loadSession().then((saved) => {
       if (saved) {
@@ -320,7 +322,7 @@ export default function App() {
   }
 
   /** "Pick up where you left off": the photos of the folder from storage, at once, while the folder is listed again. */
-  const showSaved = async (files: FolderFile[]) => {
+  const showSaved = async (files: FolderFile[], folder?: string) => {
     const p = pipeline.current()
     if (p.closed) return
     if (mode !== 'fast') p.enableModels(mode === 'precise')
@@ -329,14 +331,14 @@ export default function App() {
       // The photo of the address comes first, so it shows at once.
       const at = files.findIndex((f) => photoId(opening.album, f.key) === opening.photo)
       const order = at > 0 ? [files[at], ...files.slice(0, at), ...files.slice(at + 1)] : files
-      await p.restoreSaved(order, () => setArrived({ step: 'first' }))
+      await p.restoreSaved(order, () => setArrived({ step: 'first' }), folder)
       if (p.closed) return
       await p.show()
       if (p.closed) return
       setArrived({ step: 'saved' })
       return
     }
-    await p.restoreSaved(files, () => { if (first) window.scrollTo({ top: 0 }) })
+    await p.restoreSaved(files, () => { if (first) window.scrollTo({ top: 0 }) }, folder)
   }
 
   /** "More photos" in the menu: photos picked one by one also go into their copy, so "Pick up where you left off" has them. */

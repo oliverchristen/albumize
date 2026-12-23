@@ -1,16 +1,17 @@
 import { canOpen, type Photo, type Problem } from './analysis/types'
-import { sourceOf } from './components/drop'
+import { sourceOf, type Source } from './components/drop'
 import { openPhoto } from './photoFile'
 import type { Steps, WorkerRequest, WorkerResponse } from './analysis/worker'
 import type { Clip, Device } from './ml/clip'
 import type { Faces } from './ml/faces'
-import { held, onRelease, viewing } from './priority'
+import { held, onRelease, viewing, whenFree } from './priority'
 import { releaseThumb } from './thumbs'
 import { keyName, keyParts, loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type FolderFile, type Saved } from './store'
 import { modelBlock, type Block } from './ml/crashGuard'
 import { outOfMemory } from './outOfMemory'
 import { nextTask } from './nextTask'
 import { workerCount } from './workerCount'
+import { loadPacks, savePacks, type Packed } from './pack'
 import { DEFAULT_SETTINGS, rateAndGroup, rateInSteps, type Rated, type RateSettings } from './selection/select'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
@@ -68,8 +69,11 @@ const sameRating = (a: RateSettings, b: RateSettings) =>
 const RESTORE_FIRST = 100
 const RESTORE_BATCH = 1000
 
+/** So many photos read one by one, or analysed anew, make it worth writing the results of a folder together again. */
+const PACK_MIN = 500
+
 /** The fields of a photo that come from storage. */
-const fromSaved = (s: Saved) => ({
+const fromSaved = (s: Packed & { thumb?: Blob }) => ({
   width: s.width, height: s.height, time: s.time, hasExifTime: s.hasExifTime, metrics: s.metrics, emb: s.emb, dino: s.dino,
   aes: s.aes, faces: s.faces, shot: s.shot, thumb: s.thumb, status: 'ok' as const,
 })
@@ -307,6 +311,7 @@ export class Pipeline {
         return
       }
       Object.assign(photo, fromSaved(s))
+      this.keepTries(photo.key, s)
       this.restored++
     })
     this.pump()
@@ -318,9 +323,10 @@ export class Pipeline {
    * takes minutes on Android. A photo with a source opens its file only when needed (see photoFile.ts); one without
    * gets its file when the folder is read, through `add`, and goes if it has none when reading ends (see `setReading`).
    * Photos that must be analysed again are analysed once their file is there. Photos taken before without a source get
-   * it here. Returns the number of photos taken.
+   * it here. `folder`: its id in the folder list, to read the results kept together for it (see pack.ts). Returns the
+   * number of photos taken.
    */
-  async restoreSaved(all: FolderFile[], onFirst?: () => void): Promise<number> {
+  async restoreSaved(all: FolderFile[], onFirst?: () => void, folder?: string): Promise<number> {
     let placed = false
     for (const { key, source } of all) {
       const p = this.byKey.get(key)
@@ -332,10 +338,34 @@ export class Pipeline {
     // An open viewer waits for the place of its photo.
     if (placed) this.notify()
     if (this.queue.length) this.pump()
-    const files = all.filter((f) => !this.byKey.has(f.key))
     let count = 0
+    const show = (taken: number) => {
+      if (!taken) return
+      const first = !count
+      count += taken
+      this.notify(first)
+      if (first) onFirst?.()
+      if (this.queue.length) this.pump()
+    }
+    if (folder) {
+      const sources = new Map(all.map((f) => [f.key, f.source]))
+      for await (const part of loadPacks(folder)) {
+        if (this.disposed) return count
+        const want = this.wanted
+        let taken = 0
+        for (const [key, s] of part) {
+          // Photos to analyse again: their own record may have newer results, from another folder. They come below.
+          if (!sources.has(key) || this.byKey.has(key) || needsAnalysis(s, want)) continue
+          this.takeSaved(key, sources.get(key), s, true)
+          this.packed.add(key)
+          taken++
+        }
+        show(taken)
+      }
+    }
+    const files = all.filter((f) => !this.byKey.has(f.key))
     // The first photos come alone, so the overview shows at once; reading thousands from storage takes seconds on a phone.
-    for (let from = 0, size = RESTORE_FIRST; from < files.length; from += size, size = RESTORE_BATCH) {
+    for (let from = 0, size = count ? RESTORE_BATCH : RESTORE_FIRST; from < files.length; from += size, size = RESTORE_BATCH) {
       const part = files.slice(from, from + size)
       const saved = await loadPhotos(part.map((f) => f.key))
       if (this.disposed) return count
@@ -344,26 +374,57 @@ export class Pipeline {
       part.forEach(({ key, source }, i) => {
         const s = saved[i]
         if (this.byKey.has(key) || (!s && !source)) return
-        const ready = !!s && !needsAnalysis(s, want)
-        // Results of an earlier visit show at once, also while the photo is analysed again.
-        const photo: Photo = s
-          ? { id: this.nextId++, key, name: keyName(key), source, ...fromSaved(s), status: ready ? 'ok' : 'wait', stale: !ready || undefined }
-          : { id: this.nextId++, key, name: keyName(key), source, status: 'wait', width: 0, height: 0, time: keyParts(key).lastModified, hasExifTime: false }
-        if (ready) this.restored++
-        // Without a source, the analysis waits for the file from the folder (see `add`).
-        else if (source) this.queue.push(photo)
-        else this.unopened.add(photo)
-        this.take(photo)
+        this.takeSaved(key, source, s, !!s && !needsAnalysis(s, want))
         taken++
       })
-      if (!taken) continue
-      const first = !count
-      count += taken
-      this.notify(first)
-      if (first) onFirst?.()
-      if (this.queue.length) this.pump()
+      show(taken)
     }
+    // All are there: without the delay of the last `notify`.
+    if (count > RESTORE_FIRST) this.notify(true)
+    if (folder) void this.savePacks(folder)
     return count
+  }
+
+  /** A photo of a folder with its results from storage, if it has any. */
+  private takeSaved(key: string, source: Source | undefined, s: (Packed & { thumb?: Blob }) | undefined, ready: boolean) {
+    // Results of an earlier visit show at once, also while the photo is analysed again.
+    const photo: Photo = s
+      ? { id: this.nextId++, key, name: keyName(key), source, ...fromSaved(s), status: ready ? 'ok' : 'wait', stale: !ready || undefined }
+      : { id: this.nextId++, key, name: keyName(key), source, status: 'wait', width: 0, height: 0, time: keyParts(key).lastModified, hasExifTime: false }
+    if (s) this.keepTries(key, s)
+    if (ready) this.restored++
+    // Without a source, the analysis waits for the file from the folder (see `add`).
+    else if (source) this.queue.push(photo)
+    else this.unopened.add(photo)
+    this.take(photo)
+  }
+
+  /** What storage knows about the AI models' tries on each photo; it is not part of the photo. */
+  private tries = new Map<string, Pick<Saved, 'ml' | 'mlTried' | 'preciseTried'>>()
+  private keepTries(key: string, { ml, mlTried, preciseTried }: Pick<Saved, 'ml' | 'mlTried' | 'preciseTried'>) {
+    this.tries.set(key, { ml, ...(mlTried ? { mlTried } : {}), ...(preciseTried ? { preciseTried } : {}) })
+  }
+  /** Keys of the photos whose results are in the records of the folder (see pack.ts). */
+  private packed = new Set<string>()
+  private packing = false
+
+  /** Writes the results of the folder together, so it opens fast the next time. Only when enough of them are new. */
+  async savePacks(folder: string) {
+    if (this.packing || this.disposed) return
+    const list = this.photos.filter((p) => p.status === 'ok' && !p.stale && p.metrics && this.tries.has(p.key))
+    if (list.reduce((n, p) => n + (this.packed.has(p.key) ? 0 : 1), 0) < PACK_MIN) return
+    this.packing = true
+    try {
+      const items = list.map((p): [string, Packed] => [p.key, {
+        width: p.width, height: p.height, time: p.time, hasExifTime: p.hasExifTime, metrics: p.metrics!, emb: p.emb, dino: p.dino,
+        aes: p.aes, faces: p.faces, shot: p.shot, ...this.tries.get(p.key)!,
+      }])
+      // Also when the user goes back to the start page meanwhile: the next visit gains from it.
+      await savePacks(folder, items, async () => { await whenFree(); await nextTask(); return true })
+      this.packed = new Set(list.map((p) => p.key))
+    } finally {
+      this.packing = false
+    }
   }
 
   /** Shows all changes now, without the delay of `notify`. */
@@ -399,7 +460,10 @@ export class Pipeline {
     this.analysedAt.push(performance.now())
     const thumb = photo.thumb
     if (!thumb) return
-    this.toSave.push([photo.key, toSaved(photo, thumb, ml, this.ml.faces !== 'off')])
+    const saved = toSaved(photo, thumb, ml, this.ml.faces !== 'off')
+    this.toSave.push([photo.key, saved])
+    this.keepTries(photo.key, saved)
+    this.packed.delete(photo.key)
     if (!this.saveTimer) {
       this.saveTimer = window.setTimeout(() => {
         this.saveTimer = 0
