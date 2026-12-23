@@ -98,14 +98,13 @@ export function saveSpot(album: string, cause: string, idOf: (id: number) => str
   try { sessionStorage.setItem(SPOT_KEY, JSON.stringify(spot)) } catch { /* storage blocked */ }
 }
 
-/** Scrolls the overview back to the spot; `id`: the card of the spot's photo, if it is still there. */
-export function scrollToSpot(spot: Spot, id?: number) {
-  const card = id === undefined ? null : document.querySelector(`.photo[data-photo="${id}"]`)
-  if (!card || spot.top === undefined) { scrollTo({ top: spot.y }); return }
-  // Photos off screen have an estimated height until they come near: correct the place once they are drawn.
+/** Scrolls the overview back to the spot; `top`: where the card of the spot's photo is now, if it is still there. */
+export function scrollToSpot(spot: Spot, top: () => number | undefined) {
+  if (top() === undefined || spot.top === undefined) { scrollTo({ top: spot.y }); return }
+  // Photos near the window come onto the page only now, and a group's place is known better then: correct it.
   let left = 4
   const step = () => {
-    scrollBy({ top: card.getBoundingClientRect().top - spot.top! })
+    scrollBy({ top: (top() ?? spot.top!) - spot.top! })
     if (--left) requestAnimationFrame(step)
   }
   step()

@@ -7,7 +7,7 @@ const photo = (id: number) => ({ id, name: `${id}.jpg`, time: id, hasExifTime: t
 const [a, b, c, d] = [1, 2, 3, 4].map(photo)
 const result = {
   selected: new Set([1, 4]), groups: [[a, b], [c], [d]],
-  ratings: new Map([[2, { total: 0.5, reason: undefined }]]),
+  ratings: new Map([1, 2, 3, 4].map((id) => [id, { total: 0.5, reason: undefined }])),
 } as unknown as Result
 const ids = (view: 'selected' | 'groups' | 'rest' | 'all', keep?: Photo, cause = '') =>
   viewList([d, c, b, a], result, { view, sort: 'time', cause }, keep).map((p) => p.id)

@@ -272,10 +272,14 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .causes button { min-height: 36px; height: auto; padding: 6px 14px; background: var(--card); box-shadow: var(--shadow); font-weight: 500; font-size: 14px; }
 .causes button b { margin-left: 6px; font-weight: 700; }
 .causes button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
-.grid.small { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+/* Only the photos and groups near the window are on the page. src/components/cardLayout.ts works out their places: the
+   columns here and the height of a group's heading must match it. */
+.cards { position: relative; overflow-anchor: none; }
+.cards > * { position: absolute; }
+.grid.small { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
 .photo { position: relative; background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
-/* Thousands of photos: the browser skips drawing cards outside the screen. */
+.cards > .photo { position: absolute; }
+/* A very large group: the browser skips drawing cards outside the screen. */
 .grid > .photo { content-visibility: auto; contain-intrinsic-size: auto 190px; }
 .photo .open { display: block; width: 100%; height: auto; min-height: 0; padding: 0; border-radius: 0; background: none; text-align: left; font-weight: 400; }
 .photo .open:hover { transform: none; }
@@ -295,10 +299,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .photo .pin { position: absolute; left: 8px; bottom: 32px; background: var(--card); color: var(--ink); font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
 /* On the photo, so no row needs a strip of its own for it. */
 .photo .meta { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 1px 8px; border-radius: 999px; background: rgb(255 255 255 / 0.9); font-size: 12px; font-weight: 500; line-height: 1.5; color: #2b2840; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Small groups stand side by side, each as wide as its photos. */
-.group-list { display: flex; flex-wrap: wrap; gap: 24px 28px; }
-.group { width: calc(var(--n) * 160px + (var(--n) - 1) * 14px); max-width: 100%; }
-.group h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.group h3 { height: 23px; margin-bottom: 10px; font-size: 15px; line-height: 23px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .empty { padding: 48px; text-align: center; color: var(--mute); background: var(--card); border-radius: var(--radius); }
 
 .bottombar { display: none; }
@@ -382,15 +383,13 @@ html:has(.viewer.immersive) { background: #000; }
   .layout > div:not(.box) { order: 3; }
   aside .buttons { order: 4; }
   aside .problem { order: 5; }
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .grid.small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.small { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .photo { border-radius: 12px; }
   .photo.in { box-shadow: 0 0 0 2.5px var(--accent); }
   .photo .score { top: 5px; left: 5px; font-size: 11px; padding: 0 6px; }
   .photo .tick { top: 0; right: 0; }
   .photo .tick svg { width: 24px; height: 24px; padding: 5px; }
   .photo .meta { left: 5px; bottom: 5px; max-width: calc(100% - 10px); padding: 0 6px; font-size: 10.5px; }
-  .group { width: 100%; }
   .photo .pin { bottom: 25px; left: 5px; font-size: 10px; }
   /* Room below the footer for the bar at the bottom */
   body:has(.bottombar) footer { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }

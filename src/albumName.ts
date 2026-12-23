@@ -4,7 +4,7 @@
  */
 export function suggestName(times: number[], lang: string): string {
   if (!times.length) return ''
-  const sorted = [...times].sort((a, b) => a - b)
+  const sorted = Float64Array.from(times).sort()
   const cut = Math.floor(sorted.length * 0.02)
   const from = new Date(sorted[cut]), to = new Date(sorted[sorted.length - 1 - cut])
   const long = to.getTime() - from.getTime() > 31 * 86_400_000

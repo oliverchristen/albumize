@@ -1,4 +1,4 @@
-import { hasResult, type Photo } from '../analysis/types'
+import type { Photo } from '../analysis/types'
 import type { SortOrder } from '../App'
 import type { Result } from '../selection/select'
 import { reasonKeys } from './reason'
@@ -10,7 +10,8 @@ export const similarGroups = (result: Result) => result.groups.filter((g) => g.l
 
 /** The photos of a view before the reason filter. */
 export function viewBase(photos: Photo[], result: Result, view: View): Photo[] {
-  const ok = photos.filter(hasResult)
+  // Of a large folder, the photos analysed a moment ago are not rated yet (see `Pipeline.ratings`): they come next time.
+  const ok = photos.filter((p) => result.ratings.has(p.id))
   return view === 'selected' ? ok.filter((p) => result.selected.has(p.id)) : view === 'rest' ? ok.filter((p) => !result.selected.has(p.id)) : ok
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { hamming } from '../analysis/metrics'
 import { hash, photo } from '../test/factories'
-import { DEFAULT_SETTINGS, group, hashDistance, select, sharpness, type Override } from './select'
+import { choose, DEFAULT_SETTINGS, group, hashDistance, rateInSteps, select, sharpness, type Override } from './select'
 
 // Synthetic embeddings can look like documents to CLIP's text vectors; that check has its own test.
 const s = (over = {}) => ({ ...DEFAULT_SETTINGS, spread: false, docs: false, ...over })
@@ -209,5 +209,24 @@ describe('documents and screenshots', () => {
     expect(on.ratings.get(2)!.reason).toEqual({ kind: 'flags', flags: ['screenshot'] })
     expect(select([a, b], s({ target: 2, docs: false }), none).selected.has(2)).toBe(true)
     expect(select([a, b], s({ target: 2, docs: true }), new Map([[2, 'in' as Override]])).selected.has(2)).toBe(true)
+  })
+})
+
+describe('rateInSteps', () => {
+  // Bursts, single shots far apart and photos without a capture time, with and without embeddings.
+  const mixed = Array.from({ length: 400 }, (_, i) => photo({
+    id: i + 1, time: Math.floor(i / 4) * 3_600_000 + (i % 4) * 3000, hasExifTime: i % 7 !== 0,
+    ...(i % 5 ? { emb: unitVec(Math.floor(i / 4) % 60, 100 + (i % 4), 0.1) } : {}), m: { sharp: 200 + ((i * 37) % 500) },
+  }))
+  const plain = (r: ReturnType<typeof select>) => ({ selected: [...r.selected], groups: r.groups.map((g) => g.map((p) => p.id)), ratings: [...r.ratings], min: r.min, max: r.max })
+
+  it('gives the same album in steps as at once', async () => {
+    const rated = await rateInSteps(mixed.map((p) => ({ ...p })), s(), () => true)
+    expect(plain(choose(rated!, s(), none))).toEqual(plain(select(mixed, s(), none)))
+  })
+  it('groups the same however the photos arrive', () => {
+    const late = mixed.map((p) => ({ ...p }))
+    for (const n of [50, 51, 300, 400]) select(late.slice(0, n), s(), none)
+    expect(plain(select(late, s(), none))).toEqual(plain(select(mixed, s(), none)))
   })
 })

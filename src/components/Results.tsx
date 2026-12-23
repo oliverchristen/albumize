@@ -1,16 +1,19 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { hasResult, type Photo } from '../analysis/types'
+import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
 import type { SortOrder } from '../App'
 import { IconCheck, IconFullscreen } from './Icons'
 import { reasonKeys, reasonText } from './reason'
+import { Cards } from './Cards'
+import { gridLayout, groupLayout } from './cardLayout'
 import { Thumb } from './Thumb'
 import { prepare } from './fullImages'
 import { similarGroups, viewBase, viewList } from './viewList'
 
 export type View = 'selected' | 'groups' | 'rest' | 'all'
 const VIEWS: View[] = ['selected', 'groups', 'rest', 'all']
+const NONE: Photo[] = []
 
 interface Props {
   photos: Photo[]
@@ -34,7 +37,25 @@ interface Props {
 
 export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause, onShow }: Props) {
   const { t } = useTranslation()
-  const ok = photos.filter(hasResult)
+  // Sorting thousands of photos takes time: only when the result changed, which it does whenever the photos did.
+  // Not when only something else on the page did, such as a note that comes or goes.
+  const okCount = result.ratings.size
+  const groups = useMemo(() => similarGroups(result), [result])
+  const flat = useMemo(() => groups.flat(), [groups])
+  const base = useMemo(() => (view === 'groups' ? NONE : viewBase(photos, result, view)), [photos, result, view])
+  const list = useMemo(() => (view === 'groups' ? flat : viewList(photos, result, { view, sort, cause })), [photos, result, view, sort, cause, flat])
+  /** How many photos each reason left out, largest first. */
+  const causes = useMemo(() => {
+    const counts = new Map<string, number>()
+    if (view === 'rest') for (const p of base) for (const k of reasonKeys(result.ratings.get(p.id)?.reason)) counts.set(k, (counts.get(k) ?? 0) + 1)
+    return [...counts].sort((a, b) => Number(b[0] === 'views.flagged') - Number(a[0] === 'views.flagged') || b[1] - a[1])
+  }, [base, result, view])
+  const keys = useMemo(() => (view === 'groups' ? groups.map((g) => g[0].id) : list.map((p) => p.id)), [view, groups, list])
+  const layout = useCallback(
+    (width: number, narrow: boolean) => (view === 'groups' ? groupLayout(groups.map((g) => g.length), width, narrow) : gridLayout(keys.length, width, narrow)),
+    [view, groups, keys],
+  )
+  const find = useCallback((id: number) => (view === 'groups' ? groups.findIndex((g) => g.some((p) => p.id === id)) : keys.indexOf(id)), [view, groups, keys])
   const box = useRef<HTMLDivElement>(null)
   // A photo whose tick was just used can leave this view, and the focus with it: the photo now in its place takes over.
   const ticked = useRef<{ id: number; index: number; byKey: boolean } | null>(null)
@@ -42,20 +63,19 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     const last = ticked.current
     ticked.current = null
     if (!last || !box.current || document.activeElement !== document.body || box.current.querySelector(`[data-photo="${last.id}"]`)) return
-    const ticks = box.current.querySelectorAll<HTMLElement>('.photo .tick')
-    const next = ticks[Math.min(last.index, ticks.length - 1)] ?? box.current.querySelector<HTMLElement>('[aria-selected="true"]')
+    const next = box.current.querySelector<HTMLElement>(`[data-index="${Math.min(last.index, list.length - 1)}"] .tick`) ?? box.current.querySelector<HTMLElement>('[aria-selected="true"]')
     next?.focus({ preventScroll: !last.byKey })
   })
   // Every count gets room for as many digits as the number of photos, so the tabs do not move while they count.
   const digits = String(photos.length).length
   const counts: Record<View, number> = {
     selected: result.selected.size,
-    groups: result.groups.filter((g) => g.length > 1).length,
-    rest: ok.length - result.selected.size,
-    all: ok.length,
+    groups: groups.length,
+    rest: okCount - result.selected.size,
+    all: okCount,
   }
 
-  const card = (p: Photo, list: Photo[], i: number) => {
+  const card = (p: Photo, list: Photo[], i: number, style?: CSSProperties) => {
     const r = result.ratings.get(p.id)
     const inAlbum = result.selected.has(p.id)
     const o = overrides.get(p.id)
@@ -64,7 +84,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     const pin = o && t(o === 'in' ? 'views.pinIn' : 'views.pinOut')
     const why = reasonText(t, r?.reason)
     return (
-      <div key={p.id} data-photo={p.id} className={'photo' + (inAlbum ? ' in' : ' out')}>
+      <div key={p.id} data-key={p.id} data-photo={p.id} data-index={i} style={style} className={'photo' + (inAlbum ? ' in' : ' out')}>
         <button
           type="button" className="open" onClick={() => onOpen(list, i)} aria-label={[t('views.open', { name }), `${t('views.byScore')} ${score}`, pin, why].filter(Boolean).join(', ')}
           onPointerEnter={(e) => void prepare(p, e.pointerType === 'mouse' ? 80 : 0)} onFocus={() => void prepare(p)}
@@ -89,33 +109,28 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
 
   let body
   if (view === 'groups') {
-    const groups = similarGroups(result)
-    const flat = groups.flat()
     const starts: number[] = []
     groups.reduce((n, g) => { starts.push(n); return n + g.length }, 0)
     body = groups.length
-      ? <div className="group-list">{groups.map((g, gi) => {
-        const start = starts[gi]
+      ? <Cards key="groups" keys={keys} layout={layout} find={find} item={(gi, style) => {
+        const g = groups[gi]
         return (
-          <section key={g[0].id} className="group" style={{ '--n': g.length } as CSSProperties}>
+          <section key={g[0].id} data-key={g[0].id} className="group" style={style}>
             <h3>{t('views.groupTitle', { count: g.length })}</h3>
-            <div className="grid small">{g.map((p, i) => card(p, flat, start + i))}</div>
+            <div className="grid small">{g.map((p, i) => card(p, flat, starts[gi] + i))}</div>
           </section>
         )
-      })}</div>
+      }} />
       : <div className="empty">{t('views.noGroups')}</div>
   } else {
-    const base = viewBase(photos, result, view)
     let summary = null
     if (view === 'rest' && base.length) {
-      // How many photos each reason left out, largest first; a tap shows only those photos.
-      const counts = new Map<string, number>()
-      for (const p of base) for (const k of reasonKeys(result.ratings.get(p.id)?.reason)) counts.set(k, (counts.get(k) ?? 0) + 1)
-      const active = counts.has(cause) ? cause : ''
+      // A tap on a reason shows only those photos.
+      const active = causes.some(([k]) => k === cause) ? cause : ''
       summary = (
         <div className="causes" role="group" aria-label={t('views.causes')}>
           <button type="button" aria-pressed={!active} onClick={() => onCause('')}>{t('views.allCauses')} <b>{base.length}</b></button>
-          {[...counts].sort((a, b) => Number(b[0] === 'views.flagged') - Number(a[0] === 'views.flagged') || b[1] - a[1]).map(([k, n]) => (
+          {causes.map(([k, n]) => (
             <button key={k} type="button" aria-pressed={active === k} onClick={() => onCause(active === k ? '' : k)}>
               {t(k)} <b>{n}</b>
             </button>
@@ -123,13 +138,12 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
         </div>
       )
     }
-    const list = viewList(photos, result, { view, sort, cause })
     body = (
       <>
         {summary}
         {list.length
-          ? <div className="grid">{list.map((p, i) => card(p, list, i))}</div>
-          : <div className="empty">{photos.length && !ok.length ? t('views.analysing') : t('views.empty')}</div>}
+          ? <Cards key={`${view} ${sort} ${cause}`} keys={keys} layout={layout} find={find} item={(i, style) => card(list[i], list, i, style)} />
+          : <div className="empty">{photos.length && !okCount ? t('views.analysing') : t('views.empty')}</div>}
       </>
     )
   }

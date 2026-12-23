@@ -1,5 +1,6 @@
 import { colorDistance, cosine, hamming } from '../analysis/metrics'
 import { hasResult, type Photo } from '../analysis/types'
+import { nextTask } from '../nextTask'
 import { contentKind } from '../ml/content'
 
 export interface Settings {
@@ -62,20 +63,30 @@ export interface Result {
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
 
+/**
+ * The list in the order of a number per photo, lowest first; equal ones keep their order. The numbers are worked out
+ * once and not in every comparison, which is several times faster with thousands of photos.
+ */
+function sortedBy(list: Photo[], value: (p: Photo) => number): Photo[] {
+  const v = Float64Array.from(list, value)
+  return Array.from(list.keys()).sort((a, b) => v[a] - v[b]).map((i) => list[i])
+}
+
 /** Percentile rank (0..1) of each photo for one measure within the collection. */
 function ranks(list: Photo[], value: (p: Photo) => number): Map<number, number> {
-  const sorted = [...list].sort((a, b) => value(a) - value(b))
-  const m = new Map<number, number>()
+  const v = Float64Array.from(list, value)
+  // Typed arrays sort numbers without a comparison function: the fastest way for thousands of photos.
+  const sorted = v.slice().sort()
   const n = sorted.length
+  const rank = new Map<number, number>()
   // Equal values share the mean of their ranks, so that ties do not depend on the order of the photos.
   for (let i = 0; i < n;) {
     let j = i
-    while (j + 1 < n && value(sorted[j + 1]) === value(sorted[i])) j++
-    const r = n > 1 ? (i + j) / 2 / (n - 1) : 0.5
-    for (let k = i; k <= j; k++) m.set(sorted[k].id, r)
+    while (j + 1 < n && sorted[j + 1] === sorted[i]) j++
+    rank.set(sorted[i], n > 1 ? (i + j) / 2 / (n - 1) : 0.5)
     i = j + 1
   }
-  return m
+  return new Map(list.map((p, i) => [p.id, rank.get(v[i])!]))
 }
 
 /** CLIP cosine similarity above which two photos count as similar, per similarity level. */
@@ -109,20 +120,38 @@ const apart = (a: Photo, b: Photo) => a.hasExifTime && b.hasExifTime && Math.abs
  */
 const neighbours = new WeakMap<Photo, Map<Photo, number>>()
 
-function indexEmbeddings(photos: Photo[]) {
-  const fresh = photos.filter((p) => p.emb && !neighbours.has(p))
-  if (!fresh.length) return
-  const known = photos.filter((p) => p.emb && neighbours.has(p))
-  for (const p of fresh) neighbours.set(p, new Map())
-  const link = (a: Photo, b: Photo) => {
-    if (apart(a, b)) return
-    const d = byDino(a, b)
-    const c = cosine(vec(a, d)!, vec(b, d)!)
-    if (c >= (d ? MIN_DINO : MIN_COS)) { neighbours.get(a)!.set(b, c); neighbours.get(b)!.set(a, c) }
-  }
-  for (let i = 0; i < fresh.length; i++) {
-    for (const k of known) link(fresh[i], k)
-    for (let j = i + 1; j < fresh.length; j++) link(fresh[i], fresh[j])
+/**
+ * Compares the photos not compared yet with the others, one photo per step. Photos with a capture time only meet those
+ * taken within `MAX_APART`: comparing 25,000 photos with one another took over five seconds.
+ */
+function* compareNew(photos: Photo[]): Generator<void> {
+  const all = photos.filter((p) => p.emb)
+  if (all.every((p) => neighbours.has(p))) return
+  const timed = sortedBy(all.filter((p) => p.hasExifTime), (p) => p.time)
+  const list = [...timed, ...all.filter((p) => !p.hasExifTime)]
+  const times = Float64Array.from(timed, (p) => p.time)
+  // The pairs of each photo in `list`, missing until it had its turn. Kept here too: looking them up is slow.
+  const pairs = list.map((p) => neighbours.get(p))
+  let first = 0
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i], dated = i < timed.length
+    // The first photo taken at most MAX_APART before this one.
+    if (dated) while (times[first] < times[i] - MAX_APART) first++
+    if (pairs[i]) continue
+    const mine = new Map<Photo, number>()
+    // Only with photos that had their turn: so each pair is compared once.
+    const link = (k: number) => {
+      const theirs = pairs[k]
+      if (!theirs) return
+      const b = list[k], d = byDino(a, b)
+      const c = cosine(vec(a, d)!, vec(b, d)!)
+      if (c >= (d ? MIN_DINO : MIN_COS)) { mine.set(b, c); theirs.set(a, c) }
+    }
+    for (let k = dated ? first : 0; k < timed.length && (!dated || times[k] <= times[i] + MAX_APART); k++) link(k)
+    for (let k = timed.length; k < list.length; k++) link(k)
+    neighbours.set(a, mine)
+    pairs[i] = mine
+    yield
   }
 }
 
@@ -172,13 +201,20 @@ export function sharpness(v: number): number {
   return clamp(Math.log(Math.max(v, 1) / 25) / Math.log(400 / 25))
 }
 
-export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 'reason'>> {
+/** The slow parts below pause after each photo (`yield`), so they can run in small steps: see `rateInSteps`. */
+type Steps<T> = Generator<void, T>
+/** All steps at once. */
+function atOnce<T>(steps: Steps<T>): T {
+  for (;;) { const r = steps.next(); if (r.done) return r.value }
+}
+
+function* rate(photos: Photo[], s: RateSettings): Steps<Map<number, Omit<Rating, 'reason'>>> {
   const ok = photos.filter((p) => hasResult(p) && p.metrics)
   const rContrast = ranks(ok, (p) => p.metrics!.std)
   const rColor = ranks(ok, (p) => p.metrics!.colorful)
   const withAes = ok.filter((p) => p.aes !== undefined)
   const rAes = ranks(withAes, (p) => p.aes!)
-  const sharpSorted = ok.map((p) => p.metrics!.sharp).sort((a, b) => a - b)
+  const sharpSorted = Float64Array.from(ok, (p) => p.metrics!.sharp).sort()
   const median = sharpSorted[sharpSorted.length >> 1] || 1
   // Blurred means far less sharp than the typical photo of this collection (the camera and its settings set the scale),
   // but never more than a fixed limit: a portrait has less fine detail than a landscape and is still sharp.
@@ -222,6 +258,7 @@ export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 're
     if (kind) flags.push(kind)
     const w = s.weight / 100
     out.set(p.id, { total: (1 - w) * quality + w * attractiveness, quality, attractiveness, flags, parts })
+    yield
   }
   return out
 }
@@ -231,8 +268,10 @@ export function rate(photos: Photo[], s: Settings): Map<number, Omit<Rating, 're
  * (its best photo) it resembles, else it starts a new group. Unlike linking any two similar photos, this never chains
  * a whole event into one group through a series of small steps.
  */
-export function group(photos: Photo[], level: number, score: (p: Photo) => number): Photo[][] {
-  indexEmbeddings(photos)
+export const group = (photos: Photo[], level: number, score: (p: Photo) => number): Photo[][] => atOnce(groupSteps(photos, level, score))
+
+function* groupSteps(photos: Photo[], level: number, score: (p: Photo) => number): Steps<Photo[][]> {
+  yield* compareNew(photos)
   const groups: Photo[][] = []
   // Groups by the time of their leader, in stretches of MAX_APART: a photo with a capture time can only resemble the
   // leaders of its own and the two next stretches (or leaders without a time). Without this, thousands of photos
@@ -244,7 +283,8 @@ export function group(photos: Photo[], level: number, score: (p: Photo) => numbe
     if (list) for (const i of list) if (similar(groups[i][0], p, level)) return i
     return Infinity
   }
-  for (const p of [...photos].sort((a, b) => score(b) - score(a))) {
+  for (const p of sortedBy(photos, (x) => -score(x))) {
+    yield
     let found = -1
     if (p.hasExifTime) {
       const k = stretch(p)
@@ -274,22 +314,61 @@ const CLOSE = 0.08
 /** Part scores (0..1, mostly ranks within the collection) below this count as a weak point. A missing smile does not: many good photos have none. */
 const WEAK = 0.3
 
-export function select(photos: Photo[], s: Settings, overrides: Map<number, Override>): Result {
+/** What the choice of the album starts from. It depends neither on the album size nor on the photos chosen by hand. */
+export interface Rated {
+  ok: Photo[]
+  base: Map<number, Omit<Rating, 'reason'>>
+  groups: Photo[][]
+  groupOf: Map<number, Photo[]>
+  /** The photos without a flaw, best first. */
+  best: Photo[]
+  byTime: Photo[]
+}
+
+/** The settings `rateAndGroup` uses: with the others changed, its result stays good. */
+export type RateSettings = Pick<Settings, 'weight' | 'similarity' | 'blur' | 'eyes' | 'docs'>
+
+/** Rates and groups the photos: the slow part of `select`, needed again only when the photos or these settings change. */
+export const rateAndGroup = (photos: Photo[], s: RateSettings): Rated => atOnce(ratedSteps(photos, s))
+
+/** The same in small steps, with room for the page between them. Undefined when `go` returns false: no longer wanted. */
+export async function rateInSteps(photos: Photo[], s: RateSettings, go: () => boolean): Promise<Rated | undefined> {
+  const steps = ratedSteps(photos, s)
+  for (;;) {
+    const until = performance.now() + STEP_MS
+    do { const r = steps.next(); if (r.done) return r.value } while (performance.now() < until)
+    await nextTask()
+    if (!go()) return undefined
+  }
+}
+
+/** Longest time in one go (ms): half a frame, so the page stays smooth. */
+const STEP_MS = 8
+
+function* ratedSteps(photos: Photo[], s: RateSettings): Steps<Rated> {
   const ok = photos.filter((p) => hasResult(p) && p.metrics)
-  const base = rate(ok, s)
+  const base = yield* rate(ok, s)
   const total = (p: Photo) => base.get(p.id)!.total
-  const groups = group(ok, s.similarity, total)
+  const groups = yield* groupSteps(ok, s.similarity, total)
   const groupOf = new Map<number, Photo[]>()
   for (const g of groups) for (const p of g) groupOf.set(p.id, g)
+  yield
+  const best = sortedBy(ok.filter((p) => base.get(p.id)!.flags.length === 0), (p) => -total(p))
+  yield
+  return { ok, base, groups, groupOf, best, byTime: sortedBy(ok, (p) => p.time) }
+}
+
+export const select = (photos: Photo[], s: Settings, overrides: Map<number, Override>): Result => choose(rateAndGroup(photos, s), s, overrides)
+
+export function choose({ ok, base, groups, groupOf, best, byTime }: Rated, s: Pick<Settings, 'target' | 'spread'>, overrides: Map<number, Override>): Result {
+  const total = (p: Photo) => base.get(p.id)!.total
 
   const target = Math.max(1, Math.floor(s.target))
   const selected = new Set<number>()
   const usedGroups = new Set<Photo[]>()
   for (const p of ok) if (overrides.get(p.id) === 'in') { selected.add(p.id); usedGroups.add(groupOf.get(p.id)!) }
 
-  const candidates = ok
-    .filter((p) => !overrides.has(p.id) && base.get(p.id)!.flags.length === 0)
-    .sort((a, b) => total(b) - total(a))
+  const candidates = best.filter((p) => !overrides.has(p.id))
   const min = selected.size
   const max = min + new Set(candidates.map((p) => groupOf.get(p.id)!).filter((g) => !usedGroups.has(g))).size
   const take = (p: Photo) => {
@@ -300,7 +379,6 @@ export function select(photos: Photo[], s: Settings, overrides: Map<number, Over
   }
 
   if (s.spread && ok.length > 1 && target > 1) {
-    const byTime = [...ok].sort((a, b) => a.time - b.time)
     const k = Math.min(12, target)
     const segOf = new Map<number, number>()
     byTime.forEach((p, i) => segOf.set(p.id, Math.min(k - 1, Math.floor((i * k) / byTime.length))))

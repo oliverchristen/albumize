@@ -9,7 +9,9 @@ import { releaseThumb } from './thumbs'
 import { keyName, keyParts, loadPhotos, needsAnalysis, photoKey, savePhotos, toSaved, type FolderFile, type Saved } from './store'
 import { modelBlock, type Block } from './ml/crashGuard'
 import { outOfMemory } from './outOfMemory'
+import { nextTask } from './nextTask'
 import { workerCount } from './workerCount'
+import { DEFAULT_SETTINGS, rateAndGroup, rateInSteps, type Rated, type RateSettings } from './selection/select'
 
 export type ModelState = 'off' | 'loading' | 'ready' | 'failed'
 export interface MlState { clip: ModelState; faces: ModelState; loaded: number; total: number; cpu?: boolean; error?: string; device?: Device; gpuProblem?: string; block?: Block }
@@ -57,6 +59,11 @@ export function secondsLeft(o: { left: number; perPhoto: number; capacity: numbe
   return Math.round(Math.max(work, read))
 }
 
+/** Up to this many photos, rating them all again takes no noticeable time; more are rated in small steps. */
+const RATE_AT_ONCE = 1000
+const sameRating = (a: RateSettings, b: RateSettings) =>
+  a.weight === b.weight && a.similarity === b.similarity && a.blur === b.blur && a.eyes === b.eyes && a.docs === b.docs
+
 /** Photos taken from storage in the first pass of `restoreSaved`, and in each pass after it. */
 const RESTORE_FIRST = 100
 const RESTORE_BATCH = 1000
@@ -77,6 +84,14 @@ export function isImage(f: File): boolean {
  */
 export class Pipeline {
   photos: Photo[] = []
+  /** The same photos by key and by id: looking through tens of thousands for each new one kept the page busy. */
+  private byKey = new Map<string, Photo>()
+  private byId = new Map<number, Photo>()
+  private take(photo: Photo) {
+    this.photos.push(photo)
+    this.byKey.set(photo.key, photo)
+    this.byId.set(photo.id, photo)
+  }
   ml: MlState = { clip: 'off', faces: 'off', loaded: 0, total: 0 }
   private timeouts = 0
   /** Paused by the user, or because another tab took over: no new photos start; running ones finish. */
@@ -144,12 +159,53 @@ export class Pipeline {
     const fire = () => {
       this.notifyTimer = 0
       if (!now && held()) { this.late = true; return }
-      this.version++
-      for (const fn of this.listeners) fn()
+      if (this.photos.length <= RATE_AT_ONCE) { this.rated = undefined; this.changed(); return }
+      // The ratings follow once they are ready; what else changed shows now if it must.
+      if (now) this.changed()
+      this.rateAgain()
     }
     // Large collections update less often: rating and drawing thousands of photos takes time on a phone.
     const delay = this.photos.length > 1000 ? 2000 : this.photos.length > 300 ? 1000 : 400
     if (now) { clearTimeout(this.notifyTimer); fire() } else if (!this.notifyTimer) this.notifyTimer = window.setTimeout(fire, delay)
+  }
+
+  private changed() {
+    this.version++
+    for (const fn of this.listeners) fn()
+  }
+
+  /** The last ratings and the settings they were made with. With many photos they can be a moment behind the photos. */
+  private rated?: { settings: RateSettings; value: Rated }
+  /** The settings in use, for the ratings made in the background. */
+  private rateSettings: RateSettings = DEFAULT_SETTINGS
+  /** Runs while the photos are rated in the background. */
+  private rating?: Promise<void>
+  private rateMore = false
+
+  /** The ratings and groups of the photos; the same object until they change. */
+  ratings(settings: RateSettings): Rated {
+    this.rateSettings = settings
+    if (!this.rated || !sameRating(this.rated.settings, settings)) this.rated = { settings, value: rateAndGroup(this.photos, settings) }
+    return this.rated.value
+  }
+
+  /** Rates the photos anew in small steps, so the page stays usable with tens of thousands of them. */
+  private rateAgain() {
+    this.rateMore = true
+    this.rating ??= this.rateAll().finally(() => { this.rating = undefined })
+  }
+
+  private async rateAll() {
+    while (this.rateMore && !this.disposed) {
+      this.rateMore = false
+      const settings = this.rateSettings
+      const value = await rateInSteps(this.photos, settings, () => !this.disposed)
+      if (!value) return
+      // The user changed a setting meanwhile: these ratings are of no use.
+      if (!sameRating(settings, this.rateSettings)) { this.rateMore = true; continue }
+      this.rated = { settings, value }
+      this.changed()
+    }
   }
 
   /**
@@ -193,13 +249,12 @@ export class Pipeline {
    * Takes new photos; returns how many were taken. A photo shown from storage (see `restoreSaved`) gets its file here.
    */
   add(files: Iterable<File>): number {
-    const known = new Map(this.photos.map((p) => [p.key, p]))
     const fresh: Photo[] = []
     let found = 0
     for (const file of files) {
       const key = photoKey(file)
       if (!isImage(file)) continue
-      const have = known.get(key)
+      const have = this.byKey.get(key)
       if (have) {
         if (!have.file) {
           have.file = file; have.source ??= sourceOf.get(file); found++; this.opened()
@@ -211,9 +266,8 @@ export class Pipeline {
         id: this.nextId++, file, source: sourceOf.get(file), key, name: file.webkitRelativePath || file.name, status: 'wait',
         width: 0, height: 0, time: file.lastModified, hasExifTime: false,
       }
-      known.set(key, photo)
       this.opened()
-      this.photos.push(photo)
+      this.take(photo)
       fresh.push(photo)
     }
     // Only the first photos show at once (the page switches to them). A folder comes in batches of 24: drawing all
@@ -245,7 +299,7 @@ export class Pipeline {
     const want = this.wanted
     fresh.forEach((photo, i) => {
       const s = saved[i]
-      if (!this.photos.includes(photo)) return
+      if (this.byId.get(photo.id) !== photo) return
       if (!s || needsAnalysis(s, want)) {
         // Results of an earlier visit show while the photo is analysed again.
         if (s) Object.assign(photo, fromSaved(s), { status: 'wait', stale: true })
@@ -267,10 +321,9 @@ export class Pipeline {
    * it here. Returns the number of photos taken.
    */
   async restoreSaved(all: FolderFile[], onFirst?: () => void): Promise<number> {
-    const have = new Map(this.photos.map((p) => [p.key, p]))
     let placed = false
     for (const { key, source } of all) {
-      const p = have.get(key)
+      const p = this.byKey.get(key)
       if (!p || !source) continue
       placed ||= !p.source
       p.source ??= source
@@ -279,7 +332,7 @@ export class Pipeline {
     // An open viewer waits for the place of its photo.
     if (placed) this.notify()
     if (this.queue.length) this.pump()
-    const files = all.filter((f) => !have.has(f.key))
+    const files = all.filter((f) => !this.byKey.has(f.key))
     let count = 0
     // The first photos come alone, so the overview shows at once; reading thousands from storage takes seconds on a phone.
     for (let from = 0, size = RESTORE_FIRST; from < files.length; from += size, size = RESTORE_BATCH) {
@@ -287,12 +340,10 @@ export class Pipeline {
       const saved = await loadPhotos(part.map((f) => f.key))
       if (this.disposed) return count
       const want = this.wanted
-      const known = new Set(this.photos.map((p) => p.key))
-      const taken: Photo[] = []
+      let taken = 0
       part.forEach(({ key, source }, i) => {
         const s = saved[i]
-        if (known.has(key) || (!s && !source)) return
-        known.add(key)
+        if (this.byKey.has(key) || (!s && !source)) return
         const ready = !!s && !needsAnalysis(s, want)
         // Results of an earlier visit show at once, also while the photo is analysed again.
         const photo: Photo = s
@@ -302,12 +353,12 @@ export class Pipeline {
         // Without a source, the analysis waits for the file from the folder (see `add`).
         else if (source) this.queue.push(photo)
         else this.unopened.add(photo)
-        taken.push(photo)
+        this.take(photo)
+        taken++
       })
-      if (!taken.length) continue
+      if (!taken) continue
       const first = !count
-      this.photos.push(...taken)
-      count += taken.length
+      count += taken
       this.notify(first)
       if (first) onFirst?.()
       if (this.queue.length) this.pump()
@@ -316,7 +367,11 @@ export class Pipeline {
   }
 
   /** Shows all changes now, without the delay of `notify`. */
-  show() { this.notify(true) }
+  async show() {
+    this.notify(true)
+    // Of a large folder, the photos are in the views only once they are rated.
+    await this.rating
+  }
 
   /** Photos to analyse again once their file comes from the folder. */
   private unopened = new Set<Photo>()
@@ -332,7 +387,7 @@ export class Pipeline {
     for (const p of out) releaseThumb(p)
     this.photos = this.photos.filter((p) => !gone.has(p.key))
     this.queue = this.queue.filter((p) => !gone.has(p.key))
-    for (const p of out) this.unopened.delete(p)
+    for (const p of out) { this.unopened.delete(p); this.byKey.delete(p.key); this.byId.delete(p.id) }
     this.notify(true)
   }
 
@@ -471,7 +526,7 @@ export class Pipeline {
   }
 
   private done(r: WorkerResponse) {
-    const photo = this.photos.find((p) => p.id === r.id)
+    const photo = this.byId.get(r.id)
     if (!photo) { if (r.ok) r.bitmap.close(); return }
     if (!r.ok) { this.failed(photo, r.problem, r.error); this.notify(); return }
     photo.width = r.width; photo.height = r.height; photo.metrics = r.metrics
@@ -503,7 +558,8 @@ export class Pipeline {
         document.addEventListener('visibilitychange', onHide)
         const started = performance.now()
         try {
-          if (this.faces) for (const { photo, bitmap } of batch) photo.faces = this.faces.run(bitmap)
+          // The face model runs on the main thread: a click waits for one photo at most, not for the whole batch.
+          if (this.faces) for (const { photo, bitmap } of batch) { photo.faces = this.faces.run(bitmap); await nextTask() }
           if (this.clip) {
             const out = await stopAfter(MODEL_TIMEOUT, this.clip.run(batch.map((x) => x.bitmap)))
             batch.forEach(({ photo }, i) => Object.assign(photo, out[i]))
