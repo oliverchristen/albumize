@@ -4,6 +4,7 @@ import { LESENEST_URL, artgraderUrl } from './otherApps'
 import { DropZone, type Origin } from './components/DropZone'
 import { IconChevron, IconMenu, Logo } from './components/Icons'
 import { BottomBar, Steps } from './components/Steps'
+import { cardTop } from './components/cardTop'
 import { Results, type View } from './components/Results'
 import { Sidebar } from './components/Sidebar'
 import { Viewer } from './components/Viewer'
@@ -12,7 +13,7 @@ import { releaseFullImages, setAnalysing } from './components/fullImages'
 import { chooseLanguage, policyUrl, principlesUrl, UI_LANGUAGES } from './i18n'
 import { isLang } from './languages'
 import { Pipeline } from './pipeline'
-import { select, type Override, type Settings } from './selection/select'
+import { choose, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { ShareApp } from './components/ShareApp'
@@ -259,7 +260,8 @@ export default function App() {
   }, [pipeline, version, choices])
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` marks changes inside the pipeline
-  const result = useMemo(() => select(pipeline.photos, settings, overrides), [pipeline, version, settings, overrides])
+  const rated = useMemo(() => pipeline.ratings(settings), [pipeline, version, settings])
+  const result = useMemo(() => choose(rated, settings, overrides), [rated, settings, overrides])
   // The album name: the user's, else the folder's (a folder's name mostly tells what is in it), else one from the
   // capture dates. A copy's own name only tells when it was made.
   const suggested = useMemo(
@@ -307,7 +309,8 @@ export default function App() {
       const order = at > 0 ? [files[at], ...files.slice(0, at), ...files.slice(at + 1)] : files
       await p.restoreSaved(order, () => setArrived({ step: 'first' }))
       if (p.closed) return
-      p.show()
+      await p.show()
+      if (p.closed) return
       setArrived({ step: 'saved' })
       return
     }
@@ -424,7 +427,7 @@ export default function App() {
     if (arrived.step === 'first') return
     if (arrived.step === 'saved') {
       const spot = loadSpot(opening.album)
-      if (spot && scrollY === 0) scrollToSpot(spot, findPhoto(opening.album, spot.photo)?.id)
+      if (spot && scrollY === 0) { const id = findPhoto(opening.album, spot.photo)?.id; scrollToSpot(spot, () => (id === undefined ? undefined : cardTop(id))) }
       if (shown || !wanted) setOpening(undefined)
       return
     }

@@ -19,7 +19,7 @@ import { Fixed } from './Fixed'
 import { retryModels } from '../ml/crashGuard'
 import { outOfMemory } from '../outOfMemory'
 import { gpuReport } from '../ml/gpuCheck'
-import { canOpen, hasResult, type Photo } from '../analysis/types'
+import { canOpen, type Photo } from '../analysis/types'
 
 interface Props {
   pipeline: Pipeline
@@ -69,7 +69,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   // The album size goes up to the photos that can really be chosen, so it is the number of selected photos. Photos not
   // analysed yet count as possible ones: the maximum only falls while the analysis runs, and a size set early stays.
   // The saved wish stays for the next, larger collection.
-  const open = photos.filter((p) => !hasResult(p) && p.status !== 'err').length + Math.max(0, all - photos.length)
+  const open = Math.max(0, all - errors - result.ratings.size)
   const maxTarget = result.max + open
   const minTarget = Math.max(result.min, Math.min(1, maxTarget))
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch })

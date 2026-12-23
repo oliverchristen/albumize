@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it, vi } from 'vitest'
 import { Pipeline } from './pipeline'
 import { photoKey, savePhotos, type Saved } from './store'
+import { DEFAULT_SETTINGS } from './selection/select'
 import { METRICS_VERSION } from './analysis/types'
 import { metrics } from './test/factories'
 
@@ -43,6 +44,19 @@ describe('Pipeline: picking up a folder from storage', () => {
     expect(await p.restoreSaved(keys.map((key) => ({ key })), () => { atFirst = p.photos.length })).toBe(150)
     expect(atFirst).toBe(100)
     expect(p.photos.map((x) => x.key)).toEqual(keys)
+    p.dispose()
+  })
+
+  it('rates a large folder in the background and has every photo rated after show', async () => {
+    const keys = Array.from({ length: 1500 }, (_, i) => `y${i}.jpg|1|${i}`)
+    await savePhotos(keys.map((k) => [k, saved()]))
+    const p = new Pipeline()
+    await p.restoreSaved(keys.map((key) => ({ key })))
+    await p.show()
+    const rated = p.ratings(DEFAULT_SETTINGS)
+    expect(rated.ok.length).toBe(1500)
+    expect(p.ratings({ ...DEFAULT_SETTINGS })).toBe(rated)
+    expect(p.ratings({ ...DEFAULT_SETTINGS, weight: 10 })).not.toBe(rated)
     p.dispose()
   })
 
