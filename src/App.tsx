@@ -595,7 +595,7 @@ export default function App() {
         <Viewer
           list={viewer.list} index={viewer.index} show={viewer.show} result={result} overrides={overrides}
           onIndex={(index) => setViewer(startAt(viewer.base, index, viewer.show))} onClose={() => setViewer(null)}
-          onToggle={toggle} onAutomatic={automatic} onSimilar={(p) => setViewer(showSimilar(viewer, p))}
+          onToggle={toggle} onAutomatic={automatic} onSimilar={(p) => setViewer(showSimilar(viewer, p, result.groups.find((g) => g.includes(p)) ?? []))}
         />
       )}
       {gridHint && started && !viewer && !toast && !undo && pipeline.photos.some(hasResult) && (
