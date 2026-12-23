@@ -176,6 +176,9 @@ footer .more-tools ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap
 .faq details { background: var(--card); border-radius: var(--radius); padding: 14px 20px; margin-bottom: 10px; box-shadow: var(--shadow); }
 .faq summary { font-weight: 700; padding: 4px 0; }
 .faq p { margin: 8px 0 4px; color: var(--mute); }
+.faq:focus, .faq-scroll:focus { outline: none; }
+.faq .copy-link { min-height: 40px; margin: 6px 0 2px; padding: 0 16px; font-size: 14px; }
+.faq .copy-link.fixed { display: inline-grid; }
 main.static { max-width: 860px; margin: 0 auto; padding: 24px; font-family: system-ui, sans-serif; }
 /* The static content is for search engines and for browsers without JavaScript. While the app loads it stays hidden, so a
    reload does not flash unstyled text. It shows after some seconds if the app did not start (index.html shows it at
@@ -440,6 +443,14 @@ html:has(.viewer.immersive) { background: #000; }
 .modal-body > b { font-size: 18px; }
 .modal .confirm { justify-content: flex-end; margin-top: 6px; }
 .modal .confirm button { min-height: 44px; }
+/* The FAQ over the photos: one size, also when the search finds little. Only the questions scroll. */
+.modal.faq-dialog { width: min(720px, calc(100vw - 24px)); }
+.faq-scroll { height: min(640px, calc(100dvh - 190px)); overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 64px; }
+.faq-dialog .faq { margin: 0; }
+.faq-dialog .faq details { background: var(--bg); box-shadow: none; }
+/* The ring in the dialog's colour hides the questions that scroll past the round corners. */
+.faq-dialog .faq-search { position: sticky; top: 0; z-index: 1; box-shadow: 0 0 0 10px var(--card); }
+.faq-dialog .faq-search:focus-visible { outline-offset: -2px; }
 .modal-scroll { max-height: 60vh; overflow-y: auto; color: var(--mute); }
 .modal-scroll .answer p { margin: 0 0 10px; }
 .modal-scroll ul { margin: 0 0 10px; padding-left: 1.2em; }

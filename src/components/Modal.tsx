@@ -3,12 +3,13 @@ import { useEffect, useRef, type ReactNode } from 'react'
 interface Props {
   title: string
   children: ReactNode
+  className?: string
   /** Escape or a click beside the dialog. */
   onCancel(): void
 }
 
 /** A modal dialog above the page: it never changes the page's layout. Focus stays inside while it is open. */
-export function Modal({ title, children, onCancel }: Props) {
+export function Modal({ title, children, className = '', onCancel }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -27,7 +28,7 @@ export function Modal({ title, children, onCancel }: Props) {
   }, [])
   return (
     <dialog
-      ref={ref} className="modal" aria-label={title}
+      ref={ref} className={`modal ${className}`} aria-label={title}
       onCancel={(e) => { e.preventDefault(); onCancel() }}
       onClick={(e) => { if (e.target === e.currentTarget) onCancel() }}
     >

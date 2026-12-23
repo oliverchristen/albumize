@@ -25,13 +25,32 @@ let setHidden: ((hidden: boolean) => void) | undefined
  * ends up at the top of the window and not one header lower. When the part is further up, the header comes back
  * first, so the part ends up below it and not under it.
  */
-export function scrollToId(id: string) {
+export function scrollToId(id: string, behavior: ScrollBehavior = 'smooth') {
   const target = document.getElementById(id)
   if (!target) return
   // Where the page will stop: the end of the page can keep the part lower in the window.
   const end = Math.min(scrollY + target.getBoundingClientRect().top, document.documentElement.scrollHeight - innerHeight)
   if (matchMedia(NARROW).matches && end !== scrollY) setHidden?.(end > scrollY)
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  target.scrollIntoView({ behavior, block: 'start' })
+}
+
+/**
+ * For a page that was just opened: parts above the target can still arrive and move it, so this keeps the target in
+ * place for a moment, until the user does something.
+ */
+export function openAtId(id: string) {
+  const align = () => scrollToId(id, 'instant')
+  const size = new ResizeObserver(align)
+  size.observe(document.body)
+  const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+  const stop = () => {
+    clearTimeout(timer)
+    size.disconnect()
+    for (const e of events) removeEventListener(e, stop)
+  }
+  const timer = setTimeout(stop, 2000)
+  for (const e of events) addEventListener(e, stop, { passive: true })
+  align()
 }
 
 /**

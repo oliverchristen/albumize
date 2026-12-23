@@ -24,7 +24,7 @@ const alternates = (url: Record<Lang, string>, tag: 'link' | 'xhtml:link') =>
 interface Texts {
   seo: { title: string; description: string; ogTitle: string; ogDescription: string; imageAlt: string; noscript: string; startFailed: string; reload: string }
   drop: { headline: string; lead: string; privacyTitle: string; privacy: string[]; qualityTitle: string; quality: string; similarTitle: string; similar: string; beautyTitle: string; beauty: string; showTitle: string; show: string; formats: string }
-  faq: { title: string; groups: { title: string; items: { q: string; a: string }[] }[] }
+  faq: { title: string; groups: { title: string; items: { id: string; q: string; a: string }[] }[] }
   footer: { licence: string; source: string; moreTools: string; colon: string; lesenest: string; artgrader: string }
 }
 
@@ -76,7 +76,7 @@ export function staticContent(t: Texts, lang: Lang): string {
         </ul>
         <p>${esc(t.drop.formats)}</p>
         <h2>${esc(t.faq.title)}</h2>
-        ${t.faq.groups.map((g) => `<h3>${esc(g.title)}</h3>\n        ` + g.items.map((i) => `<h4>${esc(i.q)}</h4>\n        ${html(i.a)}`).join('\n        ')).join('\n        ')}
+        ${t.faq.groups.map((g) => `<h3>${esc(g.title)}</h3>\n        ` + g.items.map((i) => `<h4 id="faq-${i.id}">${esc(i.q)}</h4>\n        ${html(i.a)}`).join('\n        ')).join('\n        ')}
         <p>${esc(t.footer.licence)} · <a href="${REPO_URL}">${esc(t.footer.source)}</a></p>
         <p>${esc(t.footer.moreTools)}</p>
         <ul>
