@@ -9,12 +9,15 @@ import './i18n'
 import './install'
 import './index.css'
 import App from './App'
+import { watchVersion } from './newVersion'
 import { prepareHistory } from './place'
 
 // Offline use after the first visit (see src/build/sw.ts). Not in development, where files change all the time.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   void navigator.serviceWorker.register(new URL('sw.js', document.baseURI), { scope: new URL('./', document.baseURI).pathname }).catch(() => {})
 }
+
+if (import.meta.env.PROD) watchVersion()
 
 prepareHistory()
 
