@@ -265,27 +265,27 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
       </div>
       {showErrors && <Unreadable photos={photos} offline={offline} onClose={() => setShowErrors(false)} />}
 
-      <AlbumSize value={settings.target} min={minTarget} max={maxTarget} total={all} onChange={(n) => set({ target: n })} />
-
-      <details className="box form" open={more} onToggle={(e) => { if (e.currentTarget.open !== more) setMore(e.currentTarget.open) }}>
-        <summary>{t('settings.more')}</summary>
-        <div>
-          <div className="row"><span>{t('settings.quality')}</span><b>{100 - settings.weight} : {settings.weight}</b><span>{t('settings.beauty')}</span></div>
-          <input type="range" min={0} max={100} value={settings.weight} aria-label={t('settings.weight')} onChange={(e) => set({ weight: +e.target.value })} />
-        </div>
-        <div>
-          <div className="row"><span>{t('settings.similarity')}</span><b>{simLevels[settings.similarity]}</b></div>
-          <input type="range" min={1} max={5} value={settings.similarity} aria-label={t('settings.similarity')} onChange={(e) => set({ similarity: +e.target.value })} />
-          <div className="row small"><span>{t('settings.similarityLow')}</span><span>{t('settings.similarityHigh')}</span></div>
-        </div>
-        <div>
-          <div className="row"><span>{t('settings.blur')}</span><b>{blurLevels[settings.blur]}</b></div>
-          <input type="range" min={0} max={4} value={settings.blur} aria-label={t('settings.blur')} onChange={(e) => set({ blur: +e.target.value })} />
-        </div>
-        <label className="check"><input type="checkbox" checked={settings.spread} onChange={(e) => set({ spread: e.target.checked })} /> {t('settings.spread')}</label>
-        <label className="check"><input type="checkbox" checked={settings.eyes} onChange={(e) => set({ eyes: e.target.checked })} /> {t('settings.eyes')}</label>
-        <label className="check"><input type="checkbox" checked={settings.docs} onChange={(e) => set({ docs: e.target.checked })} /> {t('settings.docs')}</label>
-      </details>
+      <AlbumSize value={settings.target} min={minTarget} max={maxTarget} total={all} onChange={(n) => set({ target: n })}>
+        <details className="more" open={more} onToggle={(e) => { if (e.currentTarget.open !== more) setMore(e.currentTarget.open) }}>
+          <summary>{t('settings.more')}</summary>
+          <div>
+            <div className="row"><span>{t('settings.quality')}</span><b>{100 - settings.weight} : {settings.weight}</b><span>{t('settings.beauty')}</span></div>
+            <input type="range" min={0} max={100} value={settings.weight} aria-label={t('settings.weight')} onChange={(e) => set({ weight: +e.target.value })} />
+          </div>
+          <div>
+            <div className="row"><span>{t('settings.similarity')}</span><b>{simLevels[settings.similarity]}</b></div>
+            <input type="range" min={1} max={5} value={settings.similarity} aria-label={t('settings.similarity')} onChange={(e) => set({ similarity: +e.target.value })} />
+            <div className="row small"><span>{t('settings.similarityLow')}</span><span>{t('settings.similarityHigh')}</span></div>
+          </div>
+          <div>
+            <div className="row"><span>{t('settings.blur')}</span><b>{blurLevels[settings.blur]}</b></div>
+            <input type="range" min={0} max={4} value={settings.blur} aria-label={t('settings.blur')} onChange={(e) => set({ blur: +e.target.value })} />
+          </div>
+          <label className="check"><input type="checkbox" checked={settings.spread} onChange={(e) => set({ spread: e.target.checked })} /> {t('settings.spread')}</label>
+          <label className="check"><input type="checkbox" checked={settings.eyes} onChange={(e) => set({ eyes: e.target.checked })} /> {t('settings.eyes')}</label>
+          <label className="check"><input type="checkbox" checked={settings.docs} onChange={(e) => set({ docs: e.target.checked })} /> {t('settings.docs')}</label>
+        </details>
+      </AlbumSize>
 
       <div className="box buttons" id="export" onPointerDown={onExport} onFocus={onExport}>
         <h2>{t('export.title')}</h2>

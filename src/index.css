@@ -195,7 +195,7 @@ aside:hover, aside:focus-within { scrollbar-color: var(--line, rgb(128 128 128 /
 .box { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 .box.note { margin: 0; }
 .box.form { display: grid; gap: 14px; }
-details.box.form:not([open]) { gap: 0; }
+details.more[open] { display: grid; gap: 14px; }
 summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .box h2 { font-size: 16px; font-weight: 700; }
 .box input[type='range'] { width: 100%; height: 30px; accent-color: var(--accent); }
@@ -371,15 +371,14 @@ html:has(.viewer.immersive) { background: #000; }
   .prints { max-width: 360px; order: -1; }
   header.top { padding: calc(12px + env(safe-area-inset-top)) 16px 6px; }
   .steps .label { font-size: 13px; }
-  /* Phones: status and album size first, then the photos, then more settings and export. */
+  /* Phones: status and the settings for the album first, then the photos, then export. */
   .layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   aside { display: contents; }
   aside .status { order: 1; }
   aside .album { order: 2; }
   .layout > div:not(.box) { order: 3; }
-  aside details.form { order: 4; }
-  aside .buttons { order: 5; }
-  aside .problem { order: 6; }
+  aside .buttons { order: 4; }
+  aside .problem { order: 5; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .grid.small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .photo { border-radius: 12px; }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { nearestStop, stepTarget, targetStops } from '../stepTarget'
 import { NameInput } from './NameInput'
@@ -14,10 +14,12 @@ interface Props {
   /** Number of photos there are, for the room the numbers need: `max` falls while the analysis runs. */
   total: number
   onChange(value: number): void
+  /** More settings for the selection, below the size in the same box. */
+  children?: ReactNode
 }
 
 /** The album size: a field for the exact number, a slider for large changes, − and + for the next round number. */
-export function AlbumSize({ value, min, max, total, onChange }: Props) {
+export function AlbumSize({ value, min, max, total, onChange, children }: Props) {
   const { t } = useTranslation()
   // The number under the finger, until the slider rests.
   const [draft, setDraft] = useState<number | null>(null)
@@ -61,6 +63,7 @@ export function AlbumSize({ value, min, max, total, onChange }: Props) {
         <button type="button" aria-label="+" disabled={shown >= max} onClick={() => commit(stepTarget(shown, 1, max, min))}>+</button>
       </div>
       <p className="note">{t('settings.targetHint')}</p>
+      {children}
     </div>
   )
 }
