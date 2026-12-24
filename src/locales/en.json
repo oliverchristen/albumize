@@ -404,7 +404,7 @@
           {
             "id": "search",
             "q": "Can I search photos by what they show?",
-            "a": "Yes. Above the photos, type what you are looking for, for example “children on the beach” or “sunset”. Albumize shows the matching photos of the chosen view, best first. In “Not chosen” you find what the album is missing.\n\n- **First search:** Albumize downloads a language model once (139 MB) and asks first. You can cancel the download.\n- **Private:** the search runs on your device. Photos and search texts never leave it.\n- **Limits:** matches are not always right, and some photos are missed. The search does not find particular people, names or places.\n- **“Fast” mode:** the search does not work here, because the photos have no AI data."
+            "a": "Yes. Above the photos, type what you are looking for, for example “children on the beach” or “sunset”. Albumize shows the matching photos of the chosen view, best first. In “Not chosen” you find what the album is missing.\n\n- **First search:** Albumize downloads a language model once (139 MB) and asks first. You can cancel the download.\n- **Just type:** after that, the search starts by itself when you stop typing.\n- **Private:** the search runs on your device. Photos and search texts never leave it.\n- **Limits:** matches are not always right, and some photos are missed. The search does not find particular people, names or places.\n- **“Fast” mode:** the search does not work here, because the photos have no AI data."
           }
         ]
       },

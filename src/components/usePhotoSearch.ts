@@ -27,8 +27,15 @@ export interface PhotoSearch {
   cancel(): void
 }
 
-/** The search by text in the overview. Its language model is downloaded on the first search, and only after a yes. */
-export function usePhotoSearch(): PhotoSearch {
+/** The search starts by itself once nothing was typed for this time (ms), from this many letters on. */
+const TYPING_PAUSE = 400
+const LEAST_LETTERS = 2
+
+/**
+ * The search by text in the overview. Its language model is downloaded on the first search, and only after a yes.
+ * `possible`: false when no photo has the data a search needs; then typing starts nothing.
+ */
+export function usePhotoSearch(possible: boolean): PhotoSearch {
   const { i18n } = useTranslation()
   const lang = isLang(i18n.resolvedLanguage ?? '') ? i18n.resolvedLanguage as Lang : 'de'
   const [query, setText] = useState('')
@@ -42,13 +49,14 @@ export function usePhotoSearch(): PhotoSearch {
     current.current?.abort()
     return (current.current = new AbortController()).signal
   }
-  useEffect(() => () => current.current?.abort(), [])
+  const pause = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => { clearTimeout(pause.current); current.current?.abort() }, [])
 
-  const search = async (text: string, signal: AbortSignal, model: Promise<Encode>) => {
+  const search = async (text: string, signal: AbortSignal, model: Promise<Encode>, quiet = false) => {
     try {
       const encode = await model
       if (signal.aborted) return
-      setState('running')
+      if (!quiet) setState('running')
       const vectors: Float32Array[] = []
       for (const x of searchTexts(text, lang)) vectors.push(await encode(x))
       if (signal.aborted) return
@@ -60,16 +68,27 @@ export function usePhotoSearch(): PhotoSearch {
       setState(outOfMemory(String(e)) ? 'memory' : 'failed')
     }
   }
-  const submit = async () => {
-    const text = query.trim()
+  /**
+   * `typed`: started by the pause in typing. Then the question for the download does not come up, as it would interrupt
+   * the typing, and the hits so far stay until the new ones are there.
+   */
+  const start = async (text: string, typed: boolean) => {
+    clearTimeout(pause.current)
     if (!text) return
     const signal = begin()
-    setState('running')
+    const quiet = typed && !!found
+    if (!typed) setState('running')
     try {
       const m = await import('../ml/textSearch')
       const stored = await m.textModelStored()
       if (signal.aborted) return
-      if (stored) { await search(text, signal, m.loadTextModel(signal)); return }
+      if (stored) {
+        if (!quiet) setState('running')
+        // Loading from the cache goes on when a newer search takes over, which needs the model too.
+        await search(text, signal, m.loadTextModel(new AbortController().signal), quiet)
+        return
+      }
+      if (typed) return
       setLoaded(0)
       setTotal(m.TEXT_BYTES)
       setState('ask')
@@ -90,13 +109,18 @@ export function usePhotoSearch(): PhotoSearch {
     query, state, found, loaded, total,
     setQuery(q) {
       setText(q)
-      if (q.trim()) return
+      clearTimeout(pause.current)
+      const text = q.trim()
+      if (text) {
+        if (possible && text.length >= LEAST_LETTERS) pause.current = setTimeout(() => void start(text, true), TYPING_PAUSE)
+        return
+      }
       // An empty field ends the search: the whole view shows again.
       current.current?.abort()
       setFound(null)
       setState('idle')
     },
-    submit: () => void submit(),
+    submit: () => void start(query.trim(), false),
     download: () => void download(),
     cancel() {
       current.current?.abort()

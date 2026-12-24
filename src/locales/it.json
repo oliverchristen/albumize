@@ -413,7 +413,7 @@
           {
             "id": "search",
             "q": "Posso cercare le foto in base al contenuto?",
-            "a": "Sì. Scrivi sopra le foto che cosa cerchi, per esempio «bambini in spiaggia» o «tramonto». Albumize mostra le foto corrispondenti della vista scelta, le migliori per prime. In «Non scelte» trovi così quello che manca nell’album.\n\n- **Prima ricerca:** Albumize scarica una sola volta un modello linguistico (139 MB) e prima chiede. Puoi annullare il download.\n- **Privata:** la ricerca avviene sul tuo dispositivo. Le foto e i testi cercati non lo lasciano.\n- **Limiti:** i risultati non sono sempre giusti e alcune foto mancano. La ricerca non trova persone, nomi o luoghi precisi.\n- **Modalità «Veloce»:** qui la ricerca non funziona, perché mancano i dati di IA delle foto."
+            "a": "Sì. Scrivi sopra le foto che cosa cerchi, per esempio «bambini in spiaggia» o «tramonto». Albumize mostra le foto corrispondenti della vista scelta, le migliori per prime. In «Non scelte» trovi così quello che manca nell’album.\n\n- **Prima ricerca:** Albumize scarica una sola volta un modello linguistico (139 MB) e prima chiede. Puoi annullare il download.\n- **Basta scrivere:** dopo, la ricerca parte da sola quando smetti di scrivere.\n- **Privata:** la ricerca avviene sul tuo dispositivo. Le foto e i testi cercati non lo lasciano.\n- **Limiti:** i risultati non sono sempre giusti e alcune foto mancano. La ricerca non trova persone, nomi o luoghi precisi.\n- **Modalità «Veloce»:** qui la ricerca non funziona, perché mancano i dati di IA delle foto."
           }
         ]
       },

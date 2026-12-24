@@ -35,7 +35,10 @@ export function loadTextModel(signal: AbortSignal, onProgress?: (loaded: number)
   if (model) return model
   const loading = create(signal, onProgress)
   model = loading
-  loading.catch(() => { if (model === loading) model = undefined })
+  const forget = () => { if (model === loading) model = undefined }
+  // At once when stopped: a search right after must not wait for a model that will not come.
+  signal.addEventListener('abort', forget)
+  loading.then(() => signal.removeEventListener('abort', forget), forget)
   return loading
 }
 
