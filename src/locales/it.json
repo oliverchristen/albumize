@@ -407,7 +407,7 @@
           {
             "id": "change-selection",
             "q": "Posso cambiare io la selezione?",
-            "a": "Sì. Tocca la spunta di una foto, oppure aprila e scegli «Aggiungi all’album» o «Togli dall’album». Albumize ricorda la tua scelta, anche quando continui più tardi. «Foto nell’album» stabilisce quante foto sceglie Albumize da sé.\n\n**Più foto insieme:** sul telefono tieni premuta una foto e toccane altre, oppure scegli «Scegli più foto». Al computer, Maiusc+clic segna tutte le foto in mezzo. Le foto aggiunte così ingrandiscono l’album, e tutte le altre restano."
+            "a": "Sì. Tocca la spunta di una foto, oppure aprila e scegli «Aggiungi all’album» o «Togli dall’album». Albumize ricorda la tua scelta, anche quando continui più tardi. «Foto nell’album» stabilisce quante foto sceglie Albumize da sé.\n\n**Più foto insieme:** sul telefono tieni premuta una foto e toccane altre, oppure scegli «Scegli più foto». Al computer, Maiusc+clic segna tutte le foto in mezzo.\n\nOgni foto che aggiungi ingrandisce l’album di una. Tutte le altre restano."
           },
           {
             "id": "search",

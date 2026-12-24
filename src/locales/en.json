@@ -398,7 +398,7 @@
           {
             "id": "change-selection",
             "q": "Can I change the choice myself?",
-            "a": "Yes. Tap the tick of a photo, or open it and choose “Add to album” or “Remove from album”. Albumize remembers your choice, also when you continue later. “Photos in the album” sets how many photos Albumize picks itself.\n\n**Several at once:** on a phone, hold a photo and tap more, or choose “Select several”. On a computer, Shift+click marks all photos in between. Photos added this way make the album larger, and all others stay in it."
+            "a": "Yes. Tap the tick of a photo, or open it and choose “Add to album” or “Remove from album”. Albumize remembers your choice, also when you continue later. “Photos in the album” sets how many photos Albumize picks itself.\n\n**Several at once:** on a phone, hold a photo and tap more, or choose “Select several”. On a computer, Shift+click marks all photos in between.\n\nEach photo you add makes the album one larger. All others stay in it."
           },
           {
             "id": "search",

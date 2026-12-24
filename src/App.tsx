@@ -535,7 +535,16 @@ export default function App() {
   const toggle = (p: Photo) => {
     setAtExport(false)
     const next = new Map(choices)
-    next.set(p.key, result.selected.has(p.id) ? 'out' : 'in')
+    if (result.selected.has(p.id)) next.set(p.key, 'out')
+    else {
+      next.set(p.key, 'extra')
+      // A photo taken out and put back: when the selection picks it itself, all is as before, and the album does not grow.
+      if (choices.get(p.key) === 'out') {
+        const without = new Map(overrides)
+        without.delete(p.id)
+        if (choose(rated, settings, without).selected.has(p.id)) next.delete(p.key)
+      }
+    }
     setChoices(next)
   }
   /** The tick on a photo in the grid: taking a photo out shows a short note to undo it. */

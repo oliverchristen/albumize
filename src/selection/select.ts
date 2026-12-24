@@ -23,8 +23,9 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = { target: 60, weight: 50, similarity: 3, blur: 2, eyes: true, docs: true, spread: true }
 
 /**
- * A choice by hand. `in` counts towards the album size, so the photo takes the place of another one. `extra` (several
- * photos added at once) comes on top of the size: the album grows and every other photo stays.
+ * A choice by hand. A photo added is `extra`: it comes on top of the album size, so the album grows and every other
+ * photo stays. `in` comes only from choices saved by older versions: it counts towards the size, so the photo takes the
+ * place of another one.
  */
 export type Override = 'in' | 'out' | 'extra'
 

@@ -407,7 +407,7 @@
           {
             "id": "change-selection",
             "q": "Puis-je modifier la sélection moi-même ?",
-            "a": "Oui. Touche la coche d’une photo, ou ouvre-la et choisis « Ajouter à l’album » ou « Retirer de l’album ». Albumize retient ton choix, même quand tu continues plus tard. « Photos dans l’album » fixe combien de photos Albumize choisit lui-même.\n\n**Plusieurs à la fois :** sur le téléphone, garde le doigt sur une photo et touches-en d’autres, ou choisis « En choisir plusieurs ». Sur l’ordinateur, Maj+clic marque toutes les photos entre deux. Les photos ajoutées ainsi agrandissent l’album, et toutes les autres y restent."
+            "a": "Oui. Touche la coche d’une photo, ou ouvre-la et choisis « Ajouter à l’album » ou « Retirer de l’album ». Albumize retient ton choix, même quand tu continues plus tard. « Photos dans l’album » fixe combien de photos Albumize choisit lui-même.\n\n**Plusieurs à la fois :** sur le téléphone, garde le doigt sur une photo et touches-en d’autres, ou choisis « En choisir plusieurs ». Sur l’ordinateur, Maj+clic marque toutes les photos entre deux.\n\nChaque photo que tu ajoutes agrandit l’album d’une photo. Toutes les autres y restent."
           },
           {
             "id": "search",
