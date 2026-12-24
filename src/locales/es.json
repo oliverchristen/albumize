@@ -407,7 +407,7 @@
           {
             "id": "change-selection",
             "q": "¿Puedo cambiar la selección por mi cuenta?",
-            "a": "Sí. Toca la marca de una foto, o ábrela y elige «Añadir al álbum» o «Quitar del álbum». Albumize recuerda tu elección, también cuando continúas más tarde. «Fotos en el álbum» fija cuántas fotos elige Albumize por sí mismo.\n\n**Varias a la vez:** en el móvil, mantén pulsada una foto y toca otras, o elige «Elegir varias». En el ordenador, Mayús+clic marca todas las fotos intermedias. Las fotos añadidas así agrandan el álbum, y todas las demás se quedan."
+            "a": "Sí. Toca la marca de una foto, o ábrela y elige «Añadir al álbum» o «Quitar del álbum». Albumize recuerda tu elección, también cuando continúas más tarde. «Fotos en el álbum» fija cuántas fotos elige Albumize por sí mismo.\n\n**Varias a la vez:** en el móvil, mantén pulsada una foto y toca otras, o elige «Elegir varias». En el ordenador, Mayús+clic marca todas las fotos intermedias.\n\nCada foto que añades agranda el álbum en una. Todas las demás se quedan."
           }
         ]
       },
