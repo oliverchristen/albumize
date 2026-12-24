@@ -234,6 +234,19 @@
     "removed": "Quitada del álbum.",
     "undo": "Deshacer",
     "show": "Mostrar álbum",
+    "markMany": "Elegir varias",
+    "mark": "Marcar",
+    "markEnd": "Dejar de marcar",
+    "addMarked": "Añadir al álbum",
+    "marked_one": "{{count}} foto marcada",
+    "marked_many": "{{count}} fotos marcadas",
+    "marked_other": "{{count}} fotos marcadas",
+    "addedMany_one": "{{count}} foto añadida.",
+    "addedMany_many": "{{count}} fotos añadidas.",
+    "addedMany_other": "{{count}} fotos añadidas.",
+    "removedMany_one": "{{count}} foto quitada.",
+    "removedMany_many": "{{count}} fotos quitadas.",
+    "removedMany_other": "{{count}} fotos quitadas.",
     "causes": "Motivos",
     "allCauses": "Todos",
     "flagged": "con defectos",
@@ -395,7 +408,7 @@
           {
             "id": "change-selection",
             "q": "¿Puedo cambiar la selección por mi cuenta?",
-            "a": "Sí. Toca la marca de una foto, o ábrela y elige «Añadir al álbum» o «Quitar del álbum». Albumize recuerda tu elección, también cuando continúas más tarde. «Fotos en el álbum» fija cuántas fotos elige Albumize por sí mismo."
+            "a": "Sí. Toca la marca de una foto, o ábrela y elige «Añadir al álbum» o «Quitar del álbum». Albumize recuerda tu elección, también cuando continúas más tarde. «Fotos en el álbum» fija cuántas fotos elige Albumize por sí mismo.\n\n**Varias a la vez:** en el móvil, mantén pulsada una foto y toca otras, o elige «Elegir varias». En el ordenador, Mayús+clic marca todas las fotos intermedias. Las fotos añadidas así agrandan el álbum, y todas las demás se quedan."
           }
         ]
       },
@@ -611,7 +624,7 @@
   },
   "hint": {
     "close": "Cerrar consejo",
-    "gridTouch": "Toca una foto para verla en grande. Con ✓ la pones en el álbum o la quitas.",
+    "gridTouch": "Toca una foto para verla en grande. Con ✓ la pones en el álbum o la quitas. Mantén pulsada una foto para elegir varias.",
     "gridMouse": "Haz clic en una foto para verla en grande. Con ✓ la pones en el álbum o la quitas.",
     "viewerTouch": "Desliza hacia un lado para la siguiente foto, hacia abajo para la vista general. Toca la foto para verla sola.",
     "viewerKeys": "Con ← y → pasas de una foto a otra. Con F ves la foto sola.",

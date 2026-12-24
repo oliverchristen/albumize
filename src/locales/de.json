@@ -229,6 +229,16 @@
     "removed": "Aus dem Album entfernt.",
     "undo": "Rückgängig",
     "show": "Album zeigen",
+    "markMany": "Mehrere wählen",
+    "mark": "Markieren",
+    "markEnd": "Markieren beenden",
+    "addMarked": "Ins Album",
+    "marked_one": "{{count}} Foto markiert",
+    "marked_other": "{{count}} Fotos markiert",
+    "addedMany_one": "{{count}} Foto hinzugefügt.",
+    "addedMany_other": "{{count}} Fotos hinzugefügt.",
+    "removedMany_one": "{{count}} Foto entfernt.",
+    "removedMany_other": "{{count}} Fotos entfernt.",
     "causes": "Gründe",
     "allCauses": "Alle",
     "flagged": "mit Mängeln",
@@ -389,7 +399,7 @@
           {
             "id": "change-selection",
             "q": "Kann ich die Auswahl selbst ändern?",
-            "a": "Ja. Tippe auf das Häkchen eines Fotos oder öffne es und wähle „Ins Album aufnehmen“ oder „Aus Album entfernen“. Albumize merkt sich deine Wahl, auch wenn du später weitermachst. „Fotos im Album“ legt fest, wie viele Fotos Albumize selbst wählt."
+            "a": "Ja. Tippe auf das Häkchen eines Fotos oder öffne es und wähle „Ins Album aufnehmen“ oder „Aus Album entfernen“. Albumize merkt sich deine Wahl, auch wenn du später weitermachst. „Fotos im Album“ legt fest, wie viele Fotos Albumize selbst wählt.\n\n**Mehrere auf einmal:** Halte am Handy ein Foto gedrückt und tippe weitere an, oder wähle „Mehrere wählen“. Am Computer markiert Shift+Klick alle Fotos dazwischen. Fügst du so Fotos hinzu, wird das Album um sie grösser, und alle anderen bleiben drin."
           }
         ]
       },
@@ -605,7 +615,7 @@
   },
   "hint": {
     "close": "Hinweis schliessen",
-    "gridTouch": "Tippe auf ein Foto, um es gross zu sehen. Mit ✓ legst du es ins Album oder nimmst es heraus.",
+    "gridTouch": "Tippe auf ein Foto, um es gross zu sehen. Mit ✓ legst du es ins Album oder nimmst es heraus. Halte ein Foto gedrückt, um mehrere zu wählen.",
     "gridMouse": "Klicke auf ein Foto, um es gross zu sehen. Mit ✓ legst du es ins Album oder nimmst es heraus.",
     "viewerTouch": "Wische zur Seite für das nächste Foto, nach unten für die Übersicht. Tippe auf das Foto, um es allein zu sehen.",
     "viewerKeys": "Mit ← und → blätterst du durch die Fotos. Mit F siehst du das Foto allein.",

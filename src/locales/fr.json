@@ -234,6 +234,19 @@
     "removed": "Retirée de l’album.",
     "undo": "Annuler",
     "show": "Montrer l’album",
+    "markMany": "En choisir plusieurs",
+    "mark": "Marquer",
+    "markEnd": "Arrêter de marquer",
+    "addMarked": "Ajouter à l’album",
+    "marked_one": "{{count}} photo marquée",
+    "marked_many": "{{count}} photos marquées",
+    "marked_other": "{{count}} photos marquées",
+    "addedMany_one": "{{count}} photo ajoutée.",
+    "addedMany_many": "{{count}} photos ajoutées.",
+    "addedMany_other": "{{count}} photos ajoutées.",
+    "removedMany_one": "{{count}} photo retirée.",
+    "removedMany_many": "{{count}} photos retirées.",
+    "removedMany_other": "{{count}} photos retirées.",
     "causes": "Raisons",
     "allCauses": "Toutes",
     "flagged": "avec défauts",
@@ -395,7 +408,7 @@
           {
             "id": "change-selection",
             "q": "Puis-je modifier la sélection moi-même ?",
-            "a": "Oui. Touche la coche d’une photo, ou ouvre-la et choisis « Ajouter à l’album » ou « Retirer de l’album ». Albumize retient ton choix, même quand tu continues plus tard. « Photos dans l’album » fixe combien de photos Albumize choisit lui-même."
+            "a": "Oui. Touche la coche d’une photo, ou ouvre-la et choisis « Ajouter à l’album » ou « Retirer de l’album ». Albumize retient ton choix, même quand tu continues plus tard. « Photos dans l’album » fixe combien de photos Albumize choisit lui-même.\n\n**Plusieurs à la fois :** sur le téléphone, garde le doigt sur une photo et touches-en d’autres, ou choisis « En choisir plusieurs ». Sur l’ordinateur, Maj+clic marque toutes les photos entre deux. Les photos ajoutées ainsi agrandissent l’album, et toutes les autres y restent."
           }
         ]
       },
@@ -611,7 +624,7 @@
   },
   "hint": {
     "close": "Fermer l’astuce",
-    "gridTouch": "Touche une photo pour l’afficher en grand. Avec ✓, tu la mets dans l’album ou tu l’en retires.",
+    "gridTouch": "Touche une photo pour l’afficher en grand. Avec ✓, tu la mets dans l’album ou tu l’en retires. Garde le doigt sur une photo pour en choisir plusieurs.",
     "gridMouse": "Clique sur une photo pour l’afficher en grand. Avec ✓, tu la mets dans l’album ou tu l’en retires.",
     "viewerTouch": "Balaie sur le côté pour la photo suivante, vers le bas pour la vue d’ensemble. Touche la photo pour la voir seule.",
     "viewerKeys": "Avec ← et →, tu passes d’une photo à l’autre. Avec F, tu vois la photo seule.",

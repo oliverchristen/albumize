@@ -234,6 +234,19 @@
     "removed": "Tolta dall’album.",
     "undo": "Annulla",
     "show": "Mostra l’album",
+    "markMany": "Scegli più foto",
+    "mark": "Segna",
+    "markEnd": "Smetti di segnare",
+    "addMarked": "Aggiungi all’album",
+    "marked_one": "{{count}} foto segnata",
+    "marked_many": "{{count}} foto segnate",
+    "marked_other": "{{count}} foto segnate",
+    "addedMany_one": "{{count}} foto aggiunta.",
+    "addedMany_many": "{{count}} foto aggiunte.",
+    "addedMany_other": "{{count}} foto aggiunte.",
+    "removedMany_one": "{{count}} foto tolta.",
+    "removedMany_many": "{{count}} foto tolte.",
+    "removedMany_other": "{{count}} foto tolte.",
     "causes": "Motivi",
     "allCauses": "Tutti",
     "flagged": "con difetti",
@@ -395,7 +408,7 @@
           {
             "id": "change-selection",
             "q": "Posso cambiare io la selezione?",
-            "a": "Sì. Tocca la spunta di una foto, oppure aprila e scegli «Aggiungi all’album» o «Togli dall’album». Albumize ricorda la tua scelta, anche quando continui più tardi. «Foto nell’album» stabilisce quante foto sceglie Albumize da sé."
+            "a": "Sì. Tocca la spunta di una foto, oppure aprila e scegli «Aggiungi all’album» o «Togli dall’album». Albumize ricorda la tua scelta, anche quando continui più tardi. «Foto nell’album» stabilisce quante foto sceglie Albumize da sé.\n\n**Più foto insieme:** sul telefono tieni premuta una foto e toccane altre, oppure scegli «Scegli più foto». Al computer, Maiusc+clic segna tutte le foto in mezzo. Le foto aggiunte così ingrandiscono l’album, e tutte le altre restano."
           }
         ]
       },
@@ -611,7 +624,7 @@
   },
   "hint": {
     "close": "Chiudi il suggerimento",
-    "gridTouch": "Tocca una foto per vederla in grande. Con ✓ la metti nell’album o la togli.",
+    "gridTouch": "Tocca una foto per vederla in grande. Con ✓ la metti nell’album o la togli. Tieni premuta una foto per sceglierne più di una.",
     "gridMouse": "Fai clic su una foto per vederla in grande. Con ✓ la metti nell’album o la togli.",
     "viewerTouch": "Scorri di lato per la foto successiva, verso il basso per la panoramica. Tocca la foto per vederla da sola.",
     "viewerKeys": "Con ← e → passi da una foto all’altra. Con F vedi la foto da sola.",

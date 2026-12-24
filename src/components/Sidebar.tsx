@@ -72,6 +72,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const open = Math.max(0, all - errors - result.ratings.size)
   const maxTarget = result.max + open
   const minTarget = Math.max(result.min, Math.min(1, maxTarget))
+  /** The size the user set, with the photos added on top of it. */
+  const size = settings.target + result.extras
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch })
   /** The album's photos to export; null while some still wait for their file (the folder is still being read). */
   const chosen = (): Photo[] | null => {
@@ -181,11 +183,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     ? t('export.shareAgain')
     : t(total > packet ? 'export.sharePart' : 'export.share', { first: from + 1, last: Math.min(total, from + packet), all: total })
   // While the analysis runs, the album still grows to the size set: count that, so the button does not go away on its own.
-  const shareCount = running ? Math.max(total, Math.min(settings.target, maxTarget)) : total
+  const shareCount = running ? Math.max(total, Math.min(size, maxTarget)) : total
   const shareButton = share && offerShare(shareCount, packet, folder) && (
     <>
       <button type="button" className={folder ? '' : 'primary'} disabled={!total} aria-disabled={!!busy || undefined} onClick={() => { if (!busy) void toShare() }}>{shareLabel}</button>
-      {(total > packet || Math.min(settings.target, maxTarget) > packet) && <p className="note">{t('export.shareHint', { n: packet })}</p>}
+      {(total > packet || Math.min(size, maxTarget) > packet) && <p className="note">{t('export.shareHint', { n: packet })}</p>}
     </>
   )
   const doneText = (text: string) => <b className="export-done">✓ {text}</b>
@@ -273,7 +275,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
       </div>
       {showErrors && <Unreadable photos={photos} offline={offline} onClose={() => setShowErrors(false)} />}
 
-      <AlbumSize value={settings.target} min={minTarget} max={maxTarget} total={all} onChange={(n) => set({ target: n })}>
+      <AlbumSize value={size} min={minTarget} max={maxTarget} total={all} onChange={(n) => set({ target: Math.max(0, n - result.extras) })}>
         <details className="more" open={more} onToggle={(e) => { if (e.currentTarget.open !== more) setMore(e.currentTarget.open) }}>
           <summary>{t('settings.more')}</summary>
           <div>
