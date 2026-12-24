@@ -30,6 +30,27 @@ export const DINO_FILES: Record<string, string> = {
   'onnx/model_fp16.onnx': '16845e153bbaf3fd1ef8a2154c454940f901f6fe8a80dd4c6c319eaecdb4d2ee',
 }
 
+/** CLIP's text side for many languages (sentence-transformers, Apache-2.0), only for the search by text (see textSearch.ts). */
+export const TEXT_MODEL = 'sentence-transformers/clip-ViT-B-32-multilingual-v1'
+export const TEXT_REVISION = '58edf8cada9e398793dca955574a48cbb7f18be2'
+/** The 8-bit model, without folder and ending. */
+export const TEXT_ONNX = 'model_quint8_avx2'
+export const TEXT_FILES: Record<string, string> = {
+  'config.json': 'edc12f518bfc445dedfe8a7c58374ea659525e0b6e67814686bd6cd57f90f8b3',
+  'tokenizer.json': '5b4e1a8171c81dfd666ae40265b9530c6e0b3d53923fe8ac493dcc84229adf81',
+  'tokenizer_config.json': '8f66d0ad85be46afc77e0bbf48312cff326ddb9e7290926df96a8228d69a814e',
+  '2_Dense/model.safetensors': 'd12568dc7300970a4d3dbb49068ad16cd89b99840b74b026f8e48071e9414f74',
+  'onnx/model_quint8_avx2.onnx': 'fbc8fbeaa5237d96bd1bf430057c70d34de8334a463e933a5faa305f6caeed9c',
+}
+/** Bytes of each file, for the progress of the download. */
+export const TEXT_SIZES: Record<string, number> = {
+  'config.json': 572,
+  'tokenizer.json': 1_961_847,
+  'tokenizer_config.json': 371,
+  '2_Dense/model.safetensors': 1_572_984,
+  'onnx/model_quint8_avx2.onnx': 135_377_779,
+}
+
 /** Bytes of each model file (Hugging Face API), so the download shows its whole size from the start. */
 export const MODEL_SIZES: Record<'clip' | 'dino', Record<'q8' | 'q4f16' | 'fp16', number>> = {
   clip: { q8: 89_117_001, q4f16: 53_267_374, fp16: 176_080_659 },
@@ -40,6 +61,7 @@ export const MODEL_SIZES: Record<'clip' | 'dino', Record<'q8' | 'q4f16' | 'fp16'
 const MODELS: Record<string, { revision: string; files: Record<string, string> }> = {
   [CLIP_MODEL]: { revision: CLIP_REVISION, files: CLIP_FILES },
   [DINO_MODEL]: { revision: DINO_REVISION, files: DINO_FILES },
+  [TEXT_MODEL]: { revision: TEXT_REVISION, files: TEXT_FILES },
 }
 
 export class IntegrityError extends Error {}

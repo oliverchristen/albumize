@@ -3,10 +3,11 @@
 // The model (about 90 MB) comes from Hugging Face once, at a fixed commit and checked by SHA-256 (see integrity.ts),
 // and stays in the browser's cache. The ONNX Runtime engine comes from this site (see engine.ts).
 import { guard, GUARDED_RUNS, pauseGuard } from './crashGuard'
-import { setupEngine } from './engine'
 import { setGpuName, gpuAllowed, gpuChoice, gpuProblem, implausible, lastPipelineError, markGpu, notGpu, probeImages, PROBE_ORDER, type GpuModel } from './gpuCheck'
-import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, MODEL_SIZES, verifiedFetch } from './integrity'
+import { CLIP_MODEL, CLIP_REVISION, DINO_MODEL, DINO_REVISION, MODEL_SIZES } from './integrity'
 import laion from './laion_vit_b_32.json'
+import { normalise } from './normalise'
+import { transformers } from './transformers'
 
 export { CLIP_MODEL }
 
@@ -88,10 +89,7 @@ async function guarded<T>(run: () => Promise<T>): Promise<T> {
 }
 
 async function createModels(onProgress: Progress): Promise<Models> {
-  const t = await import('@huggingface/transformers')
-  t.env.allowLocalModels = false
-  t.env.fetch = verifiedFetch()
-  await setupEngine(t.env.backends.onnx.wasm as never)
+  const t = await transformers()
   const files = new Map<string, [number, number]>()
   // The model files planned for this visit, by their size: the total shows them before their download starts, so it
   // does not jump when DINOv2 follows CLIP. It grows only when the GPU fails and the processor's models come too.
@@ -278,16 +276,6 @@ async function createModels(onProgress: Progress): Promise<Models> {
       }
     },
   }
-}
-
-/** A copy scaled to length 1, so the dot product of two is their cosine similarity. */
-export function normalise(raw: ArrayLike<number>): Float32Array {
-  const v = Float32Array.from(raw)
-  let n = 0
-  for (const x of v) n += x * x
-  n = Math.sqrt(n) || 1
-  for (let i = 0; i < v.length; i++) v[i] /= n
-  return v
 }
 
 /** Normalises the CLIP embedding and applies the LAION aesthetic head (as in the reference implementation). */

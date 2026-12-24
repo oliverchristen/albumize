@@ -329,12 +329,12 @@
           {
             "id": "models",
             "q": "Where do the AI models come from?",
-            "a": "The AI runs only on your device; your photos are never uploaded. All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos, documents and screenshots): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles, mouth, gaze): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP and DINOv2 once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads fixed versions of CLIP and DINOv2. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\n“Fast” mode uses no AI models."
+            "a": "The AI runs only on your device; your photos are never uploaded. All models are open and free to use, also commercially.\n\n- **CLIP** (similar photos, documents and screenshots): OpenAI, published in 2021 with a research paper, MIT licence. Trained on about 400 million image-text pairs from the internet. Joshua Lochner (Hugging Face) converted it for the browser.\n- **DINOv2** (series, Precise mode only): Meta, Apache 2.0. Finds series and near-duplicates more reliably than CLIP, because it looks at image structure.\n- **Multilingual CLIP text model** (search by text, only after your yes): Sentence Transformers (Technical University of Darmstadt), Apache 2.0. Turns your search text into the numbers CLIP describes photos with.\n- **LAION Aesthetics Predictor** (attractiveness): LAION, a German non-profit association, MIT licence. Trained on ratings by people.\n- **MediaPipe Face Landmarker** (eyes, smiles, mouth, gaze): Google, Apache 2.0. Measures eyes and mouth, but does not recognise who a person is.\n- **ONNX Runtime** (engine): Microsoft, MIT licence.\n\n**Source:** Albumize loads CLIP, DINOv2 and the text model once from Hugging Face and serves everything else itself. After that, everything stays in the browser cache. Hugging Face only sees your IP address and which file is loaded, never a photo.\n\n**Protection against swapped files:** Albumize loads fixed versions of these models. Every file, the engine too, is checked against a SHA-256 checksum in the source code. If it does not match, Albumize does not use the file.\n\n**Limits:** the models’ taste comes from internet data and leans western. Faces are detected more or less well depending on light, age or skin tone. That is why you can change every choice.\n\n“Fast” mode uses no AI models."
           },
           {
             "id": "access",
             "q": "Can anyone access my photos through Albumize?",
-            "a": "No.\n\n- **No server:** there is no server that takes photos, no account and no analytics or ad services.\n- **Only what you pick:** the browser gives the page only the photos and folders you pick, read-only. It can write only to the export folder you choose.\n- **Security rule (CSP):** the page may connect only to Albumize itself and to Hugging Face (for CLIP and DINOv2). The browser blocks all other servers.\n- **Open code:** all source code is on GitHub for anyone to check."
+            "a": "No.\n\n- **No server:** there is no server that takes photos, no account and no analytics or ad services.\n- **Only what you pick:** the browser gives the page only the photos and folders you pick, read-only. It can write only to the export folder you choose.\n- **Security rule (CSP):** the page may connect only to Albumize itself and to Hugging Face (for CLIP, DINOv2 and the language model of the search). The browser blocks all other servers.\n- **Open code:** all source code is on GitHub for anyone to check."
           },
           {
             "id": "extensions",
@@ -390,6 +390,11 @@
             "id": "change-selection",
             "q": "Can I change the choice myself?",
             "a": "Yes. Tap the tick of a photo, or open it and choose “Add to album” or “Remove from album”. Albumize remembers your choice, also when you continue later. “Photos in the album” sets how many photos Albumize picks itself."
+          },
+          {
+            "id": "search",
+            "q": "Can I search photos by what they show?",
+            "a": "Yes. Above the photos, type what you are looking for, for example “children on the beach” or “sunset”. Albumize shows the matching photos of the chosen view, best first. In “Not chosen” you find what the album is missing.\n\n- **First search:** Albumize downloads a language model once (139 MB) and asks first. You can cancel the download.\n- **Private:** the search runs on your device. Photos and search texts never leave it.\n- **Limits:** matches are not always right, and some photos are missed. The search does not find particular people, names or places.\n- **“Fast” mode:** the search does not work here, because the photos have no AI data."
           }
         ]
       },
@@ -618,5 +623,26 @@
     "exporting": "Reloading stops the export.",
     "analysing": "Reloading interrupts the analysis; it goes on afterwards.",
     "reload": "Reload"
+  },
+  "search": {
+    "placeholder": "Search photos",
+    "button": "Search",
+    "hint": "Describe what is in the photo, for example “children on the beach”.",
+    "running": "Searching …",
+    "failed": "The search could not load. Check the internet connection and search again.",
+    "impossible": "The search needs the accuracy “Balanced” or “Precise”.",
+    "none": "No matching photos in this view.",
+    "hits_zero": "No matching photos in this view.",
+    "hits_one": "1 match.",
+    "hits_other": "{{count}} matches, best first.",
+    "groups_zero": "No matching photos in this view.",
+    "groups_one": "1 group with matches.",
+    "groups_other": "{{count}} groups with matches, best first.",
+    "title": "Download the search",
+    "ask": "For the first search, Albumize downloads a language model once ({{size}} MB). After that, the search also works without internet.",
+    "private": "Your photos and search texts stay on your device.",
+    "progress": "{{loaded}} of {{total}} MB",
+    "download": "Download",
+    "cancel": "Cancel"
   }
 }

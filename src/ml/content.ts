@@ -30,6 +30,12 @@ function load() {
   return prompts
 }
 
+/** Mean vector of the texts about album photos: what every photo has in common with any text about a photo. */
+export function photoMean(): Float32Array {
+  const photo = load().filter((p) => p.kind === 'photo')
+  return Float32Array.from(photo[0].v, (_, i) => photo.reduce((sum, p) => sum + p.v[i], 0) / photo.length)
+}
+
 export interface ContentScore { document: number; screenshot: number }
 const cache = new WeakMap<Float32Array, ContentScore>()
 

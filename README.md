@@ -36,6 +36,9 @@ The UI speaks German (default), English, French, Italian and Spanish. It follows
 - **No similar photos**: [CLIP ViT-B/32](https://huggingface.co/Xenova/clip-vit-base-patch32) image embeddings group
   near-identical photos and bursts (cosine similarity, looser within a few seconds of each other). Only the best photo of
   each group goes into the album. Without the AI models a difference hash (dHash) and colour grid do this.
+- **Search by text**: a [multilingual CLIP text model](https://huggingface.co/sentence-transformers/clip-ViT-B-32-multilingual-v1)
+  finds photos of a described content in the open view, on the device. It is downloaded on the first search (139 MB),
+  after a yes (`src/ml/textSearch.ts`).
 - **Attractiveness**: the [LAION Aesthetics Predictor V1](https://github.com/LAION-AI/aesthetic-predictor), a linear head on
   the same CLIP embedding, plus smiles, colourfulness and composition.
 - **Selection**: the best N photos, at most one per group of similar photos. Optionally spread over time: the time line is
