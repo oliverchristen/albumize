@@ -4,6 +4,7 @@ import { isLang, type Lang } from '../languages'
 import { searchTexts, searchVector } from '../ml/searchMatch'
 import type { Encode } from '../ml/textSearch'
 import { outOfMemory } from '../outOfMemory'
+import { CHEESE_MS, isCheese } from './easterEggs'
 
 /**
  * idle: nothing searched. ask: the language model is not on this device yet, the user decides on the download.
@@ -20,6 +21,8 @@ export interface PhotoSearch {
   /** Bytes of the language model loaded and in all. */
   loaded: number
   total: number
+  /** How many times the user said "cheese" (see easterEggs.ts). */
+  cheese: number
   submit(): void
   /** Yes to the download. */
   download(): void
@@ -43,6 +46,9 @@ export function usePhotoSearch(possible: boolean): PhotoSearch {
   const [found, setFound] = useState<PhotoSearch['found']>(null)
   const [loaded, setLoaded] = useState(0)
   const [total, setTotal] = useState(0)
+  const [cheese, setCheese] = useState(0)
+  /** When the text in the field set off the flash; 0 if it did not. */
+  const flashed = useRef(0)
   /** The search under way; a newer one, or leaving the page, stops it. */
   const current = useRef<AbortController | null>(null)
   const begin = () => {
@@ -75,6 +81,19 @@ export function usePhotoSearch(possible: boolean): PhotoSearch {
   const start = async (text: string, typed: boolean) => {
     clearTimeout(pause.current)
     if (!text) return
+    if (isCheese(text, lang)) {
+      if (!flashed.current) {
+        // No search, so no download either: the whole view shows.
+        current.current?.abort()
+        setFound(null)
+        setState('idle')
+        flashed.current = performance.now()
+        setCheese((n) => n + 1)
+        return
+      }
+      // Who really looks for spaghetti searches once more, after the show.
+      if (typed || performance.now() - flashed.current < CHEESE_MS) return
+    }
     const signal = begin()
     const quiet = typed && !!found
     if (!typed) setState('running')
@@ -106,13 +125,14 @@ export function usePhotoSearch(possible: boolean): PhotoSearch {
     await search(text, signal, m)
   }
   return {
-    query, state, found, loaded, total,
+    query, state, found, loaded, total, cheese,
     setQuery(q) {
+      if (q.trim() !== query.trim()) flashed.current = 0
       setText(q)
       clearTimeout(pause.current)
       const text = q.trim()
       if (text) {
-        if (possible && text.length >= LEAST_LETTERS) pause.current = setTimeout(() => void start(text, true), TYPING_PAUSE)
+        if ((possible || isCheese(text, lang)) && text.length >= LEAST_LETTERS) pause.current = setTimeout(() => void start(text, true), TYPING_PAUSE)
         return
       }
       // An empty field ends the search: the whole view shows again.

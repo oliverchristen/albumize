@@ -10,6 +10,10 @@ describe('searchTexts', () => {
     expect(searchTexts(' chat ', 'fr')).toEqual(['une photo de chat'])
     expect(searchTexts('Kinder', 'de')).toEqual(['ein Foto von Kinder'])
   })
+  it('means food with a lone "Essen", not the city', () => {
+    expect(searchTexts('Essen', 'de')).toEqual(['ein Foto von Food'])
+    expect(searchTexts('Essen im Freien', 'de')[0]).toBe('ein Foto von Essen im Freien')
+  })
   it('adds the spelling with ß in German only', () => {
     expect(searchTexts('Fussball', 'de')).toEqual(['ein Foto von Fussball', 'ein Foto von Fußball'])
     expect(searchTexts('glass', 'en')).toHaveLength(1)

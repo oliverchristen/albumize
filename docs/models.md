@@ -71,7 +71,7 @@ miss was a wedding photo at 0.898. A photo sorted out by mistake comes back with
 
 ## Search by text
 
-The text model turns the query into a CLIP vector; the photos have theirs from the analysis. Three steps make single
+The text model turns the query into a CLIP vector; the photos have theirs from the analysis. Four steps make single
 words work (`src/ml/searchMatch.ts`):
 
 - The query goes into a sentence of the page language ("ein Foto von …"). A lone "chat" or "moto" does not tell its
@@ -80,6 +80,7 @@ words work (`src/ml/searchMatch.ts`):
   `src/ml/content.json`. Some photos are close to every text.
 - In German, "ss" also goes in as "ß": the model hardly knows "Fussball" (average precision 0.26, with "ß" 0.59, both
   together 0.54).
+- A lone German "Essen" goes in as "Food": the model takes it for the city and finds no food.
 
 Test (December 2026, q8 models on CPU): Flickr8k test photos. A photo counts as right when at least two of its five
 captions name the subject, for precision when one does. 11 subjects (children, dog, snow, beach, football, bicycle,

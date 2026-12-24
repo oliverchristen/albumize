@@ -14,6 +14,7 @@ import { fullImageUrl, preload, readyImageUrl, screenImageUrl } from './fullImag
 import { startViewing } from '../priority'
 import { Hint } from './Hint'
 import { neighbour } from './viewing'
+import { pastEndText } from './easterEggs'
 import { hintSeen, hintShown, useHint } from '../hints'
 import { IconArrowLeft, IconArrowRight, IconClose, IconFullscreen, IconFullscreenEnd } from './Icons'
 import { useThumbUrl, warmThumbs } from '../thumbs'
@@ -149,14 +150,22 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
   }, [list, index, p?.source, group, show])
   const prev = () => { if (index > 0) onIndex(index - 1) }
   // A step past the last photo says so for a moment. Gone at once when the photo changes or the analysis adds more.
-  const [pastEnd, setPastEnd] = useState<{ id: number } | null>(null)
+  // Further steps on the same photo get other answers.
+  const [pastEnd, setPastEnd] = useState<{ id: number; step: number } | null>(null)
+  const steps = useRef(0)
+  useEffect(() => { steps.current = 0 }, [index])
   useEffect(() => {
     if (!pastEnd) return
     const h = setTimeout(() => setPastEnd(null), 2500)
     return () => clearTimeout(h)
   }, [pastEnd])
   const atEnd = index >= list.length - 1
-  const next = () => { if (!atEnd) onIndex(index + 1); else if (p) setPastEnd({ id: p.id }) }
+  /** `held`: the key is held down, which is one step only. */
+  const next = (held = false) => {
+    if (!atEnd) { onIndex(index + 1); return }
+    if (!held || !steps.current) steps.current++
+    if (p) setPastEnd({ id: p.id, step: steps.current })
+  }
   const similar = (dir: -1 | 1) => { const to = group && neighbour(group, p, dir); if (to) onSimilar(to) }
   const page = (dir: -1 | 1) => (dir < 0 ? prev() : next())
   useEffect(() => {
@@ -176,7 +185,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
         similar(e.key === 'ArrowUp' ? -1 : 1)
       }
       else if (e.key === 'ArrowLeft') { setControls(false); prev() }
-      else if (e.key === 'ArrowRight') { setControls(false); next() }
+      else if (e.key === 'ArrowRight') { setControls(false); next(e.repeat) }
     }
     document.addEventListener('keydown', key)
     return () => document.removeEventListener('keydown', key)
@@ -224,7 +233,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
         </>
       )}
       {/* Always there, so that screen readers announce the text. At the top, clear of the hint and the note at the bottom. */}
-      <div className="past-end" role="status">{atEnd && pastEnd?.id === p.id && <span className="tip">{t('viewer.last')}</span>}</div>
+      <div className="past-end" role="status">{atEnd && pastEnd?.id === p.id && <span className="tip">{t(pastEndText(pastEnd.step))}</span>}</div>
       {note}
       {showHint && <Hint id={hintId} className="on-photo" text={t(`hint.${hintId}${touch ? 'Touch' : 'Keys'}`)} />}
       <div className="side">
@@ -232,7 +241,7 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
         {!touch && (
           <div className="nav">
             <button type="button" aria-label={t('viewer.prev')} disabled={index === 0} onClick={prev}><IconArrowLeft /></button>
-            <button type="button" aria-label={t('viewer.next')} disabled={index >= list.length - 1} onClick={next}><IconArrowRight /></button>
+            <button type="button" aria-label={t('viewer.next')} disabled={index >= list.length - 1} onClick={() => next()}><IconArrowRight /></button>
             {canFullscreen && (
               <button
                 type="button" className="full" aria-keyshortcuts="F" onClick={toggleFullscreen}

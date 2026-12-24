@@ -487,6 +487,21 @@ html:has(.viewer.immersive) { background: #000; }
 .cards { transition: opacity 0.15s; }
 [aria-busy='true'] > .cards { opacity: 0.5; transition-delay: 0.15s; }
 @keyframes appear { from { opacity: 0; } }
+/* "Cheese" in the search field (see easterEggs.ts): a flash, then the photos drop in as instant pictures. Their size and
+   place in the layout stay. */
+.cheese-flash { position: fixed; inset: 0; z-index: 60; background: #fff; pointer-events: none; opacity: 0; animation: cheese-flash 0.7s ease-out; }
+@keyframes cheese-flash { 0%, 15% { opacity: 1; } }
+/* A photo that turns as it falls can reach over the edge of the window. */
+html:has(.cheese-flash) { overflow-x: clip; }
+.photo[data-polaroid], .photo[data-polaroid] img { transition: transform 0.4s; }
+.photo[data-polaroid='in'] { background: #fff; border-radius: 4px; box-shadow: 0 6px 18px rgb(20 18 30 / 0.35); transform: rotate(var(--tilt)); animation: polaroid 0.7s cubic-bezier(0.3, 0.9, 0.4, 1.1) var(--wait) backwards; }
+@keyframes polaroid { from { transform: translateY(-100vh) rotate(calc(var(--tilt) * -5)); } }
+.photo[data-polaroid='in'] img { transform: translateY(-4%) scale(0.86); filter: none; opacity: 1; }
+.photo[data-polaroid='in'] :is(.score, .pin, .meta, .tick) { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cheese-flash { display: none; }
+  .photo[data-polaroid='in'] { animation: none; }
+}
 .viewer .strip { --before: 0px; --after: 0px; position: relative; display: flex; gap: 8px; overflow-x: auto; padding: 4px; scrollbar-width: thin; scrollbar-color: #4a4660 transparent; mask-image: linear-gradient(90deg, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent); }
 .viewer .strip[data-before] { --before: 36px; }
 .viewer .strip[data-after] { --after: 36px; }
