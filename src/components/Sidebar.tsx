@@ -24,6 +24,8 @@ import { canOpen, type Photo } from '../analysis/types'
 interface Props {
   pipeline: Pipeline
   result: Result
+  /** `result` still comes from the settings before. */
+  updating: boolean
   settings: Settings
   onSettings(s: Settings): void
   sort: SortOrder
@@ -43,7 +45,7 @@ interface Props {
 /** The progress or the end of an export, shown at the button of that way to export. A key, so it follows the language. */
 interface Note { at: 'folder' | 'other'; key: string; values: Record<string, string | number>; done?: boolean }
 
-export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast, onUpgrade, onPause, album, onRename, onExport, onExporting }: Props) {
+export function Sidebar({ pipeline, result, updating, settings, onSettings, sort, onToast, onUpgrade, onPause, album, onRename, onExport, onExporting }: Props) {
   const { t, i18n } = useTranslation()
   const offline = useOffline()
   const [exported, setExported] = useState(false)
@@ -75,8 +77,12 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   /** The size the user set, with the photos added on top of it. */
   const size = settings.target + result.extras
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch })
-  /** The album's photos to export; null while some still wait for their file (the folder is still being read). */
+  /**
+   * The album's photos to export; null while the settings changed last are not in the choice yet, or while some photos
+   * still wait for their file (the folder is still being read).
+   */
   const chosen = (): Photo[] | null => {
+    if (updating) { onToast(t('views.updating')); return null }
     const list = sortPhotos(photos.filter((p) => result.selected.has(p.id)), sort, result)
     if (list.every(canOpen)) return list
     onToast(t('export.waitFiles'))

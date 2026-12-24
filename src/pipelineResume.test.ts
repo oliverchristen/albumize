@@ -56,7 +56,6 @@ describe('Pipeline: picking up a folder from storage', () => {
     const rated = p.ratings(DEFAULT_SETTINGS)
     expect(rated.ok.length).toBe(1500)
     expect(p.ratings({ ...DEFAULT_SETTINGS })).toBe(rated)
-    expect(p.ratings({ ...DEFAULT_SETTINGS, weight: 10 })).not.toBe(rated)
     p.dispose()
   })
 
@@ -100,6 +99,26 @@ describe('Pipeline: picking up a folder from storage', () => {
     expect(await p.restoreSaved([{ key: 'old.jpg|1|1' }])).toBe(1)
     expect(p.photos[0]).toMatchObject({ status: 'wait', stale: true })
     expect(hasResult(p.photos[0])).toBe(true)
+    p.dispose()
+  })
+
+  it('keeps the last ratings of a large folder while it rates with new settings', async () => {
+    const files = Array.from({ length: 1200 }, (_, i) => ({ key: `big_${i}.jpg|1|1` }))
+    await savePhotos(files.map((f) => [f.key, saved()]))
+    const p = new Pipeline()
+    await p.restoreSaved(files)
+    const before = p.ratings(DEFAULT_SETTINGS)
+    const changed = { ...DEFAULT_SETTINGS, weight: 80 }
+    // The page goes on with the last ratings; it does not wait for the new ones.
+    expect(p.ratings(changed)).toBe(before)
+    expect(p.outdated(changed)).toBe(true)
+    p.rateWith(changed)
+    // Changed again before the first ones are ready: only the last settings count.
+    const last = { ...DEFAULT_SETTINGS, weight: 20 }
+    p.rateWith(last)
+    await vi.waitFor(() => expect(p.outdated(last)).toBe(false), 5000)
+    expect(p.ratings(last)).not.toBe(before)
+    expect(p.ratings(last).ok).toHaveLength(1200)
     p.dispose()
   })
 })

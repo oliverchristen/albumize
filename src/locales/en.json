@@ -221,6 +221,7 @@
     "groupTitle": "{{count}} similar photos",
     "noGroups": "No similar photos found.",
     "empty": "No photos in this view.",
+    "updating": "Updating the overview …",
     "analysing": "Analysing …",
     "open": "Open {{name}}",
     "pinIn": "kept in",

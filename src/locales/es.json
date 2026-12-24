@@ -226,6 +226,7 @@
     "groupTitle": "{{count}} fotos parecidas",
     "noGroups": "No se han encontrado fotos parecidas.",
     "empty": "No hay fotos en esta vista.",
+    "updating": "Actualizando la vista general …",
     "analysing": "Analizando …",
     "open": "Abrir {{name}}",
     "pinIn": "siempre dentro",
