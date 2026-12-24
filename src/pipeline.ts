@@ -210,20 +210,25 @@ export class Pipeline {
   /** Rates the photos anew in small steps, so the page stays usable with tens of thousands of them. */
   private rateAgain() {
     this.rateMore = true
-    this.rating ??= this.rateAll().finally(() => { this.rating = undefined })
+    this.rating ??= this.rateAll()
   }
 
   private async rateAll() {
-    while (this.rateMore && !this.disposed) {
-      this.rateMore = false
-      const settings = this.rateSettings
-      const wanted = () => sameRating(settings, this.rateSettings)
-      const value = await rateInSteps(this.photos, settings, () => !this.disposed && wanted())
-      if (this.disposed) return
-      // The user changed a setting meanwhile: start again with the new one.
-      if (!value || !wanted()) { this.rateMore = true; continue }
-      this.rated = { settings, value }
-      this.changed()
+    try {
+      while (this.rateMore && !this.disposed) {
+        this.rateMore = false
+        const settings = this.rateSettings
+        const wanted = () => sameRating(settings, this.rateSettings)
+        const value = await rateInSteps(this.photos, settings, () => !this.disposed && wanted())
+        if (this.disposed) return
+        // The user changed a setting meanwhile: start again with the new one.
+        if (!value || !wanted()) { this.rateMore = true; continue }
+        this.rated = { settings, value }
+        this.changed()
+      }
+    } finally {
+      // Here and not once the promise has settled: a call of `rateAgain` between the two would be lost.
+      this.rating = undefined
     }
   }
 
