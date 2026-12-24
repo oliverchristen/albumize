@@ -29,12 +29,12 @@ export function Steps({ step, onChoose, onCheck, onExport }: { step: 1 | 2 | 3; 
 /** Phones: progress or the number chosen, and the way to export, always in reach at the bottom. */
 export function BottomBar({ pipeline, selected, onExport }: { pipeline: Pipeline; selected: number; onExport(): void }) {
   const { t } = useTranslation()
-  const { running, pct, line } = progress(pipeline, t)
+  const { running, pct, open, line } = progress(pipeline, t)
   return (
     <div className="bottombar">
       <div className="bb-status">
         {running
-          ? <><b>{pct} %</b><span>{line}</span><i className="bb-bar" style={{ width: pct + '%' }} /></>
+          ? <>{!open && <b>{pct} %</b>}<span>{line}</span><i className={`bb-bar${open ? ' open' : ''}${pipeline.paused ? '' : ' moving'}`} style={{ width: open ? '100%' : pct + '%' }} /></>
           : <><b>{selected}</b><span>{t('stats.selected')}</span></>}
       </div>
       <button type="button" className="primary" onClick={onExport}>{t('export.title')}</button>

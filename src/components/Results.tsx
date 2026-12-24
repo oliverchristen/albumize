@@ -1,9 +1,9 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Photo } from '../analysis/types'
 import type { Override, Result } from '../selection/select'
 import type { SortOrder } from '../App'
-import { IconCheck, IconFullscreen } from './Icons'
+import { IconCheck, IconClose, IconFullscreen, IconMarkMany } from './Icons'
 import { reasonKeys, reasonText } from './reason'
 import { Cards } from './Cards'
 import { gridLayout, groupLayout } from './cardLayout'
@@ -12,6 +12,7 @@ import { Thumb } from './Thumb'
 import { prepare } from './fullImages'
 import { matching } from '../ml/searchMatch'
 import { usePhotoSearch } from './usePhotoSearch'
+import { HOLD_MS, HOLD_PX, markRange, toggleMark } from './marking'
 import { similarGroups, viewBase, viewList } from './viewList'
 
 export type View = 'selected' | 'groups' | 'rest' | 'all'
@@ -36,9 +37,14 @@ interface Props {
   onCause(cause: string): void
   /** Shows the album to other people, full screen. */
   onShow(): void
+  /** The photos marked to be added or taken out together; null while the user marks none. */
+  marks: ReadonlySet<number> | null
+  onMarks(marks: ReadonlySet<number> | null): void
+  /** Puts the marked photos into the album (`add`) or takes them out; `byKey` when done with the keyboard. */
+  onMove(photos: Photo[], add: boolean, byKey: boolean): void
 }
 
-export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause, onShow }: Props) {
+export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause, onShow, marks, onMarks, onMove }: Props) {
   const { t } = useTranslation()
   // Sorting thousands of photos takes time: only when the result changed, which it does whenever the photos did.
   // Not when only something else on the page did, such as a note that comes or goes.
@@ -89,6 +95,41 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     const next = box.current.querySelector<HTMLElement>(`[data-index="${Math.min(last.index, list.length - 1)}"] .tick`) ?? box.current.querySelector<HTMLElement>('[aria-selected="true"]')
     next?.focus({ preventScroll: !last.byKey })
   })
+  // Marking works where one action fits every photo: in the album and among the photos left out.
+  const canMark = view === 'selected' || view === 'rest'
+  const marking = canMark && marks !== null
+  // A photo that left this view meanwhile, as the analysis goes on, no longer counts.
+  const marked = useMemo(() => (marking ? base.filter((p) => marks.has(p.id)) : NONE), [marking, marks, base])
+  /** The photo marked or unmarked last: Shift+click marks from here. */
+  const anchor = useRef<number | null>(null)
+  const mark = (id: number, range = false) => {
+    const now = marks ?? new Set<number>()
+    onMarks(range ? markRange(now, keys, marking ? anchor.current : null, id) : toggleMark(now, id))
+    anchor.current = id
+  }
+  // A finger that rests on a photo starts marking. The click that follows when it lifts must not do anything more.
+  const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null)
+  const held = useRef(false)
+  const letGo = () => { if (hold.current) clearTimeout(hold.current.timer); hold.current = null }
+  useEffect(() => letGo, [])
+  const holdProps = (id: number) => canMark && {
+    onPointerDown: (e: PointerEvent) => {
+      letGo()
+      held.current = false
+      if (e.pointerType === 'mouse' || !e.isPrimary) return
+      hold.current = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { held.current = true; if (!marks?.has(id)) mark(id) }, HOLD_MS) }
+    },
+    onPointerMove: (e: PointerEvent) => { const h = hold.current; if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > HOLD_PX) letGo() },
+    onPointerUp: letGo,
+    onPointerCancel: letGo,
+    onPointerLeave: letGo,
+    // The menu for the picture, which Android opens for a resting finger.
+    onContextMenu: (e: MouseEvent) => { if (hold.current || held.current) e.preventDefault() },
+    onClickCapture: (e: MouseEvent) => { if (held.current) { held.current = false; e.preventDefault(); e.stopPropagation() } },
+    // Shift+click would select the text of the page.
+    onMouseDown: (e: MouseEvent) => { if (e.shiftKey) e.preventDefault() },
+  }
+  const focusTab = () => box.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true })
   // Every count gets room for as many digits as the number of photos, so the tabs do not move while they count.
   const digits = String(photos.length).length
   const counts: Record<View, number> = {
@@ -104,12 +145,13 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     const o = overrides.get(p.id)
     const name = p.file?.name ?? p.name
     const score = Math.round((r?.total ?? 0) * 100)
-    const pin = o && t(o === 'in' ? 'views.pinIn' : 'views.pinOut')
+    const pin = o && t(o === 'out' ? 'views.pinOut' : 'views.pinIn')
+    const isMarked = marking && marks.has(p.id)
     const why = reasonText(t, r?.reason)
     return (
-      <div key={p.id} data-key={p.id} data-photo={p.id} data-index={i} style={style} className={'photo' + (inAlbum ? ' in' : ' out')}>
+      <div key={p.id} data-key={p.id} data-photo={p.id} data-index={i} style={style} className={'photo' + (inAlbum ? ' in' : ' out') + (marking ? ' marking' : '') + (isMarked ? ' marked' : '')} {...holdProps(p.id)}>
         <button
-          type="button" className="open" onClick={() => onOpen(list, i)} aria-label={[t('views.open', { name }), `${t('views.byScore')} ${score}`, pin, why].filter(Boolean).join(', ')}
+          type="button" className="open" onClick={(e) => { if (marking || (canMark && e.shiftKey)) mark(p.id, e.shiftKey); else onOpen(list, i) }} aria-label={[t('views.open', { name }), `${t('views.byScore')} ${score}`, pin, why].filter(Boolean).join(', ')}
           onPointerEnter={(e) => void prepare(p, e.pointerType === 'mouse' ? 80 : 0)} onFocus={() => void prepare(p)}
         >
           <Thumb photo={p} index={i} />
@@ -118,11 +160,11 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
           {why && <span className="meta">{why}</span>}
         </button>
         <button
-          type="button" className="tick" aria-pressed={inAlbum}
+          type="button" className="tick" aria-pressed={marking ? isMarked : inAlbum}
           // The click of a key has no click count.
-          onClick={(e) => { const byKey = e.detail === 0; ticked.current = { id: p.id, index: i, byKey }; onToggle(p, byKey) }}
+          onClick={(e) => { if (marking || (canMark && e.shiftKey)) { mark(p.id, e.shiftKey); return } const byKey = e.detail === 0; ticked.current = { id: p.id, index: i, byKey }; onToggle(p, byKey) }}
           // The pressed state tells whether the photo is in the album, so the label stays the same.
-          aria-label={`${t('viewer.inAlbum')}: ${name}`} title={inAlbum ? t('viewer.remove') : t('viewer.add')}
+          aria-label={`${t(marking ? 'views.mark' : 'viewer.inAlbum')}: ${name}`} title={marking ? t('views.mark') : inAlbum ? t('viewer.remove') : t('viewer.add')}
         >
           <IconCheck />
         </button>
@@ -187,7 +229,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
           <span>{t('views.manual', { count: overrides.size })}</span>
           <button type="button" onClick={() => {
             // This line goes away now.
-            box.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true })
+            focusTab()
             onClearOverrides()
           }}>{t('export.clear')}</button>
         </div>
@@ -202,9 +244,23 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
             </label>
           ))}
         </div>
+        {canMark && (
+          <button type="button" className="mark" aria-pressed={marking} aria-label={t('views.markMany')} title={t('views.markMany')} disabled={!base.length && !marking} onClick={() => { anchor.current = null; onMarks(marking ? null : new Set()) }}>
+            <IconMarkMany /><span>{t('views.markMany')}</span>
+          </button>
+        )}
         <button type="button" className="show" disabled={!result.selected.size} onClick={onShow}><IconFullscreen />{t('views.show')}</button>
       </div>
       {body}
+      {marking && (
+        <div className="markbar" role="group" aria-label={t('views.markMany')}>
+          <button type="button" className="end" aria-label={t('views.markEnd')} title={t('views.markEnd')} onClick={() => { focusTab(); onMarks(null) }}><IconClose /></button>
+          <span role="status">{t('views.marked', { count: marked.length })}</span>
+          <button type="button" className="primary" disabled={!marked.length} onClick={(e) => { focusTab(); onMove(marked, view === 'rest', e.detail === 0) }}>
+            {t(view === 'rest' ? 'views.addMarked' : 'viewer.remove')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

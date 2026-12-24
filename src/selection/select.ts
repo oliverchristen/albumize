@@ -22,7 +22,11 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = { target: 60, weight: 50, similarity: 3, blur: 2, eyes: true, docs: true, spread: true }
 
-export type Override = 'in' | 'out'
+/**
+ * A choice by hand. `in` counts towards the album size, so the photo takes the place of another one. `extra` (several
+ * photos added at once) comes on top of the size: the album grows and every other photo stays.
+ */
+export type Override = 'in' | 'out' | 'extra'
 
 export type Flag = 'blurred' | 'dark' | 'bright' | 'overexposed' | 'lowRes' | 'eyesClosed' | 'document' | 'screenshot'
 
@@ -52,6 +56,8 @@ export interface Rating {
 
 export interface Result {
   selected: Set<number>
+  /** Photos in the album on top of the size in the settings (see `Override`). */
+  extras: number
   /** Groups of similar photos, each sorted best first. Single photos form a group of one. */
   groups: Photo[][]
   ratings: Map<number, Rating>
@@ -363,18 +369,28 @@ export const select = (photos: Photo[], s: Settings, overrides: Map<number, Over
 export function choose({ ok, base, groups, groupOf, best, byTime }: Rated, s: Pick<Settings, 'target' | 'spread'>, overrides: Map<number, Override>): Result {
   const total = (p: Photo) => base.get(p.id)!.total
 
-  const target = Math.max(1, Math.floor(s.target))
+  const extras = ok.filter((p) => overrides.get(p.id) === 'extra')
+  // An album of nothing but extra photos is possible, an empty one is not.
+  const target = Math.max(extras.length ? 0 : 1, Math.floor(s.target))
   const selected = new Set<number>()
   const usedGroups = new Set<Photo[]>()
   for (const p of ok) if (overrides.get(p.id) === 'in') { selected.add(p.id); usedGroups.add(groupOf.get(p.id)!) }
 
-  const candidates = best.filter((p) => !overrides.has(p.id))
-  const min = selected.size
-  const max = min + new Set(candidates.map((p) => groupOf.get(p.id)!).filter((g) => !usedGroups.has(g))).size
+  // Extra photos take part as if nobody had chosen them, so the choice of the others stays the same.
+  const isExtra = (p: Photo) => overrides.get(p.id) === 'extra'
+  const candidates = best.filter((p) => !overrides.has(p.id) || isExtra(p))
+  const min = selected.size + extras.length
+  /** The best candidate of each group that is still free. */
+  const firsts = new Map<Photo[], Photo>()
+  for (const p of candidates) { const g = groupOf.get(p.id)!; if (!usedGroups.has(g) && !firsts.has(g)) firsts.set(g, p) }
+  const free = [...firsts.values()].filter((p) => !isExtra(p)).length
   const take = (p: Photo) => {
     const g = groupOf.get(p.id)!
     if (usedGroups.has(g) || selected.has(p.id)) return false
-    selected.add(p.id); usedGroups.add(g)
+    usedGroups.add(g)
+    // Its group has its photo, but it does not use up a place.
+    if (isExtra(p)) return false
+    selected.add(p.id)
     return true
   }
 
@@ -396,6 +412,8 @@ export function choose({ ok, base, groups, groupOf, best, byTime }: Rated, s: Pi
     take(p)
   }
 
+  for (const p of extras) selected.add(p.id)
+
   // Score of the weakest photo the selection chose itself: photos just below it were close.
   let cutoff = Infinity
   for (const id of selected) if (!overrides.has(id)) cutoff = Math.min(cutoff, base.get(id)!.total)
@@ -409,7 +427,7 @@ export function choose({ ok, base, groups, groupOf, best, byTime }: Rated, s: Pi
     const g = groupOf.get(p.id)!
     let reason: Reason
     const o = overrides.get(p.id)
-    if (o === 'in') reason = { kind: 'manualIn' }
+    if (o === 'in' || o === 'extra') reason = { kind: 'manualIn' }
     else if (o === 'out') reason = { kind: 'manualOut' }
     else if (selected.has(p.id)) reason = g.length > 1 ? { kind: 'bestOf', n: g.length } : { kind: 'chosen' }
     else if (r.flags.length) reason = { kind: 'flags', flags: r.flags }
@@ -421,5 +439,7 @@ export function choose({ ok, base, groups, groupOf, best, byTime }: Rated, s: Pi
     }
     ratings.set(p.id, { ...r, reason })
   }
-  return { selected, groups, ratings, min, max }
+  // With `spread`, a group can have given its second best photo before its best one was added on top.
+  const max = Math.max(min + free, selected.size)
+  return { selected, extras: extras.length, groups, ratings, min, max }
 }

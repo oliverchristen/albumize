@@ -236,6 +236,21 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .progress > button.link { position: absolute; top: 0; right: 0; }
 .bar { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9b8f4, #9fd3df); transition: width 0.2s; border-radius: 999px; }
+/* While the analysis runs, a light runs along the bar: it goes on even when the number stands still. */
+.bar i, .bb-bar { overflow: hidden; }
+.bar i { position: relative; }
+.bar.moving i::after, .bb-bar.moving::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent); animation: glide 1.8s ease-in-out infinite; }
+/* The number of photos is not known yet: no filled part, only a piece that runs from end to end. */
+.bar.open i, .bb-bar.open { background: none; transition: none; }
+.bar.open i::after, .bb-bar.open::after { content: ''; position: absolute; inset: 0 60% 0 0; border-radius: 999px; background: linear-gradient(90deg, #c9b8f4, #9fd3df); }
+.bar.open.moving i::after, .bb-bar.open.moving::after { animation-name: glide-open; }
+@keyframes glide { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes glide-open { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes glow { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .bar.moving i::after, .bb-bar.moving::after { animation: none; content: none; }
+  .bar.open.moving i::after, .bb-bar.open.moving::after { content: ''; inset: 0; animation: glow 2.4s ease-in-out infinite; }
+}
 .upgrade { margin-top: 10px; width: 100%; padding: 0 10px; font-size: 14px; }
 
 .tabs {
@@ -268,6 +283,10 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .sort label.on { background: var(--accent); color: var(--accent-ink); }
 .sort input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .sort label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toolbar .mark { flex: none; margin-left: auto; white-space: nowrap; }
+.toolbar .mark[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
+.toolbar .mark svg { width: 20px; height: 20px; }
+.toolbar .mark + .show { margin-left: 0; }
 .toolbar .show { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; }
 .toolbar .show svg { width: 18px; height: 18px; }
 /* Phones: both controls fit on one line; on the narrowest ones a long language wraps. */
@@ -275,6 +294,8 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
   .sort label { padding: 0 9px; font-size: 14px; }
   .toolbar .show { padding: 0 14px; font-size: 14px; }
   .toolbar .show svg { display: none; }
+  .toolbar .mark { width: 46px; padding: 0; }
+  .toolbar .mark span { display: none; }
 }
 #views { scroll-margin-top: 8px; }
 #export { scroll-margin-top: 16px; }
@@ -306,6 +327,20 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .photo .tick:hover { transform: none; }
 .photo .tick:hover svg { color: var(--accent); }
 .photo .tick[aria-pressed='true']:hover svg { color: var(--accent-ink); }
+/* While the user marks photos, the ticks and frames show the marks and not what is in the album. */
+.photo { -webkit-touch-callout: none; user-select: none; }
+.photo.marking { box-shadow: var(--shadow); }
+.photo.marked { box-shadow: 0 0 0 4px var(--accent), var(--shadow); }
+.photo.marked img { filter: none; opacity: 1; }
+.markbar {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 22; display: flex; align-items: center; gap: 10px;
+  width: min(480px, calc(100vw - 32px)); padding: 8px; background: var(--card); border-radius: 999px; box-shadow: 0 10px 30px rgb(43 40 64 / 0.22);
+}
+.markbar span { flex: 1; font-weight: 650; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.markbar button { flex: none; white-space: nowrap; }
+.markbar .end { width: 46px; padding: 0; }
+.markbar .end svg { width: 20px; height: 20px; }
+body:has(.markbar) .toast { bottom: 100px; }
 .photo .pin { position: absolute; left: 8px; bottom: 32px; background: var(--card); color: var(--ink); font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
 /* On the photo, so no row needs a strip of its own for it. */
 .photo .meta { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 1px 8px; border-radius: 999px; background: rgb(255 255 255 / 0.9); font-size: 12px; font-weight: 500; line-height: 1.5; color: #2b2840; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -396,6 +431,13 @@ html:has(.viewer.immersive) { background: #000; }
   .grid.small { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .photo { border-radius: 12px; }
   .photo.in { box-shadow: 0 0 0 2.5px var(--accent); }
+  .photo.marking { box-shadow: none; }
+  .photo.marked { box-shadow: 0 0 0 3px var(--accent); }
+  /* In the place of the bar at the bottom, with the same height. */
+  .markbar { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; transform: none; }
+  .markbar span { font-size: 14px; }
+  .markbar .primary { padding: 0 16px; }
+  body:has(.markbar) .bottombar { visibility: hidden; }
   .photo .score { top: 5px; left: 5px; font-size: 11px; padding: 0 6px; }
   .photo .tick { top: 0; right: 0; }
   .photo .tick svg { width: 24px; height: 24px; padding: 5px; }

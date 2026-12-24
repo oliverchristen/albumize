@@ -65,13 +65,15 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const [folder] = useState(canWriteFolder)
   const photos = pipeline.photos
   const errors = photos.filter((p) => p.status === 'err').length
-  const { running, all, pct, line, status, reading } = progress(pipeline, t)
+  const { running, all, pct, open: openEnd, line, status, reading } = progress(pipeline, t)
   // The album size goes up to the photos that can really be chosen, so it is the number of selected photos. Photos not
   // analysed yet count as possible ones: the maximum only falls while the analysis runs, and a size set early stays.
   // The saved wish stays for the next, larger collection.
   const open = Math.max(0, all - errors - result.ratings.size)
   const maxTarget = result.max + open
   const minTarget = Math.max(result.min, Math.min(1, maxTarget))
+  /** The size the user set, with the photos added on top of it. */
+  const size = settings.target + result.extras
   const set = (patch: Partial<Settings>) => onSettings({ ...settings, ...patch })
   /** The album's photos to export; null while some still wait for their file (the folder is still being read). */
   const chosen = (): Photo[] | null => {
@@ -112,7 +114,9 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const hint = wakeLockSupported() ? t('stats.screenOn') : t('stats.keepOpen')
   const percent = <span className="pct">{pct}&nbsp;%</span>
   const statusSizes: ReactNode[] = [
-    ...['stats.left', 'stats.leftReading', 'stats.leftUnknown', 'stats.waitModels', 'stats.reading', 'ml.loadingBytes'].map((k) => <>{percent}{t(k, { minutes: 888, loaded: 888, total: 888 })} {hint}</>),
+    // Five digits from the start: the place must not grow with the count.
+    <>{t('stats.found', { found: 88888, done: 88888 })} {hint}</>,
+    ...['stats.left', 'stats.leftUnknown', 'stats.waitModels', 'ml.loadingBytes'].map((k) => <>{percent}{t(k, { minutes: 888, loaded: 888, total: 888 })} {hint}</>),
     <>{percent}{t('stats.opening', { read: all, all })}</>,
     <>{percent}{t('stats.paused')} {linkLike(t('tab.here'))}</>,
   ]
@@ -181,11 +185,11 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     ? t('export.shareAgain')
     : t(total > packet ? 'export.sharePart' : 'export.share', { first: from + 1, last: Math.min(total, from + packet), all: total })
   // While the analysis runs, the album still grows to the size set: count that, so the button does not go away on its own.
-  const shareCount = running ? Math.max(total, Math.min(settings.target, maxTarget)) : total
+  const shareCount = running ? Math.max(total, Math.min(size, maxTarget)) : total
   const shareButton = share && offerShare(shareCount, packet, folder) && (
     <>
       <button type="button" className={folder ? '' : 'primary'} disabled={!total} aria-disabled={!!busy || undefined} onClick={() => { if (!busy) void toShare() }}>{shareLabel}</button>
-      {(total > packet || Math.min(settings.target, maxTarget) > packet) && <p className="note">{t('export.shareHint', { n: packet })}</p>}
+      {(total > packet || Math.min(size, maxTarget) > packet) && <p className="note">{t('export.shareHint', { n: packet })}</p>}
     </>
   )
   const doneText = (text: string) => <b className="export-done">✓ {text}</b>
@@ -207,8 +211,8 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   // The tab title tells several Albumize tabs apart, with the progress while it runs. Set again after a change of
   // language, as the effect below resets it then.
   useEffect(() => {
-    document.title = `${running ? `${pct} % · ` : ''}${album} – Albumize`
-  }, [running, pct, album, t])
+    document.title = `${openEnd ? '… · ' : running ? `${pct} % · ` : ''}${album} – Albumize`
+  }, [running, openEnd, pct, album, t])
   useEffect(() => () => { document.title = t('seo.title') }, [t])
 
   return (
@@ -219,7 +223,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
           <NameInput value={album} onCommit={onRename} title={t('export.rename')} aria-label={t('export.name')} />
         </h2>
         {/* The bar lies in the gap below the name, so it takes no room of its own. */}
-        <div className="bar" style={{ visibility: running ? 'visible' : 'hidden' }} role="progressbar" aria-label={t('stats.analysis')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: pct + '%' }} /></div>
+        <div className={`bar${openEnd ? ' open' : ''}${running && !pipeline.paused ? ' moving' : ''}`} style={{ visibility: running ? 'visible' : 'hidden' }} role="progressbar" aria-label={t('stats.analysis')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={openEnd ? undefined : pct}><i style={{ width: openEnd ? '100%' : pct + '%' }} /></div>
         {/* Only the end is said aloud: each step of the progress would be too much. */}
         <p className="sr-only" role="status">{running ? '' : `${line}. ${t('stats.finished')}`}</p>
         <div className="progress">
@@ -231,14 +235,14 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
               {/* One place for the status and the hint to keep the page open. The analysis pauses only when another tab
                   works on the photos: the link takes the work back here. */}
               <Fixed className="note status-line" sizes={statusSizes}>
-                {percent}
+                {!openEnd && percent}
                 {pipeline.paused
                   ? <>{status}{' '}<button type="button" className="link" onClick={() => onPause(false)}>{t('tab.here')}</button></>
                   : reading || `${ml.total && pipeline.modelsLoading() ? t('ml.loadingBytes', loadedMb) : status} ${hint}`}
               </Fixed>
             </div>
             <div className="done-line" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
-              {running ? '' : line}{!running && errors > 0 && <>, <button type="button" className="link" aria-haspopup="dialog" onClick={() => setShowErrors(true)}>{t('stats.errors', { count: errors })}</button></>}
+              {running ? '' : <>✓ {line}</>}{!running && errors > 0 && <>, <button type="button" className="link" aria-haspopup="dialog" onClick={() => setShowErrors(true)}>{t('stats.errors', { count: errors })}</button></>}
             </div>
           </div>
           <button type="button" className="link" aria-expanded={details} onClick={() => setDetails(!details)}>{details ? t('stats.paceLess') : t('stats.paceMore')}</button>
@@ -273,7 +277,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
       </div>
       {showErrors && <Unreadable photos={photos} offline={offline} onClose={() => setShowErrors(false)} />}
 
-      <AlbumSize value={settings.target} min={minTarget} max={maxTarget} total={all} onChange={(n) => set({ target: n })}>
+      <AlbumSize value={size} min={minTarget} max={maxTarget} total={all} onChange={(n) => set({ target: Math.max(0, n - result.extras) })}>
         <details className="more" open={more} onToggle={(e) => { if (e.currentTarget.open !== more) setMore(e.currentTarget.open) }}>
           <summary>{t('settings.more')}</summary>
           <div>

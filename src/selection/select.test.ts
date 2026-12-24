@@ -118,6 +118,34 @@ describe('select', () => {
     expect(r2.selected.size).toBe(3)
   })
 
+  it('adds extra photos on top of the size and keeps every other photo', () => {
+    const extra = (ids: number[]) => new Map(ids.map((id) => [id, 'extra' as Override]))
+    // Pairs of similar photos over a long time, some of them flawed.
+    const list = Array.from({ length: 120 }, (_, i) => photo({ id: i + 1, time: Math.floor(i / 2) * 3 * 3600_000, emb: unitVec(i >> 1, 200 + i, 0.1), m: { sharp: i % 9 ? 200 + ((i * 37) % 500) : 5 } }))
+    for (const spread of [false, true]) for (const target of [1, 8, 30, 100]) {
+      const before = select(list, s({ target, spread }), none)
+      const left = list.map((p) => p.id).filter((id) => !before.selected.has(id))
+      for (const ids of [left.slice(0, 5), left.filter((_, i) => i % 3 === 0), left]) {
+        const after = select(list, s({ target, spread }), extra(ids))
+        expect([...after.selected].sort()).toEqual([...before.selected, ...ids].sort())
+        expect(after.extras).toBe(ids.length)
+        expect(after.min).toBe(ids.length)
+        expect(after.max).toBeGreaterThanOrEqual(after.selected.size)
+      }
+    }
+  })
+
+  it('can hold nothing but extra photos, and does not add a similar one to them', () => {
+    const a = photo({ id: 1, emb: unitVec(0), m: { sharp: 900 } })
+    const b = photo({ id: 2, emb: unitVec(0, 1, 0.1), m: { sharp: 150 } })
+    const c = photo({ id: 3, emb: unitVec(5) })
+    const o = new Map<number, Override>([[1, 'extra']])
+    expect([...select([a, b, c], s({ target: 0 }), o).selected]).toEqual([1])
+    const all = select([a, b, c], s({ target: 100 }), o)
+    expect([...all.selected].sort()).toEqual([1, 3])
+    expect([all.min, all.max]).toEqual([1, 2])
+  })
+
   it('spreads the album over time', () => {
     // 20 strong photos in the first hours, 20 weak ones later
     const early = Array.from({ length: 20 }, (_, i) => photo({ id: i + 1, time: i * 60_000, m: { sharp: 2000 + i, colorful: 80 } }))
