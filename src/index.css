@@ -560,6 +560,11 @@ button.share-app.link:hover { transform: none; }
   body:has(.bottombar) .tip { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .viewer .tip.on-photo { left: 50%; bottom: calc(var(--side) + 16px); max-width: calc(100% - 32px); }
 }
+/* The note after the last photo: a swipe that starts on it reaches the photo, and the cross beside it stays free. */
+.viewer .past-end { position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top)); left: 0; right: 340px; padding: 0 56px; display: grid; justify-items: center; pointer-events: none; }
+.viewer .past-end .tip { position: static; transform: none; max-width: 100%; padding: 8px 16px; background: rgb(236 233 246 / 0.95); color: #1b1830; font-weight: 600; box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); animation: appear 0.2s; }
+.viewer.immersive .past-end { right: 0; }
+@media (max-width: 900px) { .viewer .past-end { right: 0; } }
 /* No side bar while the album is shown. */
 .viewer.immersive .tip.on-photo { left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: min(480px, calc(100% - 32px)); }
 .ml-line { overflow-wrap: anywhere; user-select: text; }
