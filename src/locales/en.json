@@ -196,6 +196,7 @@
     "folderPartial": "{{done}} of {{all}} photos saved in {{path}}. Some photos could not be read, for example “{{first}}”.",
     "zipDone": "ZIP created.",
     "zipFailed": "The ZIP could not be made. With very many photos, copy them into a folder or share them instead.",
+    "zipFailedFolder": "The ZIP could not be made. With very many photos, copy them into a folder instead.",
     "noFolderApi": "This browser cannot write to a folder directly. Use the ZIP.",
     "waitFiles": "The folder is still being read. Wait until all photos are open, then export.",
     "title": "Export",
@@ -413,7 +414,7 @@
           {
             "id": "export-android",
             "q": "How do I export the album on Android?",
-            "a": "- **As a folder:** in Chrome, “Save as album folder” and choose the “Pictures” folder.\n- **Samsung Gallery:** shows the new folder as an album.\n- **Google Photos:** shows it under “Collections” → “On this device”. For a real album: select the photos → “+” → “Album”.\n- **Share:** hands the photos to other apps, such as a photo book app, 10 at a time."
+            "a": "- **As a folder:** in Chrome, “Save as album folder” and choose the “Pictures” folder.\n- **Samsung Gallery:** shows the new folder as an album.\n- **Google Photos:** shows it under “Collections” → “On this device”. For a real album: select the photos → “+” → “Album”.\n- **Share:** hands the photos to other apps, such as a photo book app, 10 at a time. In Chrome, this works for up to 30 photos."
           },
           {
             "id": "export-ios",

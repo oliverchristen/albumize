@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { photo } from '../test/factories'
-import { copyToFolder, exportNames, newFolder, safeName, sharePacketSize, shownPath, zipParts } from './export'
+import { copyToFolder, exportNames, newFolder, offerShare, safeName, sharePacketSize, shownPath, zipParts } from './export'
 
 describe('exportNames', () => {
   it('numbers the files in album order', () => {
@@ -59,6 +59,15 @@ describe('sharePacketSize', () => {
     expect(sharePacketSize(android, 5)).toBe(10)
     expect(sharePacketSize(windows, 0)).toBe(10)
   })
+})
+
+describe('offerShare', () => {
+  it('offers up to three packets where the photos can go into a folder', () => {
+    expect(offerShare(30, 10, true)).toBe(true)
+    expect(offerShare(31, 10, true)).toBe(false)
+  })
+  it('always offers sharing where the only other way is the ZIP', () => expect(offerShare(300, 10, false)).toBe(true))
+  it('always offers sharing where all photos go at once', () => expect(offerShare(300, Infinity, true)).toBe(true))
 })
 
 describe('newFolder', () => {

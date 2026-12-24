@@ -171,6 +171,16 @@ export function sharePacketSize(ua = navigator.userAgent, touchPoints = navigato
   return ios || safari ? Infinity : SHARE_PACKET
 }
 
+/** Most packets worth the taps: 30 photos in Chromium. */
+export const MAX_PACKETS = 3
+
+/**
+ * Whether to offer sharing for an album of `count` photos: not when it takes too many packets, as nobody finishes 30
+ * rounds. Without a folder to save to (e.g. Samsung Internet), sharing stays: the only other way is the ZIP, which is
+ * made in memory and can fail on a phone with a large album.
+ */
+export const offerShare = (count: number, packet: number, folder: boolean) => !folder || count <= packet * MAX_PACKETS
+
 type ShareNavigator = Navigator & { canShare?: (d: { files: File[] }) => boolean }
 
 /** True where the system share sheet takes photos (Android, iOS, some desktops). */
