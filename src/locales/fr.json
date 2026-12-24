@@ -296,6 +296,7 @@
     "auto": "Laisser l’outil décider",
     "prev": "Photo précédente",
     "next": "Photo suivante",
+    "last": "C’est la dernière photo",
     "close": "Fermer",
     "fullscreen": "Plein écran",
     "fullscreenEnd": "Quitter le plein écran",

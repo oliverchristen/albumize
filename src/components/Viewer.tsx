@@ -148,7 +148,15 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
     // After a reload the photo shows before its place in the folder is known: load again then.
   }, [list, index, p?.source, group, show])
   const prev = () => { if (index > 0) onIndex(index - 1) }
-  const next = () => { if (index < list.length - 1) onIndex(index + 1) }
+  // A step past the last photo says so for a moment. Gone at once when the photo changes or the analysis adds more.
+  const [pastEnd, setPastEnd] = useState<{ id: number } | null>(null)
+  useEffect(() => {
+    if (!pastEnd) return
+    const h = setTimeout(() => setPastEnd(null), 2500)
+    return () => clearTimeout(h)
+  }, [pastEnd])
+  const atEnd = index >= list.length - 1
+  const next = () => { if (!atEnd) onIndex(index + 1); else if (p) setPastEnd({ id: p.id }) }
   const similar = (dir: -1 | 1) => { const to = group && neighbour(group, p, dir); if (to) onSimilar(to) }
   const page = (dir: -1 | 1) => (dir < 0 ? prev() : next())
   useEffect(() => {
@@ -215,6 +223,8 @@ export function Viewer({ list, index, result, overrides, onIndex, onClose, onTog
           <EdgeArrow dir={1} label={t('viewer.next')} disabled={index >= list.length - 1} onPage={page} onClose={onClose} />
         </>
       )}
+      {/* Always there, so that screen readers announce the text. At the top, clear of the hint and the note at the bottom. */}
+      <div className="past-end" role="status">{atEnd && pastEnd?.id === p.id && <span className="tip">{t('viewer.last')}</span>}</div>
       {note}
       {showHint && <Hint id={hintId} className="on-photo" text={t(`hint.${hintId}${touch ? 'Touch' : 'Keys'}`)} />}
       <div className="side">
