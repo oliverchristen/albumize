@@ -5,7 +5,7 @@ import { NameInput } from './NameInput'
 import { AlbumSize } from './AlbumSize'
 import { Unreadable } from './Unreadable'
 import { touchSystem } from './media'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
 import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, offerShare, safeName, sharePacket, sharePacketSize, shownPath } from '../export/export'
@@ -16,6 +16,7 @@ import { wakeLockSupported } from '../wakeLock'
 import { sortPhotos } from './sort'
 import { progress } from './progress'
 import { Fixed } from './Fixed'
+import { useFold } from './useFold'
 import { retryModels } from '../ml/crashGuard'
 import { outOfMemory } from '../outOfMemory'
 import { gpuReport } from '../ml/gpuCheck'
@@ -68,6 +69,9 @@ export function Sidebar({ pipeline, result, updating, settings, onSettings, sort
   const photos = pipeline.photos
   const errors = photos.filter((p) => p.status === 'err').length
   const { running, all, pct, open: openEnd, line, status, reading } = progress(pipeline, t)
+  // After the analysis only its result stays: the place of the progress and the measured values go.
+  const statusBox = useRef<HTMLDivElement>(null)
+  const folded = useFold(statusBox, !running, () => document.getElementById('views'))
   // The album size goes up to the photos that can really be chosen, so it is the number of selected photos. Photos not
   // analysed yet count as possible ones: the maximum only falls while the analysis runs, and a size set early stays.
   // The saved wish stays for the next, larger collection.
@@ -223,7 +227,7 @@ export function Sidebar({ pipeline, result, updating, settings, onSettings, sort
 
   return (
     <aside>
-      <div className="box status">
+      <div className="box status" ref={statusBox}>
         {/* A tap on the name changes it; the field looks and sits like the heading, so nothing moves. */}
         <h2 className="source">
           <NameInput value={album} onCommit={onRename} title={t('export.rename')} aria-label={t('export.name')} />
@@ -233,10 +237,10 @@ export function Sidebar({ pipeline, result, updating, settings, onSettings, sort
         {/* Only the end is said aloud: each step of the progress would be too much. */}
         <p className="sr-only" role="status">{running ? '' : `${line}. ${t('stats.finished')}`}</p>
         <div className="progress">
-          {/* While running: the count, then the percentage and what happens now. Afterwards: one sentence. Both lie in the
-              same place, so nothing below moves when the analysis ends. */}
+          {/* While running: the count, then the percentage and what happens now. Afterwards: one sentence in the same
+              place, and the box closes to it (see useFold). */}
           <div className="live">
-            <div style={{ visibility: running ? 'visible' : 'hidden' }} aria-hidden={!running}>
+            {!folded && <div style={{ visibility: running ? 'visible' : 'hidden' }} aria-hidden={!running}>
               <span className="count-line">{running ? line : ''}&nbsp;</span>
               {/* One place for the status and the hint to keep the page open. The analysis pauses only when another tab
                   works on the photos: the link takes the work back here. */}
@@ -246,14 +250,14 @@ export function Sidebar({ pipeline, result, updating, settings, onSettings, sort
                   ? <>{status}{' '}<button type="button" className="link" onClick={() => onPause(false)}>{t('tab.here')}</button></>
                   : reading || `${ml.total && pipeline.modelsLoading() ? t('ml.loadingBytes', loadedMb) : status} ${hint}`}
               </Fixed>
-            </div>
+            </div>}
             <div className="done-line" style={{ visibility: running ? 'hidden' : 'visible' }} aria-hidden={running}>
               {running ? '' : <>✓ {line}</>}{!running && errors > 0 && <>, <button type="button" className="link" aria-haspopup="dialog" onClick={() => setShowErrors(true)}>{t('stats.errors', { count: errors })}</button></>}
             </div>
           </div>
-          <button type="button" className="link" aria-expanded={details} onClick={() => setDetails(!details)}>{details ? t('stats.paceLess') : t('stats.paceMore')}</button>
+          {!folded && <button type="button" className="link" aria-expanded={details} onClick={() => setDetails(!details)}>{details ? t('stats.paceLess') : t('stats.paceMore')}</button>}
         </div>
-        {details && (
+        {details && !folded && (
           <div className="tech">
             {/* The line keeps its height, so nothing below moves while the models load. */}
             <Fixed className="note ml-line" sizes={mlSizes}>
@@ -334,7 +338,7 @@ export function Sidebar({ pipeline, result, updating, settings, onSettings, sort
       )}
 
       {/* Only once the app has been used: an offer on the first visit would come before the user knows the app. */}
-      {!running && <InstallOffer />}
+      {folded && <InstallOffer />}
     </aside>
   )
 }

@@ -20,6 +20,18 @@ export function hideHeader(hidden: boolean, from: number, to: number, height: nu
 /** Set while the header is on the page: hides or shows it. */
 let setHidden: ((hidden: boolean) => void) | undefined
 
+/** Set while the header is on the page: takes a move of the page that the user did not make. */
+let setLast: ((y: number) => void) | undefined
+
+/**
+ * Moves the page after its height changed above the window. The user did not scroll, so the header stays as it is. Also
+ * call it with 0: most browsers have moved the page themselves by then (scroll anchoring), and that is no scrolling either.
+ */
+export function shiftPage(by: number) {
+  if (by) scrollBy({ top: by, behavior: 'instant' })
+  setLast?.(scrollY)
+}
+
 /**
  * Scrolls to a part of the page. On phones the header goes away first when the part is further down, so the part
  * ends up at the top of the window and not one header lower. When the part is further up, the header comes back
@@ -85,8 +97,10 @@ export function stickyHeader(header: HTMLElement): () => void {
   narrow.addEventListener('change', onWidth)
   show()
   setHidden = update
+  setLast = (y) => { last = y }
   return () => {
     setHidden = undefined
+    setLast = undefined
     size.disconnect()
     removeEventListener('scroll', onScroll)
     header.removeEventListener('focusin', onFocus)
