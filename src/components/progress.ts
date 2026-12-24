@@ -7,7 +7,12 @@ export interface Progress {
   /** All photos: those of a folder not open yet included, once their number is known. */
   all: number
   pct: number
-  /** "Analysis 253 of 3174" while running, "3174 photos analysed" afterwards. */
+  /**
+   * The folder is still read and nothing tells how much is left: more photos can come than those known now. A percentage
+   * would then stand near 100 and look finished, so the bar moves instead and no percentage is shown.
+   */
+  open: boolean
+  /** "Reading the folder …", then "Analysis 253 of 3174" while running, "Done: 3174 photos analysed" afterwards. */
   line: string
   /** What happens now and the time left. */
   status: string
@@ -23,15 +28,17 @@ export function progress(p: Pipeline, t: TFunction): Progress {
   const known = p.totalKnown
   // Never 100 % while photos are still being read or analysed.
   const pct = all ? Math.min(running ? 99 : 100, Math.round((done / all) * 100)) : 0
-  const line = running ? t(known ? 'stats.progress' : 'stats.progressReading', { done, all }) : t('stats.done', { all })
+  // Also when all photos of a known folder come from storage: the folder is still read, and new photos can follow.
+  const open = running && (!known || (p.reading && done >= all))
+  const line = open ? t('stats.progressReading') : running ? t('stats.progress', { done, all }) : t('stats.done', { all })
   const left = p.secondsLeft
   const minutes = left === null ? 0 : Math.max(1, Math.round(left / 60))
   const status = p.paused ? t('stats.paused')
-    // While the folder is still listed, more photos come: the time from the photos known so far is a lower bound.
-    : left !== null ? t(known ? 'stats.left' : 'stats.leftReading', { minutes })
-    : p.modelsLoading() ? t('stats.waitModels')
-    : known ? t('stats.leftUnknown') : t('stats.reading')
+    : left === null && p.modelsLoading() ? t('stats.waitModels')
+    // No time left yet: more photos come than those known now.
+    : open ? t('stats.found', { found: all, done })
+    : left === null ? t('stats.leftUnknown') : t('stats.left', { minutes })
   const opened = p.ready
   const reading = p.reading && known && opened < all && left === null && !p.paused && !p.modelsLoading() ? t('stats.opening', { read: opened, all }) : ''
-  return { running, done, all, pct, line, status, reading }
+  return { running, done, all, pct, open, line, status, reading }
 }

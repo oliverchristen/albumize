@@ -236,6 +236,21 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .progress > button.link { position: absolute; top: 0; right: 0; }
 .bar { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9b8f4, #9fd3df); transition: width 0.2s; border-radius: 999px; }
+/* While the analysis runs, a light runs along the bar: it goes on even when the number stands still. */
+.bar i, .bb-bar { overflow: hidden; }
+.bar i { position: relative; }
+.bar.moving i::after, .bb-bar.moving::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent); animation: glide 1.8s ease-in-out infinite; }
+/* The number of photos is not known yet: no filled part, only a piece that runs from end to end. */
+.bar.open i, .bb-bar.open { background: none; transition: none; }
+.bar.open i::after, .bb-bar.open::after { content: ''; position: absolute; inset: 0 60% 0 0; border-radius: 999px; background: linear-gradient(90deg, #c9b8f4, #9fd3df); }
+.bar.open.moving i::after, .bb-bar.open.moving::after { animation-name: glide-open; }
+@keyframes glide { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes glide-open { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes glow { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .bar.moving i::after, .bb-bar.moving::after { animation: none; content: none; }
+  .bar.open.moving i::after, .bb-bar.open.moving::after { content: ''; inset: 0; animation: glow 2.4s ease-in-out infinite; }
+}
 .upgrade { margin-top: 10px; width: 100%; padding: 0 10px; font-size: 14px; }
 
 .tabs {
