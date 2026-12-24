@@ -229,7 +229,7 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .status .two-lines { min-height: calc(2 * 1.5em); line-height: 1.5; }
 .status .step-times { font-variant-numeric: tabular-nums; margin-top: 2px; }
 .progress { position: relative; margin-top: 10px; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
-.progress .count-line, .progress .done-line { padding-right: 72px; }
+.progress .count-line { padding-right: 72px; }
 .progress .count-line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .progress .status-line { margin-top: 2px; }
 .progress .pct { display: inline-block; min-width: 5ch; color: var(--ink); font-weight: 700; }

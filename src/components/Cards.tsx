@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { NARROW } from '../stickyHeader'
+import { NARROW, shiftPage } from '../stickyHeader'
 import type { Layout } from './cardLayout'
 import { setCardTop } from './cardTop'
 
@@ -64,7 +64,7 @@ export function Cards({ keys, layout, item, find }: Props) {
     if (plan && was) {
       const at = keys.indexOf(was.key)
       const by = at < 0 ? 0 : plan.box(at).top - was.top
-      if (by) scrollBy({ top: by, behavior: 'instant' })
+      if (by) shiftPage(by)
     }
     look()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the places change
