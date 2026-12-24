@@ -201,6 +201,7 @@
     "folderPartial": "{{done}} foto su {{all}} salvate in {{path}}. Alcune foto non si sono potute leggere, per esempio «{{first}}».",
     "zipDone": "ZIP creato.",
     "zipFailed": "Non è stato possibile creare lo ZIP. Con moltissime foto, copiale in una cartella o condividile.",
+    "zipFailedFolder": "Non è stato possibile creare lo ZIP. Con moltissime foto, copiale in una cartella.",
     "noFolderApi": "Questo browser non può scrivere direttamente in una cartella. Usa lo ZIP.",
     "waitFiles": "La cartella è ancora in lettura. Aspetta che tutte le foto siano aperte, poi esporta.",
     "title": "Esporta",
@@ -419,7 +420,7 @@
           {
             "id": "export-android",
             "q": "Come esporto l’album su Android?",
-            "a": "- **Come cartella:** in Chrome «Salva come cartella album» e scegli la cartella «Pictures» (Immagini).\n- **Samsung Galleria:** mostra la nuova cartella come album.\n- **Google Foto:** la mostra in «Raccolte» → «Sul dispositivo». Per un vero album: seleziona le foto → «+» → «Album».\n- **Condividi:** passa le foto ad altre app, per esempio un’app di fotolibri, in pacchetti da 10."
+            "a": "- **Come cartella:** in Chrome «Salva come cartella album» e scegli la cartella «Pictures» (Immagini).\n- **Samsung Galleria:** mostra la nuova cartella come album.\n- **Google Foto:** la mostra in «Raccolte» → «Sul dispositivo». Per un vero album: seleziona le foto → «+» → «Album».\n- **Condividi:** passa le foto ad altre app, per esempio un’app di fotolibri, in pacchetti da 10. In Chrome è possibile fino a 30 foto."
           },
           {
             "id": "export-ios",

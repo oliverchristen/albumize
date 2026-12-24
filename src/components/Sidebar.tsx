@@ -8,7 +8,7 @@ import { touchSystem } from './media'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useStored } from '../settings'
 import { useTranslation } from 'react-i18next'
-import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, safeName, sharePacket, sharePacketSize, shownPath } from '../export/export'
+import { canShareFiles, canWriteFolder, copyToFolder, downloadZip, offerShare, safeName, sharePacket, sharePacketSize, shownPath } from '../export/export'
 import type { Pipeline } from '../pipeline'
 import type { Result, Settings } from '../selection/select'
 import type { SortOrder } from '../App'
@@ -147,7 +147,7 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
     } catch (e) {
       // E.g. out of memory with a large album on a phone: the buttons must work again.
       console.warn(e)
-      end({ at: 'other', key: 'export.zipFailed', values: {} })
+      end({ at: 'other', key: folder ? 'export.zipFailedFolder' : 'export.zipFailed', values: {} })
     } finally {
       setBusy(null)
     }
@@ -180,6 +180,14 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
   const shareLabel = allShared && total
     ? t('export.shareAgain')
     : t(total > packet ? 'export.sharePart' : 'export.share', { first: from + 1, last: Math.min(total, from + packet), all: total })
+  // While the analysis runs, the album still grows to the size set: count that, so the button does not go away on its own.
+  const shareCount = running ? Math.max(total, Math.min(settings.target, maxTarget)) : total
+  const shareButton = share && offerShare(shareCount, packet, folder) && (
+    <>
+      <button type="button" className={folder ? '' : 'primary'} disabled={!total} aria-disabled={!!busy || undefined} onClick={() => { if (!busy) void toShare() }}>{shareLabel}</button>
+      {(total > packet || Math.min(settings.target, maxTarget) > packet) && <p className="note">{t('export.shareHint', { n: packet })}</p>}
+    </>
+  )
   const doneText = (text: string) => <b className="export-done">✓ {text}</b>
   /** The progress or the end of an export at its button, or null when there is none. */
   const noteAt = (at: Note['at']): ReactNode => {
@@ -301,13 +309,10 @@ export function Sidebar({ pipeline, result, settings, onSettings, sort, onToast,
             <Fixed className="note" sizes={folderSizes}>{noteAt('folder') ?? folderHint}</Fixed>
           </>
         )}
-        {share && (
-          <>
-            <button type="button" className={folder ? '' : 'primary'} disabled={!total} aria-disabled={!!busy || undefined} onClick={() => { if (!busy) void toShare() }}>{shareLabel}</button>
-            {(total > packet || Math.min(settings.target, maxTarget) > packet) && <p className="note">{t('export.shareHint', { n: packet })}</p>}
-          </>
-        )}
+        {!folder && shareButton}
         <button type="button" className={folder || share ? '' : 'primary'} disabled={!total} aria-disabled={!!busy || undefined} onClick={() => { if (!busy) void toZip() }}>{t('export.zip')}</button>
+        {/* It comes and goes with the album size: below the other buttons, so it moves none of them. */}
+        {folder && shareButton}
         {/* Below all buttons, so a long text about a problem moves none of them. */}
         <Fixed className="note" sizes={otherSizes}>{noteAt('other')}</Fixed>
         {exported && <p className="note share-prompt">{t('shareApp.prompt')} <ShareApp onToast={onToast} /></p>}
