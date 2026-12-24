@@ -7,8 +7,11 @@ import { IconCheck, IconClose, IconFullscreen, IconMarkMany } from './Icons'
 import { reasonKeys, reasonText } from './reason'
 import { Cards } from './Cards'
 import { gridLayout, groupLayout } from './cardLayout'
+import { SearchBar } from './SearchBar'
 import { Thumb } from './Thumb'
 import { prepare } from './fullImages'
+import { matching } from '../ml/searchMatch'
+import { usePhotoSearch } from './usePhotoSearch'
 import { HOLD_MS, HOLD_PX, markRange, toggleMark } from './marking'
 import { similarGroups, viewBase, viewList } from './viewList'
 
@@ -46,10 +49,30 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
   // Sorting thousands of photos takes time: only when the result changed, which it does whenever the photos did.
   // Not when only something else on the page did, such as a note that comes or goes.
   const okCount = result.ratings.size
-  const groups = useMemo(() => similarGroups(result), [result])
+  const search = usePhotoSearch()
+  const vector = search.found?.vector
+  /** Photos that fit the search, best first; undefined without a search. */
+  const hits = useMemo(() => vector && matching(photos.filter((p) => result.ratings.has(p.id)), vector), [photos, result, vector])
+  const searchable = !okCount || photos.some((p) => p.emb)
+  // With a search: the groups with at least one hit, whole, the group of the best hit first.
+  const groups = useMemo(() => {
+    const all = similarGroups(result)
+    if (!hits) return all
+    const rank = new Map(hits.map((p, i) => [p.id, i]))
+    const best = (g: Photo[]) => Math.min(...g.map((p) => rank.get(p.id) ?? Infinity))
+    return all.map((g) => ({ g, at: best(g) })).filter((x) => x.at < Infinity).sort((a, b) => a.at - b.at).map((x) => x.g)
+  }, [result, hits])
+  // The tabs count the whole views, also during a search.
+  const groupCount = useMemo(() => similarGroups(result).length, [result])
   const flat = useMemo(() => groups.flat(), [groups])
   const base = useMemo(() => (view === 'groups' ? NONE : viewBase(photos, result, view)), [photos, result, view])
-  const list = useMemo(() => (view === 'groups' ? flat : viewList(photos, result, { view, sort, cause })), [photos, result, view, sort, cause, flat])
+  const list = useMemo(() => {
+    if (view === 'groups') return flat
+    const all = viewList(photos, result, { view, sort, cause })
+    if (!hits) return all
+    const inView = new Set(all)
+    return hits.filter((p) => inView.has(p))
+  }, [photos, result, view, sort, cause, flat, hits])
   /** How many photos each reason left out, largest first. */
   const causes = useMemo(() => {
     const counts = new Map<string, number>()
@@ -111,7 +134,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
   const digits = String(photos.length).length
   const counts: Record<View, number> = {
     selected: result.selected.size,
-    groups: groups.length,
+    groups: groupCount,
     rest: okCount - result.selected.size,
     all: okCount,
   }
@@ -149,12 +172,14 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
     )
   }
 
+  // A new search starts at the top of a new list.
+  const searched = search.found?.text ?? ''
   let body
   if (view === 'groups') {
     const starts: number[] = []
     groups.reduce((n, g) => { starts.push(n); return n + g.length }, 0)
     body = groups.length
-      ? <Cards key="groups" keys={keys} layout={layout} find={find} item={(gi, style) => {
+      ? <Cards key={`groups ${searched}`} keys={keys} layout={layout} find={find} item={(gi, style) => {
         const g = groups[gi]
         return (
           <section key={g[0].id} data-key={g[0].id} className="group" style={style}>
@@ -163,7 +188,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
           </section>
         )
       }} />
-      : <div className="empty">{t('views.noGroups')}</div>
+      : <div className="empty">{t(hits ? 'search.none' : 'views.noGroups')}</div>
   } else {
     let summary = null
     if (view === 'rest' && base.length) {
@@ -184,8 +209,8 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
       <>
         {summary}
         {list.length
-          ? <Cards key={`${view} ${sort} ${cause}`} keys={keys} layout={layout} find={find} item={(i, style) => card(list[i], list, i, style)} />
-          : <div className="empty">{photos.length && !okCount ? t('views.analysing') : t('views.empty')}</div>}
+          ? <Cards key={`${view} ${sort} ${cause} ${searched}`} keys={keys} layout={layout} find={find} item={(i, style) => card(list[i], list, i, style)} />
+          : <div className="empty">{photos.length && !okCount ? t('views.analysing') : t(hits ? 'search.none' : 'views.empty')}</div>}
       </>
     )
   }
@@ -209,11 +234,12 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
           }}>{t('export.clear')}</button>
         </div>
       )}
+      <SearchBar search={search} hits={view === 'groups' ? groups.length : list.length} groups={view === 'groups'} possible={searchable} />
       <div className="toolbar">
-        <div className="sort" role="radiogroup" aria-label={t('views.sort')}>
+        <div className="sort" role="radiogroup" aria-label={t('views.sort')} aria-disabled={!!hits}>
           {(['time', 'score'] as const).map((s) => (
-            <label key={s} className={sort === s ? 'on' : ''}>
-              <input type="radio" name="sort" value={s} checked={sort === s} onChange={() => onSort(s)} />
+            <label key={s} className={sort === s && !hits ? 'on' : ''}>
+              <input type="radio" name="sort" value={s} checked={sort === s && !hits} disabled={!!hits} onChange={() => onSort(s)} />
               {t(s === 'time' ? 'views.byTime' : 'views.byScore')}
             </label>
           ))}

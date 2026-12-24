@@ -338,12 +338,12 @@
           {
             "id": "models",
             "q": "Woher kommen die KI-Modelle?",
-            "a": "Die KI läuft nur auf deinem Gerät, deine Fotos werden nie hochgeladen. Alle Modelle sind offen und frei nutzbar, auch kommerziell.\n\n- **CLIP** (ähnliche Fotos, Dokumente und Screenshots): OpenAI, 2021 mit einer Forschungsarbeit veröffentlicht, MIT-Lizenz. Gelernt an rund 400 Millionen Bild-Text-Paaren aus dem Internet. Joshua Lochner (Hugging Face) hat es für den Browser umgewandelt.\n- **DINOv2** (Serien, nur im Modus „Genau“): Meta, Apache 2.0. Erkennt Serien und Fast-Duplikate genauer als CLIP, weil es auf den Bildaufbau achtet.\n- **LAION Aesthetics Predictor** (Attraktivität): LAION, ein gemeinnütziger Verein aus Deutschland, MIT-Lizenz. Gelernt aus Bewertungen von Menschen.\n- **MediaPipe Face Landmarker** (Augen, Lächeln, Mund, Blick): Google, Apache 2.0. Misst Augen und Mund, erkennt aber nicht, wer eine Person ist.\n- **ONNX Runtime** (Rechen-Engine): Microsoft, MIT-Lizenz.\n\n**Herkunft:** CLIP und DINOv2 lädt Albumize einmalig von Hugging Face. Alles andere liefert Albumize selbst aus. Danach liegt alles im Cache des Browsers. Hugging Face sieht nur deine IP-Adresse und welche Datei geladen wird, nie ein Foto.\n\n**Schutz vor ausgetauschten Dateien:** Albumize lädt CLIP und DINOv2 in einer fest gewählten Version. Jede Datei, auch die Engine, wird mit einer SHA-256-Prüfsumme aus dem Quellcode verglichen. Stimmt sie nicht, verwendet Albumize die Datei nicht.\n\n**Grenzen:** Der Geschmack der Modelle kommt aus Internetdaten und ist eher westlich geprägt. Gesichter werden je nach Licht, Alter oder Hautfarbe unterschiedlich gut erkannt. Darum kannst du jede Wahl ändern.\n\nDer Modus „Schnell“ verwendet keine KI-Modelle."
+            "a": "Die KI läuft nur auf deinem Gerät, deine Fotos werden nie hochgeladen. Alle Modelle sind offen und frei nutzbar, auch kommerziell.\n\n- **CLIP** (ähnliche Fotos, Dokumente und Screenshots): OpenAI, 2021 mit einer Forschungsarbeit veröffentlicht, MIT-Lizenz. Gelernt an rund 400 Millionen Bild-Text-Paaren aus dem Internet. Joshua Lochner (Hugging Face) hat es für den Browser umgewandelt.\n- **DINOv2** (Serien, nur im Modus „Genau“): Meta, Apache 2.0. Erkennt Serien und Fast-Duplikate genauer als CLIP, weil es auf den Bildaufbau achtet.\n- **Mehrsprachiges CLIP-Sprachmodell** (Textsuche, erst nach deinem Ja): Sentence Transformers (Technische Universität Darmstadt), Apache 2.0. Übersetzt deinen Suchtext in die Zahlen, mit denen CLIP Fotos beschreibt.\n- **LAION Aesthetics Predictor** (Attraktivität): LAION, ein gemeinnütziger Verein aus Deutschland, MIT-Lizenz. Gelernt aus Bewertungen von Menschen.\n- **MediaPipe Face Landmarker** (Augen, Lächeln, Mund, Blick): Google, Apache 2.0. Misst Augen und Mund, erkennt aber nicht, wer eine Person ist.\n- **ONNX Runtime** (Rechen-Engine): Microsoft, MIT-Lizenz.\n\n**Herkunft:** CLIP, DINOv2 und das Sprachmodell lädt Albumize einmalig von Hugging Face. Alles andere liefert Albumize selbst aus. Danach liegt alles im Cache des Browsers. Hugging Face sieht nur deine IP-Adresse und welche Datei geladen wird, nie ein Foto.\n\n**Schutz vor ausgetauschten Dateien:** Albumize lädt diese Modelle in einer fest gewählten Version. Jede Datei, auch die Engine, wird mit einer SHA-256-Prüfsumme aus dem Quellcode verglichen. Stimmt sie nicht, verwendet Albumize die Datei nicht.\n\n**Grenzen:** Der Geschmack der Modelle kommt aus Internetdaten und ist eher westlich geprägt. Gesichter werden je nach Licht, Alter oder Hautfarbe unterschiedlich gut erkannt. Darum kannst du jede Wahl ändern.\n\nDer Modus „Schnell“ verwendet keine KI-Modelle."
           },
           {
             "id": "access",
             "q": "Kann jemand über Albumize auf meine Fotos zugreifen?",
-            "a": "Nein.\n\n- **Kein Server:** Es gibt keinen Server, der Fotos annimmt, kein Konto und keine Statistik- oder Werbe-Dienste.\n- **Nur was du wählst:** Der Browser gibt der Seite nur die Fotos und Ordner, die du selbst wählst, und nur zum Lesen. Schreiben darf sie nur in den Export-Ordner, den du wählst.\n- **Sicherheitsregel (CSP):** Die Seite darf sich nur mit Albumize selbst und mit Hugging Face (für CLIP und DINOv2) verbinden. Alle anderen Server blockiert der Browser.\n- **Offener Code:** Der ganze Quellcode ist auf GitHub und kann geprüft werden."
+            "a": "Nein.\n\n- **Kein Server:** Es gibt keinen Server, der Fotos annimmt, kein Konto und keine Statistik- oder Werbe-Dienste.\n- **Nur was du wählst:** Der Browser gibt der Seite nur die Fotos und Ordner, die du selbst wählst, und nur zum Lesen. Schreiben darf sie nur in den Export-Ordner, den du wählst.\n- **Sicherheitsregel (CSP):** Die Seite darf sich nur mit Albumize selbst und mit Hugging Face (für CLIP, DINOv2 und das Sprachmodell der Suche) verbinden. Alle anderen Server blockiert der Browser.\n- **Offener Code:** Der ganze Quellcode ist auf GitHub und kann geprüft werden."
           },
           {
             "id": "extensions",
@@ -399,6 +399,11 @@
             "id": "change-selection",
             "q": "Kann ich die Auswahl selbst ändern?",
             "a": "Ja. Tippe auf das Häkchen eines Fotos oder öffne es und wähle „Ins Album aufnehmen“ oder „Aus Album entfernen“. Albumize merkt sich deine Wahl, auch wenn du später weitermachst. „Fotos im Album“ legt fest, wie viele Fotos Albumize selbst wählt.\n\n**Mehrere auf einmal:** Halte am Handy ein Foto gedrückt und tippe weitere an, oder wähle „Mehrere wählen“. Am Computer markiert Shift+Klick alle Fotos dazwischen.\n\nJedes Foto, das du hinzufügst, macht das Album um eines grösser. Alle anderen bleiben drin."
+          },
+          {
+            "id": "search",
+            "q": "Kann ich Fotos nach ihrem Inhalt suchen?",
+            "a": "Ja. Schreib über den Fotos, was du suchst, zum Beispiel „Kinder am Strand“ oder „Sonnenuntergang“. Albumize zeigt die passenden Fotos der gewählten Ansicht, die besten zuerst. In „Nicht gewählt“ findest du so gezielt, was im Album fehlt.\n\n- **Erste Suche:** Albumize lädt einmalig ein Sprachmodell herunter (139 MB) und fragt vorher. Du kannst den Download abbrechen.\n- **Privat:** Die Suche läuft auf deinem Gerät. Fotos und Suchtexte verlassen es nicht.\n- **Grenzen:** Die Treffer sind nicht immer richtig, und einzelne Fotos fehlen. Bestimmte Personen, Namen und Orte findet die Suche nicht.\n- **Modus „Schnell“:** Hier geht die Suche nicht, weil die KI-Daten der Fotos fehlen."
           }
         ]
       },
@@ -627,5 +632,26 @@
     "exporting": "Neuladen bricht den Export ab.",
     "analysing": "Neuladen unterbricht die Analyse, danach geht sie weiter.",
     "reload": "Neu laden"
+  },
+  "search": {
+    "placeholder": "Fotos suchen",
+    "button": "Suchen",
+    "hint": "Beschreibe, was auf dem Foto ist, zum Beispiel „Kinder am Strand“.",
+    "running": "Suche läuft …",
+    "failed": "Die Suche konnte nicht laden. Prüfe die Internetverbindung und suche nochmals.",
+    "impossible": "Die Suche braucht die Genauigkeit „Ausgewogen“ oder „Genau“.",
+    "none": "Keine passenden Fotos in dieser Ansicht.",
+    "hits_zero": "Keine passenden Fotos in dieser Ansicht.",
+    "hits_one": "1 Treffer.",
+    "hits_other": "{{count}} Treffer, die besten zuerst.",
+    "groups_zero": "Keine passenden Fotos in dieser Ansicht.",
+    "groups_one": "1 Gruppe mit Treffern.",
+    "groups_other": "{{count}} Gruppen mit Treffern, die besten zuerst.",
+    "title": "Suche herunterladen",
+    "ask": "Für die erste Suche lädt Albumize einmalig ein Sprachmodell herunter ({{size}} MB). Danach geht die Suche auch ohne Internet.",
+    "private": "Deine Fotos und Suchtexte bleiben auf deinem Gerät.",
+    "progress": "{{loaded}} von {{total}} MB",
+    "download": "Herunterladen",
+    "cancel": "Abbrechen"
   }
 }

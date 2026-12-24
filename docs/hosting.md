@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Web app (static files) | Cloudflare Pages | global CDN |
 | CLIP model (about 90 MB, downloaded once per browser) | Hugging Face, fixed commit, SHA-256 checked | `Xenova/clip-vit-base-patch32` |
+| Text model of the search (139 MB, downloaded once on the first search, after a yes) | Hugging Face, fixed commit, SHA-256 checked | `sentence-transformers/clip-ViT-B-32-multilingual-v1` |
 | ONNX Runtime engine (27 MB, over the Pages limit of 25 MB per file) | This site, split into 20 MB parts, SHA-256 checked | `onnxruntime-web` |
 
 There is no server and no database. Photos never leave the visitor's device.

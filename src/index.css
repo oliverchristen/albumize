@@ -267,6 +267,16 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .tabs button { background: var(--pale); }
 .tabs button[aria-selected='true'] { background: var(--strong); color: var(--accent-ink); }
 .tabs .count { display: inline-block; font-size: 18px; line-height: 1; font-weight: 800; margin-left: 2px; font-variant-numeric: tabular-nums; text-align: left; }
+.photo-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; margin-bottom: 12px; }
+.photo-search input { min-width: 0; min-height: 46px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; }
+.photo-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.photo-search > div { grid-column: 1 / -1; }
+.search-line { margin: 0; padding: 0 4px; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
+/* Hits stand in the order of the search, so the sort order rests. */
+.sort[aria-disabled='true'] { opacity: 0.5; }
+.sort[aria-disabled='true'] :is(label, input) { cursor: default; }
+.search-load { display: grid; gap: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.search-load:not([data-on]) { visibility: hidden; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .sort { display: flex; flex: none; gap: 2px; padding: 4px; background: var(--soft); border-radius: 999px; }
 .sort label { position: relative; display: grid; place-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; font-weight: 600; white-space: nowrap; cursor: pointer; }

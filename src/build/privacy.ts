@@ -11,7 +11,7 @@ export { POLICY_PATH }
 export const POLICY_URL = Object.fromEntries(LANG_CODES.map((l) => [l, SITE_URL + POLICY_PATH[l]])) as Record<Lang, string>
 
 export const CONTACT = { name: 'Oliver Christen', email: 'albumize.ch@gmail.com' }
-const UPDATED: Record<Lang, string> = { de: '22. Dezember 2026', en: '22 December 2026', fr: '22 décembre 2026', it: '22 dicembre 2026', es: '22 de diciembre de 2026' }
+const UPDATED: Record<Lang, string> = { de: '24. Dezember 2026', en: '24 December 2026', fr: '24 décembre 2026', it: '24 dicembre 2026', es: '24 de diciembre de 2026' }
 
 const TEXT: Record<Lang, PageText> = {
   de: {
@@ -26,6 +26,7 @@ const TEXT: Record<Lang, PageText> = {
       ] },
       { h: 'KI-Modell: Hugging Face', body: [
         'In den Modi „Ausgewogen“ und „Genau“ lädt dein Browser einmalig die Bildmodelle CLIP und DINOv2 von Hugging Face (Hugging Face, Inc., USA). Im WLAN und am Computer geschieht das schon auf der Startseite, damit die Modelle bereit sind, wenn du Fotos wählst. Hugging Face sieht dabei deine IP-Adresse und welche Datei geladen wird, nie ein Foto. Im Modus „Schnell“ findet kein Abruf statt.',
+        'Die Textsuche in der Übersicht braucht zusätzlich ein Sprachmodell. Dein Browser lädt es erst bei der ersten Suche und nur, wenn du zustimmst, ebenfalls von Hugging Face. Die Suche läuft danach in deinem Browser, deine Suchtexte werden nicht gesendet.',
         'Rechtsgrundlage ist unser berechtigtes Interesse, die Funktionen der App bereitzustellen (Art. 6 Abs. 1 lit. f DSGVO). [Datenschutz bei Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Speicher in deinem Browser', body: [
@@ -54,6 +55,7 @@ const TEXT: Record<Lang, PageText> = {
       ] },
       { h: 'AI model: Hugging Face', body: [
         'In “Balanced” and “Precise” mode your browser loads the image models CLIP and DINOv2 once from Hugging Face (Hugging Face, Inc., USA). Over Wi-Fi and on a computer this already happens on the start page, so the models are ready when you choose photos. Hugging Face sees your IP address and which file is loaded, never a photo. “Fast” mode makes no such request.',
+        'The search by text in the overview also needs a language model. Your browser loads it only on the first search and only if you agree, also from Hugging Face. The search then runs in your browser; your search texts are not sent.',
         'The legal basis is our legitimate interest in providing the app’s features (Art. 6(1)(f) GDPR). [Hugging Face privacy policy](https://huggingface.co/privacy)',
       ] },
       { h: 'Storage in your browser', body: [
@@ -82,6 +84,7 @@ const TEXT: Record<Lang, PageText> = {
       ] },
       { h: 'Modèle d’IA : Hugging Face', body: [
         'En mode « Équilibré » et « Précis », ton navigateur charge une seule fois les modèles d’image CLIP et DINOv2 depuis Hugging Face (Hugging Face, Inc., États-Unis). En Wi-Fi et sur un ordinateur, cela se fait déjà sur la page d’accueil, pour que les modèles soient prêts quand tu choisis tes photos. Hugging Face voit alors ton adresse IP et quel fichier est chargé, jamais une photo. Le mode « Rapide » ne fait aucune requête de ce type.',
+        'La recherche par texte dans la vue d’ensemble a aussi besoin d’un modèle de langue. Ton navigateur le charge seulement à la première recherche et seulement si tu acceptes, également depuis Hugging Face. La recherche se fait ensuite dans ton navigateur, tes textes de recherche ne sont pas envoyés.',
         'La base légale est notre intérêt légitime à fournir les fonctions de l’application (art. 6, par. 1, let. f RGPD). [Confidentialité chez Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Stockage dans ton navigateur', body: [
@@ -110,6 +113,7 @@ const TEXT: Record<Lang, PageText> = {
       ] },
       { h: 'Modello di IA: Hugging Face', body: [
         'Nelle modalità «Bilanciata» e «Precisa» il tuo browser carica una sola volta i modelli di immagine CLIP e DINOv2 da Hugging Face (Hugging Face, Inc., USA). Con il Wi-Fi e sul computer questo avviene già sulla pagina iniziale, così i modelli sono pronti quando scegli le foto. Hugging Face vede il tuo indirizzo IP e quale file viene caricato, mai una foto. La modalità «Veloce» non fa questa richiesta.',
+        'La ricerca con testo nella panoramica richiede anche un modello linguistico. Il tuo browser lo carica solo alla prima ricerca e solo se accetti, anch’esso da Hugging Face. La ricerca avviene poi nel tuo browser, i testi cercati non vengono inviati.',
         'La base giuridica è il nostro legittimo interesse a offrire le funzioni dell’app (art. 6, par. 1, lett. f GDPR). [Privacy presso Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Memoria nel tuo browser', body: [
@@ -138,6 +142,7 @@ const TEXT: Record<Lang, PageText> = {
       ] },
       { h: 'Modelo de IA: Hugging Face', body: [
         'En los modos «Equilibrado» y «Preciso», tu navegador carga una sola vez los modelos de imagen CLIP y DINOv2 desde Hugging Face (Hugging Face, Inc., EE. UU.). Con wifi y en un ordenador, esto ocurre ya en la página de inicio, para que los modelos estén listos cuando elijas las fotos. Hugging Face ve tu dirección IP y qué archivo se carga, nunca una foto. El modo «Rápido» no hace esta petición.',
+        'La búsqueda por texto en la vista general necesita además un modelo de lenguaje. Tu navegador lo carga solo en la primera búsqueda y solo si aceptas, también desde Hugging Face. La búsqueda se hace después en tu navegador y los textos que buscas no se envían.',
         'La base jurídica es nuestro interés legítimo en ofrecer las funciones de la aplicación (art. 6.1.f RGPD). [Privacidad en Hugging Face](https://huggingface.co/privacy)',
       ] },
       { h: 'Almacenamiento en tu navegador', body: [
