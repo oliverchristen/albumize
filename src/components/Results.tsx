@@ -221,12 +221,14 @@ export function Results({ photos, result, updating, overrides, view, onView, sor
 
   return (
     <div ref={box} aria-busy={updating}>
-      <div className="tabs" role="tablist" id="views">
-        {VIEWS.map((v) => (
-          <button key={v} type="button" role="tab" className={v} aria-selected={view === v} onClick={() => onView(v)}>
-            {t(`views.${v}`)} <span className="count" style={{ minWidth: digits + 'ch' }}>{counts[v]}</span>
-          </button>
-        ))}
+      <div className="tabs" id="views">
+        <div role="tablist">
+          {VIEWS.map((v) => (
+            <button key={v} type="button" role="tab" className={v} aria-selected={view === v} onClick={() => onView(v)}>
+              <span>{t(`views.${v}`)}</span> <span className="count" style={{ minWidth: digits + 'ch' }}>{counts[v]}</span>
+            </button>
+          ))}
+        </div>
       </div>
       {overrides.size > 0 && (
         <div className="manual" role="status">

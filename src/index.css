@@ -253,11 +253,9 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 }
 .upgrade { margin-top: 10px; width: 100%; padding: 0 10px; font-size: 14px; }
 
-.tabs {
-  position: sticky; top: var(--head, 0px); z-index: 5; display: flex; gap: 6px; margin: 0 -4px 10px; padding: 8px 4px;
-  transition: top 0.2s ease; overflow-x: auto; scrollbar-width: none; background: var(--bg);
-}
-.tabs::-webkit-scrollbar { display: none; }
+.tabs { position: sticky; top: var(--head, 0px); z-index: 5; margin: 0 -4px 10px; transition: top 0.2s ease; background: var(--bg); container-type: inline-size; }
+.tabs > div { display: flex; gap: 6px; padding: 8px 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs > div::-webkit-scrollbar { display: none; }
 .tabs button { flex: none; min-height: 40px; padding: 0 14px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; white-space: nowrap; }
 /* Each view has its own colour: pale, and strong while it shows. All pairs of text and background reach 4.5:1. */
 .tabs .selected { --pale: var(--lilac); --strong: var(--accent); }
@@ -267,6 +265,11 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 .tabs button { background: var(--pale); }
 .tabs button[aria-selected='true'] { background: var(--strong); color: var(--accent-ink); }
 .tabs .count { display: inline-block; font-size: 18px; line-height: 1; font-weight: 800; margin-left: 2px; font-variant-numeric: tabular-nums; text-align: left; }
+/* Too narrow for one line in every language: the number stands above its label, so all four views show without scrolling. */
+@container (max-width: 880px) {
+  .tabs button { flex: 1 1 auto; min-width: min-content; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; padding: 8px clamp(3px, 4cqi - 9.5px, 6px) 7px; border-radius: 16px; font-size: clamp(11px, 3.6cqi, 14px); line-height: 1.15; white-space: normal; }
+  .tabs .count { order: -1; margin: 0; font-size: clamp(15px, 4.6cqi, 18px); text-align: center; }
+}
 .photo-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; margin-bottom: 12px; }
 .photo-search input { min-width: 0; min-height: 46px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; }
 .photo-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
