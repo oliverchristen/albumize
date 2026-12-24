@@ -7,6 +7,7 @@ import { IconCheck, IconClose, IconFullscreen, IconMarkMany } from './Icons'
 import { reasonKeys, reasonText } from './reason'
 import { Cards } from './Cards'
 import { gridLayout, groupLayout } from './cardLayout'
+import { playCheese } from './easterEggs'
 import { SearchBar } from './SearchBar'
 import { Thumb } from './Thumb'
 import { prepare } from './fullImages'
@@ -88,6 +89,7 @@ export function Results({ photos, result, updating, overrides, view, onView, sor
   )
   const find = useCallback((id: number) => (view === 'groups' ? groups.findIndex((g) => g.some((p) => p.id === id)) : keys.indexOf(id)), [view, groups, keys])
   const box = useRef<HTMLDivElement>(null)
+  useEffect(() => (search.cheese && box.current ? playCheese(box.current) : undefined), [search.cheese])
   // A photo whose tick was just used can leave this view, and the focus with it: the photo now in its place takes over.
   const ticked = useRef<{ id: number; index: number; byKey: boolean } | null>(null)
   useLayoutEffect(() => {

@@ -16,9 +16,10 @@ const SENTENCE: Record<Lang, (q: string) => string> = {
 /** Photos from this score on are hits. Lower finds more of them, but more wrong ones too. */
 export const MATCH = 0.05
 
-/** The texts to encode for a query. The model hardly knows the Swiss spelling "Fussball", so German "ss" also goes in as "ß". */
+/** The texts to encode for a query. The model hardly knows the Swiss spelling "Fussball", so German "ss" also goes in as "ß". It takes a lone "Essen" for the city. */
 export function searchTexts(query: string, lang: Lang): string[] {
-  const text = SENTENCE[lang](query.trim())
+  const q = query.trim()
+  const text = SENTENCE[lang](lang === 'de' && /^essen\W*$/i.test(q) ? 'Food' : q)
   return lang === 'de' && text.includes('ss') ? [text, text.replaceAll('ss', 'ß')] : [text]
 }
 

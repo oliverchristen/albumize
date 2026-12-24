@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import { isLang } from '../languages'
+import { isFood } from './easterEggs'
 import { Fixed } from './Fixed'
 import { Modal } from './Modal'
 import type { PhotoSearch } from './usePhotoSearch'
@@ -16,13 +18,15 @@ const mb = (bytes: number) => Math.round(bytes / 1e6)
 
 /** The search field over the photos, one line below it that always has its place, and the dialog for the download. */
 export function SearchBar({ search: s, hits, groups, possible }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage ?? ''
   const asking = s.state === 'ask' || s.state === 'loading'
   const texts = {
-    hint: t('search.hint'), running: t('search.running'), failed: t('search.failed'), memory: t('ml.memory'), impossible: t('search.impossible'),
+    hint: t('search.hint'), running: t('search.running'), failed: t('search.failed'), memory: t('ml.memory'), impossible: t('search.impossible'), food: t('search.food'),
   }
   const line = !possible ? texts.impossible
     : s.state === 'running' || s.state === 'failed' || s.state === 'memory' ? texts[s.state]
+    : s.found && hits && isLang(lang) && isFood(s.found.text, lang) ? texts.food
     : s.found ? t(groups ? 'search.groups' : 'search.hits', { count: hits })
     : texts.hint
   const total = mb(s.total)
