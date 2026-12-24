@@ -27,7 +27,7 @@ export function Steps({ step, onChoose, onCheck, onExport }: { step: 1 | 2 | 3; 
 }
 
 /** Phones: progress or the number chosen, and the way to export, always in reach at the bottom. */
-export function BottomBar({ pipeline, selected, onExport }: { pipeline: Pipeline; selected: number; onExport(): void }) {
+export function BottomBar({ pipeline, selected, updating, onExport }: { pipeline: Pipeline; selected: number; updating: boolean; onExport(): void }) {
   const { t } = useTranslation()
   const { running, pct, open, line } = progress(pipeline, t)
   return (
@@ -37,6 +37,8 @@ export function BottomBar({ pipeline, selected, onExport }: { pipeline: Pipeline
           ? <>{!open && <b>{pct} %</b>}<span>{line}</span><i className={`bb-bar${open ? ' open' : ''}${pipeline.paused ? '' : ' moving'}`} style={{ width: open ? '100%' : pct + '%' }} /></>
           : <><b>{selected}</b><span>{t('stats.selected')}</span></>}
       </div>
+      {/* The overview can be off the screen while the user changes a setting. The spinner keeps its place when hidden. */}
+      <span className={`spinner${updating ? ' on' : ''}`} aria-hidden="true" />
       <button type="button" className="primary" onClick={onExport}>{t('export.title')}</button>
     </div>
   )

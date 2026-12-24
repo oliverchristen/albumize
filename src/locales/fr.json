@@ -226,6 +226,7 @@
     "groupTitle": "{{count}} photos similaires",
     "noGroups": "Aucune photo similaire trouvée.",
     "empty": "Aucune photo dans cette vue.",
+    "updating": "Mise à jour de la vue d’ensemble …",
     "analysing": "Analyse en cours …",
     "open": "Ouvrir {{name}}",
     "pinIn": "gardée",

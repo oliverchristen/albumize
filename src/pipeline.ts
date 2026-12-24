@@ -186,11 +186,25 @@ export class Pipeline {
   private rating?: Promise<void>
   private rateMore = false
 
-  /** The ratings and groups of the photos; the same object until they change. */
+  /**
+   * The ratings and groups of the photos; the same object until they change. With many photos and other settings, these
+   * are the last ones until `rateWith` has made the new ones (see `outdated`).
+   */
   ratings(settings: RateSettings): Rated {
     this.rateSettings = settings
-    if (!this.rated || !sameRating(this.rated.settings, settings)) this.rated = { settings, value: rateAndGroup(this.photos, settings) }
+    if (!this.rated || (this.photos.length <= RATE_AT_ONCE && this.outdated(settings))) this.rated = { settings, value: rateAndGroup(this.photos, settings) }
     return this.rated.value
+  }
+
+  /** The ratings were made with other settings than these. */
+  outdated(settings: RateSettings): boolean {
+    return !!this.rated && !sameRating(this.rated.settings, settings)
+  }
+
+  /** Rates the photos in the background if the ratings were made with other settings. */
+  rateWith(settings: RateSettings) {
+    this.rateSettings = settings
+    if (this.outdated(settings)) this.rateAgain()
   }
 
   /** Rates the photos anew in small steps, so the page stays usable with tens of thousands of them. */
@@ -203,10 +217,11 @@ export class Pipeline {
     while (this.rateMore && !this.disposed) {
       this.rateMore = false
       const settings = this.rateSettings
-      const value = await rateInSteps(this.photos, settings, () => !this.disposed)
-      if (!value) return
-      // The user changed a setting meanwhile: these ratings are of no use.
-      if (!sameRating(settings, this.rateSettings)) { this.rateMore = true; continue }
+      const wanted = () => sameRating(settings, this.rateSettings)
+      const value = await rateInSteps(this.photos, settings, () => !this.disposed && wanted())
+      if (this.disposed) return
+      // The user changed a setting meanwhile: start again with the new one.
+      if (!value || !wanted()) { this.rateMore = true; continue }
       this.rated = { settings, value }
       this.changed()
     }

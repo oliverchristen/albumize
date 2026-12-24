@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useDeferredValue, useEffect, type MouseEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LESENEST_URL, artgraderUrl } from './otherApps'
 import { DropZone, type Origin } from './components/DropZone'
@@ -294,7 +294,13 @@ export default function App() {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` marks changes inside the pipeline
   const rated = useMemo(() => pipeline.ratings(settings), [pipeline, version, settings])
-  const result = useMemo(() => choose(rated, settings, overrides), [rated, settings, overrides])
+  useEffect(() => pipeline.rateWith(settings), [pipeline, settings])
+  // With thousands of photos the new choice takes a moment: the page first shows the changed setting and the spinner.
+  const settled = useDeferredValue(settings)
+  const { target, spread } = settled
+  const result = useMemo(() => choose(rated, { target, spread }, overrides), [rated, target, spread, overrides])
+  /** The overview still shows the choice made with the settings before. */
+  const updating = settled !== settings || pipeline.outdated(settings)
   // The album name: the user's, else the folder's (a folder's name mostly tells what is in it), else one from the
   // capture dates. A copy's own name only tells when it was made.
   const suggested = useMemo(
@@ -642,12 +648,12 @@ export default function App() {
           : (
             <div className="layout">
               <Sidebar
-                pipeline={pipeline} result={result} settings={settings} onSettings={setSettings}
+                pipeline={pipeline} result={result} updating={updating} settings={settings} onSettings={setSettings}
                 sort={sort} onToast={setToast} album={album} onRename={rename} onPause={pause} onExport={() => setAtExport(true)} onExporting={setExporting}
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
               />
               <Results
-                photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false); if (v !== view) setMarks(null) }}
+                photos={pipeline.photos} result={result} updating={updating} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false); if (v !== view) setMarks(null) }}
                 sort={sort} onSort={setSort} onOpen={(list, index) => { hintSeen('grid'); setUndo(null); setViewer(startAt(list, index)) }} onToggle={tick}
                 onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }}
                 cause={cause} onCause={setCause} onShow={showAlbum}
@@ -673,7 +679,7 @@ export default function App() {
       <PickerWait wait={wait} />
       {started && (
         <BottomBar
-          pipeline={pipeline} selected={result.selected.size} onExport={toExport}
+          pipeline={pipeline} selected={result.selected.size} updating={updating} onExport={toExport}
         />
       )}
       {viewer && (

@@ -19,6 +19,8 @@ const NONE: Photo[] = []
 interface Props {
   photos: Photo[]
   result: Result
+  /** `result` still comes from the settings before: a spinner shows until the new one is there. */
+  updating: boolean
   overrides: Map<number, Override>
   view: View
   onView(v: View): void
@@ -41,7 +43,7 @@ interface Props {
   onMove(photos: Photo[], add: boolean, byKey: boolean): void
 }
 
-export function Results({ photos, result, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause, onShow, marks, onMarks, onMove }: Props) {
+export function Results({ photos, result, updating, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause, onShow, marks, onMarks, onMove }: Props) {
   const { t } = useTranslation()
   // Sorting thousands of photos takes time: only when the result changed, which it does whenever the photos did.
   // Not when only something else on the page did, such as a note that comes or goes.
@@ -191,7 +193,7 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
   }
 
   return (
-    <div ref={box}>
+    <div ref={box} aria-busy={updating}>
       <div className="tabs" role="tablist" id="views">
         {VIEWS.map((v) => (
           <button key={v} type="button" role="tab" className={v} aria-selected={view === v} onClick={() => onView(v)}>
@@ -224,6 +226,10 @@ export function Results({ photos, result, overrides, view, onView, sort, onSort,
           </button>
         )}
         <button type="button" className="show" disabled={!result.selected.size} onClick={onShow}><IconFullscreen />{t('views.show')}</button>
+      </div>
+      {/* Always there and without height: it lies over the photos, in the middle of the window, and moves nothing. */}
+      <div className="updating-place" role="status">
+        {updating && <div className="updating"><span className="spinner" aria-hidden="true" />{t('views.updating')}</div>}
       </div>
       {body}
       {marking && (
