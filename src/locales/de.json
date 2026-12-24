@@ -404,7 +404,7 @@
           {
             "id": "search",
             "q": "Kann ich Fotos nach ihrem Inhalt suchen?",
-            "a": "Ja. Schreib über den Fotos, was du suchst, zum Beispiel „Kinder am Strand“ oder „Sonnenuntergang“. Albumize zeigt die passenden Fotos der gewählten Ansicht, die besten zuerst. In „Nicht gewählt“ findest du so gezielt, was im Album fehlt.\n\n- **Erste Suche:** Albumize lädt einmalig ein Sprachmodell herunter (139 MB) und fragt vorher. Du kannst den Download abbrechen.\n- **Privat:** Die Suche läuft auf deinem Gerät. Fotos und Suchtexte verlassen es nicht.\n- **Grenzen:** Die Treffer sind nicht immer richtig, und einzelne Fotos fehlen. Bestimmte Personen, Namen und Orte findet die Suche nicht.\n- **Modus „Schnell“:** Hier geht die Suche nicht, weil die KI-Daten der Fotos fehlen."
+            "a": "Ja. Schreib über den Fotos, was du suchst, zum Beispiel „Kinder am Strand“ oder „Sonnenuntergang“. Albumize zeigt die passenden Fotos der gewählten Ansicht, die besten zuerst. In „Nicht gewählt“ findest du so gezielt, was im Album fehlt.\n\n- **Erste Suche:** Albumize lädt einmalig ein Sprachmodell herunter (139 MB) und fragt vorher. Du kannst den Download abbrechen.\n- **Tippen genügt:** Die Suche startet danach von selbst, sobald du nicht mehr tippst.\n- **Privat:** Die Suche läuft auf deinem Gerät. Fotos und Suchtexte verlassen es nicht.\n- **Grenzen:** Die Treffer sind nicht immer richtig, und einzelne Fotos fehlen. Bestimmte Personen, Namen und Orte findet die Suche nicht.\n- **Modus „Schnell“:** Hier geht die Suche nicht, weil die KI-Daten der Fotos fehlen."
           }
         ]
       },

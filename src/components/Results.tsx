@@ -51,11 +51,11 @@ export function Results({ photos, result, updating, overrides, view, onView, sor
   // Sorting thousands of photos takes time: only when the result changed, which it does whenever the photos did.
   // Not when only something else on the page did, such as a note that comes or goes.
   const okCount = result.ratings.size
-  const search = usePhotoSearch()
+  const searchable = !okCount || photos.some((p) => p.emb)
+  const search = usePhotoSearch(searchable)
   const vector = search.found?.vector
   /** Photos that fit the search, best first; undefined without a search. */
   const hits = useMemo(() => vector && matching(photos.filter((p) => result.ratings.has(p.id)), vector), [photos, result, vector])
-  const searchable = !okCount || photos.some((p) => p.emb)
   // With a search: the groups with at least one hit, whole, the group of the best hit first.
   const groups = useMemo(() => {
     const all = similarGroups(result)
