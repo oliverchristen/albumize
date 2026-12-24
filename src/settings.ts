@@ -19,7 +19,7 @@ export function parseSettings(raw: unknown): Settings {
     typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(min, Math.round(x))) : def
   const bool = (x: unknown, def: boolean) => (typeof x === 'boolean' ? x : def)
   return {
-    target: num(v.target, 1, 100_000, d.target),
+    target: num(v.target, 0, 100_000, d.target),
     weight: num(v.weight, 0, 100, d.weight),
     similarity: num(v.similarity, 1, 5, d.similarity),
     blur: num(v.blur, 0, 4, d.blur),

@@ -134,10 +134,13 @@ export default function App() {
     }
   }, [viewerOpen, showing])
   const [toast, setToastText] = useState('')
-  // A photo just taken out of the album with its tick, with the choice it had before, for the undo note.
-  const [undo, setUndo] = useState<{ key: string, before?: Override, stay: boolean } | null>(null)
+  // The photos marked in the overview (see Results.tsx); null while the user marks none.
+  const [marks, setMarks] = useState<ReadonlySet<number> | null>(null)
+  const marking = marks !== null
+  // Photos just added or taken out, with the choice each had before, for the undo note.
+  const [undo, setUndo] = useState<{ items: [key: string, before?: Override][], text: string, stay: boolean } | null>(null)
   const undoLatest = useRef(() => {})
-  // After an undo, the focus goes to this photo's tick.
+  // After an undo, the focus goes to this photo's tick ('' after several photos: to the tabs).
   const undone = useRef<string | null>(null)
   // A new note replaces the undo note.
   const setToast = (m: string) => { setUndo(null); setToastText(m) }
@@ -248,9 +251,15 @@ export default function App() {
     return () => { document.removeEventListener('keydown', key); clearTimeout(h) }
   }, [undo])
   useEffect(() => {
+    if (!marking || viewerOpen) return
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setMarks(null) }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [marking, viewerOpen])
+  useEffect(() => {
     const key = undone.current
     undone.current = null
-    if (undo || !key) return
+    if (undo || key === null) return
     const id = pipeline.photos.find((p) => p.key === key)?.id
     const tick = document.querySelector<HTMLElement>(`[data-photo="${id}"] .tick`)
     if (tick) tick.focus()
@@ -377,6 +386,7 @@ export default function App() {
     pipeline.dispose()
     releaseTab()
     setUndo(null)
+    setMarks(null)
     setPipeline(new Pipeline())
     setViewer(null)
     setOpening(undefined)
@@ -518,6 +528,8 @@ export default function App() {
     setPipeline(next)
     setMode('precise')
     setViewer(null)
+    // The photos get new ids.
+    setMarks(null)
   }
 
   const toggle = (p: Photo) => {
@@ -531,18 +543,30 @@ export default function App() {
     const inAlbum = result.selected.has(p.id)
     toggle(p)
     hintSeen('grid')
-    if (inAlbum) { setToastText(''); setUndo({ key: p.key, before: choices.get(p.key), stay: byKey }) } else setUndo(null)
+    if (inAlbum) { setToastText(''); setUndo({ items: [[p.key, choices.get(p.key)]], text: t('views.removed'), stay: byKey }) } else setUndo(null)
   }
-  const undoRemove = () => {
-    if (!undo) return
-    undone.current = undo.key
+  /** Adds the marked photos to the album, which grows by them, or takes them out. */
+  const move = (photos: Photo[], add: boolean, byKey: boolean) => {
+    setAtExport(false)
     const next = new Map(choices)
-    if (undo.before) next.set(undo.key, undo.before)
-    else next.delete(undo.key)
+    for (const p of photos) next.set(p.key, add ? 'extra' : 'out')
+    setChoices(next)
+    setMarks(null)
+    setToastText('')
+    setUndo({ items: photos.map((p) => [p.key, choices.get(p.key)]), text: t(add ? 'views.addedMany' : 'views.removedMany', { count: photos.length }), stay: byKey })
+  }
+  const undoChange = () => {
+    if (!undo) return
+    undone.current = undo.items.length === 1 ? undo.items[0][0] : ''
+    const next = new Map(choices)
+    for (const [key, before] of undo.items) {
+      if (before) next.set(key, before)
+      else next.delete(key)
+    }
     setChoices(next)
     setUndo(null)
   }
-  useEffect(() => { undoLatest.current = undoRemove })
+  useEffect(() => { undoLatest.current = undoChange })
   const automatic = (p: Photo) => {
     const next = new Map(choices)
     next.delete(p.key)
@@ -551,11 +575,11 @@ export default function App() {
 
   // The note on a new version shows everywhere, also in the photo view, and says what a reload would cost now. Only
   // short notes and the question for access to the folder come before it.
-  const showNewVersion = newVersion && !toast && !undo && !opening && !access
+  const showNewVersion = newVersion && !toast && !undo && !opening && !access && !marking
   const reloadCost: ReloadCost | undefined = !started ? undefined
     : exporting ? 'exporting' : !albumId ? 'pickAgain' : pipeline.finished || pipeline.paused ? undefined : 'analysing'
   // Both float at the same place. The note comes first: the hint stays until the user has done what it tells.
-  const showGridHint = gridHint && !showNewVersion && started && !viewer && !toast && !undo && pipeline.photos.some(hasResult)
+  const showGridHint = gridHint && !showNewVersion && started && !viewer && !marking && !toast && !undo && pipeline.photos.some(hasResult)
   /** The last choices are saved with a delay (see above): save them first. */
   const reload = async () => {
     if (started && !otherTab) await saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count).catch(() => {})
@@ -614,10 +638,11 @@ export default function App() {
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
               />
               <Results
-                photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false) }}
+                photos={pipeline.photos} result={result} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false); if (v !== view) setMarks(null) }}
                 sort={sort} onSort={setSort} onOpen={(list, index) => { hintSeen('grid'); setUndo(null); setViewer(startAt(list, index)) }} onToggle={tick}
                 onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }}
                 cause={cause} onCause={setCause} onShow={showAlbum}
+                marks={marks} onMarks={(m) => { if (m && !marks) setUndo(null); setMarks(m) }} onMove={move}
               />
             </div>
           )}
@@ -656,7 +681,7 @@ export default function App() {
       {/* The region is always there: screen readers only announce changes inside a region they know. */}
       <div role="status">
         {undo
-          ? <div className="toast undo"><span>{t('views.removed')}</span><button type="button" aria-keyshortcuts="Control+Z Meta+Z" title={`${t('views.undo')} (Ctrl+Z)`} onClick={undoRemove}>{t('views.undo')}</button></div>
+          ? <div className="toast undo"><span>{undo.text}</span><button type="button" aria-keyshortcuts="Control+Z Meta+Z" title={`${t('views.undo')} (Ctrl+Z)`} onClick={undoChange}>{t('views.undo')}</button></div>
           : toast && <div className="toast">{toast}</div>}
       </div>
       <div role="status">
