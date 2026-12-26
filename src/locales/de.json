@@ -90,7 +90,7 @@
     "macHow": "So wählst du Fotos aus der Fotos-App",
     "macSteps": [
       "Klicke auf „Fotos wählen“. Scrolle im Fenster in der Seitenleiste nach unten zu „Medien“ und klicke auf „Fotos“.",
-      "Klicke mit gedrückter ⌘-Taste auf jedes gewünschte Foto, dann auf „Öffnen“.",
+      "Klicke mit gedrückter ⌘-Taste auf jedes gewünschte Foto, dann unten rechts auf „Hochladen“ (Safari) oder „Öffnen“ (andere Browser). Auch bei „Hochladen“ bleiben die Fotos auf deinem Mac.",
       "Fehlt „Fotos“ oder fehlen Bilder? Markiere sie in der Fotos-App, wähle „Ablage“ → „Exportieren“ und ziehe die exportierten Dateien hierher.",
       "Fotos vom iPhone sind oft HEIC. Das öffnet nur Safari. Für Chrome, Edge und Firefox exportiere sie als JPEG."
     ],
@@ -491,7 +491,7 @@
           {
             "id": "mac-photos",
             "q": "Wie wähle ich auf dem Mac einzelne Fotos aus der Fotos-App?",
-            "a": "Klicke auf „Fotos wählen“, nicht auf „Ordner wählen“. Ein Ordner kommt immer als Ganzes.\n\n1. Klicke auf „Fotos wählen“. Scrolle im Fenster in der Seitenleiste nach unten zu „Medien“ und klicke auf „Fotos“.\n2. Klicke mit gedrückter ⌘-Taste auf jedes gewünschte Foto, dann auf „Öffnen“.\n3. Fehlt „Fotos“ oder fehlen Bilder? Markiere sie in der Fotos-App, wähle „Ablage“ → „Exportieren“ und ziehe die exportierten Dateien hierher.\n4. Fotos vom iPhone sind oft HEIC. Das öffnet nur Safari. Für Chrome, Edge und Firefox exportiere sie als JPEG."
+            "a": "Klicke auf „Fotos wählen“, nicht auf „Ordner wählen“. Ein Ordner kommt immer als Ganzes.\n\n1. Klicke auf „Fotos wählen“. Scrolle im Fenster in der Seitenleiste nach unten zu „Medien“ und klicke auf „Fotos“.\n2. Klicke mit gedrückter ⌘-Taste auf jedes gewünschte Foto, dann unten rechts auf „Hochladen“ (Safari) oder „Öffnen“ (andere Browser). Auch bei „Hochladen“ bleiben die Fotos auf deinem Mac.\n3. Fehlt „Fotos“ oder fehlen Bilder? Markiere sie in der Fotos-App, wähle „Ablage“ → „Exportieren“ und ziehe die exportierten Dateien hierher.\n4. Fotos vom iPhone sind oft HEIC. Das öffnet nur Safari. Für Chrome, Edge und Firefox exportiere sie als JPEG."
           },
           {
             "id": "system-files",

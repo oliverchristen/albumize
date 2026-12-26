@@ -90,7 +90,7 @@
     "macHow": "How to choose photos from the Photos app",
     "macSteps": [
       "Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.",
-      "Hold ⌘ and click each photo you want, then click “Open”.",
+      "Hold ⌘ and click each photo you want, then click “Upload” (Safari) or “Open” (other browsers) at the bottom right. Even with “Upload”, the photos stay on your Mac.",
       "“Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.",
       "iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG."
     ],
@@ -491,7 +491,7 @@
           {
             "id": "mac-photos",
             "q": "How do I choose single photos from the Photos app on a Mac?",
-            "a": "Click “Choose photos”, not “Choose folder”. A folder always comes as a whole.\n\n1. Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.\n2. Hold ⌘ and click each photo you want, then click “Open”.\n3. “Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.\n4. iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG."
+            "a": "Click “Choose photos”, not “Choose folder”. A folder always comes as a whole.\n\n1. Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.\n2. Hold ⌘ and click each photo you want, then click “Upload” (Safari) or “Open” (other browsers) at the bottom right. Even with “Upload”, the photos stay on your Mac.\n3. “Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.\n4. iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG."
           },
           {
             "id": "system-files",
