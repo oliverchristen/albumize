@@ -10,9 +10,11 @@ import { DropOverlay } from './DropOverlay'
 import { drawn, usePageDrop } from './usePageDrop'
 import { PickGuide } from './PickGuide'
 import { PickerWait } from './PickerWait'
+import { PeriodPicker } from './PeriodPicker'
 import { usePickerWait } from './usePickerWait'
 import { watchPicker } from './watchPicker'
 import { policyUrl } from '../i18n'
+import { folderPhotos, MANY } from '../period'
 import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 import { claimShared, hasShared, takeShared } from '../share'
@@ -103,6 +105,14 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
     void keepAlbum(images, name, (dir) => onOrigin({ dir, copy: true }), again).catch((e) => console.warn('Could not keep a copy', e))
   }
   const size = (b: number) => b >= 1e9 ? `${(b / 1e9).toLocaleString(i18n.language, { maximumFractionDigits: 1 })} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`
+  /** The photos of a large folder wait here while the user chooses a period. */
+  const [period, setPeriod] = useState<{ library: boolean; photos: File[] } | null>(null)
+  /** Opens the files of a folder picked in Safari or Firefox. */
+  const openFolder = (files: File[]) => {
+    // The folder's name is the first part of each file's path inside it.
+    onSource(files[0]?.webkitRelativePath.split('/')[0] ?? '')
+    onFiles(files)
+  }
   const dirInput = useRef<HTMLInputElement>(null)
   const filesRef = useRef<HTMLInputElement>(null)
   // Also when the list changes while the start page shows, e.g. a copy started from the overview gets listed.
@@ -260,7 +270,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   if (opening) return <div className="loading" role="status"><span className="spinner" aria-hidden="true" />{t('drop.opening')}</div>
   return (
     <>
-      <DropOverlay state={drag} text={t('drop.release')} taking={taking} />
+      <DropOverlay start state={drag} text={t('drop.release')} taking={taking} />
       <section className="hero">
         <div className="hero-text">
           <h1>{t('drop.headline')}</h1>
@@ -340,10 +350,10 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
                 <input ref={dirInput} type="file" multiple {...{ webkitdirectory: '' }} onClick={waitForPicker} onChange={(e) => {
                   setLoading(false)
                   const files = [...(e.target.files ?? [])]
-                  // The folder's name is the first part of each file's path inside it.
-                  onSource(files[0]?.webkitRelativePath.split('/')[0] ?? '')
-                  onFiles(files)
                   e.target.value = ''
+                  const { library, photos } = folderPhotos(files)
+                  if (photos.length && (library || photos.length >= MANY)) setPeriod({ library, photos })
+                  else openFolder(files)
                 }} />
               </label>
             )}
@@ -390,6 +400,13 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               {mac && <div className="how">{macSteps}</div>}
               <div className="confirm"><button type="button" className="primary" onClick={() => setNothing(false)}>{t('drop.nothingOk')}</button></div>
             </Modal>
+          )}
+          {period && (
+            <PeriodPicker
+              {...period} onCancel={() => setPeriod(null)}
+              // A period of the library is no folder that could be picked again: kept as a copy, like single photos.
+              onOpen={(photos) => { setPeriod(null); if (period.library) void pickFiles(photos); else openFolder(photos) }}
+            />
           )}
           <PickerWait wait={wait} />
           {(loading || receiving) && (
