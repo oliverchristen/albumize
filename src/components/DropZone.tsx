@@ -8,6 +8,7 @@ import { IconCheck, IconCode, IconFullscreen, IconLock, IconNoUser, IconOffline,
 import { isTouch, touchSystem } from './media'
 import { PickerWait } from './PickerWait'
 import { usePickerWait } from './usePickerWait'
+import { watchPicker } from './watchPicker'
 import { policyUrl } from '../i18n'
 import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
@@ -127,18 +128,11 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
    * iPhone and iPad work differently, see `usePickerWait`.
    */
   const wait = usePickerWait()
+  const unwatch = useRef<() => void>(undefined)
   const waitForPicker = (e: MouseEvent<HTMLInputElement>) => {
     if (wait.ios) { wait.open(e); return }
-    const input = e.currentTarget
-    let timer = 0
-    const stop = () => { window.clearTimeout(timer); setLoading(false) }
-    const back = () => {
-      setLoading(true)
-      timer = window.setTimeout(stop, 60_000)
-      input.addEventListener('cancel', stop, { once: true })
-    }
-    // Focus moves away when the picker opens; listen only after that, so this click's own focus does not count.
-    window.setTimeout(() => window.addEventListener('focus', back, { once: true }), 300)
+    unwatch.current?.()
+    unwatch.current = watchPicker(e.currentTarget, window, setLoading)
   }
   const read = async (go: () => Promise<number | null>) => {
     setReading('')
