@@ -102,9 +102,9 @@
     "preparingHint": "Si son muchas, tarda un momento. Deja abierta la página.",
     "preparingLong": "¿Tarda demasiado? Haz clic aquí y elige las fotos con el botón.",
     "preparingHintMac": "Albumize espera a que tu Mac entregue los archivos y no puede acelerarlo. Las fotos que solo están en iCloud se tienen que descargar primero.",
-    "preparingLongMac": "Con muchas fotos es mejor así: expórtalas en la app Fotos («Archivo» → «Exportar») a una carpeta nueva. Allí ves el progreso. Luego arrastra la carpeta aquí desde el Finder. Un clic cierra este aviso.",
+    "preparingLongMac": "Con muchas fotos, así es más rápido: haz clic aquí, luego en «Elegir carpeta», y toma la fototeca. Después eliges el período.",
     "titleMac": "Arrastra aquí fotos o una carpeta desde el Finder",
-    "macMany": "¿Muchas fotos en la app Fotos? Expórtalas primero a una carpeta («Archivo» → «Exportar») y arrastra la carpeta aquí. Arrastradas directamente, muchas fotos tardan varios minutos.",
+    "macMany": "¿Muchas fotos de la app Fotos? Haz clic en «Elegir carpeta» y toma la fototeca. Después eliges el período. Arrastradas directamente, muchas fotos tardan varios minutos.",
     "noFiles": "Tu navegador no recibe archivos aquí",
     "macManyOther": "¿Fotos de la app Fotos? Expórtalas primero como JPEG a una carpeta («Archivo» → «Exportar») y arrastra la carpeta aquí desde el Finder. Directamente desde la app Fotos, en este navegador a menudo no funciona."
   },
@@ -509,7 +509,7 @@
           {
             "id": "mac-photos",
             "q": "¿Cómo elijo fotos sueltas de la app Fotos en el Mac?",
-            "a": "Haz clic en «Elegir fotos», no en «Elegir carpeta». Una carpeta siempre se toma entera.\n\n1. Haz clic en «Elegir fotos». En la barra lateral de la ventana, baja hasta «Contenido multimedia» y haz clic en «Fotos».\n2. Mantén pulsada ⌘ y haz clic en cada foto que quieras; luego abajo a la derecha en «Subir» (Safari) o «Abrir» (otros navegadores). También con «Subir» las fotos se quedan en tu Mac.\n3. ¿Falta «Fotos» o faltan imágenes? Selecciónalas en la app Fotos, elige «Archivo» → «Exportar» y arrastra aquí los archivos exportados.\n4. Las fotos del iPhone suelen ser HEIC. Solo Safari las abre. Para Chrome, Edge y Firefox, expórtalas como JPEG.\n\n¿Muchas fotos en la app Fotos? Expórtalas primero a una carpeta («Archivo» → «Exportar») y arrastra la carpeta aquí. Arrastradas directamente, muchas fotos tardan varios minutos."
+            "a": "Haz clic en «Elegir fotos», no en «Elegir carpeta». Una carpeta siempre se toma entera.\n\n1. Haz clic en «Elegir fotos». En la barra lateral de la ventana, baja hasta «Contenido multimedia» y haz clic en «Fotos».\n2. Mantén pulsada ⌘ y haz clic en cada foto que quieras; luego abajo a la derecha en «Subir» (Safari) o «Abrir» (otros navegadores). También con «Subir» las fotos se quedan en tu Mac.\n3. ¿Falta «Fotos» o faltan imágenes? Selecciónalas en la app Fotos, elige «Archivo» → «Exportar» y arrastra aquí los archivos exportados.\n4. Las fotos del iPhone suelen ser HEIC. Solo Safari las abre. Para Chrome, Edge y Firefox, expórtalas como JPEG.\n\n**En Safari:** ¿Muchas fotos de la app Fotos? Haz clic en «Elegir carpeta» y toma la fototeca. Después eliges el período. Arrastradas directamente, muchas fotos tardan varios minutos.\n\n**En Chrome, Edge y Firefox:** ¿Fotos de la app Fotos? Expórtalas primero como JPEG a una carpeta («Archivo» → «Exportar») y arrastra la carpeta aquí desde el Finder. Directamente desde la app Fotos, en este navegador a menudo no funciona."
           },
           {
             "id": "system-files",
@@ -701,6 +701,18 @@
     "private": "Tus fotos y los textos que buscas se quedan en tu dispositivo.",
     "progress": "{{loaded}} de {{total}} MB",
     "download": "Descargar",
+    "cancel": "Cancelar"
+  },
+  "period": {
+    "title": "¿Qué período?",
+    "reading": "Leyendo las fechas de captura: {{done}} de {{all}}",
+    "span": "Fotos del {{from}} al {{to}}",
+    "from": "Desde",
+    "to": "Hasta",
+    "chosen": "Fotos elegidas:",
+    "hint": "Sin fechas, Albumize abre todas las fotos.",
+    "hintLibrary": "Sin fechas, Albumize abre todas las fotos. Faltan las fotos que solo están en iCloud. Puede haber fotos ocultas o eliminadas hace poco.",
+    "open": "Abrir",
     "cancel": "Cancelar"
   }
 }
