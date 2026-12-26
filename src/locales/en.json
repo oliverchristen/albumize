@@ -101,7 +101,9 @@
     "preparingHintMac": "Albumize waits until your Mac hands over the files and cannot speed this up. Your Mac first has to download photos that are only in iCloud.",
     "preparingLongMac": "With many photos, this works better: export them in the Photos app (“File” → “Export”) into a new folder. You see the progress there. Then drag the folder here from the Finder. A click closes this note.",
     "titleMac": "Drag photos or a folder here from the Finder",
-    "macMany": "Many photos in the Photos app? First export them into a folder there (“File” → “Export”) and drag the folder here. Dragged directly, many photos take several minutes."
+    "macMany": "Many photos in the Photos app? First export them into a folder there (“File” → “Export”) and drag the folder here. Dragged directly, many photos take several minutes.",
+    "noFiles": "Your browser gets no files here",
+    "macManyOther": "Photos from the Photos app? First export them there as JPEG into a folder (“File” → “Export”) and drag the folder here from the Finder. Straight from the Photos app, it often does not work in this browser."
   },
   "stats": {
     "analysis": "Progress of the analysis",

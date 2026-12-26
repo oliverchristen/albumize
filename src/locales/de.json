@@ -101,7 +101,9 @@
     "preparingHintMac": "Albumize wartet, bis dein Mac die Dateien übergibt, und kann das nicht beschleunigen. Fotos, die nur in iCloud liegen, muss der Mac zuerst laden.",
     "preparingLongMac": "Bei vielen Fotos geht es so besser: Exportiere sie in der Fotos-App („Ablage“ → „Exportieren“) in einen neuen Ordner. Dort siehst du den Fortschritt. Zieh dann den Ordner aus dem Finder hierher. Ein Klick schliesst diese Anzeige.",
     "titleMac": "Zieh Fotos oder einen Ordner aus dem Finder hierher",
-    "macMany": "Viele Fotos in der Fotos-App? Exportiere sie dort zuerst in einen Ordner („Ablage“ → „Exportieren“) und zieh den Ordner hierher. Direkt gezogen brauchen viele Fotos mehrere Minuten."
+    "macMany": "Viele Fotos in der Fotos-App? Exportiere sie dort zuerst in einen Ordner („Ablage“ → „Exportieren“) und zieh den Ordner hierher. Direkt gezogen brauchen viele Fotos mehrere Minuten.",
+    "noFiles": "Dein Browser bekommt hier keine Dateien",
+    "macManyOther": "Fotos aus der Fotos-App? Exportiere sie dort zuerst als JPEG in einen Ordner („Ablage“ → „Exportieren“) und zieh den Ordner aus dem Finder hierher. Direkt aus der Fotos-App klappt es in diesem Browser oft nicht."
   },
   "stats": {
     "analysis": "Fortschritt der Analyse",

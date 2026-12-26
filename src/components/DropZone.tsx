@@ -5,7 +5,7 @@ import { Faq } from './Faq'
 import { Modal } from './Modal'
 import { canPickFolder, mayRead, pickFolder, readable, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
 import { IconCheck, IconCode, IconDrop, IconFullscreen, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
-import { isMac, isTouch, touchSystem } from './media'
+import { isMac, isTouch, macMany, touchSystem } from './media'
 import { DropOverlay } from './DropOverlay'
 import { drawn, usePageDrop } from './usePageDrop'
 import { PickGuide } from './PickGuide'
@@ -356,7 +356,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
                 <input type="file" multiple onClick={waitForPicker} onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
               </label>
             )}
-            {mac && <p className="drop-note">{t('drop.macMany')}</p>}
+            {mac && <p className="drop-note">{t(macMany())}</p>}
           </div>
           {mac && (
             <details className="how">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconDrop } from './Icons'
-import { isMac } from './media'
+import { isMac, macMany } from './media'
 import type { DragState } from './usePageDrop'
 
 interface Props {
@@ -48,11 +48,16 @@ export function DropOverlay({ state, text, taking }: Props) {
             {/* Always there, so the lines above keep their place. */}
             <span className="more" aria-hidden="true">{taking ? taking.toLocaleString(i18n.language) : '\u00a0'}</span>
           </>
-        ) : state === 'preparing' ? <Preparing /> : (
+        ) : state === 'preparing' ? <Preparing /> : state === 'noFiles' ? (
+          <>
+            <IconDrop /><b>{t('drop.noFiles')}</b>
+            <p>{t(isMac() ? macMany() : 'drop.preparingLong')}</p>
+          </>
+        ) : (
           <>
             <IconDrop /><b>{text}</b>
             {/* Before letting go: afterwards the user already waits. */}
-            {isMac() && <p>{t('drop.macMany')}</p>}
+            {isMac() && <p>{t(macMany())}</p>}
           </>
         )}
       </div>
