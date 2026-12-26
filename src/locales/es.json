@@ -111,7 +111,9 @@
     "single": "Solo ha llegado 1 foto",
     "singleHint": "¿Querías varias? Mantén pulsada ⇧ o ⌘ hasta que vuelva Albumize. Si la sueltas antes, tu Mac entrega solo 1 foto.",
     "singleOpen": "Abrir 1 foto",
-    "singleAgain": "Elegir de nuevo"
+    "singleAgain": "Elegir de nuevo",
+    "noOriginals": "No se han encontrado fotos originales",
+    "noOriginalsWhy": "La selección no contiene fotos originales que el navegador pueda leer. Quizá solo están en iCloud, o el Mac no da acceso al navegador."
   },
   "stats": {
     "analysis": "Progreso del análisis",

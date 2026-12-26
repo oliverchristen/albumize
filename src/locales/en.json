@@ -108,7 +108,9 @@
     "single": "Only 1 photo arrived",
     "singleHint": "Did you want several? Keep ⇧ or ⌘ held until Albumize is back. If you let go earlier, your Mac hands over only 1 photo.",
     "singleOpen": "Open 1 photo",
-    "singleAgain": "Choose again"
+    "singleAgain": "Choose again",
+    "noOriginals": "No original photos found",
+    "noOriginalsWhy": "The selection has no original photos that the browser can read. Maybe they are only in iCloud, or the Mac gives the browser no access."
   },
   "stats": {
     "analysis": "Progress of the analysis",

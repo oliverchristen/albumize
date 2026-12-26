@@ -14,7 +14,7 @@ import { PeriodPicker } from './PeriodPicker'
 import { usePickerWait } from './usePickerWait'
 import { watchPicker } from './watchPicker'
 import { policyUrl } from '../i18n'
-import { folderPhotos, MANY } from '../period'
+import { askPeriod, folderPhotos } from '../period'
 import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
 import { claimShared, hasShared, takeShared } from '../share'
@@ -109,6 +109,8 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   const size = (b: number) => b >= 1e9 ? `${(b / 1e9).toLocaleString(i18n.language, { maximumFractionDigits: 1 })} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`
   /** The photos of a large folder wait here while the user chooses a period. */
   const [period, setPeriod] = useState<{ library: boolean; photos: File[] } | null>(null)
+  /** The Photos library, or nothing at all, came without a single original photo. */
+  const [noOriginals, setNoOriginals] = useState(false)
   /** Opens the files of a folder picked in Safari or Firefox. */
   const openFolder = (files: File[]) => {
     // The folder's name is the first part of each file's path inside it.
@@ -359,8 +361,10 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
                   setLoading(false)
                   const files = [...(e.target.files ?? [])]
                   e.target.value = ''
-                  const { library, photos } = folderPhotos(files)
-                  if (photos.length && (library || photos.length >= MANY)) setPeriod({ library, photos })
+                  const found = folderPhotos(files)
+                  if (askPeriod(found)) setPeriod(found)
+                  // Without originals only small previews are left: better to say why than to open those.
+                  else if (found.library || !files.length) setNoOriginals(true)
                   else openFolder(files)
                 }} />
               </label>
@@ -419,11 +423,18 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               </div>
             </Modal>
           )}
+          {noOriginals && (
+            <Modal title={t('drop.noOriginals')} onCancel={() => setNoOriginals(false)}>
+              <span>{t('drop.noOriginalsWhy')}</span>
+              {mac && <span>{t('drop.macManyOther')}</span>}
+              <div className="confirm"><button type="button" className="primary" onClick={() => setNoOriginals(false)}>{t('drop.nothingOk')}</button></div>
+            </Modal>
+          )}
           {period && (
             <PeriodPicker
               {...period} onCancel={() => setPeriod(null)}
-              // A period of the library is no folder that could be picked again: kept as a copy, like single photos.
-              onOpen={(photos) => { setPeriod(null); if (period.library) void pickFiles(photos); else openFolder(photos) }}
+              // Photos of the library or without a folder could not be picked again: kept as a copy, like single photos.
+              onOpen={(photos) => { setPeriod(null); if (period.library || !photos[0].webkitRelativePath) void pickFiles(photos); else openFolder(photos) }}
             />
           )}
           <PickerWait wait={wait} />

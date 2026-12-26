@@ -111,7 +111,9 @@
     "single": "Une seule photo est arrivée",
     "singleHint": "Tu en voulais plusieurs ? Garde ⇧ ou ⌘ enfoncée jusqu’au retour d’Albumize. Si tu la relâches avant, ton Mac ne transmet qu’une photo.",
     "singleOpen": "Ouvrir 1 photo",
-    "singleAgain": "Choisir à nouveau"
+    "singleAgain": "Choisir à nouveau",
+    "noOriginals": "Aucune photo originale trouvée",
+    "noOriginalsWhy": "La sélection ne contient aucune photo originale lisible par le navigateur. Elles sont peut-être seulement dans iCloud, ou le Mac ne donne pas l’accès au navigateur."
   },
   "stats": {
     "analysis": "Progression de l’analyse",
