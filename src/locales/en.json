@@ -103,6 +103,7 @@
     "preparingHintMac": "Albumize waits until your Mac hands over the files and cannot speed this up. Your Mac first has to download photos that are only in iCloud.",
     "titleMac": "Drag photos or a folder here from the Finder",
     "macPick": "From the Photos app: click “Choose photos”, then “Media” → “Photos” on the left of the window. Several photos? Keep ⇧ or ⌘ held until Albumize is back. Otherwise only 1 photo arrives.",
+    "macPeriod": "Many photos? Without holding a key: “Choose folder” → “Pictures” → “Photos Library”. Then choose “From” and “To”.",
     "noFiles": "Your browser gets no files here",
     "single": "Only 1 photo arrived",
     "singleHint": "Did you want several? Keep ⇧ or ⌘ held until Albumize is back. If you let go earlier, your Mac hands over only 1 photo.",

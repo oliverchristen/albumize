@@ -103,6 +103,7 @@
     "preparingHintMac": "Albumize wartet, bis dein Mac die Dateien übergibt, und kann das nicht beschleunigen. Fotos, die nur in iCloud liegen, muss der Mac zuerst laden.",
     "titleMac": "Zieh Fotos oder einen Ordner aus dem Finder hierher",
     "macPick": "Aus der Fotos-App: Klicke auf „Fotos wählen“, dann im Fenster links auf „Medien“ → „Fotos“. Mehrere Fotos? Halte ⇧ oder ⌘ gedrückt, bis Albumize wieder erscheint. Sonst kommt nur 1 Foto an.",
+    "macPeriod": "Viele Fotos? Ohne Taste geht es so: „Ordner wählen“ → „Bilder“ → „Fotos-Mediathek“ (oder „Photos Library“). Danach wählst du „Von“ und „Bis“.",
     "noFiles": "Dein Browser bekommt hier keine Dateien",
     "single": "Nur 1 Foto angekommen",
     "singleHint": "Wolltest du mehrere? Halte die ⇧- oder ⌘-Taste gedrückt, bis Albumize wieder erscheint. Lässt du sie früher los, übergibt dein Mac nur 1 Foto.",

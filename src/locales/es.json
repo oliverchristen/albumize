@@ -106,6 +106,7 @@
     "preparingHintMac": "Albumize espera a que tu Mac entregue los archivos y no puede acelerarlo. Las fotos que solo están en iCloud se tienen que descargar primero.",
     "titleMac": "Arrastra aquí fotos o una carpeta desde el Finder",
     "macPick": "Desde la app Fotos: haz clic en «Elegir fotos» y luego, a la izquierda de la ventana, en «Contenido multimedia» → «Fotos». ¿Varias fotos? Mantén pulsada ⇧ o ⌘ hasta que vuelva Albumize. Si no, solo llega 1 foto.",
+    "macPeriod": "¿Muchas fotos? Sin mantener una tecla: «Elegir carpeta» → «Imágenes» → «Fototeca» (o «Photos Library»). Después elige «Desde» y «Hasta».",
     "noFiles": "Tu navegador no recibe archivos aquí",
     "single": "Solo ha llegado 1 foto",
     "singleHint": "¿Querías varias? Mantén pulsada ⇧ o ⌘ hasta que vuelva Albumize. Si la sueltas antes, tu Mac entrega solo 1 foto.",
