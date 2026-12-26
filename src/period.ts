@@ -2,14 +2,14 @@ import { exifTime, isHeif } from './analysis/exif'
 import { isImageFile } from './copies'
 
 /** A folder with at least this many photos may hold years: then the user can choose a period first. */
-const MANY = 1000
+export const MANY = 1000
 
 /** So many photos without a folder: chosen together in the media list of the Mac's file window. */
 const MANY_LOOSE = 100
 
-/** True when the user should choose a period before these photos open. */
-export function askPeriod({ library, photos }: { library: boolean; photos: File[] }): boolean {
-  return photos.length > 0 && (library || photos.length >= MANY || (photos.length >= MANY_LOOSE && !photos[0].webkitRelativePath))
+/** True when the user should choose a period before these photos open; `loose` is the limit for photos without a folder. */
+export function askPeriod({ library, photos }: { library: boolean; photos: File[] }, loose = MANY_LOOSE): boolean {
+  return photos.length > 0 && (library || photos.length >= MANY || (photos.length >= loose && !photos[0].webkitRelativePath))
 }
 
 /**
