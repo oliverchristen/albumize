@@ -102,7 +102,9 @@
     "preparingHint": "Si son muchas, tarda un momento. Deja abierta la página.",
     "preparingLong": "¿Tarda demasiado? Haz clic aquí y elige las fotos con el botón.",
     "preparingHintMac": "Albumize espera a que tu Mac entregue los archivos y no puede acelerarlo. Las fotos que solo están en iCloud se tienen que descargar primero.",
-    "preparingLongMac": "Con muchas fotos es mejor así: expórtalas en la app Fotos («Archivo» → «Exportar») a una carpeta nueva. Allí ves el progreso. Luego arrastra la carpeta aquí desde el Finder. Un clic cierra este aviso."
+    "preparingLongMac": "Con muchas fotos es mejor así: expórtalas en la app Fotos («Archivo» → «Exportar») a una carpeta nueva. Allí ves el progreso. Luego arrastra la carpeta aquí desde el Finder. Un clic cierra este aviso.",
+    "titleMac": "Arrastra aquí fotos o una carpeta desde el Finder",
+    "macMany": "¿Muchas fotos en la app Fotos? Expórtalas primero a una carpeta («Archivo» → «Exportar») y arrastra la carpeta aquí. Arrastradas directamente, muchas fotos tardan varios minutos."
   },
   "stats": {
     "analysis": "Progreso del análisis",
@@ -505,7 +507,7 @@
           {
             "id": "mac-photos",
             "q": "¿Cómo elijo fotos sueltas de la app Fotos en el Mac?",
-            "a": "Haz clic en «Elegir fotos», no en «Elegir carpeta». Una carpeta siempre se toma entera.\n\n1. Haz clic en «Elegir fotos». En la barra lateral de la ventana, baja hasta «Contenido multimedia» y haz clic en «Fotos».\n2. Mantén pulsada ⌘ y haz clic en cada foto que quieras; luego abajo a la derecha en «Subir» (Safari) o «Abrir» (otros navegadores). También con «Subir» las fotos se quedan en tu Mac.\n3. ¿Falta «Fotos» o faltan imágenes? Selecciónalas en la app Fotos, elige «Archivo» → «Exportar» y arrastra aquí los archivos exportados.\n4. Las fotos del iPhone suelen ser HEIC. Solo Safari las abre. Para Chrome, Edge y Firefox, expórtalas como JPEG."
+            "a": "Haz clic en «Elegir fotos», no en «Elegir carpeta». Una carpeta siempre se toma entera.\n\n1. Haz clic en «Elegir fotos». En la barra lateral de la ventana, baja hasta «Contenido multimedia» y haz clic en «Fotos».\n2. Mantén pulsada ⌘ y haz clic en cada foto que quieras; luego abajo a la derecha en «Subir» (Safari) o «Abrir» (otros navegadores). También con «Subir» las fotos se quedan en tu Mac.\n3. ¿Falta «Fotos» o faltan imágenes? Selecciónalas en la app Fotos, elige «Archivo» → «Exportar» y arrastra aquí los archivos exportados.\n4. Las fotos del iPhone suelen ser HEIC. Solo Safari las abre. Para Chrome, Edge y Firefox, expórtalas como JPEG.\n\n¿Muchas fotos en la app Fotos? Expórtalas primero a una carpeta («Archivo» → «Exportar») y arrastra la carpeta aquí. Arrastradas directamente, muchas fotos tardan varios minutos."
           },
           {
             "id": "system-files",

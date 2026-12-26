@@ -102,7 +102,9 @@
     "preparingHint": "S’il y en a beaucoup, cela prend un moment. Laisse la page ouverte.",
     "preparingLong": "C’est trop long ? Clique ici et choisis les photos avec le bouton.",
     "preparingHintMac": "Albumize attend que ton Mac transmette les fichiers et ne peut pas accélérer cela. Les photos qui sont seulement dans iCloud doivent d’abord être téléchargées.",
-    "preparingLongMac": "Avec beaucoup de photos, voici un meilleur moyen : exporte-les dans l’app Photos (« Fichier » → « Exporter ») vers un nouveau dossier. Tu y vois la progression. Glisse ensuite le dossier ici depuis le Finder. Un clic ferme ce message."
+    "preparingLongMac": "Avec beaucoup de photos, voici un meilleur moyen : exporte-les dans l’app Photos (« Fichier » → « Exporter ») vers un nouveau dossier. Tu y vois la progression. Glisse ensuite le dossier ici depuis le Finder. Un clic ferme ce message.",
+    "titleMac": "Glisse ici des photos ou un dossier depuis le Finder",
+    "macMany": "Beaucoup de photos dans l’app Photos ? Exporte-les d’abord dans un dossier (« Fichier » → « Exporter ») et glisse le dossier ici. Glissées directement, beaucoup de photos prennent plusieurs minutes."
   },
   "stats": {
     "analysis": "Progression de l’analyse",
@@ -505,7 +507,7 @@
           {
             "id": "mac-photos",
             "q": "Comment choisir quelques photos de l’app Photos sur Mac ?",
-            "a": "Clique sur « Choisir des photos », pas sur « Choisir un dossier ». Un dossier est toujours pris en entier.\n\n1. Clique sur « Choisir des photos ». Dans la barre latérale de la fenêtre, descends jusqu’à « Multimédia » et clique sur « Photos ».\n2. Maintiens ⌘ et clique sur chaque photo voulue, puis en bas à droite sur « Importer » (Safari) ou « Ouvrir » (autres navigateurs). Dans les deux cas, les photos restent sur ton Mac.\n3. « Photos » ou des images manquent ? Sélectionne-les dans l’app Photos, choisis « Fichier » → « Exporter » et glisse les fichiers exportés ici.\n4. Les photos d’iPhone sont souvent en HEIC. Seul Safari les ouvre. Pour Chrome, Edge et Firefox, exporte-les en JPEG."
+            "a": "Clique sur « Choisir des photos », pas sur « Choisir un dossier ». Un dossier est toujours pris en entier.\n\n1. Clique sur « Choisir des photos ». Dans la barre latérale de la fenêtre, descends jusqu’à « Multimédia » et clique sur « Photos ».\n2. Maintiens ⌘ et clique sur chaque photo voulue, puis en bas à droite sur « Importer » (Safari) ou « Ouvrir » (autres navigateurs). Dans les deux cas, les photos restent sur ton Mac.\n3. « Photos » ou des images manquent ? Sélectionne-les dans l’app Photos, choisis « Fichier » → « Exporter » et glisse les fichiers exportés ici.\n4. Les photos d’iPhone sont souvent en HEIC. Seul Safari les ouvre. Pour Chrome, Edge et Firefox, exporte-les en JPEG.\n\nBeaucoup de photos dans l’app Photos ? Exporte-les d’abord dans un dossier (« Fichier » → « Exporter ») et glisse le dossier ici. Glissées directement, beaucoup de photos prennent plusieurs minutes."
           },
           {
             "id": "system-files",

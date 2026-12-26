@@ -329,7 +329,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
             <p className="hint">{t(`mode.${mode}Hint`)}</p>
           </fieldset>
           <div className={'pick' + (touch ? ' touch' : ' drop-box')}>
-            {!touch && <p className="drop-title"><IconDrop /><b>{t('drop.title')}</b></p>}
+            {!touch && <p className="drop-title"><IconDrop /><b>{t(mac ? 'drop.titleMac' : 'drop.title')}</b></p>}
             {mac && pickPhotos}
             {folderPicker && (
               <button type="button" className={mac ? 'light' : 'primary'} onClick={() => void chooseFolder()}>{t('drop.folder')}</button>
@@ -356,6 +356,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
                 <input type="file" multiple onClick={waitForPicker} onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
               </label>
             )}
+            {mac && <p className="drop-note">{t('drop.macMany')}</p>}
           </div>
           {mac && (
             <details className="how">
