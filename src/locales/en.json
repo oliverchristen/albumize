@@ -34,11 +34,11 @@
     "reading": "Reading the folder … {{count}} photos found",
     "readFailed": "The folder could not be read: {{error}}",
     "cloud": "From the cloud",
-    "manyHow": "How to select many photos quickly",
-    "manySteps": [
-      "Tap “Choose photos”, then “Photo Library”.",
-      "Pinch the grid smaller with two fingers to see more photos at once.",
-      "Swipe sideways across the photos with one finger, then down, without lifting it. At the bottom edge the list keeps scrolling.",
+    "guideTitle": "How to choose your holiday photos",
+    "guidePlace": "Italy",
+    "guideSteps": [
+      "After “Choose photos”, tap “Photo Library” and search for a place or month, for example “{{place}}” or “{{month}}”.",
+      "Tap the photos. Faster: swipe sideways across them with one finger, then down, without lifting it.",
       "Tap “Add” or ✓ at the top right."
     ],
     "cloudHow": "How to get photos from Drive or OneDrive",

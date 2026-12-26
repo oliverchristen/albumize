@@ -35,11 +35,11 @@
     "reading": "Leyendo la carpeta … {{count}} fotos encontradas",
     "readFailed": "No se ha podido leer la carpeta: {{error}}",
     "cloud": "Desde la nube",
-    "manyHow": "Cómo seleccionar muchas fotos rápido",
-    "manySteps": [
-      "Toca «Elegir fotos» y luego «Fototeca».",
-      "Junta dos dedos sobre la cuadrícula para ver más fotos a la vez.",
-      "Desliza un dedo de lado sobre las fotos y luego hacia abajo, sin levantarlo. En el borde inferior, la lista sigue avanzando.",
+    "guideTitle": "Cómo elegir las fotos de tus vacaciones",
+    "guidePlace": "Italia",
+    "guideSteps": [
+      "Después de «Elegir fotos», toca «Fototeca» y busca un lugar o un mes, por ejemplo «{{place}}» o «{{month}}».",
+      "Toca las fotos. Más rápido: desliza un dedo de lado sobre ellas y luego hacia abajo, sin levantarlo.",
       "Toca «Añadir» o ✓ arriba a la derecha."
     ],
     "cloudHow": "Cómo traer fotos de Drive u OneDrive",

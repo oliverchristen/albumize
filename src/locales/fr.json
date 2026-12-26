@@ -35,12 +35,12 @@
     "reading": "Lecture du dossier … {{count}} photos trouvées",
     "readFailed": "Le dossier n’a pas pu être lu : {{error}}",
     "cloud": "Depuis le cloud",
-    "manyHow": "Comment sélectionner vite beaucoup de photos",
-    "manySteps": [
-      "Touche « Choisir des photos », puis « Photothèque ».",
-      "Pince la grille avec deux doigts pour voir plus de photos à la fois.",
-      "Glisse un doigt sur les photos vers le côté, puis vers le bas, sans le lever. Au bord inférieur, la liste continue de défiler.",
-      "Touche « Ajouter » ou ✓ en haut à droite."
+    "guideTitle": "Comment choisir tes photos de vacances",
+    "guidePlace": "Italie",
+    "guideSteps": [
+      "Après « Choisir des photos », touche « Photothèque » et cherche un lieu ou un mois, par exemple « {{place}} » ou « {{month}} ».",
+      "Touche les photos. Plus rapide : glisse un doigt dessus vers le côté, puis vers le bas, sans le lever.",
+      "Touche « Ajouter » ou ✓ en haut à droite."
     ],
     "cloudHow": "Comment prendre des photos dans Drive ou OneDrive",
     "cloudStepsAndroid": [

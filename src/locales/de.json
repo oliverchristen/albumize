@@ -34,11 +34,11 @@
     "reading": "Ordner wird gelesen … {{count}} Fotos gefunden",
     "readFailed": "Der Ordner konnte nicht gelesen werden: {{error}}",
     "cloud": "Aus der Cloud",
-    "manyHow": "So wählst du schnell viele Fotos",
-    "manySteps": [
-      "Tippe auf „Fotos wählen“, dann auf „Fotomediathek“.",
-      "Ziehe die Übersicht mit zwei Fingern kleiner, dann siehst du mehr Fotos auf einmal.",
-      "Wische mit einem Finger seitwärts über die Fotos und dann nach unten, ohne loszulassen. Am unteren Rand läuft die Liste weiter.",
+    "guideTitle": "So wählst du deine Ferienfotos",
+    "guidePlace": "Italien",
+    "guideSteps": [
+      "Tippe nach „Fotos wählen“ auf „Fotomediathek“ und suche nach Ort oder Monat, zum Beispiel „{{place}}“ oder „{{month}}“.",
+      "Tippe auf die Fotos. Schneller: Wische mit einem Finger seitwärts darüber und dann nach unten, ohne loszulassen.",
       "Tippe oben rechts auf „Hinzufügen“ oder ✓."
     ],
     "cloudHow": "So holst du Fotos aus Drive oder OneDrive",

@@ -8,6 +8,7 @@ import { IconCheck, IconCode, IconDrop, IconFullscreen, IconLock, IconNoUser, Ic
 import { isMac, isTouch, touchSystem } from './media'
 import { DropOverlay } from './DropOverlay'
 import { usePageDrop } from './usePageDrop'
+import { PickGuide } from './PickGuide'
 import { PickerWait } from './PickerWait'
 import { usePickerWait } from './usePickerWait'
 import { watchPicker } from './watchPicker'
@@ -360,13 +361,8 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               {macSteps}
             </details>
           )}
+          {system === 'ios' && <PickGuide />}
           {system === 'ios' && <p className="hint">{t('drop.waitIos')}</p>}
-          {system === 'ios' && (
-            <details className="how">
-              <summary>{t('drop.manyHow')}</summary>
-              <ol>{(t('drop.manySteps', { returnObjects: true }) as string[]).map((x) => <li key={x}>{x}</li>)}</ol>
-            </details>
-          )}
           {touch && system !== 'other' && (
             <details className="how">
               <summary>{t('drop.cloudHow')}</summary>
