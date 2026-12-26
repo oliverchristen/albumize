@@ -96,7 +96,10 @@
     ],
     "taking": "Fotos werden übernommen …",
     "preparing": "Dein Browser bereitet die Fotos vor …",
-    "preparingHint": "Bei vielen Fotos dauert das einen Moment. Lass die Seite offen."
+    "preparingHint": "Bei vielen Fotos dauert das einen Moment. Lass die Seite offen.",
+    "preparingLong": "Dauert es zu lange? Klicke hier und wähle die Fotos mit dem Knopf aus.",
+    "preparingHintMac": "Albumize wartet, bis dein Mac die Dateien übergibt, und kann das nicht beschleunigen. Fotos, die nur in iCloud liegen, muss der Mac zuerst laden.",
+    "preparingLongMac": "Bei vielen Fotos geht es so besser: Exportiere sie in der Fotos-App („Ablage“ → „Exportieren“) in einen neuen Ordner. Dort siehst du den Fortschritt. Zieh dann den Ordner aus dem Finder hierher. Ein Klick schliesst diese Anzeige."
   },
   "stats": {
     "analysis": "Fortschritt der Analyse",
