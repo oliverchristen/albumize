@@ -13,7 +13,7 @@
     "menu": "Menu"
   },
   "drop": {
-    "title": "Trascina qui le foto o scegli una cartella",
+    "title": "Trascina qui le foto o una cartella",
     "folder": "Scegli cartella",
     "files": "Scegli singole foto",
     "formats": "JPEG, PNG e WebP. HEIC (iPhone) solo in Safari. Ideale in Chrome o Edge su computer.",
@@ -79,7 +79,24 @@
       "Il codice sorgente è aperto (AGPL). Chiunque può verificare cosa fa Albumize."
     ],
     "privacyLink": "Informativa sulla privacy",
-    "trustOffline": "Anche offline"
+    "trustOffline": "Anche offline",
+    "release": "Rilascia per aprire le foto",
+    "releaseMore": "Rilascia per aggiungere le foto",
+    "added_one": "1 foto aggiunta.",
+    "addedOnce_one": "1 foto aggiunta. Resta solo finché non chiudi Albumize.",
+    "added_many": "{{count}} foto aggiunte.",
+    "addedOnce_many": "{{count}} foto aggiunte. Restano solo finché non chiudi Albumize.",
+    "added_other": "{{count}} foto aggiunte.",
+    "addedOnce_other": "{{count}} foto aggiunte. Restano solo finché non chiudi Albumize.",
+    "droppedNothing": "In questi file non c’era nessuna foto. Trascina qui delle foto o una cartella di foto.",
+    "droppedNothingMac": "Il browser non ha ricevuto nessuna foto. Dall’app Foto si fa così:",
+    "macHow": "Come scegliere foto dall’app Foto",
+    "macSteps": [
+      "Fai clic su «Scegli foto». Nella barra laterale della finestra scorri in basso fino a «Multimedia» e fai clic su «Foto».",
+      "Tieni premuto ⌘ e fai clic su ogni foto che vuoi, poi su «Apri».",
+      "Manca «Foto» o mancano immagini? Selezionale nell’app Foto, scegli «File» → «Esporta» e trascina qui i file esportati.",
+      "Le foto dell’iPhone sono spesso in HEIC. Le apre solo Safari. Per Chrome, Edge e Firefox esportale in JPEG."
+    ]
   },
   "stats": {
     "analysis": "Avanzamento dell’analisi",
@@ -478,6 +495,11 @@
             "id": "share-photos",
             "q": "Posso condividere foto con Albumize da un’altra app?",
             "a": "Sì, su Android, se Albumize è installato come app. Scegli le foto nella galleria o in Google Foto, tocca «Condividi» e scegli Albumize. L’analisi parte subito.\n\n- **iPhone e iPad:** iOS non lo permette alle app web. Scegli le foto in Albumize con «Scegli foto».\n- **Luogo:** Android lo rimuove anche quando condividi."
+          },
+          {
+            "id": "mac-photos",
+            "q": "Come scelgo singole foto dall’app Foto sul Mac?",
+            "a": "Fai clic su «Scegli foto», non su «Scegli cartella». Una cartella arriva sempre intera.\n\n1. Fai clic su «Scegli foto». Nella barra laterale della finestra scorri in basso fino a «Multimedia» e fai clic su «Foto».\n2. Tieni premuto ⌘ e fai clic su ogni foto che vuoi, poi su «Apri».\n3. Manca «Foto» o mancano immagini? Selezionale nell’app Foto, scegli «File» → «Esporta» e trascina qui i file esportati.\n4. Le foto dell’iPhone sono spesso in HEIC. Le apre solo Safari. Per Chrome, Edge e Firefox esportale in JPEG."
           },
           {
             "id": "system-files",

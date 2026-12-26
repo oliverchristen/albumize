@@ -28,7 +28,7 @@ import { hasFile, hasResult, type Photo } from './analysis/types'
 import { clearAll, dedupeCopies, folderId, listedCopies, onFoldersChanged, loadSession, nameFolder, pruneLater, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
 import { addCopies, pruneOrphanCopies, readCopies } from './copies'
 import { dropOldest, noRepick } from './keepAlbum'
-import { mayRead, readFolder, type DirEntry } from './components/drop'
+import { mayRead, readFolder, type DirEntry, type Dropped } from './components/drop'
 import { depth, keepScroll, loadSpot, parsePlace, photoId, placeHash, saveSpot, scrollToSpot, startPlace, withHash } from './place'
 import { viewList } from './components/viewList'
 import { Hint } from './components/Hint'
@@ -37,6 +37,8 @@ import { useNewVersion } from './newVersion'
 import { NewVersion, type ReloadCost } from './components/NewVersion'
 import { isTouch } from './components/media'
 import { PickerWait } from './components/PickerWait'
+import { DropOverlay } from './components/DropOverlay'
+import { usePageDrop } from './components/usePageDrop'
 import { usePickerWait } from './components/usePickerWait'
 import { suggestName } from './albumName'
 
@@ -365,6 +367,19 @@ export default function App() {
     }
   }
 
+  /** Photos or folders dropped on the overview: added like "More photos". */
+  const dropMore = async (dropped: Dropped) => {
+    const p = pipeline.current()
+    const files = await dropped.files()
+    const q = p.current()
+    if (q.closed) return
+    const before = q.photos.length
+    addMore(files)
+    const count = q.photos.length - before
+    // An opened folder lists only its own photos on the next visit.
+    if (count) setToast(t(origin && !origin.copy ? 'drop.addedOnce' : 'drop.added', { count }))
+  }
+
   /** "Read folder again" in the menu: takes in photos put into the folder since; photos analysed before come from storage. */
   const rescan = async () => {
     if (!origin) return
@@ -378,7 +393,8 @@ export default function App() {
       const n = await (origin.copy ? readCopies : readFolder)(origin.dir, (batch) => { const q = p.current(); if (!q.closed) added += q.add(batch) }, { known, onListed: (paths) => { listed = new Set(paths) } })
       const q = p.current()
       if (listed) q.drop(q.photos.filter((x) => x.source && !listed!.has(x.source.path)).map((x) => x.key))
-      void rememberFolder(origin.dir, n, origin.copy, false, folderFiles(q))
+      // Without photos dropped in from elsewhere: they are not in the folder.
+      void rememberFolder(origin.dir, n, origin.copy, false, folderFiles(q).filter((x) => origin.copy || x.source))
       setToast(t('app.rescanned', { count: added }))
     } catch (e) {
       setToast(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
@@ -601,8 +617,10 @@ export default function App() {
     location.reload()
   }
 
+  const over = usePageDrop(started && !viewer ? (dropped) => void dropMore(dropped).catch((e) => setToast(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))) : undefined)
   return (
     <>
+      {over && <DropOverlay text={t('drop.releaseMore')} />}
       <header ref={header} className={started ? 'top started' : 'top'}>
         <a className="brand" href="./" onClick={(e) => { e.preventDefault(); home() }}><Logo /> {t('app.title')}</a>
         <Steps step={!started && !opening ? 1 : atExport ? 3 : 2} onChoose={home} onCheck={toCheck} onExport={toExport} />

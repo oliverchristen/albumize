@@ -9,6 +9,8 @@ export const Logo = () => (
 <path d="M248 330q8-60 40-92" fill="none" stroke="#15142a" strokeWidth="8"/><ellipse cx="292" cy="232" rx="36" ry="18" fill="#15142a"/>
 <circle cx="256" cy="372" r="18" fill="#b3a5f6"/><path d="M247 372l6 6 12-13" fill="none" stroke="#15142a" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg>
 )
+/** A photo that comes in: for drag and drop. */
+export const IconDrop = () => <svg {...base}><path d="M12 3v11M8 10l4 4 4-4" /><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" /></svg>
 export const IconSharp = () => <svg {...base}><circle cx="12" cy="12" r="3" /><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /></svg>
 export const IconSimilar = () => <svg {...base}><rect x="3" y="7" width="12" height="12" rx="2" /><path d="M9 3h10a2 2 0 0 1 2 2v10" /></svg>
 export const IconSpark = () => <svg {...base}><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z" /></svg>
