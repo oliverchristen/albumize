@@ -91,6 +91,7 @@
     "macSteps": [
       "Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.",
       "Hold ⌘ and click each photo you want, then click “Upload” (Safari) or “Open” (other browsers) at the bottom right. Even with “Upload”, the photos stay on your Mac.",
+      "Many photos in a row: click the first one, then hold ⇧ and click the last one. Keep the key held until Albumize is back. Otherwise only 1 photo arrives.",
       "“Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.",
       "iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG."
     ],
@@ -103,7 +104,11 @@
     "titleMac": "Drag photos or a folder here from the Finder",
     "macMany": "Many photos from the Photos app? Click “Choose folder” and take the Photos library. Then you choose the period. Dragged directly, many photos take several minutes.",
     "noFiles": "Your browser gets no files here",
-    "macManyOther": "Photos from the Photos app? First export them there as JPEG into a folder (“File” → “Export”) and drag the folder here from the Finder. Straight from the Photos app, it often does not work in this browser."
+    "macManyOther": "Photos from the Photos app? First export them there as JPEG into a folder (“File” → “Export”) and drag the folder here from the Finder. Straight from the Photos app, it often does not work in this browser.",
+    "single": "Only 1 photo arrived",
+    "singleHint": "Did you want several? Keep ⇧ or ⌘ held until Albumize is back. If you let go earlier, your Mac hands over only 1 photo.",
+    "singleOpen": "Open 1 photo",
+    "singleAgain": "Choose again"
   },
   "stats": {
     "analysis": "Progress of the analysis",
@@ -498,7 +503,7 @@
           {
             "id": "mac-photos",
             "q": "How do I choose single photos from the Photos app on a Mac?",
-            "a": "Click “Choose photos”, not “Choose folder”. A folder always comes as a whole.\n\n1. Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.\n2. Hold ⌘ and click each photo you want, then click “Upload” (Safari) or “Open” (other browsers) at the bottom right. Even with “Upload”, the photos stay on your Mac.\n3. “Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.\n4. iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG.\n\n**In Safari:** Many photos from the Photos app? Click “Choose folder” and take the Photos library. Then you choose the period. Dragged directly, many photos take several minutes.\n\n**In Chrome, Edge and Firefox:** Photos from the Photos app? First export them there as JPEG into a folder (“File” → “Export”) and drag the folder here from the Finder. Straight from the Photos app, it often does not work in this browser."
+            "a": "**Single photos:**\n\n1. Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.\n2. Hold ⌘ and click each photo you want, then click “Upload” (Safari) or “Open” (other browsers) at the bottom right. Even with “Upload”, the photos stay on your Mac.\n3. Many photos in a row: click the first one, then hold ⇧ and click the last one. Keep the key held until Albumize is back. Otherwise only 1 photo arrives.\n4. “Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.\n5. iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG.\n\n**In Safari:** Many photos from the Photos app? Click “Choose folder” and take the Photos library. Then you choose the period. Dragged directly, many photos take several minutes.\n\n**In Chrome, Edge and Firefox:** Photos from the Photos app? First export them there as JPEG into a folder (“File” → “Export”) and drag the folder here from the Finder. Straight from the Photos app, it often does not work in this browser."
           },
           {
             "id": "system-files",
