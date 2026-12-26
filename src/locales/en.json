@@ -12,7 +12,7 @@
     "menu": "Menu"
   },
   "drop": {
-    "title": "Drag photos or a folder here",
+    "title": "Or drag photos or a folder here",
     "folder": "Choose folder",
     "files": "Choose single photos",
     "formats": "JPEG, PNG and WebP. HEIC (iPhone) only in Safari. Works best in Chrome or Edge on a computer.",
@@ -30,7 +30,7 @@
     "titleTouch": "Choose photos for your album",
     "filesTouch": "Choose photos",
     "headline": "The best photos for your album, picked from hundreds.",
-    "lead": "Sharp, well exposed, eyes open and no duplicates. To show after the holidays or for a photo book. Your photos stay on your device; everything runs in the browser.",
+    "lead": "Albumize sorts out blurred and duplicate photos. Your photos stay on your device.",
     "reading": "Reading the folder … {{count}} photos found",
     "readFailed": "The folder could not be read: {{error}}",
     "cloud": "From the cloud",
@@ -101,7 +101,7 @@
     "preparingHint": "With many photos this takes a moment. Leave the page open.",
     "preparingLong": "Taking too long? Click here and choose the photos with the button.",
     "preparingHintMac": "Albumize waits until your Mac hands over the files and cannot speed this up. Your Mac first has to download photos that are only in iCloud.",
-    "titleMac": "Drag photos or a folder here from the Finder",
+    "titleMac": "Or drag photos or a folder here from the Finder",
     "macPick": "From the Photos app: click “Choose photos”, then “Media” → “Photos” on the left of the window. Several photos? Keep ⇧ or ⌘ held until Albumize is back. Otherwise only 1 photo arrives.",
     "macPeriod": "Many photos? Without holding a key: “Choose folder” → “Pictures” → “Photos Library”. Then choose “From” and “To”.",
     "noFiles": "Your browser gets no files here",
@@ -110,7 +110,10 @@
     "singleOpen": "Open 1 photo",
     "singleAgain": "Choose again",
     "noOriginals": "No original photos found",
-    "noOriginalsWhy": "The selection has no original photos that the browser can read. Maybe they are only in iCloud, or the Mac gives the browser no access."
+    "noOriginalsWhy": "The selection has no original photos that the browser can read. Maybe they are only in iCloud, or the Mac gives the browser no access.",
+    "help": "Help with choosing",
+    "macPickShort": "On the left of the window: “Media” → “Photos”. Several photos? Keep ⇧ or ⌘ held until Albumize is back.",
+    "macPeriodShort": "Many photos? “Pictures” → “Photos Library”, then choose “From” and “To”."
   },
   "stats": {
     "analysis": "Progress of the analysis",
@@ -605,7 +608,10 @@
     "precise": "Precise",
     "fastHint": "Simple measures only: sharpness, exposure, colour. Similar photos only when nearly identical. Much faster, no download.",
     "balancedHint": "Similar photos and aesthetics (CLIP, LAION), without closed-eye detection. A little faster than “Precise”. One-time download of about 120 MB.",
-    "preciseHint": "Everything: similar photos and aesthetics, plus closed eyes and smiles. Slowest. One-time download of about 155 MB."
+    "preciseHint": "Everything: similar photos and aesthetics, plus closed eyes and smiles. Slowest. One-time download of about 155 MB.",
+    "fastShort": "Accuracy: Fast, no download",
+    "balancedShort": "Accuracy: Balanced, about 120 MB once",
+    "preciseShort": "Accuracy: Precise, about 155 MB once"
   },
   "steps": {
     "choose": "Choose",

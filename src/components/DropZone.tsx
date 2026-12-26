@@ -367,7 +367,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
           {system === 'ios' && <PickGuide />}
           {system === 'ios' && <p className="hint">{t('drop.waitIos')}</p>}
           <details className="how">
-            <summary>{t(mac ? 'drop.macHow' : touch ? 'drop.cloudHow' : 'drop.help')}</summary>
+            <summary>{t(mac ? 'drop.macHow' : touch && system !== 'other' ? 'drop.cloudHow' : 'drop.help')}</summary>
             {mac && macSteps}
             {touch && system !== 'ios' && (
               // Without an image type, Android opens its file picker, which includes Drive and OneDrive, not the photo picker.
@@ -386,17 +386,17 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
           <details className="how mode">
             <summary>{t(`mode.${mode}Short`)}</summary>
             <fieldset>
-            <legend className="sr-only">{t('mode.title')}</legend>
-            <div className="mode-options">
-              {MODES.map((m) => (
-                <label key={m} className={mode === m ? 'on' : ''}>
-                  <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => onMode(m)} />
-                  {t(`mode.${m}`)}
-                </label>
-              ))}
-            </div>
-            <p className="hint">{t(`mode.${mode}Hint`)}</p>
-          </fieldset>
+              <legend className="sr-only">{t('mode.title')}</legend>
+              <div className="mode-options">
+                {MODES.map((m) => (
+                  <label key={m} className={mode === m ? 'on' : ''}>
+                    <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => onMode(m)} />
+                    {t(`mode.${m}`)}
+                  </label>
+                ))}
+              </div>
+              <p className="hint">{t(`mode.${mode}Hint`)}</p>
+            </fieldset>
           </details>
           {reading && <p className="hint" role="status">{reading}</p>}
           {ask && (

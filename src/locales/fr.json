@@ -13,7 +13,7 @@
     "menu": "Menu"
   },
   "drop": {
-    "title": "Glisse des photos ou un dossier ici",
+    "title": "Ou glisse des photos ou un dossier ici",
     "folder": "Choisir un dossier",
     "files": "Choisir des photos",
     "formats": "JPEG, PNG et WebP. HEIC (iPhone) seulement dans Safari. Idéal dans Chrome ou Edge sur ordinateur.",
@@ -31,7 +31,7 @@
     "titleTouch": "Choisis des photos pour ton album",
     "filesTouch": "Choisir des photos",
     "headline": "Les plus belles photos pour ton album, choisies parmi des centaines.",
-    "lead": "Nettes, bien exposées, yeux ouverts et sans doublons. À montrer après les vacances ou pour un livre photo. Tes photos restent sur ton appareil, tout se passe dans le navigateur.",
+    "lead": "Albumize écarte les photos floues et les doublons. Tes photos restent sur ton appareil.",
     "reading": "Lecture du dossier … {{count}} photos trouvées",
     "readFailed": "Le dossier n’a pas pu être lu : {{error}}",
     "cloud": "Depuis le cloud",
@@ -104,7 +104,7 @@
     "preparingHint": "S’il y en a beaucoup, cela prend un moment. Laisse la page ouverte.",
     "preparingLong": "C’est trop long ? Clique ici et choisis les photos avec le bouton.",
     "preparingHintMac": "Albumize attend que ton Mac transmette les fichiers et ne peut pas accélérer cela. Les photos qui sont seulement dans iCloud doivent d’abord être téléchargées.",
-    "titleMac": "Glisse ici des photos ou un dossier depuis le Finder",
+    "titleMac": "Ou glisse ici des photos ou un dossier depuis le Finder",
     "macPick": "Depuis l’app Photos : clique sur « Choisir des photos », puis à gauche de la fenêtre sur « Multimédia » → « Photos ». Plusieurs photos ? Garde ⇧ ou ⌘ enfoncée jusqu’au retour d’Albumize. Sinon, une seule photo arrive.",
     "macPeriod": "Beaucoup de photos ? Sans touche enfoncée : « Choisir un dossier » → « Images » → « Photothèque » (ou « Photos Library »). Ensuite, choisis « Du » et « Au ».",
     "noFiles": "Ton navigateur ne reçoit aucun fichier ici",
@@ -113,7 +113,10 @@
     "singleOpen": "Ouvrir 1 photo",
     "singleAgain": "Choisir à nouveau",
     "noOriginals": "Aucune photo originale trouvée",
-    "noOriginalsWhy": "La sélection ne contient aucune photo originale lisible par le navigateur. Elles sont peut-être seulement dans iCloud, ou le Mac ne donne pas l’accès au navigateur."
+    "noOriginalsWhy": "La sélection ne contient aucune photo originale lisible par le navigateur. Elles sont peut-être seulement dans iCloud, ou le Mac ne donne pas l’accès au navigateur.",
+    "help": "Aide pour choisir",
+    "macPickShort": "À gauche de la fenêtre : « Multimédia » → « Photos ». Plusieurs photos ? Garde ⇧ ou ⌘ enfoncée jusqu’au retour d’Albumize.",
+    "macPeriodShort": "Beaucoup de photos ? « Images » → « Photothèque », puis choisis « Du » et « Au »."
   },
   "stats": {
     "analysis": "Progression de l’analyse",
@@ -616,7 +619,10 @@
     "precise": "Précis",
     "fastHint": "Seulement des mesures simples : netteté, exposition, couleurs. Photos similaires seulement si presque identiques. Bien plus rapide, sans téléchargement.",
     "balancedHint": "Photos similaires et esthétique (CLIP, LAION), sans détection des yeux fermés. Un peu plus rapide que « Précis ». Téléchargement unique d’environ 120 Mo.",
-    "preciseHint": "Tout : photos similaires et esthétique, plus yeux fermés et sourires. Le plus lent. Téléchargement unique d’environ 155 Mo."
+    "preciseHint": "Tout : photos similaires et esthétique, plus yeux fermés et sourires. Le plus lent. Téléchargement unique d’environ 155 Mo.",
+    "fastShort": "Précision : Rapide, sans téléchargement",
+    "balancedShort": "Précision : Équilibré, env. 120 Mo une fois",
+    "preciseShort": "Précision : Précis, env. 155 Mo une fois"
   },
   "steps": {
     "choose": "Choisir",
