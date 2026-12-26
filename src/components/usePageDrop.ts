@@ -4,9 +4,6 @@ import { readDrop, type Dropped } from './drop'
 /** Without a `dragover` for this long, the drag is over: browsers repeat it at least every 350 ms. */
 const GONE = 500
 
-/** The longest wait for a drop that the browser still prepares. */
-const LONGEST = 120_000
-
 /**
  * `over`: files are dragged over the page. `preparing`: they were let go, but the browser has not handed them over yet.
  * It can export photos dragged from a photo app first; the page gets no event for that, only the `dragover` events end
@@ -43,10 +40,8 @@ export function usePageDrop(onDrop: ((dropped: Dropped) => void) | undefined, ac
       setOver(ok ? 'over' : '')
       timer = window.setTimeout(ok ? prepare : end, GONE)
     }
-    const prepare = () => {
-      setOver('preparing')
-      timer = window.setTimeout(end, LONGEST)
-    }
+    // No time limit: how long another app takes to hand its photos over is not known.
+    const prepare = () => setOver('preparing')
     // Also when the drag only moves on to another element: then the next `dragover` follows at once.
     // Some browsers name no files in this event.
     const leave = () => {
@@ -65,7 +60,7 @@ export function usePageDrop(onDrop: ((dropped: Dropped) => void) | undefined, ac
     window.addEventListener('dragover', move)
     window.addEventListener('dragleave', leave)
     window.addEventListener('drop', drop)
-    // If nothing comes after all, a click or a key takes the note away.
+    // A click or a key takes the note away; photos that still arrive are taken in all the same.
     window.addEventListener('pointerdown', end)
     window.addEventListener('keydown', end)
     return () => {

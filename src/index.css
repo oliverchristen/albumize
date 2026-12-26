@@ -112,7 +112,8 @@ footer .more-tools ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap
 .drop-overlay { position: fixed; inset: 0; z-index: 70; pointer-events: none; padding: 20px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); color: var(--ink); }
 .drop-overlay > div { height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; border: 3px dashed var(--accent); border-radius: 28px; font-size: 24px; text-align: center; }
 .drop-overlay .spinner { width: 56px; height: 56px; }
-.drop-overlay .more { font-size: 16px; min-height: 3em; max-width: 34ch; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.drop-overlay .more { font-size: 16px; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.drop-overlay p { margin: 0; font-size: 16px; max-width: 52ch; }
 .drop-overlay svg { width: 56px; height: 56px; color: var(--accent); }
 /* Phones and tablets: one full-width button per row, the main one first. Two per row wrap their labels on narrow phones. */
 .hero .pick.touch { display: grid; gap: 10px; max-width: 420px; }

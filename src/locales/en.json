@@ -96,7 +96,10 @@
     ],
     "taking": "Taking in the photos …",
     "preparing": "Your browser is preparing the photos …",
-    "preparingHint": "With many photos this takes a moment. Leave the page open."
+    "preparingHint": "With many photos this takes a moment. Leave the page open.",
+    "preparingLong": "Taking too long? Click here and choose the photos with the button.",
+    "preparingHintMac": "Albumize waits until your Mac hands over the files and cannot speed this up. Your Mac first has to download photos that are only in iCloud.",
+    "preparingLongMac": "With many photos, this works better: export them in the Photos app (“File” → “Export”) into a new folder. You see the progress there. Then drag the folder here from the Finder. A click closes this note."
   },
   "stats": {
     "analysis": "Progress of the analysis",

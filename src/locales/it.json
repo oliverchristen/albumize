@@ -99,7 +99,10 @@
     ],
     "taking": "Le foto stanno arrivando …",
     "preparing": "Il browser prepara le foto …",
-    "preparingHint": "Se sono tante ci vuole un momento. Lascia aperta la pagina."
+    "preparingHint": "Se sono tante ci vuole un momento. Lascia aperta la pagina.",
+    "preparingLong": "Ci vuole troppo? Fai clic qui e scegli le foto con il pulsante.",
+    "preparingHintMac": "Albumize aspetta che il Mac consegni i file e non può accelerare. Le foto che sono solo in iCloud vanno prima scaricate.",
+    "preparingLongMac": "Con tante foto conviene così: esportale nell’app Foto («File» → «Esporta») in una nuova cartella. Lì vedi l’avanzamento. Poi trascina qui la cartella dal Finder. Un clic chiude questo avviso."
   },
   "stats": {
     "analysis": "Avanzamento dell’analisi",
