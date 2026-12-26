@@ -93,7 +93,7 @@
     "macHow": "Come scegliere foto dall’app Foto",
     "macSteps": [
       "Fai clic su «Scegli foto». Nella barra laterale della finestra scorri in basso fino a «Multimedia» e fai clic su «Foto».",
-      "Tieni premuto ⌘ e fai clic su ogni foto che vuoi, poi su «Apri».",
+      "Tieni premuto ⌘ e fai clic su ogni foto che vuoi, poi in basso a destra su «Carica» (Safari) o «Apri» (altri browser). Anche con «Carica» le foto restano sul tuo Mac.",
       "Manca «Foto» o mancano immagini? Selezionale nell’app Foto, scegli «File» → «Esporta» e trascina qui i file esportati.",
       "Le foto dell’iPhone sono spesso in HEIC. Le apre solo Safari. Per Chrome, Edge e Firefox esportale in JPEG."
     ],
@@ -502,7 +502,7 @@
           {
             "id": "mac-photos",
             "q": "Come scelgo singole foto dall’app Foto sul Mac?",
-            "a": "Fai clic su «Scegli foto», non su «Scegli cartella». Una cartella arriva sempre intera.\n\n1. Fai clic su «Scegli foto». Nella barra laterale della finestra scorri in basso fino a «Multimedia» e fai clic su «Foto».\n2. Tieni premuto ⌘ e fai clic su ogni foto che vuoi, poi su «Apri».\n3. Manca «Foto» o mancano immagini? Selezionale nell’app Foto, scegli «File» → «Esporta» e trascina qui i file esportati.\n4. Le foto dell’iPhone sono spesso in HEIC. Le apre solo Safari. Per Chrome, Edge e Firefox esportale in JPEG."
+            "a": "Fai clic su «Scegli foto», non su «Scegli cartella». Una cartella arriva sempre intera.\n\n1. Fai clic su «Scegli foto». Nella barra laterale della finestra scorri in basso fino a «Multimedia» e fai clic su «Foto».\n2. Tieni premuto ⌘ e fai clic su ogni foto che vuoi, poi in basso a destra su «Carica» (Safari) o «Apri» (altri browser). Anche con «Carica» le foto restano sul tuo Mac.\n3. Manca «Foto» o mancano immagini? Selezionale nell’app Foto, scegli «File» → «Esporta» e trascina qui i file esportati.\n4. Le foto dell’iPhone sono spesso in HEIC. Le apre solo Safari. Per Chrome, Edge e Firefox esportale in JPEG."
           },
           {
             "id": "system-files",

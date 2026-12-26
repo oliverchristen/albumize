@@ -93,7 +93,7 @@
     "macHow": "Cómo elegir fotos de la app Fotos",
     "macSteps": [
       "Haz clic en «Elegir fotos». En la barra lateral de la ventana, baja hasta «Contenido multimedia» y haz clic en «Fotos».",
-      "Mantén pulsada ⌘ y haz clic en cada foto que quieras; luego en «Abrir».",
+      "Mantén pulsada ⌘ y haz clic en cada foto que quieras; luego abajo a la derecha en «Subir» (Safari) o «Abrir» (otros navegadores). También con «Subir» las fotos se quedan en tu Mac.",
       "¿Falta «Fotos» o faltan imágenes? Selecciónalas en la app Fotos, elige «Archivo» → «Exportar» y arrastra aquí los archivos exportados.",
       "Las fotos del iPhone suelen ser HEIC. Solo Safari las abre. Para Chrome, Edge y Firefox, expórtalas como JPEG."
     ],
@@ -502,7 +502,7 @@
           {
             "id": "mac-photos",
             "q": "¿Cómo elijo fotos sueltas de la app Fotos en el Mac?",
-            "a": "Haz clic en «Elegir fotos», no en «Elegir carpeta». Una carpeta siempre se toma entera.\n\n1. Haz clic en «Elegir fotos». En la barra lateral de la ventana, baja hasta «Contenido multimedia» y haz clic en «Fotos».\n2. Mantén pulsada ⌘ y haz clic en cada foto que quieras; luego en «Abrir».\n3. ¿Falta «Fotos» o faltan imágenes? Selecciónalas en la app Fotos, elige «Archivo» → «Exportar» y arrastra aquí los archivos exportados.\n4. Las fotos del iPhone suelen ser HEIC. Solo Safari las abre. Para Chrome, Edge y Firefox, expórtalas como JPEG."
+            "a": "Haz clic en «Elegir fotos», no en «Elegir carpeta». Una carpeta siempre se toma entera.\n\n1. Haz clic en «Elegir fotos». En la barra lateral de la ventana, baja hasta «Contenido multimedia» y haz clic en «Fotos».\n2. Mantén pulsada ⌘ y haz clic en cada foto que quieras; luego abajo a la derecha en «Subir» (Safari) o «Abrir» (otros navegadores). También con «Subir» las fotos se quedan en tu Mac.\n3. ¿Falta «Fotos» o faltan imágenes? Selecciónalas en la app Fotos, elige «Archivo» → «Exportar» y arrastra aquí los archivos exportados.\n4. Las fotos del iPhone suelen ser HEIC. Solo Safari las abre. Para Chrome, Edge y Firefox, expórtalas como JPEG."
           },
           {
             "id": "system-files",
