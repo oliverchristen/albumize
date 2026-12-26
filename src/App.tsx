@@ -38,7 +38,7 @@ import { NewVersion, type ReloadCost } from './components/NewVersion'
 import { isTouch } from './components/media'
 import { PickerWait } from './components/PickerWait'
 import { DropOverlay } from './components/DropOverlay'
-import { usePageDrop } from './components/usePageDrop'
+import { drawn, usePageDrop } from './components/usePageDrop'
 import { usePickerWait } from './components/usePickerWait'
 import { suggestName } from './albumName'
 
@@ -367,10 +367,14 @@ export default function App() {
     }
   }
 
+  /** The number of dropped files read so far. */
+  const [taking, setTaking] = useState<number>()
   /** Photos or folders dropped on the overview: added like "More photos". */
   const dropMore = async (dropped: Dropped) => {
     const p = pipeline.current()
-    const files = await dropped.files()
+    setTaking(0)
+    const files = await dropped.files(setTaking)
+    await drawn()
     const q = p.current()
     if (q.closed) return
     const before = q.photos.length
@@ -617,10 +621,10 @@ export default function App() {
     location.reload()
   }
 
-  const over = usePageDrop(started && !viewer ? (dropped) => void dropMore(dropped).catch((e) => setToast(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))) : undefined)
+  const drag = usePageDrop(started && !viewer ? (dropped) => void dropMore(dropped).catch((e) => setToast(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))).finally(() => setTaking(undefined)) : undefined, started)
   return (
     <>
-      {over && <DropOverlay text={t('drop.releaseMore')} />}
+      {started && <DropOverlay state={drag} text={t('drop.releaseMore')} taking={taking} />}
       <header ref={header} className={started ? 'top started' : 'top'}>
         <a className="brand" href="./" onClick={(e) => { e.preventDefault(); home() }}><Logo /> {t('app.title')}</a>
         <Steps step={!started && !opening ? 1 : atExport ? 3 : 2} onChoose={home} onCheck={toCheck} onExport={toExport} />

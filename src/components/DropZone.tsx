@@ -7,7 +7,7 @@ import { canPickFolder, mayRead, pickFolder, readable, readFolder, sourceOf, typ
 import { IconCheck, IconCode, IconDrop, IconFullscreen, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isMac, isTouch, touchSystem } from './media'
 import { DropOverlay } from './DropOverlay'
-import { usePageDrop } from './usePageDrop'
+import { drawn, usePageDrop } from './usePageDrop'
 import { PickGuide } from './PickGuide'
 import { PickerWait } from './PickerWait'
 import { usePickerWait } from './usePickerWait'
@@ -193,15 +193,17 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
     onOrigin({ dir, copy: false })
     await readAndList(() => dir, false, (onBatch) => readFolder(dir, onBatch))
   }
-  const over = usePageDrop(opening ? undefined : (dropped) => {
-    setLoading(true)
+  /** The number of dropped files read so far. */
+  const [taking, setTaking] = useState<number>()
+  const drag = usePageDrop(opening ? undefined : (dropped) => {
+    setTaking(0)
     void dropped.folder.then(async (dir) => {
-      if (dir) { await openDropped(dir); return }
-      const files = await dropped.files()
-      if (files.some(isImageFile)) { await pickFiles(files); return }
-      setLoading(false)
-      setNothing(true)
-    }).catch((e) => { setLoading(false); setReading(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) })) })
+      if (dir) { setTaking(undefined); await openDropped(dir); return }
+      const files = await dropped.files(setTaking)
+      await drawn()
+      if (files.some(isImageFile)) await pickFiles(files)
+      else setNothing(true)
+    }).catch((e) => { setReading(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) })) }).finally(() => setTaking(undefined))
   })
   /**
    * Opens a folder from an earlier visit again; the browser asks for permission once more. The photos known from the
@@ -258,7 +260,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   if (opening) return <div className="loading" role="status"><span className="spinner" aria-hidden="true" />{t('drop.opening')}</div>
   return (
     <>
-      {over && <DropOverlay text={t('drop.release')} />}
+      <DropOverlay state={drag} text={t('drop.release')} taking={taking} />
       <section className="hero">
         <div className="hero-text">
           <h1>{t('drop.headline')}</h1>

@@ -96,7 +96,10 @@
       "Maintiens ⌘ et clique sur chaque photo voulue, puis sur « Ouvrir ».",
       "« Photos » ou des images manquent ? Sélectionne-les dans l’app Photos, choisis « Fichier » → « Exporter » et glisse les fichiers exportés ici.",
       "Les photos d’iPhone sont souvent en HEIC. Seul Safari les ouvre. Pour Chrome, Edge et Firefox, exporte-les en JPEG."
-    ]
+    ],
+    "taking": "Les photos arrivent …",
+    "preparing": "Ton navigateur prépare les photos …",
+    "preparingHint": "S’il y en a beaucoup, cela prend un moment. Laisse la page ouverte."
   },
   "stats": {
     "analysis": "Progression de l’analyse",
