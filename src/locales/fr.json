@@ -95,6 +95,7 @@
       "Clique sur « Choisir des photos ». Dans la barre latérale de la fenêtre, descends jusqu’à « Multimédia » et clique sur « Photos ».",
       "Maintiens ⌘ et clique sur chaque photo voulue, puis en bas à droite sur « Importer » (Safari) ou « Ouvrir » (autres navigateurs). Dans les deux cas, les photos restent sur ton Mac.",
       "Beaucoup de photos à la suite : clique sur la première, puis maintiens ⇧ et clique sur la dernière. Garde la touche enfoncée jusqu’au retour d’Albumize. Sinon, une seule photo arrive.",
+      "Ou choisis toutes les photos avec ⌘A. À partir de 1000 photos, Albumize demande la période. Avec énormément de photos, ton Mac peut mettre longtemps à les transmettre.",
       "« Photos » ou des images manquent ? Sélectionne-les dans l’app Photos, choisis « Fichier » → « Exporter » et glisse les fichiers exportés ici.",
       "Les photos d’iPhone sont souvent en HEIC. Seul Safari les ouvre. Pour Chrome, Edge et Firefox, exporte-les en JPEG."
     ],
@@ -103,11 +104,9 @@
     "preparingHint": "S’il y en a beaucoup, cela prend un moment. Laisse la page ouverte.",
     "preparingLong": "C’est trop long ? Clique ici et choisis les photos avec le bouton.",
     "preparingHintMac": "Albumize attend que ton Mac transmette les fichiers et ne peut pas accélérer cela. Les photos qui sont seulement dans iCloud doivent d’abord être téléchargées.",
-    "preparingLongMac": "Avec beaucoup de photos, ceci est plus rapide : clique ici, puis sur « Choisir un dossier », et ouvre le dossier « Images ». Prends-y le fichier « Photothèque » (ou « Photos Library »). Ensuite, tu choisis la période.",
     "titleMac": "Glisse ici des photos ou un dossier depuis le Finder",
-    "macMany": "Beaucoup de photos de l’app Photos ? Clique sur « Choisir un dossier » et ouvre le dossier « Images ». Prends-y le fichier « Photothèque » (ou « Photos Library »). Ensuite, tu choisis la période. Glissées directement, beaucoup de photos prennent plusieurs minutes.",
+    "macPick": "Depuis l’app Photos : clique sur « Choisir des photos », puis à gauche de la fenêtre sur « Multimédia » → « Photos ». Plusieurs photos ? Garde ⇧ ou ⌘ enfoncée jusqu’au retour d’Albumize. Sinon, une seule photo arrive.",
     "noFiles": "Ton navigateur ne reçoit aucun fichier ici",
-    "macManyOther": "Des photos de l’app Photos ? Exporte-les d’abord en JPEG dans un dossier (« Fichier » → « Exporter ») et glisse le dossier ici depuis le Finder. Directement depuis l’app Photos, cela ne marche souvent pas dans ce navigateur.",
     "single": "Une seule photo est arrivée",
     "singleHint": "Tu en voulais plusieurs ? Garde ⇧ ou ⌘ enfoncée jusqu’au retour d’Albumize. Si tu la relâches avant, ton Mac ne transmet qu’une photo.",
     "singleOpen": "Ouvrir 1 photo",
@@ -516,7 +515,7 @@
           {
             "id": "mac-photos",
             "q": "Comment choisir quelques photos de l’app Photos sur Mac ?",
-            "a": "**Quelques photos :**\n\n1. Clique sur « Choisir des photos ». Dans la barre latérale de la fenêtre, descends jusqu’à « Multimédia » et clique sur « Photos ».\n2. Maintiens ⌘ et clique sur chaque photo voulue, puis en bas à droite sur « Importer » (Safari) ou « Ouvrir » (autres navigateurs). Dans les deux cas, les photos restent sur ton Mac.\n3. Beaucoup de photos à la suite : clique sur la première, puis maintiens ⇧ et clique sur la dernière. Garde la touche enfoncée jusqu’au retour d’Albumize. Sinon, une seule photo arrive.\n4. « Photos » ou des images manquent ? Sélectionne-les dans l’app Photos, choisis « Fichier » → « Exporter » et glisse les fichiers exportés ici.\n5. Les photos d’iPhone sont souvent en HEIC. Seul Safari les ouvre. Pour Chrome, Edge et Firefox, exporte-les en JPEG.\n\n**Dans Safari :** Beaucoup de photos de l’app Photos ? Clique sur « Choisir un dossier » et ouvre le dossier « Images ». Prends-y le fichier « Photothèque » (ou « Photos Library »). Ensuite, tu choisis la période. Glissées directement, beaucoup de photos prennent plusieurs minutes.\n\n**Dans Chrome, Edge et Firefox :** Des photos de l’app Photos ? Exporte-les d’abord en JPEG dans un dossier (« Fichier » → « Exporter ») et glisse le dossier ici depuis le Finder. Directement depuis l’app Photos, cela ne marche souvent pas dans ce navigateur."
+            "a": "**Quelques photos :**\n\n1. Clique sur « Choisir des photos ». Dans la barre latérale de la fenêtre, descends jusqu’à « Multimédia » et clique sur « Photos ».\n2. Maintiens ⌘ et clique sur chaque photo voulue, puis en bas à droite sur « Importer » (Safari) ou « Ouvrir » (autres navigateurs). Dans les deux cas, les photos restent sur ton Mac.\n3. Beaucoup de photos à la suite : clique sur la première, puis maintiens ⇧ et clique sur la dernière. Garde la touche enfoncée jusqu’au retour d’Albumize. Sinon, une seule photo arrive.\n4. Ou choisis toutes les photos avec ⌘A. À partir de 1000 photos, Albumize demande la période. Avec énormément de photos, ton Mac peut mettre longtemps à les transmettre.\n5. « Photos » ou des images manquent ? Sélectionne-les dans l’app Photos, choisis « Fichier » → « Exporter » et glisse les fichiers exportés ici.\n6. Les photos d’iPhone sont souvent en HEIC. Seul Safari les ouvre. Pour Chrome, Edge et Firefox, exporte-les en JPEG.\n\n**Dans Safari, sans touche enfoncée :** Clique sur « Choisir un dossier » et ouvre le dossier « Images ». Prends-y le fichier « Photothèque » (ou « Photos Library »). Ensuite, tu choisis la période."
           },
           {
             "id": "system-files",

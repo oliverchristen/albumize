@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconDrop } from './Icons'
-import { isMac, isSafari, macMany } from './media'
+import { isMac } from './media'
 import type { DragState } from './usePageDrop'
 
 interface Props {
@@ -30,7 +30,7 @@ function Preparing({ start }: { start?: boolean }) {
       <b>{t('drop.preparing')}</b>
       <span className="more" aria-hidden="true">{seconds} s</span>
       <p>{t(mac ? 'drop.preparingHintMac' : 'drop.preparingHint')}</p>
-      {start && <p>{t(!mac ? 'drop.preparingLong' : isSafari() ? 'drop.preparingLongMac' : 'drop.macManyOther')}</p>}
+      {start && <p>{t('drop.preparingLong')}</p>}
     </>
   )
 }
@@ -53,13 +53,13 @@ export function DropOverlay({ state, start, text, taking }: Props) {
         ) : state === 'preparing' ? <Preparing start={start} /> : state === 'noFiles' ? (
           <>
             <IconDrop /><b>{t('drop.noFiles')}</b>
-            <p>{t(isMac() ? macMany() : 'drop.preparingLong')}</p>
+            <p>{t(isMac() ? 'drop.macPick' : 'drop.preparingLong')}</p>
           </>
         ) : (
           <>
             <IconDrop /><b>{text}</b>
             {/* Before letting go: afterwards the user already waits. */}
-            {start && isMac() && <p>{t(macMany())}</p>}
+            {start && isMac() && <p>{t('drop.macPick')}</p>}
           </>
         )}
       </div>
