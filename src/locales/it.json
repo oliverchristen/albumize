@@ -35,11 +35,11 @@
     "reading": "Lettura della cartella … {{count}} foto trovate",
     "readFailed": "Non è stato possibile leggere la cartella: {{error}}",
     "cloud": "Dal cloud",
-    "manyHow": "Come selezionare tante foto velocemente",
-    "manySteps": [
-      "Tocca «Scegli foto», poi «Libreria foto».",
-      "Avvicina due dita sulla griglia per vedere più foto insieme.",
-      "Scorri con un dito di lato sulle foto e poi verso il basso, senza sollevarlo. Al bordo inferiore l’elenco continua a scorrere.",
+    "guideTitle": "Come scegliere le foto delle vacanze",
+    "guidePlace": "Italia",
+    "guideSteps": [
+      "Dopo «Scegli foto» tocca «Libreria foto» e cerca un luogo o un mese, per esempio «{{place}}» o «{{month}}».",
+      "Tocca le foto. Più veloce: scorri con un dito di lato sulle foto e poi verso il basso, senza sollevarlo.",
       "Tocca «Aggiungi» o ✓ in alto a destra."
     ],
     "cloudHow": "Come prendere foto da Drive o OneDrive",
