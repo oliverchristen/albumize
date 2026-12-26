@@ -639,3 +639,16 @@ button.share-app.link:hover { transform: none; }
 .unreadable li b { display: block; color: var(--ink); font-weight: 600; }
 .unreadable li span { font-size: 13px; }
 .status button.link { min-height: 0; height: auto; padding: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; box-shadow: none; font-size: inherit; }
+
+/* Start page: the choice of photos comes first, everything else is small or folded below it. */
+.hero .pick.drop-box { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; }
+.hero .pick.drop-box .drop-note { margin-bottom: 10px; }
+.hero .drop-title { font-size: 14px; }
+.hero .drop-title svg { flex: none; width: 18px; height: 18px; }
+.hero .trust { display: flex; flex-wrap: wrap; gap: 4px 18px; max-width: 520px; }
+.hero .trust li { min-height: 28px; padding: 0; background: none; }
+.hero .how { margin-top: 6px; }
+.hero .how .button { margin: 4px 0 12px; }
+.hero .mode { margin: 0; }
+.hero .mode fieldset { border: 0; margin: 0; padding: 0; }
+@media (max-width: 900px) { .prints { order: 0; } }
