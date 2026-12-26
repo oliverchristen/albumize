@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { pickFolder } from './drop'
+import { pickFolder, readDrop } from './drop'
 
 const file = (name: string) => ({ kind: 'file' as const, name, getFile: vi.fn(async () => new File(['x'], name)) })
 const dir = (name: string, entries: object[]) => ({ kind: 'directory' as const, name, async *values() { yield* entries } })
@@ -121,5 +121,28 @@ describe('readFolder with known photos', () => {
     expect(opened.sort()).toEqual(['b.jpg', 'c.jpg'])
     expect(listed).toEqual(['a.jpg', 'sub/b.jpg', 'c.jpg'])
     expect(got.map((f) => sourceOf.get(f)?.path).sort()).toEqual(['c.jpg', 'sub/b.jpg'])
+  })
+})
+
+describe('readDrop', () => {
+  const fileEntry = (name: string) => ({ isFile: true, isDirectory: false, name, file: vi.fn((ok: (f: File) => void) => ok(new File(['x'], name))) })
+  const dirEntry = (name: string, inside: object[]) => ({
+    isFile: false, isDirectory: true, name,
+    createReader: () => { let left = [inside]; return { readEntries: (ok: (e: object[]) => void) => { ok(left[0] ?? []); left = [] } } },
+  })
+  const drop = (entries: { name: string }[]) => readDrop({
+    items: entries.map((e) => ({ kind: 'file', webkitGetAsEntry: () => e })), files: entries.map((e) => new File(['x'], e.name)),
+  } as unknown as DataTransfer)
+
+  it('takes single files from the event, without opening them again', async () => {
+    const a = fileEntry('a.jpg'), b = fileEntry('b.jpg')
+    const count = vi.fn()
+    expect((await drop([a, b]).files(count)).map((f) => f.name)).toEqual(['a.jpg', 'b.jpg'])
+    expect(a.file).not.toHaveBeenCalled()
+    expect(count).toHaveBeenLastCalledWith(2)
+  })
+  it('reads folders with their subfolders, beside single files', async () => {
+    const files = await drop([fileEntry('a.jpg'), dirEntry('trip', [fileEntry('b.jpg'), dirEntry('day 2', [fileEntry('c.jpg')])])]).files()
+    expect(files.map((f) => f.name)).toEqual(['a.jpg', 'b.jpg', 'c.jpg'])
   })
 })

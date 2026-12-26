@@ -1,39 +1,56 @@
 import { held, viewing, whenIdle } from '../priority'
 
-/** Reads dropped folders recursively. */
-async function readEntry(entry: FileSystemEntry, out: File[]): Promise<void> {
-  if (entry.isFile) {
-    await new Promise<void>((resolve) => (entry as FileSystemFileEntry).file((f) => { out.push(f); resolve() }, () => resolve()))
-  } else if (entry.isDirectory) {
-    const reader = (entry as FileSystemDirectoryEntry).createReader()
-    let batch: FileSystemEntry[]
-    do {
-      batch = await new Promise<FileSystemEntry[]>((resolve) => reader.readEntries(resolve, () => resolve([])))
-      for (const e of batch) await readEntry(e, out)
-    } while (batch.length)
-  }
+/** Lists the files of a dropped folder and its subfolders; opening them comes later, as it takes longer. */
+async function listEntry(entry: FileSystemEntry, out: FileSystemFileEntry[]): Promise<void> {
+  if (entry.isFile) { out.push(entry as FileSystemFileEntry); return }
+  const reader = (entry as FileSystemDirectoryEntry).createReader()
+  let batch: FileSystemEntry[]
+  do {
+    batch = await new Promise<FileSystemEntry[]>((resolve) => reader.readEntries(resolve, () => resolve([])))
+    for (const e of batch) await listEntry(e, out)
+  } while (batch.length)
 }
 
 type HandleItem = DataTransferItem & { getAsFileSystemHandle?(): Promise<DirEntry | null> }
 
-export interface Dropped { folder: Promise<DirEntry | null>; files(): Promise<File[]> }
+export interface Dropped {
+  folder: Promise<DirEntry | null>
+  /** `onCount` gets the number of files opened so far. */
+  files(onCount?: (n: number) => void): Promise<File[]>
+}
 
 /**
  * What was dropped, taken from the event at once (the browser empties it after the event). `folder`: one dropped
  * folder as a handle (Chrome and Edge), which can be opened again on a later visit like a picked folder; null
- * otherwise. `files` reads all dropped files and folders.
+ * otherwise. `files` reads all dropped files and folders. The event already holds the files dropped one by one, so only
+ * folders are read: opening thousands of files again takes seconds.
  */
 export function readDrop(data: DataTransfer): Dropped {
   const items = [...data.items].filter((i) => i.kind === 'file') as HandleItem[]
   const folder = items.length === 1 && items[0].getAsFileSystemHandle
     ? items[0].getAsFileSystemHandle().then((h) => (h?.kind === 'directory' ? h : null), () => null)
     : Promise.resolve(null)
-  const entries = items.map((i) => i.webkitGetAsEntry?.()).filter((x): x is FileSystemEntry => !!x)
+  const entries = items.map((i) => i.webkitGetAsEntry?.() ?? null)
   const plain = [...data.files]
-  const files = async () => {
-    if (!entries.length) return plain
-    const out: File[] = []
-    for (const en of entries) await readEntry(en, out)
+  const files = async (onCount?: (n: number) => void) => {
+    // Without entries, or when the two lists do not match: what the browser gives.
+    if (plain.length !== items.length || !entries.some((e) => e?.isDirectory)) { onCount?.(plain.length); return plain }
+    const out = plain.filter((_, i) => !entries[i]?.isDirectory)
+    onCount?.(out.length)
+    const found: FileSystemFileEntry[] = []
+    for (const e of entries) if (e?.isDirectory) await listEntry(e, found)
+    let next = 0
+    const opened: (File | undefined)[] = []
+    const work = async () => {
+      while (next < found.length) {
+        const i = next++
+        opened[i] = await new Promise<File | undefined>((resolve) => found[i].file(resolve, () => resolve(undefined)))
+        if (next % 50 === 0) onCount?.(out.length + next)
+      }
+    }
+    await Promise.all(Array.from({ length: PARALLEL }, work))
+    for (const f of opened) if (f) out.push(f)
+    onCount?.(out.length)
     return out
   }
   return { folder, files }
