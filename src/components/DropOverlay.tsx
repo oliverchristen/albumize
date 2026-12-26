@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconDrop } from './Icons'
-import { isMac, isSafari } from './media'
+import { isMac, macMany } from './media'
 import type { DragState } from './usePageDrop'
-
-/** How to bring in many photos from the Photos app of a Mac; the text of `drop` to show. */
-export const macMany = () => (isSafari() ? 'drop.macMany' : 'drop.macManyOther')
 
 interface Props {
   state: DragState

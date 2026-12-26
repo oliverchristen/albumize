@@ -19,6 +19,9 @@ export const isMac = (ua = navigator.userAgent, touchPoints = navigator.maxTouch
 /** Safari, not another browser that names Safari in its user agent. */
 export const isSafari = (ua = navigator.userAgent) => /Version\/[\d.]+.*Safari\//.test(ua) && !/Chrom|Edg|Android/.test(ua)
 
+/** How to bring in many photos from the Photos app of a Mac; the text of `drop` to show. */
+export const macMany = () => (isSafari() ? 'drop.macMany' : 'drop.macManyOther')
+
 /** The phone or tablet system, for hints that differ by system; `other` on computers and unknown systems. */
 export function touchSystem(ua = navigator.userAgent, touchPoints = navigator.maxTouchPoints ?? 0): 'android' | 'ios' | 'other' {
   if (/Android/.test(ua)) return 'android'
