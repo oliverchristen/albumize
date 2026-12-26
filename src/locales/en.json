@@ -12,7 +12,7 @@
     "menu": "Menu"
   },
   "drop": {
-    "title": "Drop photos here or choose a folder",
+    "title": "Drag photos or a folder here",
     "folder": "Choose folder",
     "files": "Choose single photos",
     "formats": "JPEG, PNG and WebP. HEIC (iPhone) only in Safari. Works best in Chrome or Edge on a computer.",
@@ -78,7 +78,22 @@
       "The source code is open (AGPL). Anyone can check what Albumize does."
     ],
     "privacyLink": "Privacy policy",
-    "trustOffline": "Works offline"
+    "trustOffline": "Works offline",
+    "release": "Drop to open the photos",
+    "releaseMore": "Drop to add the photos",
+    "added_one": "1 photo added.",
+    "addedOnce_one": "1 photo added. It stays only until you close Albumize.",
+    "added_other": "{{count}} photos added.",
+    "addedOnce_other": "{{count}} photos added. They stay only until you close Albumize.",
+    "droppedNothing": "There was no photo in these files. Drag photos or a folder with photos here.",
+    "droppedNothingMac": "The browser received no photos. From the Photos app, do this:",
+    "macHow": "How to choose photos from the Photos app",
+    "macSteps": [
+      "Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.",
+      "Hold ⌘ and click each photo you want, then click “Open”.",
+      "“Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.",
+      "iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG."
+    ]
   },
   "stats": {
     "analysis": "Progress of the analysis",
@@ -469,6 +484,11 @@
             "id": "share-photos",
             "q": "Can I share photos to Albumize from another app?",
             "a": "Yes, on Android, when Albumize is installed as an app. Pick the photos in your gallery or in Google Photos, tap “Share” and choose Albumize. The analysis starts at once.\n\n- **iPhone and iPad:** iOS does not allow this for web apps. Pick the photos in Albumize with “Choose photos”.\n- **Location:** Android removes it when sharing too."
+          },
+          {
+            "id": "mac-photos",
+            "q": "How do I choose single photos from the Photos app on a Mac?",
+            "a": "Click “Choose photos”, not “Choose folder”. A folder always comes as a whole.\n\n1. Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.\n2. Hold ⌘ and click each photo you want, then click “Open”.\n3. “Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.\n4. iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG."
           },
           {
             "id": "system-files",

@@ -98,15 +98,20 @@ footer .more-tools ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap
     radial-gradient(circle at 70% 95%, var(--mint) 0, transparent 45%),
     var(--lilac);
   color: var(--ink); border-radius: 32px; padding: clamp(28px, 5vw, 64px);
-  min-height: min(620px, 72vh); outline: 3px dashed transparent; outline-offset: -14px; transition: outline-color 0.15s;
+  min-height: min(620px, 72vh);
 }
-.hero.over { outline-color: var(--accent); }
 .hero h1 { font-size: clamp(32px, 4.6vw, 54px); line-height: 1.05; font-weight: 800; letter-spacing: -0.025em; max-width: 14ch; }
 .hero .lead { font-size: 18px; max-width: 46ch; color: var(--ink); opacity: 0.8; margin: 18px 0 26px; }
 .hero .pick { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero .pick .button:not(.primary), .hero .pick button:not(.primary) { background: rgb(255 255 255 / 0.6); color: #2b2840; }
 @media (prefers-color-scheme: dark) { .hero .pick .button:not(.primary), .hero .pick button:not(.primary) { background: rgb(255 255 255 / 0.1); color: var(--ink); } }
 .hero .hint { font-size: 14px; color: var(--ink); opacity: 0.7; margin: 14px 0 0; }
+/* Computers: the place to drop photos, with the buttons in it. */
+.hero .pick.drop-box { background: color-mix(in srgb, var(--card) 45%, transparent); padding: 18px; border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 22px; max-width: 520px; }
+.hero .drop-title { flex-basis: 100%; display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; }
+.drop-overlay { position: fixed; inset: 0; z-index: 70; pointer-events: none; padding: 20px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); color: var(--ink); }
+.drop-overlay > div { height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; border: 3px dashed var(--accent); border-radius: 28px; font-size: 24px; text-align: center; }
+.drop-overlay svg { width: 56px; height: 56px; color: var(--accent); }
 /* Phones and tablets: one full-width button per row, the main one first. Two per row wrap their labels on narrow phones. */
 .hero .pick.touch { display: grid; gap: 10px; max-width: 420px; }
 .hero .how { font-size: 14px; margin: 14px 0 0; }
@@ -115,9 +120,9 @@ footer .more-tools ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap
 .hero .how summary::-webkit-details-marker { display: none; }
 .hero .how summary::before { content: ''; flex: none; margin: 0 4px; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.15s; }
 .hero .how[open] summary::before { transform: rotate(45deg); }
-.hero .how ol { margin: 4px 0 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
-.hero .how li { counter-increment: step; display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; opacity: 0.85; }
-.hero .how li::before { content: counter(step); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 13px; }
+.how ol { margin: 4px 0 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
+.how li { counter-increment: step; display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; opacity: 0.85; }
+.how li::before { content: counter(step); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 13px; }
 .resume { color: var(--ink); display: grid; gap: 4px; margin: 0 0 20px; padding: 16px 18px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); font-size: 15px; }
 .resume > b { font-size: 16px; }
 .resume button.link { justify-self: start; min-height: 0; height: auto; padding: 6px 0 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; box-shadow: none; }

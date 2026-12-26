@@ -13,6 +13,9 @@ export function useWide(): boolean {
 /** Phones and tablets: no folder picker, no drag and drop. */
 export const isTouch = () => matchMedia('(pointer: coarse)').matches
 
+/** A Mac computer (an iPad reports itself as a Mac, but has a touch screen). */
+export const isMac = (ua = navigator.userAgent, touchPoints = navigator.maxTouchPoints ?? 0) => /Macintosh/.test(ua) && touchPoints <= 1
+
 /** The phone or tablet system, for hints that differ by system; `other` on computers and unknown systems. */
 export function touchSystem(ua = navigator.userAgent, touchPoints = navigator.maxTouchPoints ?? 0): 'android' | 'ios' | 'other' {
   if (/Android/.test(ua)) return 'android'

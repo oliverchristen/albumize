@@ -3,9 +3,11 @@ import { copiesSupported, isImageFile, readCopies, spaceFor, type Space } from '
 import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
-import { canPickFolder, mayRead, pickFolder, readable, readDrop, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
-import { IconCheck, IconCode, IconFullscreen, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
-import { isTouch, touchSystem } from './media'
+import { canPickFolder, mayRead, pickFolder, readable, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
+import { IconCheck, IconCode, IconDrop, IconFullscreen, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
+import { isMac, isTouch, touchSystem } from './media'
+import { DropOverlay } from './DropOverlay'
+import { usePageDrop } from './usePageDrop'
 import { PickerWait } from './PickerWait'
 import { usePickerWait } from './usePickerWait'
 import { watchPicker } from './watchPicker'
@@ -63,9 +65,12 @@ function Prints() {
 
 export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, session, onForget, onSource, onOrigin, opening, link, onLinked, onAsk }: Props) {
   const { t, i18n } = useTranslation()
-  const [over, setOver] = useState(false)
   const [touch] = useState(isTouch)
   const [system] = useState(() => (touch ? touchSystem() : 'other'))
+  /** The Mac keeps photos in its Photos app, where no folder can be picked: there, picking photos comes first. */
+  const [mac] = useState(() => !touch && isMac())
+  /** A drop without any photo: tells how to pick them instead. */
+  const [nothing, setNothing] = useState(false)
   const folderPicker = canPickFolder()
   /** Photos cannot be picked again as a folder: copies are kept without asking, as many as fit. */
   const [again] = useState(noRepick)
@@ -187,6 +192,16 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
     onOrigin({ dir, copy: false })
     await readAndList(() => dir, false, (onBatch) => readFolder(dir, onBatch))
   }
+  const over = usePageDrop(opening ? undefined : (dropped) => {
+    setLoading(true)
+    void dropped.folder.then(async (dir) => {
+      if (dir) { await openDropped(dir); return }
+      const files = await dropped.files()
+      if (files.some(isImageFile)) { await pickFiles(files); return }
+      setLoading(false)
+      setNothing(true)
+    }).catch((e) => { setLoading(false); setReading(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) })) })
+  })
   /**
    * Opens a folder from an earlier visit again; the browser asks for permission once more. The photos known from the
    * last visit show from storage at once and open their files only when needed. The folder is only listed again, which
@@ -232,19 +247,18 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   const filesInput = (
     <input ref={filesRef} type="file" accept="image/*" multiple onClick={waitForPicker} onChange={(e) => { wait.arrived(); void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
   )
+  const pickPhotos = (
+    <label className={'button' + (mac || (touch && !folderPicker) ? ' primary' : ' light')}>
+      {touch || mac ? t('drop.filesTouch') : t('drop.files')}
+      {filesInput}
+    </label>
+  )
+  const macSteps = <ol>{(t('drop.macSteps', { returnObjects: true }) as string[]).map((x) => <li key={x}>{x}</li>)}</ol>
   if (opening) return <div className="loading" role="status"><span className="spinner" aria-hidden="true" />{t('drop.opening')}</div>
   return (
     <>
-      <section
-        className={'hero' + (over ? ' over' : '')}
-        onDragOver={(e) => { e.preventDefault(); setOver(true) }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault(); setOver(false)
-          const drop = readDrop(e)
-          void drop.folder.then((dir) => (dir ? openDropped(dir) : drop.files().then(pickFiles)))
-        }}
-      >
+      {over && <DropOverlay text={t('drop.release')} />}
+      <section className="hero">
         <div className="hero-text">
           <h1>{t('drop.headline')}</h1>
           <p className="lead">{t('drop.lead')}</p>
@@ -311,12 +325,14 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
             </div>
             <p className="hint">{t(`mode.${mode}Hint`)}</p>
           </fieldset>
-          <div className={'pick' + (touch ? ' touch' : '')}>
+          <div className={'pick' + (touch ? ' touch' : ' drop-box')}>
+            {!touch && <p className="drop-title"><IconDrop /><b>{t('drop.title')}</b></p>}
+            {mac && pickPhotos}
             {folderPicker && (
-              <button type="button" className="primary" onClick={() => void chooseFolder()}>{t('drop.folder')}</button>
+              <button type="button" className={mac ? 'light' : 'primary'} onClick={() => void chooseFolder()}>{t('drop.folder')}</button>
             )}
             {!touch && !folderPicker && (
-              <label className="button primary">
+              <label className={'button ' + (mac ? 'light' : 'primary')}>
                 {t('drop.folder')}
                 <input ref={dirInput} type="file" multiple {...{ webkitdirectory: '' }} onClick={waitForPicker} onChange={(e) => {
                   setLoading(false)
@@ -328,10 +344,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
                 }} />
               </label>
             )}
-            <label className={'button' + (touch && !folderPicker ? ' primary' : ' light')}>
-              {touch ? t('drop.filesTouch') : t('drop.files')}
-              {filesInput}
-            </label>
+            {!mac && pickPhotos}
             {touch && system !== 'ios' && (
               // Without an image type, Android opens its file picker, which includes Drive and OneDrive, not the photo picker.
               // iPhone and iPad show the same menu (photo library, camera, files) for both, so one button is enough there.
@@ -341,6 +354,12 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               </label>
             )}
           </div>
+          {mac && (
+            <details className="how">
+              <summary>{t('drop.macHow')}</summary>
+              {macSteps}
+            </details>
+          )}
           {system === 'ios' && <p className="hint">{t('drop.waitIos')}</p>}
           {system === 'ios' && (
             <details className="how">
@@ -366,6 +385,13 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               </div>
             </Modal>
           )}
+          {nothing && (
+            <Modal title={t('drop.nothing')} onCancel={() => setNothing(false)}>
+              <span>{t(mac ? 'drop.droppedNothingMac' : 'drop.droppedNothing')}</span>
+              {mac && <div className="how">{macSteps}</div>}
+              <div className="confirm"><button type="button" className="primary" onClick={() => setNothing(false)}>{t('drop.nothingOk')}</button></div>
+            </Modal>
+          )}
           <PickerWait wait={wait} />
           {(loading || receiving) && (
             <div className="loading" role="status">
@@ -373,7 +399,6 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               {t(receiving ? 'drop.receiving' : 'drop.opening')}
             </div>
           )}
-          {!touch && <p className="hint">{t('drop.title')}</p>}
           {!touch && folderPicker && <p className="hint">{t('drop.folderHint')}</p>}
           <p className="hint">{t(system === 'ios' ? 'drop.formatsIos' : system === 'android' ? 'drop.formatsAndroid' : 'drop.formats')}</p>
         </div>

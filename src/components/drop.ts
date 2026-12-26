@@ -1,4 +1,3 @@
-import type { DragEvent } from 'react'
 import { held, viewing, whenIdle } from '../priority'
 
 /** Reads dropped folders recursively. */
@@ -17,18 +16,20 @@ async function readEntry(entry: FileSystemEntry, out: File[]): Promise<void> {
 
 type HandleItem = DataTransferItem & { getAsFileSystemHandle?(): Promise<DirEntry | null> }
 
+export interface Dropped { folder: Promise<DirEntry | null>; files(): Promise<File[]> }
+
 /**
  * What was dropped, taken from the event at once (the browser empties it after the event). `folder`: one dropped
  * folder as a handle (Chrome and Edge), which can be opened again on a later visit like a picked folder; null
  * otherwise. `files` reads all dropped files and folders.
  */
-export function readDrop(e: DragEvent): { folder: Promise<DirEntry | null>; files: () => Promise<File[]> } {
-  const items = [...e.dataTransfer.items].filter((i) => i.kind === 'file') as HandleItem[]
+export function readDrop(data: DataTransfer): Dropped {
+  const items = [...data.items].filter((i) => i.kind === 'file') as HandleItem[]
   const folder = items.length === 1 && items[0].getAsFileSystemHandle
     ? items[0].getAsFileSystemHandle().then((h) => (h?.kind === 'directory' ? h : null), () => null)
     : Promise.resolve(null)
   const entries = items.map((i) => i.webkitGetAsEntry?.()).filter((x): x is FileSystemEntry => !!x)
-  const plain = [...e.dataTransfer.files]
+  const plain = [...data.files]
   const files = async () => {
     if (!entries.length) return plain
     const out: File[] = []
