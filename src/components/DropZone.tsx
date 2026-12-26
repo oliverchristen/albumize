@@ -288,12 +288,6 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
         <div className="hero-text">
           <h1>{t('drop.headline')}</h1>
           <p className="lead">{t('drop.lead')}</p>
-          <ul className="trust">
-            <li><IconLock />{t('drop.trustUpload')}</li>
-            <li><IconNoUser />{t('drop.trustAccount')}</li>
-            <li><IconOffline />{t('drop.trustOffline')}</li>
-            <li><IconCode />{t('drop.trustOpen')}</li>
-          </ul>
           {(!!session?.count || folders.length > 0) && (
             <div className="resume">
               {(!again || folders.length > 0) && <b>{t('resume.title')}</b>}
@@ -339,21 +333,9 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               )}
             </div>
           )}
-          <fieldset className="mode">
-            <legend>{t('mode.title')}</legend>
-            <div className="mode-options">
-              {MODES.map((m) => (
-                <label key={m} className={mode === m ? 'on' : ''}>
-                  <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => onMode(m)} />
-                  {t(`mode.${m}`)}
-                </label>
-              ))}
-            </div>
-            <p className="hint">{t(`mode.${mode}Hint`)}</p>
-          </fieldset>
           <div className={'pick' + (touch ? ' touch' : ' drop-box')}>
-            {!touch && <p className="drop-title"><IconDrop /><b>{t(mac ? 'drop.titleMac' : 'drop.title')}</b></p>}
             {mac && pickPhotos}
+            {mac && <p className="drop-note">{t('drop.macPickShort')}</p>}
             {folderPicker && (
               <button type="button" className={mac ? 'light' : 'primary'} onClick={() => void chooseFolder()}>{t('drop.folder')}</button>
             )}
@@ -373,6 +355,20 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               </label>
             )}
             {!mac && pickPhotos}
+            {mac && isSafari() && <p className="drop-note">{t('drop.macPeriodShort')}</p>}
+            {!touch && <p className="drop-title"><IconDrop />{t(mac ? 'drop.titleMac' : 'drop.title')}</p>}
+          </div>
+          <ul className="trust">
+            <li><IconLock />{t('drop.trustUpload')}</li>
+            <li><IconNoUser />{t('drop.trustAccount')}</li>
+            <li><IconOffline />{t('drop.trustOffline')}</li>
+            <li><IconCode />{t('drop.trustOpen')}</li>
+          </ul>
+          {system === 'ios' && <PickGuide />}
+          {system === 'ios' && <p className="hint">{t('drop.waitIos')}</p>}
+          <details className="how">
+            <summary>{t(mac ? 'drop.macHow' : touch && system !== 'other' ? 'drop.cloudHow' : 'drop.help')}</summary>
+            {mac && macSteps}
             {touch && system !== 'ios' && (
               // Without an image type, Android opens its file picker, which includes Drive and OneDrive, not the photo picker.
               // iPhone and iPad show the same menu (photo library, camera, files) for both, so one button is enough there.
@@ -381,23 +377,27 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
                 <input type="file" multiple onClick={waitForPicker} onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
               </label>
             )}
-            {mac && <p className="drop-note">{t('drop.macPick')}</p>}
-            {mac && isSafari() && <p className="drop-note">{t('drop.macPeriod')}</p>}
-          </div>
-          {mac && (
-            <details className="how">
-              <summary>{t('drop.macHow')}</summary>
-              {macSteps}
-            </details>
-          )}
-          {system === 'ios' && <PickGuide />}
-          {system === 'ios' && <p className="hint">{t('drop.waitIos')}</p>}
-          {touch && system !== 'other' && (
-            <details className="how">
-              <summary>{t('drop.cloudHow')}</summary>
+            {touch && system !== 'other' && (
               <ol>{(t(system === 'ios' ? 'drop.cloudStepsIos' : 'drop.cloudStepsAndroid', { returnObjects: true }) as string[]).map((x) => <li key={x}>{x}</li>)}</ol>
-            </details>
-          )}
+            )}
+            {!touch && folderPicker && <p className="hint">{t('drop.folderHint')}</p>}
+            <p className="hint">{t(system === 'ios' ? 'drop.formatsIos' : system === 'android' ? 'drop.formatsAndroid' : 'drop.formats')}</p>
+          </details>
+          <details className="how mode">
+            <summary>{t(`mode.${mode}Short`)}</summary>
+            <fieldset>
+              <legend className="sr-only">{t('mode.title')}</legend>
+              <div className="mode-options">
+                {MODES.map((m) => (
+                  <label key={m} className={mode === m ? 'on' : ''}>
+                    <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => onMode(m)} />
+                    {t(`mode.${m}`)}
+                  </label>
+                ))}
+              </div>
+              <p className="hint">{t(`mode.${mode}Hint`)}</p>
+            </fieldset>
+          </details>
           {reading && <p className="hint" role="status">{reading}</p>}
           {ask && (
             <Modal title={t('copies.title')} onCancel={() => start(ask.files, false)}>
@@ -448,8 +448,6 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               {t(receiving ? 'drop.receiving' : 'drop.opening')}
             </div>
           )}
-          {!touch && folderPicker && <p className="hint">{t('drop.folderHint')}</p>}
-          <p className="hint">{t(system === 'ios' ? 'drop.formatsIos' : system === 'android' ? 'drop.formatsAndroid' : 'drop.formats')}</p>
         </div>
         <Prints />
       </section>

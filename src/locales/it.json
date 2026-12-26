@@ -13,7 +13,7 @@
     "menu": "Menu"
   },
   "drop": {
-    "title": "Trascina qui le foto o una cartella",
+    "title": "Oppure trascina qui foto o una cartella",
     "folder": "Scegli cartella",
     "files": "Scegli singole foto",
     "formats": "JPEG, PNG e WebP. HEIC (iPhone) solo in Safari. Ideale in Chrome o Edge su computer.",
@@ -31,7 +31,7 @@
     "titleTouch": "Scegli le foto per il tuo album",
     "filesTouch": "Scegli foto",
     "headline": "Le foto più belle per il tuo album, scelte tra centinaia.",
-    "lead": "Nitide, ben esposte, occhi aperti e senza doppioni. Da mostrare dopo le vacanze o per un fotolibro. Le tue foto restano sul tuo dispositivo, tutto avviene nel browser.",
+    "lead": "Albumize scarta le foto sfocate e i doppioni. Le tue foto restano sul tuo dispositivo.",
     "reading": "Lettura della cartella … {{count}} foto trovate",
     "readFailed": "Non è stato possibile leggere la cartella: {{error}}",
     "cloud": "Dal cloud",
@@ -104,7 +104,7 @@
     "preparingHint": "Se sono tante ci vuole un momento. Lascia aperta la pagina.",
     "preparingLong": "Ci vuole troppo? Fai clic qui e scegli le foto con il pulsante.",
     "preparingHintMac": "Albumize aspetta che il Mac consegni i file e non può accelerare. Le foto che sono solo in iCloud vanno prima scaricate.",
-    "titleMac": "Trascina qui foto o una cartella dal Finder",
+    "titleMac": "Oppure trascina qui foto o una cartella dal Finder",
     "macPick": "Dall’app Foto: fai clic su «Scegli foto», poi a sinistra nella finestra su «Multimedia» → «Foto». Più foto? Tieni premuto ⇧ o ⌘ finché non riappare Albumize. Altrimenti arriva solo 1 foto.",
     "macPeriod": "Tante foto? Senza tenere premuto un tasto: «Scegli cartella» → «Immagini» → «Libreria di Foto» (o «Photos Library»). Poi scegli «Dal» e «Al».",
     "noFiles": "Il browser qui non riceve file",
@@ -113,7 +113,10 @@
     "singleOpen": "Apri 1 foto",
     "singleAgain": "Scegli di nuovo",
     "noOriginals": "Nessuna foto originale trovata",
-    "noOriginalsWhy": "La selezione non contiene foto originali leggibili dal browser. Forse sono solo in iCloud, oppure il Mac non dà l’accesso al browser."
+    "noOriginalsWhy": "La selezione non contiene foto originali leggibili dal browser. Forse sono solo in iCloud, oppure il Mac non dà l’accesso al browser.",
+    "help": "Aiuto per la scelta",
+    "macPickShort": "A sinistra nella finestra: «Multimedia» → «Foto». Più foto? Tieni premuto ⇧ o ⌘ finché non riappare Albumize.",
+    "macPeriodShort": "Tante foto? «Immagini» → «Libreria di Foto», poi scegli «Dal» e «Al»."
   },
   "stats": {
     "analysis": "Avanzamento dell’analisi",
@@ -616,7 +619,10 @@
     "precise": "Precisa",
     "fastHint": "Solo misure semplici: nitidezza, esposizione, colori. Foto simili solo se quasi uguali. Molto più veloce, senza download.",
     "balancedHint": "Foto simili ed estetica (CLIP, LAION), senza riconoscimento degli occhi chiusi. Un po’ più veloce di «Precisa». Download unico di circa 120 MB.",
-    "preciseHint": "Tutto: foto simili ed estetica, più occhi chiusi e sorrisi. La più lenta. Download unico di circa 155 MB."
+    "preciseHint": "Tutto: foto simili ed estetica, più occhi chiusi e sorrisi. La più lenta. Download unico di circa 155 MB.",
+    "fastShort": "Precisione: Veloce, senza download",
+    "balancedShort": "Precisione: Bilanciata, circa 120 MB una volta",
+    "preciseShort": "Precisione: Precisa, circa 155 MB una volta"
   },
   "steps": {
     "choose": "Scegli",
