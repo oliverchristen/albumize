@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { folderPhotos, inPeriod, takenTimes } from './period'
+import { askPeriod, folderPhotos, inPeriod, takenTimes } from './period'
 
 const at = (path: string, lastModified = 0) => {
   const f = new File(['x'], path.split('/').pop()!, { lastModified })
@@ -19,6 +19,20 @@ describe('folderPhotos', () => {
     const { library, photos } = folderPhotos([at('Trip/a.jpg'), at('Trip/originals/b.jpg'), at('Trip/notes.txt')])
     expect(library).toBe(false)
     expect(photos).toHaveLength(2)
+  })
+})
+
+describe('askPeriod', () => {
+  const many = (n: number, dir: string) => ({ library: false, photos: Array.from({ length: n }, (_, i) => at(dir ? `${dir}/${i}.jpg` : '', i)) })
+  it('asks for a library, a very large folder and many photos without a folder', () => {
+    expect(askPeriod({ library: true, photos: [at('a.jpg')] })).toBe(true)
+    expect(askPeriod(many(1000, 'Trip'))).toBe(true)
+    expect(askPeriod(many(100, ''))).toBe(true)
+  })
+  it('does not ask for a normal folder, a few photos or none', () => {
+    expect(askPeriod(many(999, 'Trip'))).toBe(false)
+    expect(askPeriod(many(99, ''))).toBe(false)
+    expect(askPeriod({ library: true, photos: [] })).toBe(false)
   })
 })
 
