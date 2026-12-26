@@ -5,7 +5,7 @@ import { Faq } from './Faq'
 import { Modal } from './Modal'
 import { canPickFolder, mayRead, pickFolder, readable, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
 import { IconCheck, IconCode, IconDrop, IconFullscreen, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
-import { isMac, isTouch, macMany, touchSystem } from './media'
+import { isMac, isSafari, isTouch, macMany, touchSystem } from './media'
 import { DropOverlay } from './DropOverlay'
 import { drawn, usePageDrop } from './usePageDrop'
 import { PickGuide } from './PickGuide'
@@ -74,6 +74,8 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   const [mac] = useState(() => !touch && isMac())
   /** A drop without any photo: tells how to pick them instead. */
   const [nothing, setNothing] = useState(false)
+  /** Only one photo came from the file window of the Mac: asks if more were meant. */
+  const [single, setSingle] = useState<File[] | null>(null)
   const folderPicker = canPickFolder()
   /** Photos cannot be picked again as a folder: copies are kept without asking, as many as fit. */
   const [again] = useState(noRepick)
@@ -258,7 +260,13 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
     else (touch ? filesRef : dirInput).current?.click()
   }
   const filesInput = (
-    <input ref={filesRef} type="file" accept="image/*" multiple onClick={waitForPicker} onChange={(e) => { wait.arrived(); void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+    <input ref={filesRef} type="file" accept="image/*" multiple onClick={waitForPicker} onChange={(e) => {
+      wait.arrived()
+      const files = [...(e.target.files ?? [])]
+      e.target.value = ''
+      // The file window of the Mac hands over a single photo when the key for choosing several is let go too early.
+      if (mac && files.length === 1) { setLoading(false); setSingle(files) } else void pickFiles(files)
+    }} />
   )
   const pickPhotos = (
     <label className={'button' + (mac || (touch && !folderPicker) ? ' primary' : ' light')}>
@@ -399,6 +407,16 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               <span>{t(mac ? 'drop.droppedNothingMac' : 'drop.droppedNothing')}</span>
               {mac && <div className="how">{macSteps}</div>}
               <div className="confirm"><button type="button" className="primary" onClick={() => setNothing(false)}>{t('drop.nothingOk')}</button></div>
+            </Modal>
+          )}
+          {single && (
+            <Modal title={t('drop.single')} onCancel={() => setSingle(null)}>
+              <span>{t('drop.singleHint')}</span>
+              {isSafari() && <span>{t('drop.macMany')}</span>}
+              <div className="confirm">
+                <button type="button" onClick={() => { setSingle(null); void pickFiles(single) }}>{t('drop.singleOpen')}</button>
+                <button type="button" className="primary" onClick={() => { setSingle(null); filesRef.current?.click() }}>{t('drop.singleAgain')}</button>
+              </div>
             </Modal>
           )}
           {period && (
