@@ -5,7 +5,7 @@ import { Faq } from './Faq'
 import { Modal } from './Modal'
 import { canPickFolder, mayRead, pickFolder, readable, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
 import { IconCheck, IconCode, IconDrop, IconFullscreen, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
-import { isMac, isTouch, touchSystem } from './media'
+import { isMac, isSafari, isTouch, touchSystem } from './media'
 import { DropOverlay } from './DropOverlay'
 import { drawn, usePageDrop } from './usePageDrop'
 import { PickGuide } from './PickGuide'
@@ -382,6 +382,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               </label>
             )}
             {mac && <p className="drop-note">{t('drop.macPick')}</p>}
+            {mac && isSafari() && <p className="drop-note">{t('drop.macPeriod')}</p>}
           </div>
           {mac && (
             <details className="how">
@@ -419,6 +420,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
           {single && (
             <Modal title={t('drop.single')} onCancel={() => setSingle(null)}>
               <span>{t('drop.singleHint')}</span>
+              {isSafari() && <span>{t('drop.macPeriod')}</span>}
               <div className="confirm">
                 <button type="button" onClick={() => { setSingle(null); void pickFiles(single) }}>{t('drop.singleOpen')}</button>
                 <button type="button" className="primary" onClick={() => { setSingle(null); filesRef.current?.click() }}>{t('drop.singleAgain')}</button>

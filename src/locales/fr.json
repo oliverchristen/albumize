@@ -106,6 +106,7 @@
     "preparingHintMac": "Albumize attend que ton Mac transmette les fichiers et ne peut pas accélérer cela. Les photos qui sont seulement dans iCloud doivent d’abord être téléchargées.",
     "titleMac": "Glisse ici des photos ou un dossier depuis le Finder",
     "macPick": "Depuis l’app Photos : clique sur « Choisir des photos », puis à gauche de la fenêtre sur « Multimédia » → « Photos ». Plusieurs photos ? Garde ⇧ ou ⌘ enfoncée jusqu’au retour d’Albumize. Sinon, une seule photo arrive.",
+    "macPeriod": "Beaucoup de photos ? Sans touche enfoncée : « Choisir un dossier » → « Images » → « Photothèque » (ou « Photos Library »). Ensuite, choisis « Du » et « Au ».",
     "noFiles": "Ton navigateur ne reçoit aucun fichier ici",
     "single": "Une seule photo est arrivée",
     "singleHint": "Tu en voulais plusieurs ? Garde ⇧ ou ⌘ enfoncée jusqu’au retour d’Albumize. Si tu la relâches avant, ton Mac ne transmet qu’une photo.",
