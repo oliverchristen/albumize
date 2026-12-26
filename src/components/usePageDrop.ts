@@ -8,8 +8,10 @@ const GONE = 500
  * `over`: files are dragged over the page. `preparing`: they were let go, but the browser has not handed them over yet.
  * It can export photos dragged from a photo app first; the page gets no event for that, only the `dragover` events end
  * without a `dragleave`.
+ * `noFiles`: something from another app is dragged, but the browser offers neither files nor text, as Chrome can do with
+ * photos from the Photos app of a Mac. The note stays after letting go, else nothing at all would seem to happen.
  */
-export type DragState = '' | 'over' | 'preparing'
+export type DragState = '' | 'over' | 'preparing' | 'noFiles'
 
 /**
  * Takes files dropped anywhere on the page. A file dropped beside the target would
@@ -26,12 +28,19 @@ export function usePageDrop(onDrop: ((dropped: Dropped) => void) | undefined, ac
     // A picture of the page itself, dragged by accident, also counts as a file in some browsers.
     let own = false
     const files = (e: DragEvent) => !own && !!e.dataTransfer?.types.includes('Files')
+    const empty = (e: DragEvent) => !own && !e.dataTransfer?.types.some((x) => x === 'Files' || x.startsWith('text/'))
     /** Not under an open dialog. */
     const ready = () => !!take.current && !document.querySelector('dialog[open]')
     const end = () => { window.clearTimeout(timer); setOver('') }
     const start = () => { own = true }
     const stop = () => { own = false }
     const move = (e: DragEvent) => {
+      if (empty(e) && ready()) {
+        e.preventDefault()
+        window.clearTimeout(timer)
+        setOver('noFiles')
+        return
+      }
       if (!files(e)) return
       e.preventDefault()
       const ok = ready()
@@ -49,6 +58,7 @@ export function usePageDrop(onDrop: ((dropped: Dropped) => void) | undefined, ac
       timer = window.setTimeout(end, GONE)
     }
     const drop = (e: DragEvent) => {
+      if (empty(e)) e.preventDefault()
       if (!files(e)) return
       e.preventDefault()
       end()

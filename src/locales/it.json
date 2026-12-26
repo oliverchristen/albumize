@@ -104,7 +104,9 @@
     "preparingHintMac": "Albumize aspetta che il Mac consegni i file e non può accelerare. Le foto che sono solo in iCloud vanno prima scaricate.",
     "preparingLongMac": "Con tante foto conviene così: esportale nell’app Foto («File» → «Esporta») in una nuova cartella. Lì vedi l’avanzamento. Poi trascina qui la cartella dal Finder. Un clic chiude questo avviso.",
     "titleMac": "Trascina qui foto o una cartella dal Finder",
-    "macMany": "Tante foto nell’app Foto? Esportale prima in una cartella («File» → «Esporta») e trascina qui la cartella. Trascinate direttamente, tante foto richiedono diversi minuti."
+    "macMany": "Tante foto nell’app Foto? Esportale prima in una cartella («File» → «Esporta») e trascina qui la cartella. Trascinate direttamente, tante foto richiedono diversi minuti.",
+    "noFiles": "Il browser qui non riceve file",
+    "macManyOther": "Foto dall’app Foto? Esportale prima in JPEG in una cartella («File» → «Esporta») e trascina qui la cartella dal Finder. Direttamente dall’app Foto, in questo browser spesso non funziona."
   },
   "stats": {
     "analysis": "Avanzamento dell’analisi",

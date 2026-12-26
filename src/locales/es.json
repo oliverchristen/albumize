@@ -104,7 +104,9 @@
     "preparingHintMac": "Albumize espera a que tu Mac entregue los archivos y no puede acelerarlo. Las fotos que solo están en iCloud se tienen que descargar primero.",
     "preparingLongMac": "Con muchas fotos es mejor así: expórtalas en la app Fotos («Archivo» → «Exportar») a una carpeta nueva. Allí ves el progreso. Luego arrastra la carpeta aquí desde el Finder. Un clic cierra este aviso.",
     "titleMac": "Arrastra aquí fotos o una carpeta desde el Finder",
-    "macMany": "¿Muchas fotos en la app Fotos? Expórtalas primero a una carpeta («Archivo» → «Exportar») y arrastra la carpeta aquí. Arrastradas directamente, muchas fotos tardan varios minutos."
+    "macMany": "¿Muchas fotos en la app Fotos? Expórtalas primero a una carpeta («Archivo» → «Exportar») y arrastra la carpeta aquí. Arrastradas directamente, muchas fotos tardan varios minutos.",
+    "noFiles": "Tu navegador no recibe archivos aquí",
+    "macManyOther": "¿Fotos de la app Fotos? Expórtalas primero como JPEG a una carpeta («Archivo» → «Exportar») y arrastra la carpeta aquí desde el Finder. Directamente desde la app Fotos, en este navegador a menudo no funciona."
   },
   "stats": {
     "analysis": "Progreso del análisis",
