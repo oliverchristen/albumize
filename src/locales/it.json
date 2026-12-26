@@ -103,9 +103,9 @@
     "preparingHint": "Se sono tante ci vuole un momento. Lascia aperta la pagina.",
     "preparingLong": "Ci vuole troppo? Fai clic qui e scegli le foto con il pulsante.",
     "preparingHintMac": "Albumize aspetta che il Mac consegni i file e non può accelerare. Le foto che sono solo in iCloud vanno prima scaricate.",
-    "preparingLongMac": "Con tante foto così è più veloce: fai clic qui, poi su «Scegli cartella», e prendi la libreria di Foto. Poi scegli il periodo.",
+    "preparingLongMac": "Con tante foto così è più veloce: fai clic qui, poi su «Scegli cartella», e apri la cartella «Immagini». Prendi lì il file «Libreria di Foto» (o «Photos Library»). Poi scegli il periodo.",
     "titleMac": "Trascina qui foto o una cartella dal Finder",
-    "macMany": "Tante foto dall’app Foto? Fai clic su «Scegli cartella» e prendi la libreria di Foto. Poi scegli il periodo. Trascinate direttamente, tante foto richiedono diversi minuti.",
+    "macMany": "Tante foto dall’app Foto? Fai clic su «Scegli cartella» e apri la cartella «Immagini». Prendi lì il file «Libreria di Foto» (o «Photos Library»). Poi scegli il periodo. Trascinate direttamente, tante foto richiedono diversi minuti.",
     "noFiles": "Il browser qui non riceve file",
     "macManyOther": "Foto dall’app Foto? Esportale prima in JPEG in una cartella («File» → «Esporta») e trascina qui la cartella dal Finder. Direttamente dall’app Foto, in questo browser spesso non funziona.",
     "single": "È arrivata solo 1 foto",
@@ -516,7 +516,7 @@
           {
             "id": "mac-photos",
             "q": "Come scelgo singole foto dall’app Foto sul Mac?",
-            "a": "**Singole foto:**\n\n1. Fai clic su «Scegli foto». Nella barra laterale della finestra scorri in basso fino a «Multimedia» e fai clic su «Foto».\n2. Tieni premuto ⌘ e fai clic su ogni foto che vuoi, poi in basso a destra su «Carica» (Safari) o «Apri» (altri browser). Anche con «Carica» le foto restano sul tuo Mac.\n3. Tante foto di seguito: fai clic sulla prima, poi tieni premuto ⇧ e fai clic sull’ultima. Tieni premuto il tasto finché non riappare Albumize. Altrimenti arriva solo 1 foto.\n4. Manca «Foto» o mancano immagini? Selezionale nell’app Foto, scegli «File» → «Esporta» e trascina qui i file esportati.\n5. Le foto dell’iPhone sono spesso in HEIC. Le apre solo Safari. Per Chrome, Edge e Firefox esportale in JPEG.\n\n**In Safari:** Tante foto dall’app Foto? Fai clic su «Scegli cartella» e prendi la libreria di Foto. Poi scegli il periodo. Trascinate direttamente, tante foto richiedono diversi minuti.\n\n**In Chrome, Edge e Firefox:** Foto dall’app Foto? Esportale prima in JPEG in una cartella («File» → «Esporta») e trascina qui la cartella dal Finder. Direttamente dall’app Foto, in questo browser spesso non funziona."
+            "a": "**Singole foto:**\n\n1. Fai clic su «Scegli foto». Nella barra laterale della finestra scorri in basso fino a «Multimedia» e fai clic su «Foto».\n2. Tieni premuto ⌘ e fai clic su ogni foto che vuoi, poi in basso a destra su «Carica» (Safari) o «Apri» (altri browser). Anche con «Carica» le foto restano sul tuo Mac.\n3. Tante foto di seguito: fai clic sulla prima, poi tieni premuto ⇧ e fai clic sull’ultima. Tieni premuto il tasto finché non riappare Albumize. Altrimenti arriva solo 1 foto.\n4. Manca «Foto» o mancano immagini? Selezionale nell’app Foto, scegli «File» → «Esporta» e trascina qui i file esportati.\n5. Le foto dell’iPhone sono spesso in HEIC. Le apre solo Safari. Per Chrome, Edge e Firefox esportale in JPEG.\n\n**In Safari:** Tante foto dall’app Foto? Fai clic su «Scegli cartella» e apri la cartella «Immagini». Prendi lì il file «Libreria di Foto» (o «Photos Library»). Poi scegli il periodo. Trascinate direttamente, tante foto richiedono diversi minuti.\n\n**In Chrome, Edge e Firefox:** Foto dall’app Foto? Esportale prima in JPEG in una cartella («File» → «Esporta») e trascina qui la cartella dal Finder. Direttamente dall’app Foto, in questo browser spesso non funziona."
           },
           {
             "id": "system-files",
