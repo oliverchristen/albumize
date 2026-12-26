@@ -99,7 +99,9 @@
     "preparingHint": "With many photos this takes a moment. Leave the page open.",
     "preparingLong": "Taking too long? Click here and choose the photos with the button.",
     "preparingHintMac": "Albumize waits until your Mac hands over the files and cannot speed this up. Your Mac first has to download photos that are only in iCloud.",
-    "preparingLongMac": "With many photos, this works better: export them in the Photos app (“File” → “Export”) into a new folder. You see the progress there. Then drag the folder here from the Finder. A click closes this note."
+    "preparingLongMac": "With many photos, this works better: export them in the Photos app (“File” → “Export”) into a new folder. You see the progress there. Then drag the folder here from the Finder. A click closes this note.",
+    "titleMac": "Drag photos or a folder here from the Finder",
+    "macMany": "Many photos in the Photos app? First export them into a folder there (“File” → “Export”) and drag the folder here. Dragged directly, many photos take several minutes."
   },
   "stats": {
     "analysis": "Progress of the analysis",
@@ -494,7 +496,7 @@
           {
             "id": "mac-photos",
             "q": "How do I choose single photos from the Photos app on a Mac?",
-            "a": "Click “Choose photos”, not “Choose folder”. A folder always comes as a whole.\n\n1. Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.\n2. Hold ⌘ and click each photo you want, then click “Upload” (Safari) or “Open” (other browsers) at the bottom right. Even with “Upload”, the photos stay on your Mac.\n3. “Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.\n4. iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG."
+            "a": "Click “Choose photos”, not “Choose folder”. A folder always comes as a whole.\n\n1. Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.\n2. Hold ⌘ and click each photo you want, then click “Upload” (Safari) or “Open” (other browsers) at the bottom right. Even with “Upload”, the photos stay on your Mac.\n3. “Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.\n4. iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG.\n\nMany photos in the Photos app? First export them into a folder there (“File” → “Export”) and drag the folder here. Dragged directly, many photos take several minutes."
           },
           {
             "id": "system-files",

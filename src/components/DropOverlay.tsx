@@ -4,9 +4,6 @@ import { IconDrop } from './Icons'
 import { isMac } from './media'
 import type { DragState } from './usePageDrop'
 
-/** After this many seconds without the photos, the note offers another way. */
-const LONG = 10
-
 interface Props {
   state: DragState
   /** What letting go does. */
@@ -31,8 +28,7 @@ function Preparing() {
       <b>{t('drop.preparing')}</b>
       <span className="more" aria-hidden="true">{seconds} s</span>
       <p>{t(mac ? 'drop.preparingHintMac' : 'drop.preparingHint')}</p>
-      {/* Keeps its place from the start, so nothing moves when it shows. */}
-      <p style={{ visibility: seconds >= LONG ? 'visible' : 'hidden' }}>{t(mac ? 'drop.preparingLongMac' : 'drop.preparingLong')}</p>
+      <p>{t(mac ? 'drop.preparingLongMac' : 'drop.preparingLong')}</p>
     </>
   )
 }
@@ -52,7 +48,13 @@ export function DropOverlay({ state, text, taking }: Props) {
             {/* Always there, so the lines above keep their place. */}
             <span className="more" aria-hidden="true">{taking ? taking.toLocaleString(i18n.language) : '\u00a0'}</span>
           </>
-        ) : state === 'preparing' ? <Preparing /> : <><IconDrop /><b>{text}</b></>}
+        ) : state === 'preparing' ? <Preparing /> : (
+          <>
+            <IconDrop /><b>{text}</b>
+            {/* Before letting go: afterwards the user already waits. */}
+            {isMac() && <p>{t('drop.macMany')}</p>}
+          </>
+        )}
       </div>
     </div>
   )
