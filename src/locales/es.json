@@ -46,7 +46,7 @@
     "cloudStepsAndroid": [
       "Toca «Desde la nube». En el menú ☰ elige Drive u OneDrive. La app debe estar instalada.",
       "Mantén pulsada la primera foto y luego toca «Seleccionar todo».",
-      "Android descarga primero las fotos. Si son muchas, tarda un poco."
+      "Android descarga primero las fotos. Si son muchas, tarda unos minutos. Más seguro: guárdalas antes en el dispositivo desde la app."
     ],
     "cloudStepsIos": [
       "Toca «Elegir fotos» y luego la opción de archivos.",
@@ -58,6 +58,7 @@
     "waitIos": "Después de «Añadir», tu dispositivo prepara las fotos. Si son muchas, tarda unos minutos sin que nada se mueva. Deja abierta la selección.",
     "waiting": "Esperando tus fotos …",
     "waitingHint": "Después de «Añadir», tu dispositivo prepara las fotos. Si son muchas, tarda unos minutos. Deja abierta la selección.",
+    "waitingHintAndroid": "Si las fotos están en la nube, tu dispositivo tiene que descargarlas primero. Si son muchas, tarda unos minutos. Mientras tanto, deja abierto Albumize.",
     "waitingStop": "No llega nada",
     "nothing": "No ha llegado ninguna foto",
     "nothingWhy": "Tu dispositivo no ha pasado ninguna foto a Albumize. Si no puede preparar una sola de ellas, no llega ninguna.",
@@ -65,6 +66,12 @@
       "Elige menos fotos a la vez, por ejemplo 50. Añade las demás después con «Más fotos» en el menú.",
       "En la selección de fotos, toca «Opciones» y elige el formato «Actual». Así tu dispositivo no convierte las fotos.",
       "Si las fotos están en iCloud, necesitas internet y suficiente espacio libre."
+    ],
+    "nothingWhyAndroid": "Tu dispositivo no ha pasado ninguna foto a Albumize. Si todavía está descargando fotos, deja abierto Albumize: se abren en cuanto llegan.",
+    "nothingTipsAndroid": [
+      "Lo más seguro con muchas fotos: guárdalas primero en el dispositivo desde la app OneDrive o Drive. Después elígelas en Albumize.",
+      "O elige menos fotos a la vez, por ejemplo 20.",
+      "Necesitas internet y suficiente espacio libre."
     ],
     "nothingOk": "Entendido",
     "folderHint": "Chrome no permite unidades enteras, tu carpeta de usuario ni «Descargas». Elige una subcarpeta o arrastra la carpeta aquí.",

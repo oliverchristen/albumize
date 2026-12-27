@@ -46,7 +46,7 @@
     "cloudStepsAndroid": [
       "Touche « Depuis le cloud ». Dans le menu ☰, choisis Drive ou OneDrive. L’app doit être installée.",
       "Appuie longuement sur la première photo, puis touche « Tout sélectionner ».",
-      "Android télécharge d’abord les photos. S’il y en a beaucoup, cela prend un moment."
+      "Android télécharge d’abord les photos. S’il y en a beaucoup, cela prend quelques minutes. Plus sûr : enregistre-les avant sur l’appareil dans l’app."
     ],
     "cloudStepsIos": [
       "Touche « Choisir des photos », puis l’option des fichiers.",
@@ -58,6 +58,7 @@
     "waitIos": "Après « Ajouter », ton appareil prépare les photos. S’il y en a beaucoup, cela prend quelques minutes, sans que rien ne bouge. Laisse la sélection ouverte.",
     "waiting": "En attente de tes photos …",
     "waitingHint": "Après « Ajouter », ton appareil prépare les photos. S’il y en a beaucoup, cela prend quelques minutes. Laisse la sélection ouverte.",
+    "waitingHintAndroid": "Si les photos sont dans le cloud, ton appareil doit d’abord les télécharger. S’il y en a beaucoup, cela prend quelques minutes. Laisse Albumize ouvert pendant ce temps.",
     "waitingStop": "Rien n’arrive",
     "nothing": "Aucune photo reçue",
     "nothingWhy": "Ton appareil n’a transmis aucune photo à Albumize. S’il ne peut pas préparer une seule des photos, aucune n’arrive.",
@@ -65,6 +66,12 @@
       "Choisis moins de photos à la fois, par exemple 50. Ajoute les autres ensuite avec « Plus de photos » dans le menu.",
       "Dans la sélection de photos, touche « Options » et choisis le format « Actuel ». Ton appareil ne convertit alors pas les photos.",
       "Si les photos sont dans iCloud, il te faut Internet et assez d’espace libre."
+    ],
+    "nothingWhyAndroid": "Ton appareil n’a transmis aucune photo à Albumize. S’il télécharge encore des photos, laisse Albumize ouvert : elles s’ouvrent dès qu’elles sont là.",
+    "nothingTipsAndroid": [
+      "Le plus sûr pour beaucoup de photos : enregistre-les d’abord sur l’appareil dans l’app OneDrive ou Drive. Choisis-les ensuite dans Albumize.",
+      "Ou choisis moins de photos à la fois, par exemple 20.",
+      "Il te faut Internet et assez d’espace libre."
     ],
     "nothingOk": "Compris",
     "folderHint": "Chrome n’accepte pas les disques entiers, ton dossier utilisateur ni « Téléchargements ». Choisis un sous-dossier ou glisse le dossier ici.",

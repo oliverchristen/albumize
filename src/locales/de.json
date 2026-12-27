@@ -45,7 +45,7 @@
     "cloudStepsAndroid": [
       "Tippe auf „Aus der Cloud“. Wähle im Menü ☰ Drive oder OneDrive. Die App muss installiert sein.",
       "Drücke lange auf das erste Foto, dann tippe auf „Alle auswählen“.",
-      "Android lädt die Fotos zuerst herunter. Bei vielen Fotos dauert das etwas."
+      "Android lädt die Fotos zuerst herunter. Bei vielen Fotos dauert das einige Minuten. Sicherer: Speichere sie vorher in der App auf dem Gerät."
     ],
     "cloudStepsIos": [
       "Tippe auf „Fotos wählen“, dann auf „Dateien auswählen“.",
@@ -57,6 +57,7 @@
     "waitIos": "Nach „Hinzufügen“ bereitet dein Gerät die Fotos vor. Bei vielen Fotos dauert das einige Minuten, ohne dass sich etwas bewegt. Lass die Auswahl offen.",
     "waiting": "Warte auf deine Fotos …",
     "waitingHint": "Nach „Hinzufügen“ bereitet dein Gerät die Fotos vor. Bei vielen Fotos dauert das einige Minuten. Lass die Auswahl offen.",
+    "waitingHintAndroid": "Liegen die Fotos in der Cloud, muss dein Gerät sie zuerst herunterladen. Bei vielen Fotos dauert das einige Minuten. Lass Albumize so lange offen.",
     "waitingStop": "Es kommt nichts an",
     "nothing": "Keine Fotos angekommen",
     "nothingWhy": "Dein Gerät hat keine Fotos an Albumize übergeben. Kann es ein einziges Foto nicht vorbereiten, kommt keines an.",
@@ -64,6 +65,12 @@
       "Wähle weniger Fotos auf einmal, zum Beispiel 50. Weitere fügst du danach im Menü mit „Weitere Fotos“ hinzu.",
       "Tippe in der Fotoauswahl auf „Optionen“ und wähle beim Format „Aktuell“. Dann wandelt dein Gerät die Fotos nicht um.",
       "Liegen die Fotos in iCloud, brauchst du Internet und genug freien Speicher."
+    ],
+    "nothingWhyAndroid": "Dein Gerät hat keine Fotos an Albumize übergeben. Lädt es noch Fotos herunter, lass Albumize offen: Sie öffnen sich, sobald sie da sind.",
+    "nothingTipsAndroid": [
+      "Am sichersten bei vielen Fotos: Speichere sie zuerst in der OneDrive- oder Drive-App auf dem Gerät. Wähle sie danach in Albumize.",
+      "Oder wähle weniger Fotos auf einmal, zum Beispiel 20.",
+      "Du brauchst Internet und genug freien Speicher."
     ],
     "nothingOk": "Verstanden",
     "folderHint": "Ganze Laufwerke, den Benutzerordner und „Downloads“ lässt Chrome nicht zu. Wähle einen Unterordner oder ziehe den Ordner hierher.",
