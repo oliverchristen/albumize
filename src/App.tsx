@@ -66,7 +66,7 @@ export default function App() {
   const [sort, setSort] = useStored<SortOrder>('sort', 'time', (v): v is SortOrder => ['time', 'score'].includes(v as string))
   const [cause, setCause] = useState(() => loadSpot(startPlace?.album)?.cause ?? '')
   const menu = useRef<HTMLDetailsElement>(null)
-  const wait = usePickerWait()
+  const wait = usePickerWait(true)
   const installKind = useInstallMenuKind()
   // Browsers without an install dialog: the menu entry tells how.
   const [installHelp, setInstallHelp] = useState(false)
@@ -645,7 +645,13 @@ export default function App() {
               : (
                 <label className="menu-item">
                   {t('app.more')}
-                  <input type="file" accept="image/*" multiple onClick={wait.open} onChange={(e) => { wait.arrived(); addMore([...(e.target.files ?? [])]); e.target.value = ''; menu.current?.removeAttribute('open') }} />
+                  <input type="file" accept="image/*" multiple onClick={wait.open} onChange={(e) => {
+                    const files = [...(e.target.files ?? [])]
+                    e.target.value = ''
+                    wait.arrived(files.length)
+                    if (files.length) addMore(files)
+                    menu.current?.removeAttribute('open')
+                  }} />
                 </label>
               ))}
             {installKind !== 'none' && (

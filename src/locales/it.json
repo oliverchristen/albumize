@@ -46,7 +46,7 @@
     "cloudStepsAndroid": [
       "Tocca «Dal cloud». Nel menu ☰ scegli Drive o OneDrive. L’app deve essere installata.",
       "Tieni premuta la prima foto, poi tocca «Seleziona tutto».",
-      "Android scarica prima le foto. Con molte foto ci vuole un po’."
+      "Android scarica prima le foto. Se sono tante ci vuole qualche minuto. Più sicuro: salvale prima sul dispositivo nell’app."
     ],
     "cloudStepsIos": [
       "Tocca «Scegli foto», poi l’opzione per i file.",
@@ -58,6 +58,7 @@
     "waitIos": "Dopo «Aggiungi», il dispositivo prepara le foto. Se sono tante ci vuole qualche minuto, senza che nulla si muova. Lascia aperta la selezione.",
     "waiting": "In attesa delle tue foto …",
     "waitingHint": "Dopo «Aggiungi», il dispositivo prepara le foto. Se sono tante ci vuole qualche minuto. Lascia aperta la selezione.",
+    "waitingHintAndroid": "Se le foto sono nel cloud, il dispositivo deve prima scaricarle. Se sono tante ci vuole qualche minuto. Nel frattempo lascia aperto Albumize.",
     "waitingStop": "Non arriva nulla",
     "nothing": "Nessuna foto arrivata",
     "nothingWhy": "Il dispositivo non ha passato nessuna foto ad Albumize. Se non riesce a prepararne anche una sola, non ne arriva nessuna.",
@@ -65,6 +66,12 @@
       "Scegli meno foto alla volta, per esempio 50. Aggiungi le altre dopo con «Altre foto» nel menu.",
       "Nella selezione delle foto tocca «Opzioni» e scegli il formato «Attuale». Così il dispositivo non converte le foto.",
       "Se le foto sono in iCloud, servono internet e abbastanza spazio libero."
+    ],
+    "nothingWhyAndroid": "Il dispositivo non ha passato nessuna foto ad Albumize. Se sta ancora scaricando foto, lascia aperto Albumize: si aprono appena arrivano.",
+    "nothingTipsAndroid": [
+      "Il modo più sicuro con molte foto: salvale prima sul dispositivo nell’app OneDrive o Drive. Poi sceglile in Albumize.",
+      "Oppure scegli meno foto alla volta, per esempio 20.",
+      "Servono internet e abbastanza spazio libero."
     ],
     "nothingOk": "Ho capito",
     "folderHint": "Chrome non consente interi dischi, la cartella utente né «Download». Scegli una sottocartella o trascina qui la cartella.",

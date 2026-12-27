@@ -45,7 +45,7 @@
     "cloudStepsAndroid": [
       "Tap “From the cloud”. Pick Drive or OneDrive in the ☰ menu. The app must be installed.",
       "Long-press the first photo, then tap “Select all”.",
-      "Android downloads the photos first. For many photos this takes a while."
+      "Android downloads the photos first. With many photos this takes a few minutes. Safer: save them on the device in the app beforehand."
     ],
     "cloudStepsIos": [
       "Tap “Choose photos”, then “Choose Files”.",
@@ -57,6 +57,7 @@
     "waitIos": "After “Add”, your device prepares the photos. With many photos this takes a few minutes, and nothing moves meanwhile. Leave the picker open.",
     "waiting": "Waiting for your photos …",
     "waitingHint": "After “Add”, your device prepares the photos. With many photos this takes a few minutes. Leave the picker open.",
+    "waitingHintAndroid": "If the photos are in the cloud, your device has to download them first. With many photos this takes a few minutes. Keep Albumize open meanwhile.",
     "waitingStop": "Nothing arrives",
     "nothing": "No photos arrived",
     "nothingWhy": "Your device did not hand any photos to Albumize. If it cannot prepare a single one of them, none arrive.",
@@ -64,6 +65,12 @@
       "Choose fewer photos at once, for example 50. Add more afterwards with “More photos” in the menu.",
       "In the photo picker, tap “Options” and set the format to “Current”. Your device then does not convert the photos.",
       "If the photos are in iCloud, you need internet and enough free storage."
+    ],
+    "nothingWhyAndroid": "Your device did not hand any photos to Albumize. If it is still downloading photos, keep Albumize open: they open as soon as they are here.",
+    "nothingTipsAndroid": [
+      "Safest with many photos: first save them on the device in the OneDrive or Drive app. Then choose them in Albumize.",
+      "Or choose fewer photos at once, for example 20.",
+      "You need internet and enough free storage."
     ],
     "nothingOk": "Got it",
     "folderHint": "Chrome does not allow whole drives, your user folder or “Downloads”. Pick a subfolder or drag the folder here.",

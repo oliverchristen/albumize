@@ -143,14 +143,14 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the start page opens
   }, [])
   /**
-   * After the system picker closes, Android can take seconds (e.g. to download from the cloud) before the input fires
-   * `change`. The page gets focus back at once, so the spinner shows from then on; `cancel` hides it again.
-   * iPhone and iPad work differently, see `usePickerWait`.
+   * After the system picker closes, it can take seconds before the input fires `change`. The page gets focus back at
+   * once, so the spinner shows from then on; `cancel` hides it again.
+   * Phones and tablets work differently, see `usePickerWait`.
    */
   const wait = usePickerWait()
   const unwatch = useRef<() => void>(undefined)
   const waitForPicker = (e: MouseEvent<HTMLInputElement>) => {
-    if (wait.ios) { wait.open(e); return }
+    if (wait.active) { wait.open(e); return }
     unwatch.current?.()
     unwatch.current = watchPicker(e.currentTarget, window, setLoading)
   }
@@ -263,9 +263,10 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   }
   const filesInput = (
     <input ref={filesRef} type="file" accept="image/*" multiple onClick={waitForPicker} onChange={(e) => {
-      wait.arrived()
       const files = [...(e.target.files ?? [])]
       e.target.value = ''
+      wait.arrived(files.length)
+      if (touch && !files.length) { setLoading(false); return }
       // The file window of the Mac hands over a single photo when the key for choosing several is let go too early.
       if (mac && files.length === 1) { setLoading(false); setSingle(files); return }
       // All photos chosen at once instead of a range: the period then takes the place of the range.
@@ -374,7 +375,13 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
               // iPhone and iPad show the same menu (photo library, camera, files) for both, so one button is enough there.
               <label className="button light">
                 {t('drop.cloud')}
-                <input type="file" multiple onClick={waitForPicker} onChange={(e) => { void pickFiles([...(e.target.files ?? [])]); e.target.value = '' }} />
+                <input type="file" multiple onClick={waitForPicker} onChange={(e) => {
+                  const files = [...(e.target.files ?? [])]
+                  e.target.value = ''
+                  wait.arrived(files.length)
+                  if (files.length) void pickFiles(files)
+                  else setLoading(false)
+                }} />
               </label>
             )}
             {touch && system !== 'other' && (
