@@ -613,6 +613,10 @@ button.share-app.link:hover { transform: none; }
 /* First-use hints: they float, so nothing on the page moves when they come or go. */
 .tip { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 6px 6px 6px 16px; background: var(--lilac); color: var(--ink); border-radius: 16px; box-shadow: var(--shadow); font-size: 14px; line-height: 1.4; }
 .tip button { flex: none; width: 40px; min-height: 40px; padding: 0; background: transparent; color: inherit; font-size: 15px; }
+/* The text beside the cross, the button on a line of its own: a phone has no room for all three in a row. */
+.tip.device { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 10px; padding-bottom: 12px; }
+.tip.device span { padding-top: 8px; }
+.tip.device .send { grid-area: 2 / 1; justify-self: start; width: auto; padding: 0 16px; background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 700; }
 /* A fixed width and buttons at the bottom: they stay in place when the text changes, such as at the end of an analysis. */
 .tip.new-version { width: min(480px, calc(100vw - 32px)); align-items: flex-end; }
 .tip.new-version span { flex: 1; min-width: 0; min-height: 40px; display: grid; align-content: center; }

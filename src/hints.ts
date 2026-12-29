@@ -2,11 +2,20 @@ import { useSyncExternalStore } from 'react'
 
 /**
  * Short hints at first use, each shown once where it is needed: `grid` on the overview of the photos, `viewer` in
- * the photo view, `show` when the album is shown to others. Once closed, or once the user has done what the hint tells, it does not come back.
+ * the photo view, `show` when the album is shown to others, `device` on a phone with many photos (see `deviceHintFits`). Once closed, or once the user has done what the hint tells, it does not come back.
  */
-export type HintId = 'grid' | 'viewer' | 'show'
+export type HintId = 'grid' | 'viewer' | 'show' | 'device'
 
 const KEY = 'albumize/hints-seen'
+
+/** From this many photos on, checking them on a phone is tedious enough to name the computer and the tablet. */
+const MANY_PHOTOS = 300
+/** The shorter side of the screen in CSS pixels: tablets have at least 600, phones less, however they are held. */
+const TABLET_SIDE = 600
+
+/** True on a phone with many photos: there a larger screen helps. */
+export const deviceHintFits = (photos: number, touch: boolean, screen: { width: number; height: number }) =>
+  photos >= MANY_PHOTOS && touch && Math.min(screen.width, screen.height) < TABLET_SIDE
 
 /** The ids saved in the browser; anything damaged counts as nothing seen. */
 export function parseSeen(raw: string | null): Set<string> {

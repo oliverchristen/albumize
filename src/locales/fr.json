@@ -691,7 +691,9 @@
     "viewerTouch": "Balaie sur le côté pour la photo suivante, vers le bas pour la vue d’ensemble. Touche la photo pour la voir seule.",
     "viewerKeys": "Avec ← et →, tu passes d’une photo à l’autre. Avec F, tu vois la photo seule.",
     "showTouch": "Balaie sur le côté pour la photo suivante, vers le bas pour terminer. Un toucher affiche ou masque les boutons.",
-    "showKeys": "Avec ← et →, tu parcours l’album. Échap pour terminer."
+    "showKeys": "Avec ← et →, tu parcours l’album. Échap pour terminer.",
+    "device": "Avec beaucoup de photos, la vérification est plus facile sur un ordinateur ou une tablette. Tu y recommences à zéro : les photos et tes choix ne suivent pas, car Albumize n’envoie rien sur Internet.",
+    "deviceSend": "M’envoyer le lien"
   },
   "newVersion": {
     "text": "Une nouvelle version d’Albumize est disponible.",

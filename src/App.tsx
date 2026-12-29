@@ -10,13 +10,14 @@ import { Sidebar } from './components/Sidebar'
 import { Viewer } from './components/Viewer'
 import { showSimilar, startAt, type Viewing } from './components/viewing'
 import { releaseFullImages, setAnalysing } from './components/fullImages'
-import { chooseLanguage, policyUrl, principlesUrl, UI_LANGUAGES } from './i18n'
+import { chooseLanguage, pageUrl, policyUrl, principlesUrl, UI_LANGUAGES } from './i18n'
 import { isLang } from './languages'
 import { Pipeline } from './pipeline'
 import { choose, DEFAULT_SETTINGS, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { ShareApp } from './components/ShareApp'
+import { shareLink } from './shareLink'
 import { install, useInstallMenuKind } from './install'
 import { openAtId, scrollToId, stickyHeader } from './stickyHeader'
 import { Modal } from './components/Modal'
@@ -32,7 +33,7 @@ import { mayRead, readFolder, type DirEntry, type Dropped } from './components/d
 import { depth, keepScroll, loadSpot, parsePlace, photoId, placeHash, saveSpot, scrollToSpot, startPlace, withHash } from './place'
 import { viewList } from './components/viewList'
 import { Hint } from './components/Hint'
-import { hintSeen, settleHints, useHint } from './hints'
+import { deviceHintFits, hintSeen, hintShown, settleHints, useHint } from './hints'
 import { useNewVersion } from './newVersion'
 import { NewVersion, type ReloadCost } from './components/NewVersion'
 import { isTouch } from './components/media'
@@ -78,6 +79,7 @@ export default function App() {
   const toCheck = () => { setAtExport(false); scrollToId('views') }
   const [viewer, setViewer] = useState<Viewing | null>(null)
   const gridHint = useHint('grid')
+  const deviceHint = useHint('device')
   const newVersion = useNewVersion()
   const [exporting, setExporting] = useState(false)
   // The place in the address that this page load opens again (see place.ts), until it shows.
@@ -626,7 +628,18 @@ export default function App() {
   const reloadCost: ReloadCost | undefined = !started ? undefined
     : exporting ? 'exporting' : !albumId ? 'pickAgain' : pipeline.finished || pipeline.paused ? undefined : 'analysing'
   // Both float at the same place. The note comes first: the hint stays until the user has done what it tells.
-  const showGridHint = gridHint && !showNewVersion && started && !viewer && !marking && !toast && !undo && pipeline.photos.some(hasResult)
+  const hintFits = !showNewVersion && started && !viewer && !marking && !toast && !undo && pipeline.photos.some(hasResult)
+  const showGridHint = gridHint && hintFits
+  // One hint at a time: how the overview works comes first.
+  const showDeviceHint = deviceHint && !gridHint && hintFits && deviceHintFits(count, isTouch(), screen)
+  // Opening a photo ends it for good, like closing it (see `settleHints`).
+  useEffect(() => { if (showDeviceHint) hintShown('device') }, [showDeviceHint])
+  /** Sends the link to the user's other device: only the link, without the words that recommend Albumize to others. */
+  const sendLink = async () => {
+    const done = await shareLink({ title: 'Albumize', url: pageUrl() })
+    if (done === 'shared' || done === 'copied') hintSeen('device')
+    if (done === 'copied' || done === 'failed') setToast(t(`shareApp.${done}`))
+  }
   /** The last choices are saved with a delay (see above): save them first. */
   const reload = async () => {
     if (started && !otherTab) await saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count).catch(() => {})
@@ -732,6 +745,11 @@ export default function App() {
       )}
       {showGridHint && (
         <Hint id="grid" text={t(isTouch() ? 'hint.gridTouch' : 'hint.gridMouse')} />
+      )}
+      {showDeviceHint && (
+        <Hint id="device" className="device" text={t('hint.device')}>
+          <button type="button" className="send" onClick={() => void sendLink()}>{t('hint.deviceSend')}</button>
+        </Hint>
       )}
       {/* The region is always there: screen readers only announce changes inside a region they know. */}
       <div role="status">

@@ -680,7 +680,9 @@
     "viewerTouch": "Wische zur Seite für das nächste Foto, nach unten für die Übersicht. Tippe auf das Foto, um es allein zu sehen.",
     "viewerKeys": "Mit ← und → blätterst du durch die Fotos. Mit F siehst du das Foto allein.",
     "showTouch": "Wische zur Seite für das nächste Foto, nach unten zum Beenden. Ein Tippen zeigt oder versteckt die Knöpfe.",
-    "showKeys": "Mit ← und → blätterst du durch das Album. Esc beendet."
+    "showKeys": "Mit ← und → blätterst du durch das Album. Esc beendet.",
+    "device": "Bei vielen Fotos geht das Prüfen am Computer oder Tablet leichter. Du beginnst dort neu: Fotos und Auswahl wandern nicht mit, weil Albumize nichts hochlädt.",
+    "deviceSend": "Link an mich senden"
   },
   "newVersion": {
     "text": "Eine neue Version von Albumize ist da.",
