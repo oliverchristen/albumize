@@ -389,6 +389,8 @@ body:has(.markbar) .toast { bottom: 100px; }
 .photo .meta { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 1px 8px; border-radius: 999px; background: rgb(255 255 255 / 0.9); font-size: 12px; font-weight: 500; line-height: 1.5; color: #2b2840; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .group h3 { height: 23px; margin-bottom: 10px; font-size: 15px; line-height: 23px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .empty { padding: 48px; text-align: center; color: var(--mute); background: var(--card); border-radius: var(--radius); }
+.none-readable h3 { margin: 0; color: var(--ink); }
+.none-readable p { max-width: 60ch; margin: 8px auto 0; line-height: 1.5; }
 
 .bottombar { display: none; }
 

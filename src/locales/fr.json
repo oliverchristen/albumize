@@ -130,7 +130,7 @@
     "analysis": "Progression de l’analyse",
     "selected": "Sélection",
     "progress": "Analyse {{done}} sur {{all}}",
-    "done": "Terminé : {{all}} photos analysées",
+    "done": "Terminé : {{done}} photos analysées",
     "errors_one": "{{count}} illisible",
     "errors_many": "{{count}} illisibles",
     "errors_other": "{{count}} illisibles",

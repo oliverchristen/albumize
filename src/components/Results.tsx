@@ -10,6 +10,8 @@ import { gridLayout, groupLayout } from './cardLayout'
 import { playCheese } from './easterEggs'
 import { SearchBar } from './SearchBar'
 import { Thumb } from './Thumb'
+import { NoneReadable } from './Unreadable'
+import { useOffline } from '../online'
 import { prepare } from './fullImages'
 import { matching } from '../ml/searchMatch'
 import { usePhotoSearch } from './usePhotoSearch'
@@ -22,6 +24,8 @@ const NONE: Photo[] = []
 
 interface Props {
   photos: Photo[]
+  /** The analysis is over. */
+  finished: boolean
   result: Result
   /** `result` still comes from the settings before: a spinner shows until the new one is there. */
   updating: boolean
@@ -47,8 +51,9 @@ interface Props {
   onMove(photos: Photo[], add: boolean, byKey: boolean): void
 }
 
-export function Results({ photos, result, updating, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause, onShow, marks, onMarks, onMove }: Props) {
+export function Results({ photos, finished, result, updating, overrides, view, onView, sort, onSort, onOpen, onToggle, onClearOverrides, cause, onCause, onShow, marks, onMarks, onMove }: Props) {
   const { t } = useTranslation()
+  const offline = useOffline()
   // Sorting thousands of photos takes time: only when the result changed, which it does whenever the photos did.
   // Not when only something else on the page did, such as a note that comes or goes.
   const okCount = result.ratings.size
@@ -179,7 +184,9 @@ export function Results({ photos, result, updating, overrides, view, onView, sor
   // A new search starts at the top of a new list.
   const searched = search.found?.text ?? ''
   let body
-  if (view === 'groups') {
+  if (finished && photos.length && photos.every((p) => p.status === 'err')) {
+    body = <NoneReadable photos={photos} offline={offline} />
+  } else if (view === 'groups') {
     const starts: number[] = []
     groups.reduce((n, g) => { starts.push(n); return n + g.length }, 0)
     body = groups.length

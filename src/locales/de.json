@@ -127,7 +127,7 @@
     "analysis": "Fortschritt der Analyse",
     "selected": "Ausgewählt",
     "progress": "Analyse {{done}} von {{all}}",
-    "done": "Fertig: {{all}} Fotos analysiert",
+    "done": "Fertig: {{done}} Fotos analysiert",
     "errors": "{{count}} nicht lesbar",
     "screenOn": "Lass die Seite offen.",
     "keepOpen": "Lass die Seite offen und den Bildschirm an.",

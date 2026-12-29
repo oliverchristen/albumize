@@ -706,7 +706,7 @@ export default function App() {
                 onUpgrade={mode === 'precise' ? undefined : upgrade}
               />
               <Results
-                photos={pipeline.photos} result={result} updating={updating} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false); if (v !== view) setMarks(null) }}
+                photos={pipeline.photos} finished={pipeline.finished} result={result} updating={updating} overrides={overrides} view={view} onView={(v) => { setView(v); setAtExport(false); if (v !== view) setMarks(null) }}
                 sort={sort} onSort={setSort} onOpen={(list, index) => { hintSeen('grid'); setUndo(null); setViewer(startAt(list, index)) }} onToggle={tick}
                 onClearOverrides={() => { setChoices(new Map()); setToast(t('export.cleared')) }}
                 cause={cause} onCause={setCause} onShow={showAlbum}

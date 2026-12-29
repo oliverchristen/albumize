@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import type { Photo, Problem } from '../analysis/types'
 import { Modal } from './Modal'
@@ -7,11 +8,28 @@ const MAX_ROWS = 300
 
 const PROBLEMS: Problem[] = ['access', 'empty', 'broken', 'heic', 'unknown', 'stopped']
 
+const hintText = (problem: Problem, offline: boolean, t: TFunction) => t(problem === 'access' && offline ? 'stats.errorsOffline' : `unreadable.${problem}Hint`)
+const failedFor = (photos: Photo[], problem: Problem) => photos.filter((p) => p.status === 'err' && (p.problem ?? 'stopped') === problem)
+
+/** Takes the place of the photos when none could be read: the analysis is done, and why nothing shows. */
+export function NoneReadable({ photos, offline }: { photos: Photo[]; offline: boolean }) {
+  const { t } = useTranslation()
+  const problems = PROBLEMS.filter((problem) => failedFor(photos, problem).length)
+  return (
+    <div className="empty none-readable">
+      <h3>{t('unreadable.title', { count: photos.length })}</h3>
+      {problems.map((problem) => (
+        <p key={problem}>{problems.length > 1 && <b>{t(`unreadable.${problem}`)}: </b>}{hintText(problem, offline, t)}</p>
+      ))}
+    </div>
+  )
+}
+
 /** Which photos could not be read, by reason, each with its file name and folder. */
 export function Unreadable({ photos, offline, onClose }: { photos: Photo[]; offline: boolean; onClose(): void }) {
   const { t } = useTranslation()
   const failed = photos.filter((p) => p.status === 'err')
-  const of = (problem: Problem) => failed.filter((p) => (p.problem ?? 'stopped') === problem)
+  const of = (problem: Problem) => failedFor(failed, problem)
   // The reasons one after the other, up to MAX_ROWS photos in all.
   const shown = new Set(PROBLEMS.flatMap(of).slice(0, MAX_ROWS))
   return (
@@ -25,7 +43,7 @@ export function Unreadable({ photos, offline, onClose }: { photos: Photo[]; offl
           return (
             <section key={problem}>
               <h3>{t(`unreadable.${problem}`)} <span className="n">{list.length}</span></h3>
-              <p>{problem === 'access' && offline ? t('stats.errorsOffline') : t(`unreadable.${problem}Hint`)}</p>
+              <p>{hintText(problem, offline, t)}</p>
               <ul>
                 {rows.map((p) => {
                   const cut = p.name.lastIndexOf('/')

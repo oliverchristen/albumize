@@ -22,6 +22,11 @@ describe('progress', () => {
     expect(state(20, 10, { reading: true, total: 80 })).toMatchObject({ open: false, pct: 25, line: 'stats.progress {"done":20,"all":80}' })
   })
   it('says that it is done only at the end', () => {
-    expect(state(50, 0, { finished: true })).toMatchObject({ running: false, open: false, pct: 100, line: 'stats.done {"all":50}' })
+    expect(state(50, 0, { finished: true })).toMatchObject({ running: false, open: false, pct: 100, line: 'stats.done {"done":50}' })
+  })
+  it('does not count unreadable photos as analysed', () => {
+    const photos = [{ status: 'ok' }, { status: 'err' }, { status: 'err' }] as Pipeline['photos']
+    expect(state(3, 0, { finished: true, photos })).toMatchObject({ pct: 100, line: 'stats.done {"done":1}' })
+    expect(state(2, 0, { finished: true, photos: photos.slice(1) })).toMatchObject({ pct: 100, line: 'stats.done {"done":0}' })
   })
 })
