@@ -2,7 +2,7 @@ import type { ShotInfo } from './analysis/exif'
 // Keeps analysis results and the user's choices in the browser (IndexedDB), so work can go on later:
 // choosing the same photos again restores them at once. Nothing leaves the device.
 import { METRICS_VERSION, type FaceInfo, type Metrics, type Photo } from './analysis/types'
-import type { Override } from './selection/select'
+import type { Override, Settings } from './selection/select'
 import type { DirEntry, Source } from './components/drop'
 import type { Period } from './period'
 import { copiesSupported, copySource, deleteCopies, openCopy, pruneCopies } from './copies'
@@ -273,6 +273,8 @@ export interface Folder {
   suggested?: string
   /** Only the photos of this period belong to the album (see `PeriodPicker`). */
   period?: Period
+  /** The album size and the rules of the selection; missing in lists of older versions. */
+  settings?: Settings
 }
 
 /** The name shown for a folder: the one the user gave, else the one from the capture dates, else the folder's own. */
@@ -421,7 +423,7 @@ export function onFoldersChanged(f: () => void): () => void {
  * photos read so far and are added to those saved before, so a folder left before it was read in full still shows at
  * once the next time.
  * `period`: the part of the folder just chosen, null for all of it; without it, the saved one stays. Another period is
- * another album: the photos and names saved before go.
+ * another album: the photos and names saved before go. The settings stay: the open album writes its own.
  */
 export function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false, files?: FolderFile[], period?: Period | null): Promise<Folder[]> {
   return inTurn(() => remember(handle, count, copy, atLeast, files, period))
@@ -458,15 +460,15 @@ export const folderId = async (handle: DirEntry): Promise<string | undefined> =>
 
 /**
  * Sets the album name of a listed folder: `title`, the user's ('' takes it away), or `suggested`, the one from the
- * capture dates. A folder not (yet) in the list stays as it is.
+ * capture dates; or the album's `settings`. A folder not (yet) in the list stays as it is.
  */
-export function nameFolder(handle: DirEntry, names: { title?: string; suggested?: string }): Promise<void> {
+export function updateFolder(handle: DirEntry, changes: { title?: string; suggested?: string; settings?: Settings }): Promise<void> {
   return inTurn(async () => {
     try {
       const list = await loadFolders()
       const i = await indexOf(list, handle)
       if (i < 0) return
-      const f = { ...list[i], ...names }
+      const f = { ...list[i], ...changes }
       if (!f.title) delete f.title
       if (!f.suggested) delete f.suggested
       list[i] = f
@@ -475,7 +477,7 @@ export function nameFolder(handle: DirEntry, names: { title?: string; suggested?
       await done(tx)
       folderEvents.dispatchEvent(new Event('change'))
     } catch (e) {
-      console.warn('Could not name the folder', e)
+      console.warn('Could not update the folder', e)
     }
   })
 }
@@ -494,8 +496,8 @@ async function remember(handle: DirEntry, count: number, copy: boolean, atLeast:
     }
     if (atLeast && i >= 0) count = Math.max(count, list[i].count)
     const id = (i >= 0 ? list[i].id : undefined) ?? crypto.randomUUID()
-    const { title, suggested } = i >= 0 ? list[i] : {}
-    const entry: Folder = { name: handle.name, handle, count, opened: Date.now(), id, ...(copy ? { copy } : {}), ...(title ? { title } : {}), ...(suggested ? { suggested } : {}), ...(period ? { period } : {}) }
+    const { title, suggested, settings } = i >= 0 ? list[i] : {}
+    const entry: Folder = { name: handle.name, handle, count, opened: Date.now(), id, ...(copy ? { copy } : {}), ...(title ? { title } : {}), ...(suggested ? { suggested } : {}), ...(period ? { period } : {}), ...(settings ? { settings } : {}) }
     if (i >= 0) list.splice(i, 1)
     list.unshift(entry)
     const keep = list.slice(0, 30)

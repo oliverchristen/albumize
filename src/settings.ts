@@ -3,6 +3,10 @@ import { DEFAULT_SETTINGS, type Settings } from './selection/select'
 
 const KEY = 'albumize/settings'
 
+/**
+ * The settings from before each album had its own (see `Folder.settings`): one set for all, no longer written. Albums
+ * from that time open with them.
+ */
 export function loadSettings(): Settings {
   try {
     return parseSettings(JSON.parse(localStorage.getItem(KEY) ?? '{}'))
@@ -26,14 +30,6 @@ export function parseSettings(raw: unknown): Settings {
     eyes: bool(v.eyes, d.eyes),
     docs: bool(v.docs, d.docs),
     spread: bool(v.spread, d.spread),
-  }
-}
-
-export function saveSettings(s: Settings) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(s))
-  } catch {
-    // ignore
   }
 }
 
