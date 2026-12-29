@@ -1,3 +1,6 @@
+import { decodeHeic } from './heic'
+import { isHeic } from './problem'
+
 const bytes = async (part: Blob) => String.fromCharCode(...new Uint8Array(await part.arrayBuffer()))
 
 /**
@@ -10,11 +13,19 @@ async function withEndMarker(blob: Blob): Promise<Blob | null> {
   return new Blob([blob, new Uint8Array([0xff, 0xd9])], { type: blob.type })
 }
 
-/** `createImageBitmap`, which also takes Samsung panoramas without an end marker. */
-export async function decodePhoto(blob: Blob, options?: ImageBitmapOptions): Promise<ImageBitmap> {
+/**
+ * `createImageBitmap`, which also takes Samsung panoramas without an end marker and, with the device's decoder, HEIC
+ * (in full size, whatever the options). `onConverted`: the browser cannot show this file itself.
+ */
+export async function decodePhoto(blob: Blob, options?: ImageBitmapOptions, onConverted?: () => void): Promise<ImageBitmap> {
   try {
     return await createImageBitmap(blob, options)
   } catch (err) {
+    if (isHeic(await blob.slice(0, 16).arrayBuffer())) {
+      const bitmap = await decodeHeic(blob)
+      onConverted?.()
+      return bitmap
+    }
     const complete = await withEndMarker(blob)
     if (!complete) throw err
     return createImageBitmap(complete, options)

@@ -46,7 +46,7 @@ export interface FaceInfo {
 
 /**
  * Why a photo could not be analysed, as far as the code can tell: the file is empty, cannot be opened or read, is HEIC
- * and the browser does not decode it, is an image that does not decode, has the content of no known image format, or
+ * and neither the browser nor the device's decoder reads it, is an image that does not decode, has the content of no known image format, or
  * the analysis of it stopped (crash or no answer).
  */
 export type Problem = 'empty' | 'access' | 'heic' | 'broken' | 'unknown' | 'stopped'

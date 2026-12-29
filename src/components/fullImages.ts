@@ -25,21 +25,23 @@ function screenSides() {
 
 let worker: Worker | undefined
 let nextId = 0
-const waiting = new Map<number, (b: Blob | null) => void>()
+type Made = Omit<ScreenResponse, 'id'>
+const NONE: Made = { blob: null, converted: false }
+const waiting = new Map<number, (m: Made) => void>()
 /** A screen-sized JPEG of the photo, or null when the photo is small enough or the copy fails. */
-function screenBlob(file: File): Promise<Blob | null> {
-  if (typeof OffscreenCanvas === 'undefined') return Promise.resolve(null)
+function screenBlob(file: File): Promise<Made> {
+  if (typeof OffscreenCanvas === 'undefined') return Promise.resolve(NONE)
   try {
     if (!worker) {
       worker = new Worker(new URL('./screenCopy.worker.ts', import.meta.url), { type: 'module' })
-      worker.onmessage = (e: MessageEvent<ScreenResponse>) => { waiting.get(e.data.id)?.(e.data.blob); waiting.delete(e.data.id) }
-      worker.onerror = () => { for (const r of waiting.values()) r(null); waiting.clear(); worker?.terminate(); worker = undefined }
+      worker.onmessage = (e: MessageEvent<ScreenResponse>) => { waiting.get(e.data.id)?.(e.data); waiting.delete(e.data.id) }
+      worker.onerror = () => { for (const r of waiting.values()) r(NONE); waiting.clear(); worker?.terminate(); worker = undefined }
     }
     const id = nextId++
-    const msg: ScreenRequest = { id, file, ...screenSides() }
+    const msg: ScreenRequest = { id, file, ...screenSides(), whole: !SMALL }
     return new Promise((r) => { waiting.set(id, r); worker!.postMessage(msg) })
   } catch {
-    return Promise.resolve(null)
+    return Promise.resolve(NONE)
   }
 }
 
@@ -73,8 +75,10 @@ function entry(file: File): Entry {
   return e
 }
 
-/** URL of the original photo, for zooming. */
+/** URL of the original photo, for zooming; of its copy when the browser cannot show the original (HEIC). */
 export function fullImageUrl(file: File): string {
+  const c = copies.get(file)
+  if (c?.converted && c.url) return c.url
   const e = entry(file)
   return (e.url ??= URL.createObjectURL(file))
 }
@@ -83,6 +87,8 @@ interface Copy {
   /** Object URL of the copy; null when the original serves (small enough, or the copy failed); undefined until made. */
   url?: string | null
   made: Promise<void>
+  /** The browser cannot show the original (see `ScreenResponse`). */
+  converted?: boolean
   gone?: boolean
 }
 /** Screen copies, the least recently used first. They stay when the viewer closes. */
@@ -100,7 +106,11 @@ function freeCopy(file: File, c: Copy) {
 function copyOf(file: File): Copy {
   let c = copies.get(file)
   if (c) { copies.delete(file); copies.set(file, c); return c }
-  const made = screenBlob(file).then((b) => { if (!fresh.gone) fresh.url = b && URL.createObjectURL(b) })
+  const made = screenBlob(file).then(({ blob, converted }) => {
+    if (fresh.gone) return
+    fresh.converted = converted
+    fresh.url = blob && URL.createObjectURL(blob)
+  })
   const fresh: Copy = { made }
   c = fresh
   copies.set(file, c)

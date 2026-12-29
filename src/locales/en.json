@@ -15,7 +15,7 @@
     "title": "Or drag photos or a folder here",
     "folder": "Choose folder",
     "files": "Choose single photos",
-    "formats": "JPEG, PNG and WebP. HEIC (iPhone) only in Safari. Works best in Chrome or Edge on a computer.",
+    "formats": "JPEG, PNG and WebP. HEIC (iPhone) in Chrome and Safari. Works best in Chrome or Edge on a computer.",
     "formatsAndroid": "JPEG, PNG and WebP.",
     "formatsIos": "JPEG, PNG, WebP and HEIC.",
     "qualityTitle": "Image quality",
@@ -101,7 +101,7 @@
       "Many photos in a row: click the first one, then hold ⇧ and click the last one. Keep the key held until Albumize is back. Otherwise only 1 photo arrives.",
       "Or choose all photos with ⌘A. From 1000 photos on, Albumize asks for the period. With very many photos, your Mac can take long to hand them over.",
       "“Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.",
-      "iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG."
+      "iPhone photos are often HEIC. Safari opens those, and on most computers Chrome does too. For other browsers, export them as JPEG."
     ],
     "taking": "Taking in the photos …",
     "preparing": "Your browser is preparing the photos …",
@@ -160,7 +160,7 @@
     "broken": "Probably damaged",
     "brokenHint": "The file is an image, but the browser cannot open it. Often a part is missing after an interrupted copy.",
     "heic": "HEIC",
-    "heicHint": "This browser cannot open HEIC. Use Safari or convert the photos to JPEG.",
+    "heicHint": "This browser finds no suitable decoder for HEIC on your device. Use Chrome on a computer, or Safari. If that fails too, convert the photos to JPEG.",
     "unknown": "No known image format",
     "unknownHint": "The name looks like a photo, but the content is none that Albumize knows.",
     "stopped": "Analysis stopped",
@@ -515,7 +515,7 @@
           {
             "id": "mac-photos",
             "q": "How do I choose single photos from the Photos app on a Mac?",
-            "a": "**Single photos:**\n\n1. Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.\n2. Hold ⌘ and click each photo you want, then click “Upload” (Safari) or “Open” (other browsers) at the bottom right. Even with “Upload”, the photos stay on your Mac.\n3. Many photos in a row: click the first one, then hold ⇧ and click the last one. Keep the key held until Albumize is back. Otherwise only 1 photo arrives.\n4. Or choose all photos with ⌘A. From 1000 photos on, Albumize asks for the period. With very many photos, your Mac can take long to hand them over.\n5. “Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.\n6. iPhone photos are often HEIC. Only Safari opens those. For Chrome, Edge and Firefox, export them as JPEG.\n\n**In Safari, without holding a key:** Click “Choose folder” and open the “Pictures” folder. Take the file “Photos Library” there. Then you choose the period."
+            "a": "**Single photos:**\n\n1. Click “Choose photos”. In the window’s sidebar, scroll down to “Media” and click “Photos”.\n2. Hold ⌘ and click each photo you want, then click “Upload” (Safari) or “Open” (other browsers) at the bottom right. Even with “Upload”, the photos stay on your Mac.\n3. Many photos in a row: click the first one, then hold ⇧ and click the last one. Keep the key held until Albumize is back. Otherwise only 1 photo arrives.\n4. Or choose all photos with ⌘A. From 1000 photos on, Albumize asks for the period. With very many photos, your Mac can take long to hand them over.\n5. “Photos” or some pictures are missing? Select them in the Photos app, choose “File” → “Export” and drag the exported files here.\n6. iPhone photos are often HEIC. Safari opens those, and on most computers Chrome does too. For other browsers, export them as JPEG.\n\n**In Safari, without holding a key:** Click “Choose folder” and open the “Pictures” folder. Take the file “Photos Library” there. Then you choose the period."
           },
           {
             "id": "system-files",
@@ -525,7 +525,7 @@
           {
             "id": "devices",
             "q": "Which devices and browsers are supported?",
-            "a": "Best in Chrome or Edge on a computer. On Android it works in Chrome, on iPhone in Safari (HEIC photos too). Hundreds of photos take about one to three minutes on a computer."
+            "a": "Best in Chrome or Edge on a computer. On Android it works in Chrome, on iPhone in Safari. Safari opens HEIC photos from the iPhone, and on most computers Chrome does too. Hundreds of photos take about one to three minutes on a computer."
           },
           {
             "id": "cost",
@@ -550,7 +550,7 @@
           {
             "id": "best-of-many",
             "q": "How do I keep only the best of tens of thousands of phone photos?",
-            "a": "Best on a computer, year by year. These steps are for Android phones.\n\n1. **Copy and back up:** Copy all photos to the computer by cable (folders “DCIM” and “Pictures”), and also to an external drive.\n2. **Split:** On the computer, make one folder per year and move the photos into it.\n3. **Let Albumize pick:** Open the first folder in Albumize, in Chrome or Edge and with the accuracy “Precise”.\n4. **Check and save:** Set “Photos in the album” to about every tenth photo, check the selection and click “Save as album folder”. Repeat this for every year.\n5. **Clear the phone:** Open both copies to check them. Then turn off the cloud backup on the phone, delete the backed-up photos in the gallery app and copy the album folders back to “Pictures”.\n\n**Turn off the cloud backup first:** Otherwise you also delete the photos in the cloud, for example in Google Photos or OneDrive.\n\n- **Deleting:** Albumize never deletes your photos. You do that yourself.\n- **Videos:** Albumize does not check videos. Back them up before you delete them.\n- **iPhone:** These steps do not suit the iPhone. It mostly saves photos as HEIC, which Chrome and Edge cannot open.\n\n[Watch the video guide on YouTube (in German)](https://youtu.be/TQlo6Ao0vF4)"
+            "a": "Best on a computer, year by year. These steps are for Android phones.\n\n1. **Copy and back up:** Copy all photos to the computer by cable (folders “DCIM” and “Pictures”), and also to an external drive.\n2. **Split:** On the computer, make one folder per year and move the photos into it.\n3. **Let Albumize pick:** Open the first folder in Albumize, in Chrome or Edge and with the accuracy “Precise”.\n4. **Check and save:** Set “Photos in the album” to about every tenth photo, check the selection and click “Save as album folder”. Repeat this for every year.\n5. **Clear the phone:** Open both copies to check them. Then turn off the cloud backup on the phone, delete the backed-up photos in the gallery app and copy the album folders back to “Pictures”.\n\n**Turn off the cloud backup first:** Otherwise you also delete the photos in the cloud, for example in Google Photos or OneDrive.\n\n- **Deleting:** Albumize never deletes your photos. You do that yourself.\n- **Videos:** Albumize does not check videos. Back them up before you delete them.\n- **iPhone:** Steps 1 and 5 do not suit the iPhone. On a computer, its HEIC photos open best in Chrome.\n\n[Watch the video guide on YouTube (in German)](https://youtu.be/TQlo6Ao0vF4)"
           },
           {
             "id": "raw",
