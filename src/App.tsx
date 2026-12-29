@@ -405,6 +405,13 @@ export default function App() {
     }
   }
 
+  /** A new album opens with its selected photos, by time and unfiltered, however the last one was looked at. */
+  const startNew = () => {
+    setView('selected')
+    setSort('time')
+    setCause('')
+  }
+
   /** Back to the start page; choices and analyses stay saved, so the folder list can open the photos again. */
   const home = () => {
     if (!pipeline.photos.length) return
@@ -420,6 +427,8 @@ export default function App() {
     access?.done(false)
     setAccess(null)
     setAtExport(false)
+    // The filter belongs to the photos just closed.
+    setCause('')
     void saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count).then(setSession)
     window.scrollTo({ top: 0 })
   }
@@ -669,7 +678,7 @@ export default function App() {
       <main tabIndex={-1} className={started ? "working" : undefined}>
         {!started
           ? <DropZone
-            onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s, title = '') => { setSource(s); setTitle(title); setOrigin(null) }} onOrigin={setOrigin}
+            onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onNew={startNew} onSource={(s, title = '') => { setSource(s); setTitle(title); setOrigin(null) }} onOrigin={setOrigin}
             opening={!!opening} link={link} onLinked={() => { setLink(undefined); setArrived({ step: 'end' }) }} onAsk={(dir, name) => new Promise<boolean>((done) => setAccess({ dir, name, done }))}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />

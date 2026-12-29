@@ -45,6 +45,8 @@ interface Props {
   /** Work saved on an earlier visit. */
   session?: Session
   onForget(): void
+  /** Photos chosen anew are about to open, not an album from "Pick up where you left off". */
+  onNew(): void
   /** Name of the folder the photos come from, and the album name the user gave it, for the album name. */
   onSource(name: string, title?: string): void
   /** The folder the photos come from, when it can be read again: a picked folder, or the copy of photos picked one by one. */
@@ -71,7 +73,7 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, session, onForget, onSource, onOrigin, opening, link, onLinked, onAsk }: Props) {
+export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, session, onForget, onNew, onSource, onOrigin, opening, link, onLinked, onAsk }: Props) {
   const { t, i18n } = useTranslation()
   const [touch] = useState(isTouch)
   const [system] = useState(() => (touch ? touchSystem() : 'other'))
@@ -91,10 +93,11 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   const [remove, setRemove] = useState<Folder | null>(null)
   /** Photos picked one by one wait here while the user decides about a large copy. */
   const [ask, setAsk] = useState<{ files: File[]; space: Space } | null>(null)
+  const newAlbum = (name: string) => { onNew(); onSource(name) }
   /** Starts the analysis; keeps a copy for "Pick up where you left off" if the user agrees. */
   const pickFiles = async (files: File[]) => {
     const images = files.filter(isImageFile)
-    if (!images.length || !copiesSupported()) { setLoading(false); onSource(''); onFiles(files); return }
+    if (!images.length || !copiesSupported()) { setLoading(false); newAlbum(''); onFiles(files); return }
     if (again) { start(files, true); return }
     const space = await spaceFor(images)
     if (space.warn) { setLoading(false); setAsk({ files, space }) }
@@ -102,7 +105,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   }
   const start = (files: File[], copy: boolean) => {
     setAsk(null)
-    onSource('')
+    newAlbum('')
     onFiles(files)
     if (!copy) return
     const images = files.filter(isImageFile)
@@ -119,7 +122,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   /** Opens the files of a folder picked in Safari or Firefox. */
   const openFolder = (files: File[]) => {
     // The folder's name is the first part of each file's path inside it.
-    onSource(files[0]?.webkitRelativePath.split('/')[0] ?? '')
+    newAlbum(files[0]?.webkitRelativePath.split('/')[0] ?? '')
     onFiles(files)
   }
   const dirInput = useRef<HTMLInputElement>(null)
@@ -216,7 +219,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
       // No dates: the whole folder.
       if (!period.from && !period.to) period = undefined
     }
-    onSource(dir.name)
+    newAlbum(dir.name)
     onOrigin({ dir, copy: false, period })
     await readAndList(() => dir, false, (onBatch) => readFolder(dir, onBatch, { list, period }), undefined, period ?? null)
   }
