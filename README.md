@@ -26,6 +26,10 @@ share target (`src/share.ts`): photos shared from a gallery app open in Albumize
 
 The UI speaks German (default), English, French, Italian and Spanish. It follows the browser language; each language has its own address (/en/, /fr/, /it/, /es/).
 
+HEIC photos: Safari reads them itself. Elsewhere `src/analysis/heic.ts` takes the HEVC data out of the file and hands it
+to the device's own decoder (WebCodecs); Albumize ships no HEVC decoder. Chrome finds one on most computers. Edge on
+Windows may find none; such photos are listed as not readable.
+
 ## Features
 
 - **Image quality**: sharpness of the subject (width of the sharpest edges in 4 directions, so a blurred background or

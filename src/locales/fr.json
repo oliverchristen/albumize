@@ -16,7 +16,7 @@
     "title": "Ou glisse des photos ou un dossier ici",
     "folder": "Choisir un dossier",
     "files": "Choisir des photos",
-    "formats": "JPEG, PNG et WebP. HEIC (iPhone) seulement dans Safari. Idéal dans Chrome ou Edge sur ordinateur.",
+    "formats": "JPEG, PNG et WebP. HEIC (iPhone) dans Chrome et Safari. Idéal dans Chrome ou Edge sur ordinateur.",
     "formatsAndroid": "JPEG, PNG et WebP.",
     "formatsIos": "JPEG, PNG, WebP et HEIC.",
     "qualityTitle": "Qualité d’image",
@@ -105,7 +105,7 @@
       "Beaucoup de photos à la suite : clique sur la première, puis maintiens ⇧ et clique sur la dernière. Garde la touche enfoncée jusqu’au retour d’Albumize. Sinon, une seule photo arrive.",
       "Ou choisis toutes les photos avec ⌘A. À partir de 1000 photos, Albumize demande la période. Avec énormément de photos, ton Mac peut mettre longtemps à les transmettre.",
       "« Photos » ou des images manquent ? Sélectionne-les dans l’app Photos, choisis « Fichier » → « Exporter » et glisse les fichiers exportés ici.",
-      "Les photos d’iPhone sont souvent en HEIC. Seul Safari les ouvre. Pour Chrome, Edge et Firefox, exporte-les en JPEG."
+      "Les photos d’iPhone sont souvent en HEIC. Safari les ouvre, et Chrome aussi sur la plupart des ordinateurs. Pour les autres navigateurs, exporte-les en JPEG."
     ],
     "taking": "Les photos arrivent …",
     "preparing": "Ton navigateur prépare les photos …",
@@ -168,7 +168,7 @@
     "broken": "Probablement endommagée",
     "brokenHint": "Le fichier est une image, mais le navigateur ne peut pas l’ouvrir. Souvent, il en manque une partie après une copie interrompue.",
     "heic": "HEIC",
-    "heicHint": "Ce navigateur ne peut pas ouvrir le HEIC. Prends Safari ou convertis les photos en JPEG.",
+    "heicHint": "Ce navigateur ne trouve pas de décodeur HEIC adapté sur ton appareil. Prends Chrome sur ordinateur ou Safari. Si ça ne marche pas non plus, convertis les photos en JPEG.",
     "unknown": "Format d’image inconnu",
     "unknownHint": "Le nom ressemble à celui d’une photo, mais Albumize ne reconnaît pas le contenu.",
     "stopped": "Analyse interrompue",
@@ -527,7 +527,7 @@
           {
             "id": "mac-photos",
             "q": "Comment choisir quelques photos de l’app Photos sur Mac ?",
-            "a": "**Quelques photos :**\n\n1. Clique sur « Choisir des photos ». Dans la barre latérale de la fenêtre, descends jusqu’à « Multimédia » et clique sur « Photos ».\n2. Maintiens ⌘ et clique sur chaque photo voulue, puis en bas à droite sur « Importer » (Safari) ou « Ouvrir » (autres navigateurs). Dans les deux cas, les photos restent sur ton Mac.\n3. Beaucoup de photos à la suite : clique sur la première, puis maintiens ⇧ et clique sur la dernière. Garde la touche enfoncée jusqu’au retour d’Albumize. Sinon, une seule photo arrive.\n4. Ou choisis toutes les photos avec ⌘A. À partir de 1000 photos, Albumize demande la période. Avec énormément de photos, ton Mac peut mettre longtemps à les transmettre.\n5. « Photos » ou des images manquent ? Sélectionne-les dans l’app Photos, choisis « Fichier » → « Exporter » et glisse les fichiers exportés ici.\n6. Les photos d’iPhone sont souvent en HEIC. Seul Safari les ouvre. Pour Chrome, Edge et Firefox, exporte-les en JPEG.\n\n**Dans Safari, sans touche enfoncée :** Clique sur « Choisir un dossier » et ouvre le dossier « Images ». Prends-y le fichier « Photothèque » (ou « Photos Library »). Ensuite, tu choisis la période."
+            "a": "**Quelques photos :**\n\n1. Clique sur « Choisir des photos ». Dans la barre latérale de la fenêtre, descends jusqu’à « Multimédia » et clique sur « Photos ».\n2. Maintiens ⌘ et clique sur chaque photo voulue, puis en bas à droite sur « Importer » (Safari) ou « Ouvrir » (autres navigateurs). Dans les deux cas, les photos restent sur ton Mac.\n3. Beaucoup de photos à la suite : clique sur la première, puis maintiens ⇧ et clique sur la dernière. Garde la touche enfoncée jusqu’au retour d’Albumize. Sinon, une seule photo arrive.\n4. Ou choisis toutes les photos avec ⌘A. À partir de 1000 photos, Albumize demande la période. Avec énormément de photos, ton Mac peut mettre longtemps à les transmettre.\n5. « Photos » ou des images manquent ? Sélectionne-les dans l’app Photos, choisis « Fichier » → « Exporter » et glisse les fichiers exportés ici.\n6. Les photos d’iPhone sont souvent en HEIC. Safari les ouvre, et Chrome aussi sur la plupart des ordinateurs. Pour les autres navigateurs, exporte-les en JPEG.\n\n**Dans Safari, sans touche enfoncée :** Clique sur « Choisir un dossier » et ouvre le dossier « Images ». Prends-y le fichier « Photothèque » (ou « Photos Library »). Ensuite, tu choisis la période."
           },
           {
             "id": "system-files",
@@ -537,7 +537,7 @@
           {
             "id": "devices",
             "q": "Quels appareils et navigateurs sont pris en charge ?",
-            "a": "Idéalement Chrome ou Edge sur ordinateur. Sur Android, ça marche dans Chrome, sur iPhone dans Safari (photos HEIC aussi). Des centaines de photos prennent environ une à trois minutes sur ordinateur."
+            "a": "Idéalement Chrome ou Edge sur ordinateur. Sur Android, ça marche dans Chrome, sur iPhone dans Safari. Safari ouvre les photos HEIC de l’iPhone, et Chrome aussi sur la plupart des ordinateurs. Des centaines de photos prennent environ une à trois minutes sur ordinateur."
           },
           {
             "id": "cost",
@@ -562,7 +562,7 @@
           {
             "id": "best-of-many",
             "q": "Comment garder seulement les meilleures de dizaines de milliers de photos de téléphone ?",
-            "a": "Idéalement sur ordinateur, année par année. Ces étapes sont pour les téléphones Android.\n\n1. **Copier et sauvegarder :** Copie toutes les photos par câble sur l’ordinateur (dossiers « DCIM » et « Pictures »), et aussi sur un disque dur externe.\n2. **Répartir :** Sur l’ordinateur, crée un dossier par année et déplaces-y les photos.\n3. **Laisser choisir :** Ouvre le premier dossier dans Albumize, dans Chrome ou Edge et avec la précision « Précis ».\n4. **Vérifier et enregistrer :** Règle « Photos dans l’album » sur environ une photo sur dix, vérifie la sélection et clique sur « Enregistrer comme dossier d’album ». Répète cela pour chaque année.\n5. **Libérer le téléphone :** Ouvre les deux copies pour les contrôler. Désactive ensuite la sauvegarde cloud sur le téléphone, supprime dans l’app Galerie les photos sauvegardées et recopie les dossiers d’album dans « Pictures ».\n\n**Désactive d’abord la sauvegarde cloud :** Sinon, tu supprimes aussi les photos dans le cloud, par exemple dans Google Photos ou OneDrive.\n\n- **Suppression :** Albumize ne supprime jamais tes photos. C’est toi qui le fais.\n- **Vidéos :** Albumize n’examine pas les vidéos. Sauvegarde-les avant de les supprimer.\n- **iPhone :** Ces étapes ne conviennent pas à l’iPhone. Il enregistre le plus souvent les photos en HEIC, que Chrome et Edge ne peuvent pas ouvrir.\n\n[Voir le guide vidéo sur YouTube (en allemand)](https://youtu.be/TQlo6Ao0vF4)"
+            "a": "Idéalement sur ordinateur, année par année. Ces étapes sont pour les téléphones Android.\n\n1. **Copier et sauvegarder :** Copie toutes les photos par câble sur l’ordinateur (dossiers « DCIM » et « Pictures »), et aussi sur un disque dur externe.\n2. **Répartir :** Sur l’ordinateur, crée un dossier par année et déplaces-y les photos.\n3. **Laisser choisir :** Ouvre le premier dossier dans Albumize, dans Chrome ou Edge et avec la précision « Précis ».\n4. **Vérifier et enregistrer :** Règle « Photos dans l’album » sur environ une photo sur dix, vérifie la sélection et clique sur « Enregistrer comme dossier d’album ». Répète cela pour chaque année.\n5. **Libérer le téléphone :** Ouvre les deux copies pour les contrôler. Désactive ensuite la sauvegarde cloud sur le téléphone, supprime dans l’app Galerie les photos sauvegardées et recopie les dossiers d’album dans « Pictures ».\n\n**Désactive d’abord la sauvegarde cloud :** Sinon, tu supprimes aussi les photos dans le cloud, par exemple dans Google Photos ou OneDrive.\n\n- **Suppression :** Albumize ne supprime jamais tes photos. C’est toi qui le fais.\n- **Vidéos :** Albumize n’examine pas les vidéos. Sauvegarde-les avant de les supprimer.\n- **iPhone :** Les étapes 1 et 5 ne conviennent pas à l’iPhone. Sur ordinateur, ses photos HEIC s’ouvrent le mieux dans Chrome.\n\n[Voir le guide vidéo sur YouTube (en allemand)](https://youtu.be/TQlo6Ao0vF4)"
           },
           {
             "id": "raw",
