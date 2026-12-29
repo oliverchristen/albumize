@@ -13,7 +13,7 @@ import { releaseFullImages, setAnalysing } from './components/fullImages'
 import { chooseLanguage, policyUrl, principlesUrl, UI_LANGUAGES } from './i18n'
 import { isLang } from './languages'
 import { Pipeline } from './pipeline'
-import { choose, type Override, type Settings } from './selection/select'
+import { choose, DEFAULT_SETTINGS, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { ShareApp } from './components/ShareApp'
@@ -23,9 +23,9 @@ import { Modal } from './components/Modal'
 import { Answer, FaqDialog } from './components/Faq'
 import { parseQuestion, type Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
-import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
+import { loadMode, loadSettings, parseSettings, saveMode, useStored } from './settings'
 import { hasFile, hasResult, type Photo } from './analysis/types'
-import { clearAll, dedupeCopies, folderId, listedCopies, onFoldersChanged, loadSession, nameFolder, pruneLater, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
+import { clearAll, dedupeCopies, folderId, listedCopies, onFoldersChanged, loadSession, updateFolder, pruneLater, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
 import { addCopies, pruneOrphanCopies, readCopies } from './copies'
 import { dropOldest, noRepick } from './keepAlbum'
 import { mayRead, readFolder, type DirEntry, type Dropped } from './components/drop'
@@ -147,7 +147,9 @@ export default function App() {
   // A new note replaces the undo note.
   const setToast = (m: string) => { setUndo(null); setToastText(m) }
 
-  useEffect(() => saveSettings(settings), [settings])
+  // Each album keeps its own settings, from the moment it is in the folder list.
+  const listedDir = albumId ? origin?.dir : undefined
+  useEffect(() => { if (listedDir) void updateFolder(listedDir, { settings }) }, [listedDir, settings])
   // While photos are open, the side bar sets the tab title (with the progress).
   const working = pipeline.photos.length > 0
   useEffect(() => {
@@ -314,10 +316,10 @@ export default function App() {
   const album = title || (fromDates && suggested) || source || t('stats.singleFiles', { count: pipeline.photos.length })
   // "Pick up where you left off" shows them by this name too.
   const datedDir = origin?.copy || origin?.period ? origin.dir : undefined
-  useEffect(() => { if (datedDir && suggested) void nameFolder(datedDir, { suggested }) }, [datedDir, suggested])
+  useEffect(() => { if (datedDir && suggested) void updateFolder(datedDir, { suggested }) }, [datedDir, suggested])
   const rename = (text: string) => {
     setTitle(text)
-    if (origin) void nameFolder(origin.dir, { title: text })
+    if (origin) void updateFolder(origin.dir, { title: text })
   }
 
   /**
@@ -405,8 +407,9 @@ export default function App() {
     }
   }
 
-  /** A new album opens with its selected photos, by time and unfiltered, however the last one was looked at. */
+  /** A new album opens with the default settings and its selected photos, by time and unfiltered, whatever the last one had. */
   const startNew = () => {
+    setSettings(DEFAULT_SETTINGS)
     setView('selected')
     setSort('time')
     setCause('')
@@ -678,7 +681,7 @@ export default function App() {
       <main tabIndex={-1} className={started ? "working" : undefined}>
         {!started
           ? <DropZone
-            onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onNew={startNew} onSource={(s, title = '') => { setSource(s); setTitle(title); setOrigin(null) }} onOrigin={setOrigin}
+            onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onNew={startNew} onKnown={(saved) => setSettings(saved ? parseSettings(saved) : loadSettings())} onSource={(s, title = '') => { setSource(s); setTitle(title); setOrigin(null) }} onOrigin={setOrigin}
             opening={!!opening} link={link} onLinked={() => { setLink(undefined); setArrived({ step: 'end' }) }} onAsk={(dir, name) => new Promise<boolean>((done) => setAccess({ dir, name, done }))}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />

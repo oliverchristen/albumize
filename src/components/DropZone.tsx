@@ -15,8 +15,9 @@ import { usePickerWait } from './usePickerWait'
 import { watchPicker } from './watchPicker'
 import { policyUrl } from '../i18n'
 import { askPeriod, askPeriodFor, folderPhotos, foundAt, MANY, takenAt, type Period } from '../period'
-import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
+import { folderEntry, folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
+import type { Settings } from '../selection/select'
 import { claimShared, hasShared, takeShared } from '../share'
 import { lastOpened } from './lastOpened'
 import { keepAlbum, noRepick } from '../keepAlbum'
@@ -47,6 +48,8 @@ interface Props {
   onForget(): void
   /** Photos chosen anew are about to open, not an album from "Pick up where you left off". */
   onNew(): void
+  /** An album in the folder list is about to open; `settings`: its own, missing when an older version saved it. */
+  onKnown(settings?: Settings): void
   /** Name of the folder the photos come from, and the album name the user gave it, for the album name. */
   onSource(name: string, title?: string): void
   /** The folder the photos come from, when it can be read again: a picked folder, or the copy of photos picked one by one. */
@@ -73,7 +76,7 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, session, onForget, onNew, onSource, onOrigin, opening, link, onLinked, onAsk }: Props) {
+export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, session, onForget, onNew, onKnown, onSource, onOrigin, opening, link, onLinked, onAsk }: Props) {
   const { t, i18n } = useTranslation()
   const [touch] = useState(isTouch)
   const [system] = useState(() => (touch ? touchSystem() : 'other'))
@@ -219,7 +222,10 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
       // No dates: the whole folder.
       if (!period.from && !period.to) period = undefined
     }
+    // The same folder picked once more is the album in the list, unless it is about another period.
+    const known = await folderEntry(dir)
     newAlbum(dir.name)
+    if (known && known.period?.from === period?.from && known.period?.to === period?.to) onKnown(known.settings)
     onOrigin({ dir, copy: false, period })
     await readAndList(() => dir, false, (onBatch) => readFolder(dir, onBatch, { list, period }), undefined, period ?? null)
   }
@@ -250,6 +256,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
    * place in the folder, are opened once more.
    */
   const reopen = async (f: Folder, byAddress = false) => {
+    onKnown(f.settings)
     onSource(f.name, f.title)
     onOrigin({ dir: f.handle, copy: !!f.copy, period: f.period })
     let saved: FolderFile[] = []
