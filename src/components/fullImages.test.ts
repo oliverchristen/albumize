@@ -27,7 +27,7 @@ beforeEach(() => {
     onmessage?: (e: { data: unknown }) => void
     postMessage({ id, file }: { id: number; file: File }) {
       made.push(file.name)
-      queueMicrotask(() => this.onmessage?.({ data: { id, blob: new Blob(['copy']) } }))
+      queueMicrotask(() => this.onmessage?.({ data: { id, blob: new Blob(['copy']), converted: file.name.endsWith('.heic') } }))
     }
     terminate() {}
   })
@@ -85,6 +85,17 @@ describe('screen copies made ahead', () => {
     setAnalysing(false)
     await settle()
     expect(made).toEqual(['1.jpg'])
+  })
+})
+
+describe('photos the browser cannot show itself', () => {
+  it('zooms into the copy, not the original', async () => {
+    const { fullImageUrl, screenImageUrl } = await import('./fullImages')
+    const heic = new File(['x'], '1.heic'), jpeg = new File(['x'], '1.jpg')
+    expect(fullImageUrl(heic)).toBeTruthy()
+    const copy = await screenImageUrl(heic)
+    expect(fullImageUrl(heic)).toBe(copy)
+    expect(fullImageUrl(jpeg)).not.toBe(await screenImageUrl(jpeg))
   })
 })
 

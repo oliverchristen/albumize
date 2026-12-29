@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it, vi } from 'vitest'
 import { KEEP_DAYS, loadFolderFiles, loadFolderHandles, loadFolders, loadPhotos, loadSession, needsAnalysis, prune, rememberFolder, saveChoices, savePhotos, type Saved } from './store'
 import { METRICS_VERSION } from './analysis/types'
+import { DEFAULT_SETTINGS } from './selection/select'
 import { metrics } from './test/factories'
 
 const DAY = 86_400_000
@@ -95,28 +96,75 @@ describe('folder keys', () => {
   })
 
   it('keeps the album name of a folder when it is read again', async () => {
-    const { folderTitle, forgetFolder, loadFolders, nameFolder, rememberFolder } = await import('./store')
+    const { folderTitle, forgetFolder, loadFolders, updateFolder, rememberFolder } = await import('./store')
     const proto = Object.prototype as { isSameEntry?: (o: { name: string }) => Promise<boolean> }
     proto.isSameEntry = async function (this: { name: string }, o) { return o.name === this.name }
     const dir = { kind: 'directory' as const, name: 'Fotos vom 21.12.26, 11.40' }
     try {
       // Named before it is listed: nothing to name yet.
-      await nameFolder(dir, { title: 'Zu früh' })
+      await updateFolder(dir, { title: 'Zu früh' })
       expect(await loadFolders()).toEqual([])
       // Changes that come at once run one after the other, so none is lost.
-      await Promise.all([rememberFolder(dir, 2, true), nameFolder(dir, { suggested: '12.–19. Juli 2026' })])
+      await Promise.all([rememberFolder(dir, 2, true), updateFolder(dir, { suggested: '12.–19. Juli 2026' })])
       let [f] = await loadFolders()
       expect(folderTitle(f)).toBe('12.–19. Juli 2026')
-      await nameFolder(dir, { title: 'Tessin' })
+      await updateFolder(dir, { title: 'Tessin' })
       await rememberFolder(dir, 3, true)
       ;[f] = await loadFolders()
       expect(f).toMatchObject({ title: 'Tessin', suggested: '12.–19. Juli 2026', count: 3 })
       expect(folderTitle(f)).toBe('Tessin')
       // An empty name takes the user's name away.
-      await nameFolder(dir, { title: '' })
+      await updateFolder(dir, { title: '' })
       ;[f] = await loadFolders()
       expect(f.title).toBeUndefined()
       expect(folderTitle(f)).toBe('12.–19. Juli 2026')
+      await forgetFolder(f)
+    } finally {
+      delete proto.isSameEntry
+    }
+  })
+
+  it('keeps the settings of each album when it is read again', async () => {
+    const { forgetFolder, loadFolders, rememberFolder, updateFolder } = await import('./store')
+    const proto = Object.prototype as { isSameEntry?: (o: { name: string }) => Promise<boolean> }
+    proto.isSameEntry = async function (this: { name: string }, o) { return o.name === this.name }
+    const [a, b] = ['A', 'B'].map((name) => ({ kind: 'directory' as const, name }))
+    const settings = { ...DEFAULT_SETTINGS, target: 25 }
+    try {
+      await rememberFolder(a, 2)
+      await rememberFolder(b, 2)
+      await updateFolder(a, { settings })
+      await rememberFolder(a, 3)
+      const list = await loadFolders()
+      expect(list.find((f) => f.name === 'A')).toMatchObject({ settings, count: 3 })
+      expect(list.find((f) => f.name === 'B')!.settings).toBeUndefined()
+      for (const f of list) await forgetFolder(f)
+    } finally {
+      delete proto.isSameEntry
+    }
+  })
+
+  it('treats another period of the same folder as another album', async () => {
+    const { forgetFolder, loadFolderFiles, loadFolders, updateFolder, rememberFolder } = await import('./store')
+    const proto = Object.prototype as { isSameEntry?: (o: { name: string }) => Promise<boolean> }
+    proto.isSameEntry = async function (this: { name: string }, o) { return o.name === this.name }
+    const dir = { kind: 'directory' as const, name: 'Camera' }
+    const july = { from: '2026-07-12', to: '2026-07-19' }
+    try {
+      await rememberFolder(dir, 9, false, false, [{ key: 'a|1|1' }], july)
+      await updateFolder(dir, { title: 'Tessin' })
+      // Read again without a new choice: period and name stay.
+      await rememberFolder(dir, 10, false, false, [{ key: 'a|1|1' }])
+      let [f] = await loadFolders()
+      expect(f).toMatchObject({ period: july, title: 'Tessin', count: 10 })
+      await rememberFolder(dir, 4, false, true, undefined, { from: '2026-10-01', to: '' })
+      ;[f] = await loadFolders()
+      expect(f).toMatchObject({ period: { from: '2026-10-01', to: '' }, count: 4 })
+      expect(f.title).toBeUndefined()
+      expect(await loadFolderFiles(f)).toEqual([])
+      await rememberFolder(dir, 20, false, false, [], null)
+      ;[f] = await loadFolders()
+      expect(f.period).toBeUndefined()
       await forgetFolder(f)
     } finally {
       delete proto.isSameEntry

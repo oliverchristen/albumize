@@ -13,7 +13,7 @@ import { releaseFullImages, setAnalysing } from './components/fullImages'
 import { chooseLanguage, pageUrl, policyUrl, principlesUrl, UI_LANGUAGES } from './i18n'
 import { isLang } from './languages'
 import { Pipeline } from './pipeline'
-import { choose, type Override, type Settings } from './selection/select'
+import { choose, DEFAULT_SETTINGS, type Override, type Settings } from './selection/select'
 import { keepScreenOn } from './wakeLock'
 import { claimTab, onTabLost, releaseTab, takeOverTab } from './tabLock'
 import { ShareApp } from './components/ShareApp'
@@ -24,9 +24,9 @@ import { Modal } from './components/Modal'
 import { Answer, FaqDialog } from './components/Faq'
 import { parseQuestion, type Group } from './components/faqFilter'
 import { mayPreload, preloadModels } from './preload'
-import { loadMode, loadSettings, saveMode, saveSettings, useStored } from './settings'
+import { loadMode, loadSettings, parseSettings, saveMode, useStored } from './settings'
 import { hasFile, hasResult, type Photo } from './analysis/types'
-import { clearAll, dedupeCopies, folderId, listedCopies, onFoldersChanged, loadSession, nameFolder, pruneLater, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
+import { clearAll, dedupeCopies, folderId, listedCopies, onFoldersChanged, loadSession, updateFolder, pruneLater, rememberFolder, saveChoices, type FolderFile, type Session } from './store'
 import { addCopies, pruneOrphanCopies, readCopies } from './copies'
 import { dropOldest, noRepick } from './keepAlbum'
 import { mayRead, readFolder, type DirEntry, type Dropped } from './components/drop'
@@ -149,7 +149,9 @@ export default function App() {
   // A new note replaces the undo note.
   const setToast = (m: string) => { setUndo(null); setToastText(m) }
 
-  useEffect(() => saveSettings(settings), [settings])
+  // Each album keeps its own settings, from the moment it is in the folder list.
+  const listedDir = albumId ? origin?.dir : undefined
+  useEffect(() => { if (listedDir) void updateFolder(listedDir, { settings }) }, [listedDir, settings])
   // While photos are open, the side bar sets the tab title (with the progress).
   const working = pipeline.photos.length > 0
   useEffect(() => {
@@ -306,20 +308,20 @@ export default function App() {
   /** The overview still shows the choice made with the settings before. */
   const updating = settled !== settings || pipeline.outdated(settings)
   // The album name: the user's, else the folder's (a folder's name mostly tells what is in it), else one from the
-  // capture dates. A copy's own name only tells when it was made.
+  // capture dates. A copy's own name only tells when it was made, and a folder opened in part ("Camera") holds more.
   const suggested = useMemo(
     () => suggestName(pipeline.photos.filter((p) => p.hasExifTime).map((p) => p.time), i18n.language),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` tells when the photos changed
     [pipeline, version, i18n.language],
   )
-  const fromDates = !source || !!origin?.copy
+  const fromDates = !source || !!origin?.copy || !!origin?.period
   const album = title || (fromDates && suggested) || source || t('stats.singleFiles', { count: pipeline.photos.length })
-  // "Pick up where you left off" shows a copy by this name too.
-  const copyDir = origin?.copy ? origin.dir : undefined
-  useEffect(() => { if (copyDir && suggested) void nameFolder(copyDir, { suggested }) }, [copyDir, suggested])
+  // "Pick up where you left off" shows them by this name too.
+  const datedDir = origin?.copy || origin?.period ? origin.dir : undefined
+  useEffect(() => { if (datedDir && suggested) void updateFolder(datedDir, { suggested }) }, [datedDir, suggested])
   const rename = (text: string) => {
     setTitle(text)
-    if (origin) void nameFolder(origin.dir, { title: text })
+    if (origin) void updateFolder(origin.dir, { title: text })
   }
 
   /**
@@ -396,7 +398,7 @@ export default function App() {
       // Photos whose place in the folder is known are only listed: new ones are opened, gone ones taken out.
       const known = new Set(p.photos.flatMap((x) => (x.source ? [x.source.path] : [])))
       let listed: Set<string> | undefined
-      const n = await (origin.copy ? readCopies : readFolder)(origin.dir, (batch) => { const q = p.current(); if (!q.closed) added += q.add(batch) }, { known, onListed: (paths) => { listed = new Set(paths) } })
+      const n = await (origin.copy ? readCopies : readFolder)(origin.dir, (batch) => { const q = p.current(); if (!q.closed) added += q.add(batch) }, { known, onListed: (paths) => { listed = new Set(paths) }, period: origin.period })
       const q = p.current()
       if (listed) q.drop(q.photos.filter((x) => x.source && !listed!.has(x.source.path)).map((x) => x.key))
       // Without photos dropped in from elsewhere: they are not in the folder.
@@ -405,6 +407,14 @@ export default function App() {
     } catch (e) {
       setToast(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
     }
+  }
+
+  /** A new album opens with the default settings and its selected photos, by time and unfiltered, whatever the last one had. */
+  const startNew = () => {
+    setSettings(DEFAULT_SETTINGS)
+    setView('selected')
+    setSort('time')
+    setCause('')
   }
 
   /** Back to the start page; choices and analyses stay saved, so the folder list can open the photos again. */
@@ -422,6 +432,8 @@ export default function App() {
     access?.done(false)
     setAccess(null)
     setAtExport(false)
+    // The filter belongs to the photos just closed.
+    setCause('')
     void saveChoices(new Set(pipeline.photos.map((p) => p.key)), choices, count).then(setSession)
     window.scrollTo({ top: 0 })
   }
@@ -682,7 +694,7 @@ export default function App() {
       <main tabIndex={-1} className={started ? "working" : undefined}>
         {!started
           ? <DropZone
-            onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onSource={(s, title = '') => { setSource(s); setTitle(title); setOrigin(null) }} onOrigin={setOrigin}
+            onFiles={addFiles} onSaved={showSaved} onGone={(keys) => pipeline.current().drop(keys)} onReading={(r) => pipeline.current().setReading(r)} mode={mode} onMode={setMode} onNew={startNew} onKnown={(saved) => setSettings(saved ? parseSettings(saved) : loadSettings())} onSource={(s, title = '') => { setSource(s); setTitle(title); setOrigin(null) }} onOrigin={setOrigin}
             opening={!!opening} link={link} onLinked={() => { setLink(undefined); setArrived({ step: 'end' }) }} onAsk={(dir, name) => new Promise<boolean>((done) => setAccess({ dir, name, done }))}
             session={session} onForget={() => { void clearAll(); setSession(undefined); setChoices(new Map()); setToast(t('resume.forgotten')) }}
           />

@@ -16,7 +16,7 @@
     "title": "Oppure trascina qui foto o una cartella",
     "folder": "Scegli cartella",
     "files": "Scegli singole foto",
-    "formats": "JPEG, PNG e WebP. HEIC (iPhone) solo in Safari. Ideale in Chrome o Edge su computer.",
+    "formats": "JPEG, PNG e WebP. HEIC (iPhone) in Chrome e Safari. Ideale in Chrome o Edge su computer.",
     "formatsAndroid": "JPEG, PNG e WebP.",
     "formatsIos": "JPEG, PNG, WebP e HEIC.",
     "qualityTitle": "Qualità dell’immagine",
@@ -74,6 +74,7 @@
       "Servono internet e abbastanza spazio libero."
     ],
     "nothingOk": "Ho capito",
+    "folderPeriod": "Solo un viaggio dalla cartella della fotocamera? Scegli l’intera cartella. Albumize chiede poi il periodo.",
     "folderHint": "Chrome non consente interi dischi, la cartella utente né «Download». Scegli una sottocartella o trascina qui la cartella.",
     "trustUpload": "Nessun caricamento",
     "trustAccount": "Nessun account",
@@ -104,7 +105,7 @@
       "Tante foto di seguito: fai clic sulla prima, poi tieni premuto ⇧ e fai clic sull’ultima. Tieni premuto il tasto finché non riappare Albumize. Altrimenti arriva solo 1 foto.",
       "Oppure scegli tutte le foto con ⌘A. Da 1000 foto in su Albumize chiede il periodo. Con tantissime foto il Mac può metterci molto a consegnarle.",
       "Manca «Foto» o mancano immagini? Selezionale nell’app Foto, scegli «File» → «Esporta» e trascina qui i file esportati.",
-      "Le foto dell’iPhone sono spesso in HEIC. Le apre solo Safari. Per Chrome, Edge e Firefox esportale in JPEG."
+      "Le foto dell’iPhone sono spesso in HEIC. Le apre Safari e, sulla maggior parte dei computer, anche Chrome. Per gli altri browser esportale in JPEG."
     ],
     "taking": "Le foto stanno arrivando …",
     "preparing": "Il browser prepara le foto …",
@@ -167,7 +168,7 @@
     "broken": "Probabilmente danneggiata",
     "brokenHint": "Il file è un’immagine, ma il browser non riesce ad aprirla. Spesso ne manca una parte dopo una copia interrotta.",
     "heic": "HEIC",
-    "heicHint": "Questo browser non può aprire i file HEIC. Usa Safari o converti le foto in JPEG.",
+    "heicHint": "Questo browser non trova sul tuo dispositivo un decoder adatto per HEIC. Usa Chrome su computer o Safari. Se non funziona nemmeno lì, converti le foto in JPEG.",
     "unknown": "Formato immagine sconosciuto",
     "unknownHint": "Il nome sembra quello di una foto, ma Albumize non riconosce il contenuto.",
     "stopped": "Analisi interrotta",
@@ -526,7 +527,7 @@
           {
             "id": "mac-photos",
             "q": "Come scelgo singole foto dall’app Foto sul Mac?",
-            "a": "**Singole foto:**\n\n1. Fai clic su «Scegli foto». Nella barra laterale della finestra scorri in basso fino a «Multimedia» e fai clic su «Foto».\n2. Tieni premuto ⌘ e fai clic su ogni foto che vuoi, poi in basso a destra su «Carica» (Safari) o «Apri» (altri browser). Anche con «Carica» le foto restano sul tuo Mac.\n3. Tante foto di seguito: fai clic sulla prima, poi tieni premuto ⇧ e fai clic sull’ultima. Tieni premuto il tasto finché non riappare Albumize. Altrimenti arriva solo 1 foto.\n4. Oppure scegli tutte le foto con ⌘A. Da 1000 foto in su Albumize chiede il periodo. Con tantissime foto il Mac può metterci molto a consegnarle.\n5. Manca «Foto» o mancano immagini? Selezionale nell’app Foto, scegli «File» → «Esporta» e trascina qui i file esportati.\n6. Le foto dell’iPhone sono spesso in HEIC. Le apre solo Safari. Per Chrome, Edge e Firefox esportale in JPEG.\n\n**In Safari, senza tenere premuto un tasto:** Fai clic su «Scegli cartella» e apri la cartella «Immagini». Prendi lì il file «Libreria di Foto» (o «Photos Library»). Poi scegli il periodo."
+            "a": "**Singole foto:**\n\n1. Fai clic su «Scegli foto». Nella barra laterale della finestra scorri in basso fino a «Multimedia» e fai clic su «Foto».\n2. Tieni premuto ⌘ e fai clic su ogni foto che vuoi, poi in basso a destra su «Carica» (Safari) o «Apri» (altri browser). Anche con «Carica» le foto restano sul tuo Mac.\n3. Tante foto di seguito: fai clic sulla prima, poi tieni premuto ⇧ e fai clic sull’ultima. Tieni premuto il tasto finché non riappare Albumize. Altrimenti arriva solo 1 foto.\n4. Oppure scegli tutte le foto con ⌘A. Da 1000 foto in su Albumize chiede il periodo. Con tantissime foto il Mac può metterci molto a consegnarle.\n5. Manca «Foto» o mancano immagini? Selezionale nell’app Foto, scegli «File» → «Esporta» e trascina qui i file esportati.\n6. Le foto dell’iPhone sono spesso in HEIC. Le apre Safari e, sulla maggior parte dei computer, anche Chrome. Per gli altri browser esportale in JPEG.\n\n**In Safari, senza tenere premuto un tasto:** Fai clic su «Scegli cartella» e apri la cartella «Immagini». Prendi lì il file «Libreria di Foto» (o «Photos Library»). Poi scegli il periodo."
           },
           {
             "id": "system-files",
@@ -536,7 +537,7 @@
           {
             "id": "devices",
             "q": "Quali dispositivi e browser sono supportati?",
-            "a": "Ideale Chrome o Edge su computer. Su Android funziona in Chrome, su iPhone in Safari (anche foto HEIC). Centinaia di foto richiedono circa da uno a tre minuti su computer."
+            "a": "Ideale Chrome o Edge su computer. Su Android funziona in Chrome, su iPhone in Safari. Le foto HEIC dell’iPhone le apre Safari e, sulla maggior parte dei computer, anche Chrome. Centinaia di foto richiedono circa da uno a tre minuti su computer."
           },
           {
             "id": "cost",
@@ -561,7 +562,7 @@
           {
             "id": "best-of-many",
             "q": "Come tengo solo le migliori tra decine di migliaia di foto del telefono?",
-            "a": "Meglio al computer, anno per anno. Questi passaggi sono per i telefoni Android.\n\n1. **Copiare e salvare:** Copia tutte le foto via cavo sul computer (cartelle «DCIM» e «Pictures») e anche su un disco esterno.\n2. **Suddividere:** Sul computer crea una cartella per anno e spostaci le foto.\n3. **Far scegliere:** Apri la prima cartella in Albumize, in Chrome o Edge e con la precisione «Precisa».\n4. **Controllare e salvare:** Imposta «Foto nell’album» su circa una foto su dieci, controlla la selezione e fai clic su «Salva come cartella album». Ripeti per ogni anno.\n5. **Liberare il telefono:** Apri entrambe le copie per controllarle. Poi disattiva il backup nel cloud sul telefono, elimina nell’app Galleria le foto salvate e ricopia le cartelle album in «Pictures».\n\n**Disattiva prima il backup nel cloud:** Altrimenti elimini le foto anche nel cloud, per esempio in Google Foto o OneDrive.\n\n- **Eliminazione:** Albumize non elimina mai le tue foto. Lo fai tu.\n- **Video:** Albumize non controlla i video. Salvali prima di eliminarli.\n- **iPhone:** Questi passaggi non vanno bene per l’iPhone. Di solito salva le foto in HEIC, che Chrome ed Edge non possono aprire.\n\n[Guarda la videoguida su YouTube (in tedesco)](https://youtu.be/TQlo6Ao0vF4)"
+            "a": "Meglio al computer, anno per anno. Questi passaggi sono per i telefoni Android.\n\n1. **Copiare e salvare:** Copia tutte le foto via cavo sul computer (cartelle «DCIM» e «Pictures») e anche su un disco esterno.\n2. **Suddividere:** Sul computer crea una cartella per anno e spostaci le foto.\n3. **Far scegliere:** Apri la prima cartella in Albumize, in Chrome o Edge e con la precisione «Precisa».\n4. **Controllare e salvare:** Imposta «Foto nell’album» su circa una foto su dieci, controlla la selezione e fai clic su «Salva come cartella album». Ripeti per ogni anno.\n5. **Liberare il telefono:** Apri entrambe le copie per controllarle. Poi disattiva il backup nel cloud sul telefono, elimina nell’app Galleria le foto salvate e ricopia le cartelle album in «Pictures».\n\n**Disattiva prima il backup nel cloud:** Altrimenti elimini le foto anche nel cloud, per esempio in Google Foto o OneDrive.\n\n- **Eliminazione:** Albumize non elimina mai le tue foto. Lo fai tu.\n- **Video:** Albumize non controlla i video. Salvali prima di eliminarli.\n- **iPhone:** I passaggi 1 e 5 non vanno bene per l’iPhone. Su computer le sue foto HEIC si aprono al meglio in Chrome.\n\n[Guarda la videoguida su YouTube (in tedesco)](https://youtu.be/TQlo6Ao0vF4)"
           },
           {
             "id": "raw",
@@ -733,6 +734,7 @@
     "to": "Al",
     "chosen": "Foto scelte:",
     "hint": "Senza date, Albumize apre tutte le foto.",
+    "hintFolder": "Senza date, Albumize apre tutte le foto. Se il nome del file non contiene una data, vale quella del file.",
     "hintLibrary": "Senza date, Albumize apre tutte le foto. Mancano le foto che sono solo in iCloud. Possono esserci foto nascoste o eliminate di recente.",
     "open": "Apri",
     "cancel": "Annulla"

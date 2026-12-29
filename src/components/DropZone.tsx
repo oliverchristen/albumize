@@ -3,7 +3,7 @@ import { copiesSupported, isImageFile, readCopies, spaceFor, type Space } from '
 import { useTranslation } from 'react-i18next'
 import { Faq } from './Faq'
 import { Modal } from './Modal'
-import { canPickFolder, mayRead, pickFolder, readable, readFolder, sourceOf, type DirEntry, type OnBatch } from './drop'
+import { canPickFolder, listFolder, mayRead, pickFolder, readable, readFolder, sourceOf, type DirEntry, type OnBatch, type Source } from './drop'
 import { IconCheck, IconCode, IconDrop, IconFullscreen, IconLock, IconNoUser, IconOffline, IconSharp, IconShield, IconSimilar, IconSpark, IconTrash } from './Icons'
 import { isMac, isSafari, isTouch, touchSystem } from './media'
 import { DropOverlay } from './DropOverlay'
@@ -14,14 +14,20 @@ import { PeriodPicker } from './PeriodPicker'
 import { usePickerWait } from './usePickerWait'
 import { watchPicker } from './watchPicker'
 import { policyUrl } from '../i18n'
-import { askPeriod, folderPhotos, MANY } from '../period'
-import { folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
+import { askPeriod, askPeriodFor, folderPhotos, foundAt, MANY, takenAt, type Period } from '../period'
+import { folderEntry, folderTitle, forgetFolder, loadFolderFiles, loadFolderHandles, loadFolders, onFoldersChanged, photoKey, rememberFolder, withHandles, type Folder, type FolderFile, type Session } from '../store'
 import { MODES, type Mode } from '../settings'
+import type { Settings } from '../selection/select'
 import { claimShared, hasShared, takeShared } from '../share'
 import { lastOpened } from './lastOpened'
 import { keepAlbum, noRepick } from '../keepAlbum'
 
-export interface Origin { dir: DirEntry; copy: boolean }
+export interface Origin {
+  dir: DirEntry
+  copy: boolean
+  /** Only the photos of this period were opened. */
+  period?: Period
+}
 
 interface Props {
   /**
@@ -40,6 +46,10 @@ interface Props {
   /** Work saved on an earlier visit. */
   session?: Session
   onForget(): void
+  /** Photos chosen anew are about to open, not an album from "Pick up where you left off". */
+  onNew(): void
+  /** An album in the folder list is about to open; `settings`: its own, missing when an older version saved it. */
+  onKnown(settings?: Settings): void
   /** Name of the folder the photos come from, and the album name the user gave it, for the album name. */
   onSource(name: string, title?: string): void
   /** The folder the photos come from, when it can be read again: a picked folder, or the copy of photos picked one by one. */
@@ -66,7 +76,7 @@ function Prints() {
   )
 }
 
-export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, session, onForget, onSource, onOrigin, opening, link, onLinked, onAsk }: Props) {
+export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, session, onForget, onNew, onKnown, onSource, onOrigin, opening, link, onLinked, onAsk }: Props) {
   const { t, i18n } = useTranslation()
   const [touch] = useState(isTouch)
   const [system] = useState(() => (touch ? touchSystem() : 'other'))
@@ -86,10 +96,11 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   const [remove, setRemove] = useState<Folder | null>(null)
   /** Photos picked one by one wait here while the user decides about a large copy. */
   const [ask, setAsk] = useState<{ files: File[]; space: Space } | null>(null)
+  const newAlbum = (name: string) => { onNew(); onSource(name) }
   /** Starts the analysis; keeps a copy for "Pick up where you left off" if the user agrees. */
   const pickFiles = async (files: File[]) => {
     const images = files.filter(isImageFile)
-    if (!images.length || !copiesSupported()) { setLoading(false); onSource(''); onFiles(files); return }
+    if (!images.length || !copiesSupported()) { setLoading(false); newAlbum(''); onFiles(files); return }
     if (again) { start(files, true); return }
     const space = await spaceFor(images)
     if (space.warn) { setLoading(false); setAsk({ files, space }) }
@@ -97,7 +108,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   }
   const start = (files: File[], copy: boolean) => {
     setAsk(null)
-    onSource('')
+    newAlbum('')
     onFiles(files)
     if (!copy) return
     const images = files.filter(isImageFile)
@@ -114,7 +125,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
   /** Opens the files of a folder picked in Safari or Firefox. */
   const openFolder = (files: File[]) => {
     // The folder's name is the first part of each file's path inside it.
-    onSource(files[0]?.webkitRelativePath.split('/')[0] ?? '')
+    newAlbum(files[0]?.webkitRelativePath.split('/')[0] ?? '')
     onFiles(files)
   }
   const dirInput = useRef<HTMLInputElement>(null)
@@ -175,7 +186,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
    * Reads a folder and lists it: already with the first photos, as reading thousands of photos takes minutes and the
    * user may go back to the start page before it ends. Reading stops then; the rest is only counted.
    */
-  const readAndList = async (dir: () => DirEntry | undefined, copy: boolean, go: (onBatch: OnBatch) => Promise<number | null>, kept?: () => FolderFile[] | undefined) => {
+  const readAndList = async (dir: () => DirEntry | undefined, copy: boolean, go: (onBatch: OnBatch) => Promise<number | null>, kept?: () => FolderFile[] | undefined, chosen?: Period | null) => {
     let first = true
     // The photos and where they are, so the next "Pick up where you left off" shows them at once and only lists the folder.
     const files: FolderFile[] = []
@@ -183,7 +194,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
     const n = await read(() => go((batch, total) => {
       const d = dir()
       // The count found so far must not lower the count from an earlier visit.
-      if (d && first) void rememberFolder(d, batch.length, copy, true)
+      if (d && first) void rememberFolder(d, batch.length, copy, true, undefined, chosen)
       first = false
       for (const f of batch) if (isImageFile(f)) files.push({ key: photoKey(f), source: sourceOf.get(f) })
       const more = onFiles(batch, total)
@@ -197,22 +208,41 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
     if (d && n) void rememberFolder(d, n, copy, stopped || (!!kept && !before), [...(before ?? []), ...files]).then(setFolders)
     return n
   }
-  const chooseFolder = async () => {
-    let dir: DirEntry | undefined
-    await readAndList(() => dir, false, (onBatch) => pickFolder(onBatch, (d) => { dir = d; onSource(d.name); onOrigin({ dir: d, copy: false }) }))
+  /** The photos of a folder with more than one trip wait here while the user chooses a period; `done` without one cancels. */
+  const [part, setPart] = useState<{ photos: Source[]; done(period?: Period): void } | null>(null)
+  /** Opens a folder picked or dropped (Chrome and Edge), without a copy. Asks for a period first if it holds many photos. */
+  const openDir = async (dir: DirEntry) => {
+    const list: Source[] = []
+    if (await read(async () => { await listFolder(dir, (s) => list.push(s)); return list.length }) === null) return
+    let period: Period | undefined
+    if (askPeriodFor(list.map((s) => s.handle.name))) {
+      period = await new Promise<Period | undefined>((done) => setPart({ photos: list, done }))
+      setPart(null)
+      if (!period) return
+      // No dates: the whole folder.
+      if (!period.from && !period.to) period = undefined
+    }
+    // The same folder picked once more is the album in the list, unless it is about another period.
+    const known = await folderEntry(dir)
+    newAlbum(dir.name)
+    if (known && known.period?.from === period?.from && known.period?.to === period?.to) onKnown(known.settings)
+    onOrigin({ dir, copy: false, period })
+    await readAndList(() => dir, false, (onBatch) => readFolder(dir, onBatch, { list, period }), undefined, period ?? null)
   }
-  /** A folder dropped on the page (Chrome and Edge): read and listed like a picked folder, without a copy. */
-  const openDropped = async (dir: DirEntry) => {
-    onSource(dir.name)
-    onOrigin({ dir, copy: false })
-    await readAndList(() => dir, false, (onBatch) => readFolder(dir, onBatch))
+  const chooseFolder = async () => {
+    try {
+      const dir = await pickFolder()
+      if (dir) await openDir(dir)
+    } catch (e) {
+      setReading(t('drop.readFailed', { error: e instanceof Error ? e.message : String(e) }))
+    }
   }
   /** The number of dropped files read so far. */
   const [taking, setTaking] = useState<number>()
   const drag = usePageDrop(opening ? undefined : (dropped) => {
     setTaking(0)
     void dropped.folder.then(async (dir) => {
-      if (dir) { setTaking(undefined); await openDropped(dir); return }
+      if (dir) { setTaking(undefined); await openDir(dir); return }
       const files = await dropped.files(setTaking)
       await drawn()
       if (files.some(isImageFile)) await pickFiles(files)
@@ -226,8 +256,9 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
    * place in the folder, are opened once more.
    */
   const reopen = async (f: Folder, byAddress = false) => {
+    onKnown(f.settings)
     onSource(f.name, f.title)
-    onOrigin({ dir: f.handle, copy: !!f.copy })
+    onOrigin({ dir: f.handle, copy: !!f.copy, period: f.period })
     let saved: FolderFile[] = []
     let listed: Set<string> | undefined
     const n = await readAndList(() => f.handle, !!f.copy, async (onBatch) => {
@@ -241,7 +272,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
       if (saved.length) await onSaved(saved)
       const known = new Set(saved.flatMap((x) => (x.source ? [x.source.path] : [])))
       const onListed = (paths: string[]) => { listed = new Set(paths) }
-      const n = await (f.copy ? readCopies : readFolder)(f.handle, onBatch, { known, onListed })
+      const n = await (f.copy ? readCopies : readFolder)(f.handle, onBatch, { known, onListed, period: f.period })
       if (listed) onGone(saved.filter((x) => x.source && !listed!.has(x.source.path)).map((x) => x.key))
       return n
     }, () => (listed ? saved.filter((x) => x.source && listed!.has(x.source.path)) : undefined))
@@ -387,6 +418,7 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
             {touch && system !== 'other' && (
               <ol>{(t(system === 'ios' ? 'drop.cloudStepsIos' : 'drop.cloudStepsAndroid', { returnObjects: true }) as string[]).map((x) => <li key={x}>{x}</li>)}</ol>
             )}
+            {folderPicker && <p className="hint">{t('drop.folderPeriod')}</p>}
             {!touch && folderPicker && <p className="hint">{t('drop.folderHint')}</p>}
             <p className="hint">{t(system === 'ios' ? 'drop.formatsIos' : system === 'android' ? 'drop.formatsAndroid' : 'drop.formats')}</p>
           </details>
@@ -443,11 +475,12 @@ export function DropZone({ onFiles, onSaved, onGone, onReading, mode, onMode, se
           )}
           {period && (
             <PeriodPicker
-              {...period} onCancel={() => setPeriod(null)}
+              photos={period.photos} timeOf={takenAt} hint={t(period.library ? 'period.hintLibrary' : 'period.hint')} onCancel={() => setPeriod(null)}
               // Photos of the library or without a folder could not be picked again: kept as a copy, like single photos.
               onOpen={(photos) => { setPeriod(null); if (period.library || !photos[0].webkitRelativePath) void pickFiles(photos); else openFolder(photos) }}
             />
           )}
+          {part && <PeriodPicker photos={part.photos} timeOf={foundAt} hint={t('period.hintFolder')} onCancel={() => part.done()} onOpen={(_, dates) => part.done(dates)} />}
           <PickerWait wait={wait} />
           {(loading || receiving) && (
             <div className="loading" role="status">
