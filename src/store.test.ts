@@ -123,6 +123,33 @@ describe('folder keys', () => {
     }
   })
 
+  it('treats another period of the same folder as another album', async () => {
+    const { forgetFolder, loadFolderFiles, loadFolders, nameFolder, rememberFolder } = await import('./store')
+    const proto = Object.prototype as { isSameEntry?: (o: { name: string }) => Promise<boolean> }
+    proto.isSameEntry = async function (this: { name: string }, o) { return o.name === this.name }
+    const dir = { kind: 'directory' as const, name: 'Camera' }
+    const july = { from: '2026-07-12', to: '2026-07-19' }
+    try {
+      await rememberFolder(dir, 9, false, false, [{ key: 'a|1|1' }], july)
+      await nameFolder(dir, { title: 'Tessin' })
+      // Read again without a new choice: period and name stay.
+      await rememberFolder(dir, 10, false, false, [{ key: 'a|1|1' }])
+      let [f] = await loadFolders()
+      expect(f).toMatchObject({ period: july, title: 'Tessin', count: 10 })
+      await rememberFolder(dir, 4, false, true, undefined, { from: '2026-10-01', to: '' })
+      ;[f] = await loadFolders()
+      expect(f).toMatchObject({ period: { from: '2026-10-01', to: '' }, count: 4 })
+      expect(f.title).toBeUndefined()
+      expect(await loadFolderFiles(f)).toEqual([])
+      await rememberFolder(dir, 20, false, false, [], null)
+      ;[f] = await loadFolders()
+      expect(f.period).toBeUndefined()
+      await forgetFolder(f)
+    } finally {
+      delete proto.isSameEntry
+    }
+  })
+
   it('takes name, size and date of a photo from its key', async () => {
     const { keyName, keyParts } = await import('./store')
     expect(keyName('IMG|1.jpg|300|17')).toBe('IMG|1.jpg')

@@ -74,6 +74,7 @@
       "Il te faut Internet et assez d’espace libre."
     ],
     "nothingOk": "Compris",
+    "folderPeriod": "Juste un voyage du dossier de l’appareil photo ? Choisis le dossier entier. Albumize demande ensuite la période.",
     "folderHint": "Chrome n’accepte pas les disques entiers, ton dossier utilisateur ni « Téléchargements ». Choisis un sous-dossier ou glisse le dossier ici.",
     "trustUpload": "Aucun envoi",
     "trustAccount": "Sans compte",
@@ -731,6 +732,7 @@
     "to": "Au",
     "chosen": "Photos choisies :",
     "hint": "Sans date, Albumize ouvre toutes les photos.",
+    "hintFolder": "Sans date, Albumize ouvre toutes les photos. Si le nom du fichier ne contient pas de date, celle du fichier compte.",
     "hintLibrary": "Sans date, Albumize ouvre toutes les photos. Les photos qui sont seulement dans iCloud manquent. Des photos masquées ou supprimées récemment peuvent y figurer.",
     "open": "Ouvrir",
     "cancel": "Annuler"

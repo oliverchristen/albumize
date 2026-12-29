@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { pickFolder, readDrop } from './drop'
+import { pickFolder as pick, readDrop, readFolder, type OnBatch } from './drop'
+
+const pickFolder = async (onBatch: OnBatch) => { const d = await pick(); return d && readFolder(d, onBatch) }
 
 const file = (name: string) => ({ kind: 'file' as const, name, getFile: vi.fn(async () => new File(['x'], name)) })
 const dir = (name: string, entries: object[]) => ({ kind: 'directory' as const, name, async *values() { yield* entries } })
@@ -144,5 +146,18 @@ describe('readDrop', () => {
   it('reads folders with their subfolders, beside single files', async () => {
     const files = await drop([fileEntry('a.jpg'), dirEntry('trip', [fileEntry('b.jpg'), dirEntry('day 2', [fileEntry('c.jpg')])])]).files()
     expect(files.map((f) => f.name)).toEqual(['a.jpg', 'b.jpg', 'c.jpg'])
+  })
+})
+
+describe('readFolder with a period', () => {
+  it('opens only the photos of the period, by name or else by the date of the file', async () => {
+    const dated = (name: string, day: number) => ({ kind: 'file' as const, name, getFile: vi.fn(async () => new File(['x'], name, { lastModified: new Date(2026, 6, day, 12).getTime() })) })
+    const june = dated('20260614_120000.jpg', 14)
+    const root = dir('Camera', [june, dated('20260714_120000.jpg', 30), dated('DSC_1.jpg', 15), dated('DSC_2.jpg', 25)])
+    const got: File[] = []
+    const n = await readFolder(root as never, (b) => got.push(...b), { period: { from: '2026-07-12', to: '2026-07-19' } })
+    expect(got.map((f) => f.name).sort()).toEqual(['20260714_120000.jpg', 'DSC_1.jpg'])
+    expect(n).toBe(2)
+    expect(june.getFile).not.toHaveBeenCalled()
   })
 })

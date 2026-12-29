@@ -74,6 +74,7 @@
       "Servono internet e abbastanza spazio libero."
     ],
     "nothingOk": "Ho capito",
+    "folderPeriod": "Solo un viaggio dalla cartella della fotocamera? Scegli l’intera cartella. Albumize chiede poi il periodo.",
     "folderHint": "Chrome non consente interi dischi, la cartella utente né «Download». Scegli una sottocartella o trascina qui la cartella.",
     "trustUpload": "Nessun caricamento",
     "trustAccount": "Nessun account",
@@ -731,6 +732,7 @@
     "to": "Al",
     "chosen": "Foto scelte:",
     "hint": "Senza date, Albumize apre tutte le foto.",
+    "hintFolder": "Senza date, Albumize apre tutte le foto. Se il nome del file non contiene una data, vale quella del file.",
     "hintLibrary": "Senza date, Albumize apre tutte le foto. Mancano le foto che sono solo in iCloud. Possono esserci foto nascoste o eliminate di recente.",
     "open": "Apri",
     "cancel": "Annulla"

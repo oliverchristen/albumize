@@ -4,6 +4,7 @@ import type { ShotInfo } from './analysis/exif'
 import { METRICS_VERSION, type FaceInfo, type Metrics, type Photo } from './analysis/types'
 import type { Override } from './selection/select'
 import type { DirEntry, Source } from './components/drop'
+import type { Period } from './period'
 import { copiesSupported, copySource, deleteCopies, openCopy, pruneCopies } from './copies'
 
 export interface Saved {
@@ -270,6 +271,8 @@ export interface Folder {
   title?: string
   /** The album name from the capture dates (see `suggestName`), for copies, whose own name only tells when they were made. */
   suggested?: string
+  /** Only the photos of this period belong to the album (see `PeriodPicker`). */
+  period?: Period
 }
 
 /** The name shown for a folder: the one the user gave, else the one from the capture dates, else the folder's own. */
@@ -417,9 +420,11 @@ export function onFoldersChanged(f: () => void): () => void {
  * `files`: the photos of the folder; without them, the photos saved before stay. With `atLeast`, they are only the
  * photos read so far and are added to those saved before, so a folder left before it was read in full still shows at
  * once the next time.
+ * `period`: the part of the folder just chosen, null for all of it; without it, the saved one stays. Another period is
+ * another album: the photos and names saved before go.
  */
-export function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false, files?: FolderFile[]): Promise<Folder[]> {
-  return inTurn(() => remember(handle, count, copy, atLeast, files))
+export function rememberFolder(handle: DirEntry, count: number, copy = false, atLeast = false, files?: FolderFile[], period?: Period | null): Promise<Folder[]> {
+  return inTurn(() => remember(handle, count, copy, atLeast, files, period))
 }
 
 let turn: Promise<unknown> = Promise.resolve()
@@ -475,14 +480,22 @@ export function nameFolder(handle: DirEntry, names: { title?: string; suggested?
   })
 }
 
-async function remember(handle: DirEntry, count: number, copy: boolean, atLeast: boolean, files?: FolderFile[]): Promise<Folder[]> {
+async function remember(handle: DirEntry, count: number, copy: boolean, atLeast: boolean, files?: FolderFile[], chosen?: Period | null): Promise<Folder[]> {
   try {
     const list = await loadFolders()
     const i = await indexOf(list, handle)
+    const saved = i >= 0 ? list[i].period : undefined
+    const period = chosen === undefined ? saved : chosen ?? undefined
+    if (i >= 0 && (saved?.from !== period?.from || saved?.to !== period?.to)) {
+      delete list[i].title
+      delete list[i].suggested
+      atLeast = false
+      files ??= []
+    }
     if (atLeast && i >= 0) count = Math.max(count, list[i].count)
     const id = (i >= 0 ? list[i].id : undefined) ?? crypto.randomUUID()
     const { title, suggested } = i >= 0 ? list[i] : {}
-    const entry: Folder = { name: handle.name, handle, count, opened: Date.now(), id, ...(copy ? { copy } : {}), ...(title ? { title } : {}), ...(suggested ? { suggested } : {}) }
+    const entry: Folder = { name: handle.name, handle, count, opened: Date.now(), id, ...(copy ? { copy } : {}), ...(title ? { title } : {}), ...(suggested ? { suggested } : {}), ...(period ? { period } : {}) }
     if (i >= 0) list.splice(i, 1)
     list.unshift(entry)
     const keep = list.slice(0, 30)

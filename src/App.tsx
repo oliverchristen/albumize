@@ -304,17 +304,17 @@ export default function App() {
   /** The overview still shows the choice made with the settings before. */
   const updating = settled !== settings || pipeline.outdated(settings)
   // The album name: the user's, else the folder's (a folder's name mostly tells what is in it), else one from the
-  // capture dates. A copy's own name only tells when it was made.
+  // capture dates. A copy's own name only tells when it was made, and a folder opened in part ("Camera") holds more.
   const suggested = useMemo(
     () => suggestName(pipeline.photos.filter((p) => p.hasExifTime).map((p) => p.time), i18n.language),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` tells when the photos changed
     [pipeline, version, i18n.language],
   )
-  const fromDates = !source || !!origin?.copy
+  const fromDates = !source || !!origin?.copy || !!origin?.period
   const album = title || (fromDates && suggested) || source || t('stats.singleFiles', { count: pipeline.photos.length })
-  // "Pick up where you left off" shows a copy by this name too.
-  const copyDir = origin?.copy ? origin.dir : undefined
-  useEffect(() => { if (copyDir && suggested) void nameFolder(copyDir, { suggested }) }, [copyDir, suggested])
+  // "Pick up where you left off" shows them by this name too.
+  const datedDir = origin?.copy || origin?.period ? origin.dir : undefined
+  useEffect(() => { if (datedDir && suggested) void nameFolder(datedDir, { suggested }) }, [datedDir, suggested])
   const rename = (text: string) => {
     setTitle(text)
     if (origin) void nameFolder(origin.dir, { title: text })
@@ -394,7 +394,7 @@ export default function App() {
       // Photos whose place in the folder is known are only listed: new ones are opened, gone ones taken out.
       const known = new Set(p.photos.flatMap((x) => (x.source ? [x.source.path] : [])))
       let listed: Set<string> | undefined
-      const n = await (origin.copy ? readCopies : readFolder)(origin.dir, (batch) => { const q = p.current(); if (!q.closed) added += q.add(batch) }, { known, onListed: (paths) => { listed = new Set(paths) } })
+      const n = await (origin.copy ? readCopies : readFolder)(origin.dir, (batch) => { const q = p.current(); if (!q.closed) added += q.add(batch) }, { known, onListed: (paths) => { listed = new Set(paths) }, period: origin.period })
       const q = p.current()
       if (listed) q.drop(q.photos.filter((x) => x.source && !listed!.has(x.source.path)).map((x) => x.key))
       // Without photos dropped in from elsewhere: they are not in the folder.

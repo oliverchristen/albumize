@@ -73,6 +73,7 @@
       "Du brauchst Internet und genug freien Speicher."
     ],
     "nothingOk": "Verstanden",
+    "folderPeriod": "Nur ein Urlaub aus dem Kamera-Ordner? Wähle den ganzen Ordner. Albumize fragt dann nach dem Zeitraum.",
     "folderHint": "Ganze Laufwerke, den Benutzerordner und „Downloads“ lässt Chrome nicht zu. Wähle einen Unterordner oder ziehe den Ordner hierher.",
     "trustUpload": "Keine Uploads",
     "trustAccount": "Kein Konto",
@@ -718,6 +719,7 @@
     "to": "Bis",
     "chosen": "Gewählte Fotos:",
     "hint": "Ohne Datum öffnet Albumize alle Fotos.",
+    "hintFolder": "Ohne Datum öffnet Albumize alle Fotos. Steht im Dateinamen kein Datum, zählt das Datum der Datei.",
     "hintLibrary": "Ohne Datum öffnet Albumize alle Fotos. Fotos, die nur in iCloud liegen, fehlen. Ausgeblendete und kürzlich gelöschte Fotos können dabei sein.",
     "open": "Öffnen",
     "cancel": "Abbrechen"
