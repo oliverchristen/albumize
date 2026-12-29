@@ -690,7 +690,9 @@
     "viewerTouch": "Scorri di lato per la foto successiva, verso il basso per la panoramica. Tocca la foto per vederla da sola.",
     "viewerKeys": "Con ← e → passi da una foto all’altra. Con F vedi la foto da sola.",
     "showTouch": "Scorri di lato per la foto successiva, verso il basso per finire. Un tocco mostra o nasconde i pulsanti.",
-    "showKeys": "Con ← e → sfogli l’album. Esc per finire."
+    "showKeys": "Con ← e → sfogli l’album. Esc per finire.",
+    "device": "Con tante foto, controllarle è più facile al computer o sul tablet. Lì ricominci da capo: le foto e le tue scelte non ti seguono, perché Albumize non carica nulla.",
+    "deviceSend": "Invia il link a me"
   },
   "newVersion": {
     "text": "È disponibile una nuova versione di Albumize.",

@@ -690,7 +690,9 @@
     "viewerTouch": "Desliza hacia un lado para la siguiente foto, hacia abajo para la vista general. Toca la foto para verla sola.",
     "viewerKeys": "Con ← y → pasas de una foto a otra. Con F ves la foto sola.",
     "showTouch": "Desliza hacia un lado para la siguiente foto, hacia abajo para terminar. Un toque muestra u oculta los botones.",
-    "showKeys": "Con ← y → recorres el álbum. Esc para terminar."
+    "showKeys": "Con ← y → recorres el álbum. Esc para terminar.",
+    "device": "Con muchas fotos, revisarlas es más fácil en un ordenador o una tableta. Allí empiezas de nuevo: las fotos y tu selección no se trasladan, porque Albumize no sube nada.",
+    "deviceSend": "Enviarme el enlace"
   },
   "newVersion": {
     "text": "Hay una versión nueva de Albumize.",
