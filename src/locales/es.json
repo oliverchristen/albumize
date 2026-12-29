@@ -74,6 +74,7 @@
       "Necesitas internet y suficiente espacio libre."
     ],
     "nothingOk": "Entendido",
+    "folderPeriod": "¿Solo un viaje de la carpeta de la cámara? Elige la carpeta entera. Albumize pregunta después por el período.",
     "folderHint": "Chrome no permite unidades enteras, tu carpeta de usuario ni «Descargas». Elige una subcarpeta o arrastra la carpeta aquí.",
     "trustUpload": "Sin subidas",
     "trustAccount": "Sin cuenta",
@@ -731,6 +732,7 @@
     "to": "Hasta",
     "chosen": "Fotos elegidas:",
     "hint": "Sin fechas, Albumize abre todas las fotos.",
+    "hintFolder": "Sin fechas, Albumize abre todas las fotos. Si el nombre del archivo no contiene una fecha, cuenta la del archivo.",
     "hintLibrary": "Sin fechas, Albumize abre todas las fotos. Faltan las fotos que solo están en iCloud. Puede haber fotos ocultas o eliminadas hace poco.",
     "open": "Abrir",
     "cancel": "Cancelar"

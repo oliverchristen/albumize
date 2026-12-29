@@ -1,5 +1,10 @@
 import { exifTime, isHeif } from './analysis/exif'
 import { isImageFile } from './copies'
+import { nameTime } from './nameTime'
+import type { Source } from './components/drop'
+
+/** Days as yyyy-mm-dd, both included; an empty day sets no limit. */
+export interface Period { from: string; to: string }
 
 /** A folder with at least this many photos may hold years: then the user can choose a period first. */
 export const MANY = 1000
@@ -21,6 +26,34 @@ export function folderPhotos(files: File[]): { library: boolean; photos: File[] 
   return { library, photos: files.filter((f) => isImageFile(f) && (!library || /\.photoslibrary\/(originals|masters)\//i.test(f.webkitRelativePath))) }
 }
 
+/** From this many photos on, a folder whose file names tell dates further apart than one trip also asks. */
+const SOME = 100
+const TRIP = 60 * 86_400_000
+
+/** True when the user should choose a period before the photos of a folder open, told by their names alone. */
+export function askPeriodFor(names: string[]): boolean {
+  if (names.length >= MANY) return true
+  if (names.length < SOME) return false
+  let min = Infinity, max = -Infinity
+  for (const name of names) {
+    const x = nameTime(name, NaN)
+    if (x !== null) { min = Math.min(min, x); max = Math.max(max, x) }
+  }
+  return max - min > TRIP
+}
+
+/**
+ * When a photo of a folder was taken: the date in its name, else the date of the file; NaN when it cannot be read.
+ * Its content stays unread, as that would download every photo of a folder that is only in the cloud.
+ */
+export async function foundAt({ handle }: Source): Promise<number> {
+  try {
+    return nameTime(handle.name, NaN) ?? (await handle.getFile!()).lastModified
+  } catch {
+    return NaN
+  }
+}
+
 /** Enough for the EXIF block of nearly every photo. */
 const HEAD = 128 * 1024
 const PARALLEL = 16
@@ -37,13 +70,13 @@ export async function takenAt(file: File): Promise<number> {
 }
 
 /** Reads when the photos were taken, in their order; `onCount` gets the number read so far. Stops once `live` is false. */
-export async function takenTimes(files: File[], onCount: (n: number) => void, live: () => boolean): Promise<number[]> {
+export async function takenTimes<T>(files: T[], onCount: (n: number) => void, live: () => boolean, timeOf: (file: T) => Promise<number>): Promise<number[]> {
   const times: number[] = []
   let next = 0, done = 0, told = 0
   const work = async () => {
     while (next < files.length && live()) {
       const i = next++
-      times[i] = await takenAt(files[i])
+      times[i] = await timeOf(files[i])
       done++
       if (performance.now() - told > 200) { told = performance.now(); onCount(done) }
     }

@@ -73,6 +73,7 @@
       "You need internet and enough free storage."
     ],
     "nothingOk": "Got it",
+    "folderPeriod": "Just one trip from the camera folder? Pick the whole folder. Albumize then asks for the period.",
     "folderHint": "Chrome does not allow whole drives, your user folder or “Downloads”. Pick a subfolder or drag the folder here.",
     "trustUpload": "No uploads",
     "trustAccount": "No account",
@@ -718,6 +719,7 @@
     "to": "To",
     "chosen": "Chosen photos:",
     "hint": "Without dates, Albumize opens all photos.",
+    "hintFolder": "Without dates, Albumize opens all photos. If a file name holds no date, the date of the file counts.",
     "hintLibrary": "Without dates, Albumize opens all photos. Photos that are only in iCloud are missing. Hidden and recently deleted photos can be among them.",
     "open": "Open",
     "cancel": "Cancel"

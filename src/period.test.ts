@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { askPeriod, folderPhotos, inPeriod, takenTimes } from './period'
+import { askPeriod, askPeriodFor, folderPhotos, foundAt, inPeriod, takenAt, takenTimes } from './period'
 
 const at = (path: string, lastModified = 0) => {
   const f = new File(['x'], path.split('/').pop()!, { lastModified })
@@ -47,5 +47,26 @@ describe('inPeriod', () => {
 })
 
 it('uses the date of the file when the photo names none', async () => {
-  expect(await takenTimes([at('a/1.jpg', 5), at('a/2.jpg', 7)], () => {}, () => true)).toEqual([5, 7])
+  expect(await takenTimes([at('a/1.jpg', 5), at('a/2.jpg', 7)], () => {}, () => true, takenAt)).toEqual([5, 7])
+})
+
+describe('askPeriodFor', () => {
+  const names = (n: number, month: (i: number) => number) => Array.from({ length: n }, (_, i) => `2026${String(month(i)).padStart(2, '0')}14_1830${String(i % 60).padStart(2, '0')}.jpg`)
+  it('asks when the names tell more than one trip', () => {
+    expect(askPeriodFor(names(200, (i) => 1 + (i % 12)))).toBe(true)
+    expect(askPeriodFor(names(200, () => 7))).toBe(false)
+    expect(askPeriodFor(names(50, (i) => 1 + (i % 12)))).toBe(false)
+  })
+  it('without dates in the names, asks only for a very large folder', () => {
+    expect(askPeriodFor(Array.from({ length: 999 }, (_, i) => `DSC_${i}.jpg`))).toBe(false)
+    expect(askPeriodFor(Array.from({ length: 1000 }, (_, i) => `DSC_${i}.jpg`))).toBe(true)
+  })
+})
+
+it('opens a file for its date only when the name tells none', async () => {
+  let opened = 0
+  const source = (name: string) => ({ path: name, handle: { kind: 'file' as const, name, getFile: async () => { opened++; return new File([], name, { lastModified: 5 }) } } })
+  expect(await foundAt(source('20260714_183005.jpg'))).toBe(new Date(2026, 6, 14, 18, 30, 5).getTime())
+  expect(opened).toBe(0)
+  expect(await foundAt(source('DSC_1.jpg'))).toBe(5)
 })

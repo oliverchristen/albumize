@@ -1,3 +1,5 @@
+import { nameTime } from '../nameTime'
+import { inPeriod, type Period } from '../period'
 import { held, viewing, whenIdle } from '../priority'
 
 /** Lists the files of a dropped folder and its subfolders; opening them comes later, as it takes longer. */
@@ -78,21 +80,14 @@ const BATCH = 24
 /** The first batch is small, so the page can switch to the photos as soon as a few are found. */
 const FIRST_BATCH = 4
 
-/**
- * Lets the user pick a folder and hands on the photos in it and its subfolders in batches, as they are found.
- * Returns the number of photos, or null if cancelled. Only files with an image extension are opened, and hidden
- * folders (such as Android's .thumbnails) are skipped.
- */
-export async function pickFolder(onBatch: OnBatch, onPicked?: (dir: DirEntry) => void): Promise<number | null> {
-  let dir: DirEntry
+/** Lets the user pick a folder; null if cancelled. */
+export async function pickFolder(): Promise<DirEntry | null> {
   try {
-    dir = await (window as DirPickerWindow).showDirectoryPicker!({ mode: 'read', id: 'albumize-import' })
+    return await (window as DirPickerWindow).showDirectoryPicker!({ mode: 'read', id: 'albumize-import' })
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') return null
     throw e
   }
-  onPicked?.(dir)
-  return readFolder(dir, onBatch)
 }
 
 /**
@@ -137,6 +132,25 @@ export interface ReadOptions {
   known?: ReadonlySet<string>
   /** Gets the paths of all photos in the folder, once it is listed in full. */
   onListed?(paths: string[]): void
+  /** The photos of the folder, when it was just listed (see `listFolder`). */
+  list?: Source[]
+  /** Only photos from this period; the others do not count. */
+  period?: Period
+}
+
+/**
+ * Lists the photos in a folder and its subfolders without opening them; `onFound` gets each one. Only files with an
+ * image extension count, and hidden folders (such as Android's .thumbnails) are skipped.
+ */
+export async function listFolder(dir: DirEntry, onFound: (s: Source) => void, prefix = ''): Promise<void> {
+  for await (const e of dir.values!()) {
+    if (e.name.startsWith('.')) continue
+    if (e.kind === 'directory') {
+      // A subfolder that cannot be read must not stop the whole folder; the chosen folder itself must be readable.
+      try { await listFolder(e, onFound, prefix + e.name + '/') } catch (err) { console.warn('Could not read', e.name, err) }
+    }
+    else if (IMAGE_NAME.test(e.name)) onFound({ handle: e, path: prefix + e.name })
+  }
 }
 
 /**
@@ -154,6 +168,7 @@ export async function readFolder(dir: DirEntry, onBatch: OnBatch, opts: ReadOpti
   const found: Source[] = []
   let listed = false
   let complete = false
+  /** Files that cannot be read, and those outside the period. */
   let failed = 0
   let wake = () => {}
   const flush = () => {
@@ -163,6 +178,8 @@ export async function readFolder(dir: DirEntry, onBatch: OnBatch, opts: ReadOpti
   }
   const open = ({ handle: entry, path }: Source) => {
     const job = entry.getFile!().then((f) => {
+      // Without a date in the name, only the opened file tells when it is from.
+      if (period && nameTime(entry.name, NaN) === null && !inPeriod(f.lastModified, period.from, period.to)) { failed++; return }
       sourceOf.set(f, { handle: entry, path })
       batch.push(f)
       count++
@@ -175,17 +192,14 @@ export async function readFolder(dir: DirEntry, onBatch: OnBatch, opts: ReadOpti
     running.add(job)
     return job
   }
-  const list = async (d: DirEntry, prefix: string) => {
-    for await (const e of d.values!()) {
-      if (e.name.startsWith('.')) continue
-      if (e.kind === 'directory') {
-        // The same for a subfolder that cannot be read; the chosen folder itself must be readable.
-        try { await list(e, prefix + e.name + '/') } catch (err) { console.warn('Could not read', e.name, err) }
-      }
-      else if (IMAGE_NAME.test(e.name)) { found.push({ handle: e, path: prefix + e.name }); wake() }
-    }
+  const { period } = opts
+  const add = (s: Source) => {
+    const time = period && nameTime(s.handle.name, NaN)
+    if (period && typeof time === 'number' && !inPeriod(time, period.from, period.to)) return
+    found.push(s)
+    wake()
   }
-  const listing = list(dir, '').then(() => { complete = true; opts.onListed?.(found.map((s) => s.path)) })
+  const listing = (opts.list ? Promise.resolve(opts.list.forEach(add)) : listFolder(dir, add)).then(() => { complete = true; opts.onListed?.(found.map((s) => s.path)) })
     .finally(() => { listed = true; wake() })
   // An error of the chosen folder itself is thrown below, once the photos found are open.
   listing.catch(() => {})
