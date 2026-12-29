@@ -235,7 +235,7 @@ export function Sidebar({ pipeline, result, updating, settings, onSettings, sort
         {/* The bar lies in the gap below the name, so it takes no room of its own. */}
         <div className={`bar${openEnd ? ' open' : ''}${running && !pipeline.paused ? ' moving' : ''}`} style={{ visibility: running ? 'visible' : 'hidden' }} role="progressbar" aria-label={t('stats.analysis')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={openEnd ? undefined : pct}><i style={{ width: openEnd ? '100%' : pct + '%' }} /></div>
         {/* Only the end is said aloud: each step of the progress would be too much. */}
-        <p className="sr-only" role="status">{running ? '' : `${line}. ${t('stats.finished')}`}</p>
+        <p className="sr-only" role="status">{running ? '' : errors < photos.length ? `${line}. ${t('stats.finished')}` : `${line}, ${t('stats.errors', { count: errors })}`}</p>
         <div className="progress">
           {/* While running: the count, then the percentage and what happens now. Afterwards: one sentence in the same
               place, and the box closes to it (see useFold). */}

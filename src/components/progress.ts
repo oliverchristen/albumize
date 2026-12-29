@@ -12,7 +12,7 @@ export interface Progress {
    * would then stand near 100 and look finished, so the bar moves instead and no percentage is shown.
    */
   open: boolean
-  /** "Reading the folder …", then "Analysis 253 of 3174" while running, "Done: 3174 photos analysed" afterwards. */
+  /** "Reading the folder …", then "Analysis 253 of 3174" while running, "Done: 3170 photos analysed" afterwards, without the unreadable ones. */
   line: string
   /** What happens now and the time left. */
   status: string
@@ -23,6 +23,7 @@ export interface Progress {
 /** The progress of the analysis, the same in the side bar, the bottom bar and the tab title. */
 export function progress(p: Pipeline, t: TFunction): Progress {
   const done = p.photos.filter((x) => x.status === 'ok' || x.status === 'err').length
+  const read = p.photos.filter((x) => x.status === 'ok').length
   const running = !p.finished
   const all = p.total
   const known = p.totalKnown
@@ -30,7 +31,7 @@ export function progress(p: Pipeline, t: TFunction): Progress {
   const pct = all ? Math.min(running ? 99 : 100, Math.round((done / all) * 100)) : 0
   // Also when all photos of a known folder come from storage: the folder is still read, and new photos can follow.
   const open = running && (!known || (p.reading && done >= all))
-  const line = open ? t('stats.progressReading') : running ? t('stats.progress', { done, all }) : t('stats.done', { all })
+  const line = open ? t('stats.progressReading') : running ? t('stats.progress', { done, all }) : t('stats.done', { done: read })
   const left = p.secondsLeft
   const minutes = left === null ? 0 : Math.max(1, Math.round(left / 60))
   const status = p.paused ? t('stats.paused')
